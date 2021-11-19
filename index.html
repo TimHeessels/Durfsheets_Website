@@ -213,7 +213,7 @@
         </div>
         <div style="display:none;" class = "ToolkitPage" id = "toolkitTab4">
             <p >Create a new item...</p>
-            <input id="createNewItemButton" type="button" value="Create a new item (BUTTON IN DEVELOPMENT)">
+            <input id="createNewItemButton" type="button" value="Create a new item">
             <p >Or add an existing one from the durf manual</p>        
             <div class = "tooltip" style="margin-bottom:15px">
                 <input type="checkbox" id="itemToAddCostsGold" name="itemToAddCostsGold">
@@ -1341,10 +1341,28 @@
     //===================================================================================================
 
 
-    //SPELLS
-    //===================================================================================================
+    //Blunder table
+    //===================================================================================================    
+    document.getElementById('blunderButton').addEventListener('click',(event) =>{ 
+        var blunder = "fail for 5$6"; //TODO: Get random from list
+        var diceAmount = 0;
+        var diceFaces = 0;
+        var dieResult = -1;
+        var signIndex = blunder.indexOf("$");
+        if (signIndex != -1)
+        {
+            diceAmount =  parseInt(blunder.charAt(signIndex-1));
+            diceFaces =  parseInt(blunder.charAt(signIndex+1));
+            for (var i = 0; i < diceAmount; i++) 
+            {
+                dieResult += Math.round(Math.random() * diceFaces) + 1;
+            }             
+            blunder = [blunder.slice(0, signIndex+2), ' (result: '+dieResult+') ', blunder.slice( signIndex+2)].join('');
+            blunder = blunder.substring(0,signIndex)+'d'+blunder.substring(signIndex+1);
+        }
 
-    
+        alert("Your blunder is: "+blunder);
+    });
     //===================================================================================================
 
   </script>
