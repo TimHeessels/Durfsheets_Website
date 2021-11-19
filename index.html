@@ -86,14 +86,16 @@
                 <div class= "LeftSide">
                     <div class = "DoubleBox">
                         <div class = "DoubleBoxLeftSize">
-                            <div class = "BlackBox" >STR</div>
-                            <div class = "BlackBox" >DEX</div>
-                            <div class = "BlackBox">WIL</div>
+                            <div class = "BlackBox ShowOnNPC" >SKILL</div>
+                            <div class = "BlackBox HideOnNPC" >STR</div>
+                            <div class = "BlackBox HideOnNPC" >DEX</div>
+                            <div class = "BlackBox HideOnNPC" >WIL</div>
                         </div>
                         <div class = "DoubleBoxRightSize">
-                            <div class = "WhiteBox BlueFont" title="Click to edit your STR" id = "STRString"></div>
-                            <div class = "WhiteBox BlueFont" title="Click to edit your DEX" id = "DEXString"></div>
-                            <div class = "WhiteBox BlueFont" title="Click to edit your WIL" id = "WILString"></div>
+                            <div class = "WhiteBox BlueFont ShowOnNPC" title="Click to edit your STR" id = "SKILLString"></div>
+                            <div class = "WhiteBox BlueFont HideOnNPC" title="Click to edit your STR" id = "STRString"></div>
+                            <div class = "WhiteBox BlueFont HideOnNPC" title="Click to edit your DEX" id = "DEXString"></div>
+                            <div class = "WhiteBox BlueFont HideOnNPC" title="Click to edit your WIL" id = "WILString"></div>
                         </div>
                     </div>
                     <div class = "DoubleBox">
@@ -119,11 +121,13 @@
                         </div>
                         <div class = "BoxBottomTitle">ARMOR</div>
                     </div>
-                    <div class = "DoubleBox" id ="XPBox">
-                        <div class = "BoxLeftTitle">XP</div>
-                        <div class = "BoxRightText WhiteBox leftAlign BlueFont" title="Click to edit your current XP" id = "XPString"></div>
+                    <div class = "HideOnNPC">
+                        <div class = "DoubleBox" id ="XPBox">
+                            <div class = "BoxLeftTitle">XP</div>
+                            <div class = "BoxRightText WhiteBox leftAlign BlueFont" title="Click to edit your current XP" id = "XPString"></div>
+                        </div>
                     </div>
-                    <div class = "XPToNextLevel" id = "XPToNextLevel">
+                    <div class = "XPToNextLevel HideOnNPC" id = "XPToNextLevel">
                         
                     </div>
                 </div>
@@ -140,7 +144,7 @@
                         <div class = "ItemBox"><p class = "ItemNumber">9</p><p class = "BlueFont CenterBlueText" id = "ItemSlot9"></p></div>
                         <div class = "ItemBox"><p class = "ItemNumber">10</p><p class = "BlueFont CenterBlueText" id = "ItemSlot10"></p></div>
                     </div>
-                    <div class = "ItemSide">
+                    <div class = "ItemSide HideOnNPC">
                         <div class = "ItemBox"><p class = "ItemNumber">11</p><p class = "BlueFont CenterBlueText" id = "ItemSlot11"></p></div>
                         <div class = "ItemBox"><p class = "ItemNumber">12</p><p class = "BlueFont CenterBlueText" id = "ItemSlot12"></p></div>
                         <div class = "ItemBox"><p class = "ItemNumber">13</p><p class = "BlueFont CenterBlueText" id = "ItemSlot13"></p></div>
@@ -257,6 +261,7 @@
     let databaseInfo = null;
     let databasePresetItems = null;
     let databasePresetSpells = null;
+    let blunderTableList = null;
     let databaseCharacterGenerator = null;
     let characterButtons = [];
 </script>
@@ -322,6 +327,10 @@
                 UpdatePresetSpellList();
             }
         });
+        const BlunderTableRef = ref(db, 'BlunderTable/');
+        onValue(BlunderTableRef, (snapshot) => {
+            blunderTableList = snapshot.val();
+        });
         const characterGenerator = ref(db, 'CharacterGenerator/');
         onValue(characterGenerator, (snapshot) => {
             databaseCharacterGenerator = snapshot.val();
@@ -373,23 +382,41 @@
             if (isNPC != null)
                 smallerBar = isNPC != 'Player';
             if (smallerBar)
-                characterButtons[i].className = "CharacterButtonSmaller";
-            else
-                characterButtons[i].className = "CharacterButton";
+                    characterButtons[i].className = "CharacterButtonSmaller";
+            else           
+                    characterButtons[i].className = "CharacterButton";
+
+            if (selectedCharacter == i)
+            {
+                characterButtons[i].className = characterButtons[i].className + " " + "selectedButton";
+
+                var showOnNPC = document.getElementsByClassName('ShowOnNPC');
+                for (var j=0, len=showOnNPC.length|0; j<len; j=j+1|0) {
+                    showOnNPC[j].style.display = smallerBar ? 'block' : 'none';
+                }
+                var hideOnNPC = document.getElementsByClassName('HideOnNPC');
+                for (var j=0, len=hideOnNPC.length|0; j<len; j=j+1|0) {
+                    hideOnNPC[j].style.display = smallerBar ? 'none' : 'block';
+                }
+            }      
         }
-        characterButtons[selectedCharacter].className = "CharacterButton selectedButton";
         
         //Set all text for current selected character
         document.getElementById('PartyNameString').innerHTML = "Partyname: "+databaseInfo['PartyName'];
 
         if (selectedCharacter < characters.length)
         {
+            var characterType = databaseInfo['Characters'][characters[selectedCharacter]]['characterType'];
+            if (characterType == null)
+                characterType = "player";
+
             document.getElementById('CharacterNameString').innerHTML = databaseInfo['Characters'][characters[selectedCharacter]]['CharacterName'];
             //STATS
             var STR =  databaseInfo['Characters'][characters[selectedCharacter]]['Stats']['STR'];
             document.getElementById('STRString').innerHTML = STR;
             document.getElementById('DEXString').innerHTML = databaseInfo['Characters'][characters[selectedCharacter]]['Stats']['DEX'];
             document.getElementById('WILString').innerHTML = databaseInfo['Characters'][characters[selectedCharacter]]['Stats']['WIL'];
+            document.getElementById('SKILLString').innerHTML = STR;
             
             //HD
             var CurrentHitDie = databaseInfo['Characters'][characters[selectedCharacter]]['HD']['CurrentHD'];
@@ -421,6 +448,7 @@
             itemAmount = 0;
             CarryingCapacity = 10 + STR;
             if (CarryingCapacity > 18) CarryingCapacity = 18;
+            if (characterType != "player") CarryingCapacity = 10; 
             var nextItemIsOverflow = 0;
             for(let i = 0; i < 18; i++) 
             {
@@ -534,7 +562,6 @@
                     });
                 }
             }
-                //document.getElementById('SpellsString').innerHTML = databaseInfo['Characters'][characters[selectedCharacter]]['Spells']['SpellName'];
         }
         console.log("Database reloaded");
     }
@@ -641,7 +668,7 @@
                 FillInCharacterSheet();
 
                 SelectCharacter(characterList.length-1);
-                alert("Welcome "+ newCharacter['CharacterName'] + " to the part!");                    
+                alert("Welcome "+ newCharacter['CharacterName'] + " to the party!");                    
             }
         }
     });
@@ -1049,6 +1076,9 @@
         }
     });
 
+    //TODO: Add onclick for skill
+    //SKILLString
+
     document.getElementById("CurrentHDString").addEventListener("click", inputEvt => {    
         let text;
         let person = prompt("Enter your current HD", document.getElementById("CurrentHDString").innerHTML);
@@ -1344,7 +1374,7 @@
     //Blunder table
     //===================================================================================================    
     document.getElementById('blunderButton').addEventListener('click',(event) =>{ 
-        var blunder = "fail for 5$6"; //TODO: Get random from list
+        var blunder = blunderTableList[Math.round((Math.random()*20)+1)]; //TODO: Get random from list
         var diceAmount = 0;
         var diceFaces = 0;
         var dieResult = -1;
