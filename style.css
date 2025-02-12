@@ -2,11 +2,41 @@
     box-sizing: border-box;
     -moz-box-sizing: border-box;
     -webkit-box-sizing: border-box;
+    margin: 0px;
+    padding: 0px;
+}
+
+@font-face {
+    font-family: DURFont;
+    src: url('fonts/DURFont.otf')  format('truetype');
+  }
+
+h1, h2, h3, h4, h5{
+    font-family: DURFont;
+}
+
+#PartyNameString{
+    margin-bottom: 20px;
+}
+
+#PartyIDString{
+    margin-bottom: 20px;
 }
 
 .tooltip {
     position: relative;
     display: inline-block;
+}
+
+.formInput{
+    width: 50px;
+    height: 50px;
+    text-align: center;
+}
+
+.formInputIncrementButtons{
+    width: 30px;
+    height: 30px;
 }
 
 .tooltip .tooltiptext {
@@ -48,54 +78,36 @@
     margin: 5px !important;
 }
 
-.greenButton {
-    background: rgb(105, 197, 97);
-}
-
-.greenButton:hover {
-    cursor: pointer;
-}
-
-.redButton {
-    background: rgb(226, 104, 104);
-}
-
-.redButton:hover {
-    cursor: pointer;
-}
-
 body {
-    background-color: #88BF5C;
+    background-color: rgb(224, 224, 224);
     font-family: "Roboto";
 }
 
-#CharacterList {
+#SideBar {
+    text-align: center;
+    z-index: 5;
+    transition: .5s;
     padding: 20px;
-    background-color: white;
+    color: white;
+    background-color: #E35165;
     position: fixed;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
     overflow: scroll;
     height: 100%;
+    width: 240px;
+}
+
+#PartyList {    
+    text-align: center;
 }
 
 .CharacterButton {
-	flex-basis: 100px;
-	flex-grow: 0;
-	flex-shrink: 0;
-    width: 200px;
-    height: 100px;
-    background: rgb(163, 163, 163);
+    margin: 0px 5px 5px 0px;
 }
 
-.CharacterButtonSmaller {
-	flex-basis: 50px;
-	flex-grow: 0;
-	flex-shrink: 0;
-    width: 200px;
-    height: 60px;
-    background: rgb(163, 163, 163);
+#SideBarPartyInfo{
+    margin-bottom: 40px;
+    margin: auto auto 40px auto;
+    display: block;
 }
 
 .PetButton {
@@ -104,24 +116,29 @@ body {
     background: rgb(163, 163, 163);
 }
 
-.CharacterButton:hover {
-    cursor: pointer;
-}
-
 .PetButton:hover {
     cursor: pointer;
 }
 
 .selectedButton {
     background: white !important;
+    color: black !important;
 }
 
 .ModuleButton {
-	flex-basis: 50px;
-	flex-grow: 0;
-	flex-shrink: 0;
+    transition: .1s;
+	flex-grow: 1;
     width: 200px;
     height: 50px;
+    font-family: DURFont;
+    color: white;
+    background-color: rgba(1, 1, 1, 0.4);
+    border: none;
+}
+
+.ModuleButton:hover{
+    background-color: rgba(1, 1, 1, 0.8);
+    cursor: pointer;
 }
 
 .BlueFont {
@@ -167,25 +184,26 @@ div.OverflowScroll {
 }
 
 .CenterBlueText {
+    font-weight: bold;
     width: 94%;
     margin-left: 3%;
     top: 50%;
     transform: translateY(-50%);
 }
 
-#CharacterContentPage{
+#CenterPageContent{
     float: left;
     margin: 20px 350px auto;    
 }
 
-#CharacterSheet {
+#CenterPage {
     /* add this */
     box-shadow: #1156cc;
     background-color: white;
     padding: 15px 40px;
     width: 1200px;
     filter: drop-shadow(5px 5px 4px black);
-    height: 750px;
+    min-height: 750px;
 }
 
 .TopBar {
@@ -242,6 +260,11 @@ div.OverflowScroll {
     cursor: pointer;
 }
 
+.ItemBoxStressed{
+    background-color: rgb(255, 163, 163);
+
+}
+
 .itemBoxHasItem:hover {
     background-color: rgb(105, 197, 97);
     cursor: pointer;
@@ -250,6 +273,10 @@ div.OverflowScroll {
 .CharacterNameText {
     margin-right: 20px;
     display: inline-block;
+}
+
+#DurfSheetLogo{
+    width: 150px;
 }
 
 .DurfLogo {
@@ -416,16 +443,22 @@ div.OverflowScroll {
 
 .Spells {
     border: solid;
-    height: 250px;
+    height: 600px;
 }
 
-.Toolkit {
+#Toolkit {
     box-shadow: #1156cc;
     background-color: white;
     padding: 15px 40px;
     width: 1200px;
     margin:40px 0px;
     filter: drop-shadow(5px 5px 4px black);
+}
+
+#ToolkitButtonRow{
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
 }
 
 .toolkitButton {
@@ -502,7 +535,7 @@ div.OverflowScroll {
 @media only screen and (max-width: 1550px){
     
 
-#CharacterList {
+#SideBar {
     padding: 20px;
     background-color: white;
     position: relative;
