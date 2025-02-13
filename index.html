@@ -75,7 +75,7 @@
         <button id = "PartyOverviewButton" class = "ModuleButton">Party overview</button>         
         <button id = "CreateNewParty" class = "ModuleButton">Create a new party</button>
         <button id = "JoinExistingParty" class = "ModuleButton">Join existing party</button>
-        <!--        <button id = "AddNewCharacterButton" class = "ModuleButton">add character +</button> -->
+        <button id = "AddNewCharacterButton" class = "ModuleButton">add character +</button>
     </div>
     <h2 id = "PartyListTitle">Party list</h2>
     <div id = "PartyList">
@@ -268,14 +268,14 @@
 <script>
     //VARIABLES
     let selectedCharacter = -1;
-    let characters = null;
-    let characterList = [];
-    let databaseInfo = null;
+    let currentRef = null;
+    let unsubscribe = null;
+
     let databasePresetItems = null;
     let databasePresetSpells = null;
     let blunderTableList = null;
     let databaseCharacterGenerator = null;
-    let characterButtons = [];
+    let characterButtons = {};
 </script>
 
 
@@ -286,7 +286,7 @@
     // Import the functions you need from the SDKs you need
     import { initializeApp } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-analytics.js";
-    import { getDatabase,update,set, ref, onValue  } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-database.js";
+    import { getDatabase,update,set, ref, onValue,off  } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyA1DkZmjDaC2ACPRGYfLoNhhqwHMGH6RMg",
@@ -312,19 +312,21 @@
 
     if (partyID != '')
     {
-        const charactersRef = ref(db, 'Characters/Parties/'+partyID+"/");
-        onValue(charactersRef, (snapshot) => {
-            databaseInfo = snapshot.val();
-
-            if (databaseInfo != null)
-            {
-                UpdateCharacters();
-            }
-            else
-            {
-                NoPartyFound();
-            }
+        //Check entire party list
+        onValue(ref(db, 'Characters/Parties/'+partyID+'/Characters'), (snapshot) => {
+            if (snapshot != null)
+                UpdateCharacterList(snapshot);            
+            else            
+                NoPartyFound();            
         });
+
+        //Check party name changes
+        onValue(ref(db, 'Characters/Parties/'+partyID+'/PartyName'), (snapshot) => {
+            if (snapshot != null)
+            document.getElementById('PartyNameString').innerHTML = snapshot.val();      
+        });
+        
+        //Build the list of preset items
         const presetItemRef = ref(db, 'PresetItems/');
         onValue(presetItemRef, (snapshot) => {
             databasePresetItems = snapshot.val();
@@ -334,6 +336,8 @@
                 UpdatePresetItemList();
             }
         });
+
+        //Build the list of preset spells
         const presetSpellRef = ref(db, 'PresetSpells/');
         onValue(presetSpellRef, (snapshot) => {
             databasePresetSpells = snapshot.val();
@@ -343,14 +347,20 @@
                 UpdatePresetSpellList();
             }
         });
+
+        //Build the blunder table
         const BlunderTableRef = ref(db, 'BlunderTable/');
         onValue(BlunderTableRef, (snapshot) => {
             blunderTableList = snapshot.val();
         });
+
+        //Build the character generation table
         const characterGenerator = ref(db, 'CharacterGenerator/');
         onValue(characterGenerator, (snapshot) => {
             databaseCharacterGenerator = snapshot.val();
         });
+
+        
         TogglePartyOverview(true);
     }
     else
@@ -366,134 +376,127 @@
     }
     
     document.getElementById("PartyOverviewButton").addEventListener("click", function(event) {                
-            TogglePartyOverview(true);
+            SelectCharacter(-1);
         });
 
     function TogglePartyOverview(open){  
                 
         document.getElementById('SideBar').style.width = open ? "100%":"240px";
-        if (open)
-        {
-            selectedCharacter = -1;
-            UpdateSelectedCharacterSheet();
-        }
-  
+        document.getElementById('AddNewCharacterButton').style.display = open ?  "inline" : "none" ;
         document.getElementById('CreateNewParty').style.display = open ?  "inline" : "none" ;
         document.getElementById('JoinExistingParty').style.display = open ? "inline" : "none" ;
         document.getElementById('PartyOverviewButton').className = open ? "ModuleButton selectedButton":"ModuleButton";
         document.getElementById('CenterPageContent').style.display = open ? "none" : "inline";
     }
 
-    function UpdateCharacters(){
-        console.log("Party name: "+databaseInfo['PartyName']);
+    function UpdateCharacterList(characterList){
 
-        characters = Object.keys(databaseInfo['Characters']);
-        UpdateSelectedCharacterSheet();
+        //Rebuild sidebar
+        removeElementsByClass("CharacterButton");
+        characterButtons = {};
+
+        if (characterList == null)
+        return;
+        
+        characterList.forEach(element => {
+            addCharacterButton(element.key,element.val()['CharacterName'],element.val()['characterType']);
+        });
     }
 
     //Create new party
     document.getElementById("CreateNewParty").addEventListener("click", function(event) {            
 
-let partyName = prompt("What's the name of your new party?");
+    let partyName = prompt("What's the name of your new party?");
 
-if (partyName == "" | partyName == null)
-{
-    alert("Name cannot be empty");
-    return;
-}        
-if (partyName.length > 30)
-{
-    alert("The name is too long, choose a shorter name.");
-    return;
-}
-
-if (ConfirmWindowPopup("Are you sure you wish to create a party named "+partyName + "?"))
-{
-    let partyID = "test";        
-    //TODO: Add party entry to firebase and return partyID
-    SetRoomNameAndReload(partyID);               
-} 
-});    
-
-//Join existing party
-document.getElementById("JoinExistingParty").addEventListener("click", function(event) {       
-let partyID = prompt("What's the party-ID of the party you wish to join?");
-
-if (partyID == "" | partyID == null)
-{
-    alert("Invalid party-ID");
-    return;
-}
-
-SetRoomNameAndReload(partyID);                
-});
-
-//Add new character
-/*
-document.getElementById("AddNewCharacterButton").addEventListener("click", function(event) {            
-if (ConfirmWindowPopup("Are you sure you wish to create a new character?"))
-{
-    if (characters.length>20)
-        alert("Wooow, what are you creating, this is not a party anymore, it's a gathering. And that's a different game. Anyway, you're trying to add too many characters.")
-    else
+    if (partyName == "" | partyName == null)
     {
-        var newCharacter = {};
-        newCharacter['CharacterName'] = databaseCharacterGenerator['FirstName'][Math.floor(Math.random()*Object.keys(databaseCharacterGenerator['FirstName']).length)];
-        newCharacter['CurrentArmor'] = 0;
-        newCharacter['Gold'] = (Math.floor(Math.random()*6) * 2) * 5;
-        newCharacter['HD'] = {};
-        newCharacter['HD']['CurrentHD'] = 1;
-        newCharacter['HD']['Wounds'] = 0;
-        newCharacter['Items'] = {}; //No items?
-        newCharacter['Items']['0'] = {};
-        newCharacter['Items']['0']['ItemName'] = 'Dagger';
-        newCharacter['Items']['0']['BoxSize'] = 1;
-        newCharacter['Items']['0']['IsBroken'] = false;
-        newCharacter['Items']['0']['ArmorValue'] = 0;
-        newCharacter['Items']['0']['WeaponValue'] = 1;
-        newCharacter['Items']['0']['ItemValue'] = 5;
-        
-        //Generate 2 random items
-        var arr = [];
-        while(arr.length < 3){
-            var r = Math.floor(Math.random() * 40);
-            if(arr.indexOf(r) === -1) arr.push(r);
-        }
-        for(let i = 0; i < arr.length; i++) 
-        {
-            var randomItem = databaseCharacterGenerator['GeneratedItemList'][arr[i]];
-            console.log("Random item: "+randomItem['ItemName']);
-            var indexString = ''+(i+1)+'';
-            newCharacter['Items'][indexString] = {};
-            newCharacter['Items'][indexString]['ItemName'] = randomItem['ItemName'];
-            newCharacter['Items'][indexString]['BoxSize'] =randomItem['BoxSize'];
-            newCharacter['Items'][indexString]['ExtraInfo'] =randomItem['ExtraInfo'];
-            newCharacter['Items'][indexString]['IsBroken'] = randomItem['IsBroken'];
-            newCharacter['Items'][indexString]['ArmorValue'] = randomItem['ArmorValue'];
-            newCharacter['Items'][indexString]['WeaponValue'] = randomItem['WeaponValue'];
-            newCharacter['Items'][indexString]['ItemValue'] = randomItem['ItemValue'];                    
-        }
-
-        //newCharacter['Spells'] = {};
-        newCharacter['Stats'] = {};
-        newCharacter['Stats']['DEX'] = 1 + Math.floor(Math.random() * 3);
-        newCharacter['Stats']['STR'] = 1 + Math.floor(Math.random() * 3);
-        newCharacter['Stats']['WIL'] = 1 + Math.floor(Math.random() * 3);
-        newCharacter['XP'] = 0;
-        
-        characterList[characterList.length] = newCharacter;
-
-        const REF = ref(db,"Characters/Parties/"+partyID+"/Characters");
-        set(REF,characterList);
-
-        UpdateSelectedCharacterSheet();
-
-        SelectCharacter(characterList.length-1);
-        alert("Welcome "+ newCharacter['CharacterName'] + " to the party!");                    
+        alert("Name cannot be empty");
+        return;
+    }        
+    if (partyName.length > 30)
+    {
+        alert("The name is too long, choose a shorter name.");
+        return;
     }
-}
-});
-*/
+
+    if (ConfirmWindowPopup("Are you sure you wish to create a party named "+partyName + "?"))
+    {
+        let partyID = "test";        
+        //TODO: Add party entry to firebase and return partyID
+        SetRoomNameAndReload(partyID);               
+    } 
+    });    
+
+    //Join existing party
+    document.getElementById("JoinExistingParty").addEventListener("click", function(event) {       
+    let partyID = prompt("What's the party-ID of the party you wish to join?");
+
+    if (partyID == "" | partyID == null)
+    {
+        alert("Invalid party-ID");
+        return;
+    }
+
+    SetRoomNameAndReload(partyID);                
+    });
+
+    //Add new character
+    document.getElementById("AddNewCharacterButton").addEventListener("click", function(event) {            
+    if (ConfirmWindowPopup("Are you sure you wish to create a new character?"))
+    {
+        //TODO: Check max party size?
+
+            var newCharacter = {};
+            newCharacter['CharacterName'] = databaseCharacterGenerator['FirstName'][Math.floor(Math.random()*Object.keys(databaseCharacterGenerator['FirstName']).length)];
+            newCharacter['CurrentArmor'] = 0;
+            newCharacter['Gold'] = (Math.floor(Math.random()*6) * 2) * 5;
+            newCharacter['HD'] = {};
+            newCharacter['HD']['CurrentHD'] = 1;
+            newCharacter['HD']['Wounds'] = 0;
+            newCharacter['Items'] = {}; //No items?
+            newCharacter['Items']['0'] = {};
+            newCharacter['Items']['0']['ItemName'] = 'Dagger';
+            newCharacter['Items']['0']['BoxSize'] = 1;
+            newCharacter['Items']['0']['IsBroken'] = false;
+            newCharacter['Items']['0']['ArmorValue'] = 0;
+            newCharacter['Items']['0']['WeaponValue'] = 1;
+            newCharacter['Items']['0']['ItemValue'] = 5;
+            
+            //Generate 2 random items
+            var arr = [];
+            while(arr.length < 3){
+                var r = Math.floor(Math.random() * 40);
+                if(arr.indexOf(r) === -1) arr.push(r);
+            }
+            for(let i = 0; i < arr.length; i++) 
+            {
+                var randomItem = databaseCharacterGenerator['GeneratedItemList'][arr[i]];
+                console.log("Random item: "+randomItem['ItemName']);
+                var indexString = ''+(i+1)+'';
+                newCharacter['Items'][indexString] = {};
+                newCharacter['Items'][indexString]['ItemName'] = randomItem['ItemName'];
+                newCharacter['Items'][indexString]['BoxSize'] =randomItem['BoxSize'];
+                newCharacter['Items'][indexString]['ExtraInfo'] =randomItem['ExtraInfo'];
+                newCharacter['Items'][indexString]['IsBroken'] = randomItem['IsBroken'];
+                newCharacter['Items'][indexString]['ArmorValue'] = randomItem['ArmorValue'];
+                newCharacter['Items'][indexString]['WeaponValue'] = randomItem['WeaponValue'];
+                newCharacter['Items'][indexString]['ItemValue'] = randomItem['ItemValue'];                    
+            }
+
+            //newCharacter['Spells'] = {};
+            newCharacter['Stats'] = {};
+            newCharacter['Stats']['DEX'] = 1 + Math.floor(Math.random() * 3);
+            newCharacter['Stats']['STR'] = 1 + Math.floor(Math.random() * 3);
+            newCharacter['Stats']['WIL'] = 1 + Math.floor(Math.random() * 3);
+            newCharacter['XP'] = 0;
+            
+            var randomID = GetUniqueID();
+            const REF = ref(db,"Characters/Parties/"+partyID+"/Characters/"+randomID);
+            set(REF,newCharacter);
+            SelectCharacter(randomID);
+            alert("Welcome "+ newCharacter['CharacterName'] + " to the party!");    
+    }
+    });
 
 
     var CarryingCapacity = 0;
@@ -502,89 +505,43 @@ if (ConfirmWindowPopup("Are you sure you wish to create a new character?"))
     var itemList = [];
     var spellKeys = [];
     var spellList = [];
-    function UpdateSelectedCharacterSheet()
+    function UpdateSelectedCharacterSheet(newCharacterData)
     {
-        //Rebuild sidebar
-        removeElementsByClass("CharacterButton");
-        characterButtons = [];
-        
-        let partyExists = false;
-        if (characters != null)
-        partyExists = characters.length>0;
-        document.getElementById('PartyListTitle').style.display =partyExists ? "block" :  "none";
-        if (!partyExists)
-        return;
-
-        for(let i = 0; i < characters.length; i++) 
-        {
-            characterList[i] = databaseInfo['Characters'][characters[i]];
-            addCharacterButton(i,databaseInfo['Characters'][characters[i]]['CharacterName'],databaseInfo['Characters'][characters[i]]['characterType']);
-        }
-
-        //Select the active character
-        for(let i = 0; i < characterButtons.length; i++) 
-        {
-            var isNPC = databaseInfo['Characters'][characters[i]]['characterType'];
-            var smallerBar = false;
-            if (isNPC != null)
-                smallerBar = isNPC != 'Player';
-            
-                //TODO: add NPCs to seperate list
-
-            if (selectedCharacter == i)
-            {
-                characterButtons[i].className = characterButtons[i].className + " " + "selectedButton";
-
-                var showOnNPC = document.getElementsByClassName('ShowOnNPC');
-                for (var j=0, len=showOnNPC.length|0; j<len; j=j+1|0) {
-                    showOnNPC[j].style.display = smallerBar ? 'block' : 'none';
-                }
-                var hideOnNPC = document.getElementsByClassName('HideOnNPC');
-                for (var j=0, len=hideOnNPC.length|0; j<len; j=j+1|0) {
-                    hideOnNPC[j].style.display = smallerBar ? 'none' : 'block';
-                }
-            }      
-        }    
-        document.getElementById('PartyNameString').innerHTML = databaseInfo['PartyName'];
-
-
-
-        if (selectedCharacter < characters.length && selectedCharacter >= 0)
-        {
-            var characterType = databaseInfo['Characters'][characters[selectedCharacter]]['characterType'];
+        console.log("newCharacterData['characterType']: "+newCharacterData['characterType']);
+            var characterType = newCharacterData['characterType'];
             if (characterType == null)
-                characterType = "player";
+                characterType = "Player";
 
-            document.getElementById('CharacterNameString').innerHTML = databaseInfo['Characters'][characters[selectedCharacter]]['CharacterName'];
+            document.getElementById('CharacterNameString').innerHTML = newCharacterData['CharacterName'];
             //STATS
-            var STR =  databaseInfo['Characters'][characters[selectedCharacter]]['Stats']['STR'];
+            var STR =  newCharacterData['Stats']['STR'];
             document.getElementById('STRString').innerHTML = STR;
-            document.getElementById('DEXString').innerHTML = databaseInfo['Characters'][characters[selectedCharacter]]['Stats']['DEX'];
-            document.getElementById('WILString').innerHTML = databaseInfo['Characters'][characters[selectedCharacter]]['Stats']['WIL'];
+            document.getElementById('DEXString').innerHTML = newCharacterData['Stats']['DEX'];
+            document.getElementById('WILString').innerHTML = newCharacterData['Stats']['WIL'];
             document.getElementById('SKILLString').innerHTML = STR;
             
             //HD
-            var CurrentHitDie = databaseInfo['Characters'][characters[selectedCharacter]]['HD']['CurrentHD'];
+            var CurrentHitDie = newCharacterData['HD']['CurrentHD'];
             document.getElementById('CurrentHDString').innerHTML = CurrentHitDie;
-            document.getElementById('WoundsString').innerHTML = databaseInfo['Characters'][characters[selectedCharacter]]['HD']['Wounds'];
+            document.getElementById('WoundsString').innerHTML = newCharacterData['HD']['Wounds'];
             
             //XP            
-            var currentXP = databaseInfo['Characters'][characters[selectedCharacter]]['XP'];
+            var currentXP = newCharacterData['XP'];
             document.getElementById('XPString').innerHTML = currentXP;
             var XPLeft = ((CurrentHitDie + 1) * 1000) - currentXP;
             if (XPLeft > 0)
             {
                 document.getElementById('XPToNextLevel').className = "XPToNextLevel";
-                document.getElementById('XPToNextLevel').innerHTML = databaseInfo['Characters'][characters[selectedCharacter]]['CharacterName'] + " needs " + XPLeft + " more XP to gain a new hit die.";
+                document.getElementById('XPToNextLevel').innerHTML = newCharacterData['CharacterName'] + " needs " + XPLeft + " more XP to gain a new hit die.";
             }
             else
             {
                 document.getElementById('XPToNextLevel').className = "XPToNextLevelLevelUp";
-                document.getElementById('XPToNextLevel').innerHTML = databaseInfo['Characters'][characters[selectedCharacter]]['CharacterName'] + " can level up!";
+                document.getElementById('XPToNextLevel').innerHTML = newCharacterData['CharacterName'] + " can level up!";
             }
 
             //GOLD
-            document.getElementById('GoldString').innerHTML = databaseInfo['Characters'][characters[selectedCharacter]]['Gold'];
+            document.getElementById('GoldString').innerHTML = newCharacterData['Gold'];
 
             //Items
             var maxArmorCalculation = 0;
@@ -593,7 +550,7 @@ if (ConfirmWindowPopup("Are you sure you wish to create a new character?"))
             itemAmount = 0;
             CarryingCapacity = 10 + STR;
             if (CarryingCapacity > 18) CarryingCapacity = 18;
-            if (characterType != "player") CarryingCapacity = 10; 
+            if (characterType != "Player") CarryingCapacity = 10; 
             var nextItemIsOverflow = 0;
             for(let i = 0; i < 18; i++) 
             {
@@ -603,8 +560,8 @@ if (ConfirmWindowPopup("Are you sure you wish to create a new character?"))
                         document.getElementById('ItemSlot'+(i+1)).parentElement.style = "display:block";
                     if (i < CarryingCapacity)
                     {
-                        if (databaseInfo['Characters'][characters[selectedCharacter]]['Items'] == null) return;
-                        var item = databaseInfo['Characters'][characters[selectedCharacter]]['Items'][itemAmount];
+                        if (newCharacterData['Items'] == null) return;
+                        var item = newCharacterData['Items'][itemAmount];
                         if (item != null)
                         {
                             var itemName = item['ItemName'];
@@ -676,22 +633,22 @@ if (ConfirmWindowPopup("Are you sure you wish to create a new character?"))
             }
 
             //Armor
-            document.getElementById('CurrentArmorString').innerHTML = databaseInfo['Characters'][characters[selectedCharacter]]['CurrentArmor'];
+            document.getElementById('CurrentArmorString').innerHTML = newCharacterData['CurrentArmor'];
             document.getElementById('MaxArmorString').innerHTML = maxArmorCalculation;
         
             //Spells
-            if (databaseInfo['Characters'][characters[selectedCharacter]]['Spells'] == null)
+            if (newCharacterData['Spells'] == null)
                 document.getElementById('SpellListID').innerHTML = "<p class = 'BlueFont smallMargin'>No spells</p>";
             else
             {                
                 spellKeys = [];
-                if (databaseInfo['Characters'][characters[selectedCharacter]]['Spells'] != null)
-                    spellKeys = Object.keys(databaseInfo['Characters'][characters[selectedCharacter]]['Spells']);
+                if (newCharacterData['Spells'] != null)
+                    spellKeys = Object.keys(newCharacterData['Spells']);
                 spellList = [];                
                 document.getElementById("SpellListID").innerHTML = "";
                 for(let i = 0; i < spellKeys.length; i++) 
                 {
-                    spellList[i] = databaseInfo['Characters'][characters[selectedCharacter]]['Spells'][i];
+                    spellList[i] = newCharacterData['Spells'][i];
                     
                     const div = document.createElement('div');
                     div.className = "SpellSlot smallMargin";
@@ -704,7 +661,6 @@ if (ConfirmWindowPopup("Are you sure you wish to create a new character?"))
                     });
                 }
             }
-        }
     }
 
     //For use during the inventory creation
@@ -804,7 +760,9 @@ if (ConfirmWindowPopup("Are you sure you wish to create a new character?"))
 
     function GetSpellEffectWithX(stringToConvert)
     {
-        var WIL = parseInt(databaseInfo['Characters'][characters[selectedCharacter]]['Stats']['WIL']);
+        //TODO: Convert to new system
+        return "???";
+        var WIL = parseInt(databaseInfo['Characters'][selectedCharacter]['Stats']['WIL']);
         var convertedWil = Math.ceil(WIL *.5);
         return stringToConvert.replace('$', "<i>X("+convertedWil+"</i>)");
     }
@@ -1012,25 +970,30 @@ if (ConfirmWindowPopup("Are you sure you wish to create a new character?"))
         itemIDInspecting = itemToInspect;
         if (itemList[itemIDInspecting] != null)
         {
-            document.getElementById("inspectItemName").innerHTML = itemList[itemIDInspecting]['ItemName'];
+            document.getElementById("inspectItemName").textContent = itemList[itemIDInspecting]['ItemName'];
             if (itemList[itemIDInspecting]['ExtraInfo'])
-                document.getElementById("inspectItemExtraInfo").innerHTML = itemList[itemIDInspecting]['ExtraInfo'];
+                document.getElementById("inspectItemExtraInfo").textContent = itemList[itemIDInspecting]['ExtraInfo'];
             else
-                document.getElementById("inspectItemExtraInfo").innerHTML = "";
-            document.getElementById("inspectItemArmor").innerHTML = itemList[itemIDInspecting]['ArmorValue'];
-            document.getElementById("inspectItemWeaponDamage").innerHTML = itemList[itemIDInspecting]['WeaponValue'];
-            document.getElementById("inspectItemSize").innerHTML = itemList[itemIDInspecting]['BoxSize'];   
-            document.getElementById("inspectItemValue").innerHTML = itemList[itemIDInspecting]['ItemValue'];   
+                document.getElementById("inspectItemExtraInfo").textContent = "";
+            document.getElementById("inspectItemArmor").textContent = itemList[itemIDInspecting]['ArmorValue'];
+            document.getElementById("inspectItemWeaponDamage").textContent = itemList[itemIDInspecting]['WeaponValue'];
+            document.getElementById("inspectItemSize").textContent = itemList[itemIDInspecting]['BoxSize'];   
+            document.getElementById("inspectItemValue").textContent = itemList[itemIDInspecting]['ItemValue'];   
             modal.style.display = "block";
         }
     }
 
     //Create an character button dynamically.  
     function addCharacterButton(id, name,characterType) { 
+
+        console.log("Add button "+id);
         var element = document.createElement("Button");
         element.innerHTML = name + ((characterType != null) ? " ("+characterType+")" : "");
         characterButtons[id] = element;
-        characterButtons[id].className = "CharacterButton ModuleButton";
+        characterButtons[id].id = id;
+        characterButtons[id].className = "CharacterButton ModuleButton";  
+        if (id== selectedCharacter)
+            characterButtons[id].className = characterButtons[id].className + " " + "selectedButton";
         element.onclick = function() {
             SelectCharacter(id);
         };
@@ -1044,9 +1007,28 @@ if (ConfirmWindowPopup("Are you sure you wish to create a new character?"))
         console.log("Open character: "+idToSelect);
         selectedCharacter = idToSelect;        
         
-        TogglePartyOverview(false);
+        //Subscribe to selected character events
+        if (unsubscribe) {
+            off(currentRef); // Remove listener from old ref
+        }
 
-        UpdateSelectedCharacterSheet();
+        // Update the reference
+        currentRef = ref(db, 'Characters/Parties/'+partyID+'/Characters/'+selectedCharacter);
+
+        // Set up a new listener
+        unsubscribe = onValue(currentRef, (snapshot) => {
+            if (snapshot != null)
+                UpdateSelectedCharacterSheet(snapshot.val());
+        });
+
+        TogglePartyOverview(selectedCharacter == -1);
+        
+        for(var key in characterButtons) {           
+            characterButtons[key].className = "CharacterButton ModuleButton";  
+            if (characterButtons[key].id == selectedCharacter)
+            characterButtons[key].className = characterButtons[key].className + " " + "selectedButton";
+        }
+
         CollapseAllToolTabs();
         activeTab = -1;
     }
@@ -1435,7 +1417,6 @@ if (ConfirmWindowPopup("Are you sure you wish to create a new character?"))
             alert("You've rested but were already in peak condition.");
         else
             alert("You've rested and restored "+Wounds+" wound(s) and " + (MaxArmor-CurrentArmor) + " armor. Also, any broken armor is now restored.");
-        UpdateSelectedCharacterSheet();
     });
     //===================================================================================================
 
@@ -1548,6 +1529,10 @@ if (ConfirmWindowPopup("Are you sure you wish to create a new character?"))
         else
             goAhead = false;    
         return goAhead;   
+    }
+
+    function GetUniqueID(){
+        return Date.now().toString(36) + Math.random().toString(36).substring(2, 12).padStart(12, 0);
     }
     </script>
 

@@ -509,7 +509,7 @@ div.OverflowScroll {
     /* 15% from the top and centered */
     padding: 20px;
     border: 1px solid #888;
-    width: 80%;
+    width: 60%;
     /* Could be more or less, depending on screen size */
 }
 
@@ -535,31 +535,5 @@ div.OverflowScroll {
 @media only screen and (max-width: 1550px){
     
 
-#SideBar {
-    padding: 20px;
-    background-color: white;
-    position: relative;
-    display: flex;
-    flex-direction: row;
-    gap: 10px;
-    overflow: scroll;
-    height: 100%;
-}
-
-#CharacterContentPage{
-    float: none;
-    display: block;
-    margin: 20px 50px auto;    
-}
-
-#CharacterSheet {
-    /* add this */
-    box-shadow: #1156cc;
-    background-color: white;
-    padding: 15px 40px;
-    width: 1200px;
-    filter: drop-shadow(5px 5px 4px black);
-    height: 750px;
-}
 
 }
