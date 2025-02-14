@@ -28,15 +28,14 @@ h1, h2, h3, h4, h5{
     display: inline-block;
 }
 
-.formInput{
-    width: 50px;
-    height: 50px;
+.NumberBox{
+    width: 100px;
     text-align: center;
 }
 
-.formInputIncrementButtons{
-    width: 30px;
-    height: 30px;
+.CheckBox{
+    width: 24px;
+    height: 38px;
 }
 
 .tooltip .tooltiptext {
@@ -96,12 +95,18 @@ body {
     width: 240px;
 }
 
+.ShortStats{
+    font-family: "Roboto";
+}
+
 #PartyList {    
     text-align: center;
 }
 
 .CharacterButton {
-    margin: 0px 5px 5px 0px;
+    margin: 0px 5px 5px 0px;	
+    flex-grow: 1;
+    width: 200px;
 }
 
 #SideBarPartyInfo{
@@ -126,9 +131,7 @@ body {
 }
 
 .ModuleButton {
-    transition: .1s;
-	flex-grow: 1;
-    width: 200px;
+    padding: 0px 20px;
     height: 50px;
     font-family: DURFont;
     color: white;

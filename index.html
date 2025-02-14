@@ -22,7 +22,7 @@
 
 
 <!-- Item inspect modal -->
-<div id="myModal" class="modal">
+<div id="inspectItemModal" class="modal">
 
     <!-- TODO: Add modal for leveling up, including fireworks -->
 
@@ -58,10 +58,10 @@
       </div>
       <div class = "DoubleBox" style="border:none" >
           <div class = "ItemInspectLeftTitle">Item broken:</div>
-          <div><input type="checkbox" id="itemIsBroken" name="itemIsBroken"></div>
+          <div><input class = "CheckBox" type="checkbox" id="itemIsBroken" name="itemIsBroken"></div>
       </div>
-      <button id = "DestroyInspectingItemButton" class = "ModuleButton redButton">Drop item to the floor</button>
-      <button id = "SellInspectingItemButton" class = "ModuleButton redButton">Sell the item to the shop</button>
+      <button id = "DestroyInspectingItemButton" class = "ModuleButton redButton">Remove</button>
+      <button id = "SellInspectingItemButton" class = "ModuleButton redButton">Sell for item value</button>
     </div>  
   </div>
 
@@ -194,9 +194,9 @@
         <div style="display:none;" class = "ToolkitPage" id = "toolkitTab0">
             <form>
                 <label for="toolkitDamageAmount">How much damage do you have to take?</label><br>
-                <button class= "formInputIncrementButtons" onclick="dec('toolkitDamageAmount')">-</button>
-                <input value = 0 type="text" id="toolkitDamageAmount" name="toolkitDamageAmount" class = "formInput">
-                <button class= "formInputIncrementButtons" onclick="inc('toolkitDamageAmount')">+</button>  <br>
+                <button class= "ModuleButton" onclick="dec('toolkitDamageAmount')">-</button>
+                <input value = 0 type="text" id="toolkitDamageAmount" name="toolkitDamageAmount" class = "NumberBox BlueFont single-line">
+                <button class= "ModuleButton" onclick="inc('toolkitDamageAmount')">+</button>  <br>
                 <p id = "ToolkitTakeDamageInfo"></p>
                 <input style="display:none" id="takeDamageButton" type="button" value="Deal damage">
             </form>
@@ -204,9 +204,9 @@
         <div style="display:none;" class = "ToolkitPage" id = "toolkitTab1">
             <form>
                 <label for="toolkitXPGainAmount">How much XP did you gain?</label><br>
-                <button class= "formInputIncrementButtons" onclick="dec('toolkitXPGainAmount')">-</button>
-                <input value = 0 type="text" id="toolkitXPGainAmount" name="toolkitXPGainAmount" class = "formInput">
-                <button class= "formInputIncrementButtons" onclick="inc('toolkitXPGainAmount')">+</button>  <br>
+                <button class= "ModuleButton" onclick="dec('toolkitXPGainAmount')">-</button>
+                <input value = 0 type="text" id="toolkitXPGainAmount" name="toolkitXPGainAmount" class = "NumberBox BlueFont single-line">
+                <button class= "ModuleButton" onclick="inc('toolkitXPGainAmount')">+</button>  <br>
                 <p id = "ToolkitXPGainInfo"></p>
                 <input style="display:none" id="gainXPButton" type="button" value="Gain XP">
             </form>
@@ -214,9 +214,9 @@
         <div style="display:none;" class = "ToolkitPage" id = "toolkitTab2">
             <form>
                 <label for="toolkitGoldGain">How much gold did you gain?</label><br>
-                <button class= "formInputIncrementButtons" onclick="dec('toolkitGoldGain')">-</button>
-                <input value = 0 type="text" id="toolkitGoldGain" name="toolkitGoldGain" class = "formInput">
-                <button class= "formInputIncrementButtons" onclick="inc('toolkitGoldGain')">+</button>  <br>
+                <button class= "ModuleButton" onclick="dec('toolkitGoldGain')">-</button>
+                <input value = 0 type="text" id="toolkitGoldGain" name="toolkitGoldGain" class ="NumberBox BlueFont single-line">
+                <button class= "ModuleButton" onclick="inc('toolkitGoldGain')">+</button>  <br>
                 <input type="checkbox" id="goldGainAlsoGainXP" name="goldGainAlsoGainXP" checked>
                 <label for="goldGainAlsoGainXP">Also gain this amount as XP</label>
                 <p id = "ToolkitTakeGoldGainInfo"></p>
@@ -225,11 +225,15 @@
         </div>
         <div style="display:none;" class = "ToolkitPage" id = "toolkitTab3">
             <p id = "RestInformation">Resting wil restore all wounds, hit dies and repairs broken items.</p>
-            <input id="restButton" type="button" value="Rest">
+            <br>
+            <input class = "ModuleButton" id="restButton" type="button" value="Rest">
         </div>
         <div style="display:none;" class = "ToolkitPage" id = "toolkitTab4">
             <p >Create a new item...</p>
-            <input id="createNewItemButton" type="button" value="Create a new item">
+            <br>
+            <input  class = "ModuleButton" id="createNewItemButton" type="button" value="Create a new item">
+            <br>
+            <br>
             <p >Or add an existing one from the durf manual</p>        
             <div class = "tooltip" style="margin-bottom:15px">
                 <input type="checkbox" id="itemToAddCostsGold" name="itemToAddCostsGold">
@@ -242,11 +246,14 @@
         </div>
         <div style="display:none;" class = "ToolkitPage" id = "toolkitTab5">
             <p>Press the stress button to add a single stress to your inventory if there is space for it.</p>
-            <input id="stressButton" type="button" value="STRESS">
+            <br>
+            <input  class="ModuleButton" id="stressButton" type="button" value="STRESS">
         </div>
         <div style="display:none;" class = "ToolkitPage" id = "toolkitTab6">
             <p >Create a new spell...</p>
-            <input id="createNewSpellButton" type="button" value="Create a new spell (BUTTON IN DEVELOPMENT)">
+            <br>
+            <input  class="ModuleButton" id="createNewSpellButton" type="button" value="Create a new spell (BUTTON IN DEVELOPMENT)">
+            <br><br>
             <p >Or add an existing one from the durf manual</p>
             <p><i>X = half the caster’s WIL rounded up. (This players value is displayed in brackets behind the X)</i></p>
             <div class = "tooltip" style="margin-bottom:15px">
@@ -260,7 +267,8 @@
         </div>
         <div style="display:none;" class = "ToolkitPage" id = "toolkitTab7">
             <p>Press the blunder button to see what blunder you suffer.</p>
-            <input id="blunderButton" type="button" value="Roll blunder table">
+            <br>
+            <input class="ModuleButton" id="blunderButton" type="button" value="Roll blunder table">
         </div>
     </div>
 </div>
@@ -358,9 +366,7 @@
         const characterGenerator = ref(db, 'CharacterGenerator/');
         onValue(characterGenerator, (snapshot) => {
             databaseCharacterGenerator = snapshot.val();
-        });
-
-        
+        });        
         TogglePartyOverview(true);
     }
     else
@@ -381,6 +387,11 @@
 
     function TogglePartyOverview(open){  
                 
+        var divsToHide = document.getElementsByClassName("ShortStats");
+        for(var i = 0; i < divsToHide.length; i++){
+            divsToHide[i].style.display = open ? "inline" : "none";
+        }
+
         document.getElementById('SideBar').style.width = open ? "100%":"240px";
         document.getElementById('AddNewCharacterButton').style.display = open ?  "inline" : "none" ;
         document.getElementById('CreateNewParty').style.display = open ?  "inline" : "none" ;
@@ -399,7 +410,7 @@
         return;
         
         characterList.forEach(element => {
-            addCharacterButton(element.key,element.val()['CharacterName'],element.val()['characterType']);
+            addCharacterButton(element.key,element.val());
         });
     }
 
@@ -501,7 +512,8 @@
 
     var CarryingCapacity = 0;
     var TotalAmountOfSlotsFilled = 0;
-    var itemAmount = 0;
+    var itemsInInventory = 0;
+    var slotsInUse = 0;
     var itemList = [];
     var spellKeys = [];
     var spellList = [];
@@ -547,57 +559,72 @@
             var maxArmorCalculation = 0;
             itemList = [];
             TotalAmountOfSlotsFilled = 0;
-            itemAmount = 0;
+            itemsInInventory = 0;
+            slotsInUse = 0;
+
             CarryingCapacity = 10 + STR;
             if (CarryingCapacity > 18) CarryingCapacity = 18;
             if (characterType != "Player") CarryingCapacity = 10; 
             var nextItemIsOverflow = 0;
-            for(let i = 0; i < 18; i++) 
-            {
-                (function () {
-                    document.getElementById('ItemSlot'+(i+1)).innerHTML = "";
-                    document.getElementById('ItemSlot'+(i+1)).parentElement.className = "ItemBox";
-                        document.getElementById('ItemSlot'+(i+1)).parentElement.style = "display:block";
-                    if (i < CarryingCapacity)
-                    {
-                        if (newCharacterData['Items'] == null) return;
-                        var item = newCharacterData['Items'][itemAmount];
-                        if (item != null)
-                        {
-                            var itemName = item['ItemName'];
-                            var tempID = itemAmount;
-                            itemList[tempID] = item;
-                            document.getElementById('ItemSlot'+(i+1)).parentElement.className = "ItemBox itemBoxHasItem" + (itemName == "Stress" ? " ItemBoxStressed" : "");
-                            document.getElementById('ItemSlot'+(i+1)).parentElement.addEventListener("click", function(event) {    
-                                InspectItem(tempID);
-                            });
+            
+            //Empty all inventory slots
+            for (let index = 0; index < 18; index++) {
+                let buttonToEmpty = document.getElementById('ItemSlot'+(index+1));
+                buttonToEmpty.innerHTML = "";
+                let inventoryButton = buttonToEmpty.parentElement;
+                inventoryButton.className = "ItemBox";
+                inventoryButton.style = "display:block";
+                inventoryButton.removeAttribute("onclick"); 
+                
+                if (index > CarryingCapacity)                
+                document.getElementById('ItemSlot'+(index+1)).parentElement.className = "ItemBox ItemBoxBlocked";
+            }
 
-                            var itemExtraInfo = item['ExtraInfo'];
+            if (newCharacterData['Items'] != null)
+            for (const [key, value] of Object.entries(newCharacterData['Items'])) {
+            console.log(key, value);
+                (function () {
+                    let inventoryButtonText = document.getElementById('ItemSlot'+(slotsInUse+1));
+                    let inventoryButton = inventoryButtonText.parentElement;
+                    if (slotsInUse < CarryingCapacity)
+                    {
+                        if (value == null) return;
+                        if (value != null)
+                        {
+                            var itemName = value['ItemName'];
+                            itemList[key] = value;
+                            inventoryButton.className = "ItemBox itemBoxHasItem" + (itemName == "Stress" ? " ItemBoxStressed" : "");          
+                            //inventoryButton.outerHTML = inventoryButton.outerHTML;
+                            inventoryButton.onclick = function(event) {    
+                                InspectItem(key);
+                            };
+
+                            var itemExtraInfo = value['ExtraInfo'];
                             if (nextItemIsOverflow>0) 
                             {
-                                itemName = "Extra slot for<br>"+item['ItemName'];
+                                itemName = "Extra slot for<br>"+value['ItemName'];
                             }
                             else
                             {
-                                if (item['ArmorValue'] > 0)
+                                if (value['ArmorValue'] > 0)
                                 {
-                                    maxArmorCalculation+= item['ArmorValue'];
-                                    itemName+= " ("+item['ArmorValue'] + " armor)";
+                                    maxArmorCalculation+= value['ArmorValue'];
+                                    itemName+= " ("+value['ArmorValue'] + " armor)";
                                 }
-                                if (item['WeaponValue'] > 0)
+                                if (value['WeaponValue'] > 0)
                                 {
-                                    itemName+= " ("+item['WeaponValue'] + " dmg)";
+                                    itemName+= " ("+value['WeaponValue'] + " dmg)";
                                 }
-                                if (item['IsBroken'])
+                                if (value['IsBroken'])
                                 {
                                     itemName+= " (Broken)";
                                 }
                             }
-                            var SlotsFilled = parseInt(item['BoxSize'])-1;
+                            var SlotsFilled = parseInt(value['BoxSize'])-1;
 
                             //Check if this item will overlap the page
-                            var slotsOverMaxHeight = 10-(i+SlotsFilled+1);
-                            if (slotsOverMaxHeight < 0 && i< 10)
+                            var slotsOverMaxHeight = 10-(slotsInUse+SlotsFilled+1);
+                            if (slotsOverMaxHeight < 0 && slotsInUse< 10)
                                 slotsOverMaxHeight = Math.abs(slotsOverMaxHeight);
                             else
                                 slotsOverMaxHeight = 0;
@@ -612,25 +639,23 @@
                             if (slotsOverMaxHeight > 0)                            
                                 SlotsFilled-=(slotsOverMaxHeight);
                             
-                            TotalAmountOfSlotsFilled += CreateInventorySlot(itemName,itemExtraInfo,i,SlotsFilled);             
+                            TotalAmountOfSlotsFilled += CreateInventorySlot(itemName,itemExtraInfo,slotsInUse,SlotsFilled);             
 
-                            console.log("SlotsFilled: "+SlotsFilled);
                             for(let j = 0; j < SlotsFilled; j++) 
                             {
-                                i++;
-                                document.getElementById('ItemSlot'+(i+1)).parentElement.style = "display:none";
+                                slotsInUse++;
+                                document.getElementById('ItemSlot'+(slotsInUse+1)).parentElement.style = "display:none";
                             }
                             nextItemIsOverflow = slotsOverMaxHeight;
                             if (nextItemIsOverflow< 1)
-                                itemAmount++;
+                                itemsInInventory++;
+                            slotsInUse++;
                         }
-                    }                
-                    else
-                    {
-                        document.getElementById('ItemSlot'+(i+1)).parentElement.className = "ItemBox ItemBoxBlocked";
-                    }
+                    }   
                 }()); // immediate invocation
             }
+
+
 
             //Armor
             document.getElementById('CurrentArmorString').innerHTML = newCharacterData['CurrentArmor'];
@@ -745,7 +770,7 @@
                 scrollItem['WeaponValue'] = 0;
                 scrollItem['ArmorValue'] = 0;
 
-                UpdateCharacterElement("Items/"+itemAmount,scrollItem);
+                UpdateCharacterElement("Items/"+itemsInInventory,scrollItem);
                 alert("Scroll with spell " + scrollItem['ItemName'] + " added to your inventory");
             }
         }
@@ -852,7 +877,7 @@
 
     // When the user clicks anywhere outside of the modal, close it
     window.onclick = function(event) {
-    if (event.target == modal) {
+    if (event.target == inspectItemModal) {
             SaveItem();
         }
     }
@@ -869,14 +894,14 @@
         var itemValue = parseInt(itemList[itemIDInspecting]['ItemValue']);
         if (giveMoneyValue && itemValue < 1)
             alert("You cannot sell an items worth nothing. Drop it to the floor or discuss a price with the DM and sell it.");
-        else if (ConfirmWindowPopup(giveMoneyValue ? "Do you want to sell this items for "+itemValue+" gold?" : "Do you want to drop this item and lose it forever?"))
+        else if (ConfirmWindowPopup(giveMoneyValue ? "Do you want to sell "+itemList[itemIDInspecting]['ItemName']+" for "+itemValue+" gold?" : "Do you want to drop "+itemList[itemIDInspecting]['ItemName']+" and lose it forever?"))
         {
             if (giveMoneyValue) 
             {              
                 var currentGold =  parseInt(document.getElementById("GoldString").innerHTML);
                 UpdateCharacterElement("Gold",parseInt(itemValue +currentGold ));
             }
-            modal.style.display = "none";
+            inspectItemModal.style.display = "none";
             RemoveItem(itemIDInspecting);
         }
         else
@@ -898,7 +923,7 @@
                 alert("Your inventory is too full to carry anymore");
             else
             {
-                var itemNumberToAdd = itemAmount;
+                var itemNumberToAdd = itemsInInventory;
                 UpdateCharacterElement("Items/"+itemNumberToAdd,itemToAdd);
                 alert(itemToAdd['ItemName'] + " added to your inventory");
 
@@ -939,7 +964,7 @@
         
         if (settingsAreLegal && itemFitsInInventory)
         {
-            modal.style.display = "none";
+            inspectItemModal.style.display = "none";
             if (itemIDInspecting != null)
             {
                 itemList[itemIDInspecting]['BoxSize'] = itemSize;
@@ -964,8 +989,7 @@
 
     //Item inspect modal
     var itemIDInspecting = -1;
-    var modal = document.getElementById("myModal");
-    console.log("modal: "+modal);
+    var inspectItemModal = document.getElementById("inspectItemModal");
     function InspectItem(itemToInspect){
         itemIDInspecting = itemToInspect;
         if (itemList[itemIDInspecting] != null)
@@ -979,16 +1003,27 @@
             document.getElementById("inspectItemWeaponDamage").textContent = itemList[itemIDInspecting]['WeaponValue'];
             document.getElementById("inspectItemSize").textContent = itemList[itemIDInspecting]['BoxSize'];   
             document.getElementById("inspectItemValue").textContent = itemList[itemIDInspecting]['ItemValue'];   
-            modal.style.display = "block";
+            inspectItemModal.style.display = "block";
         }
     }
 
     //Create an character button dynamically.  
-    function addCharacterButton(id, name,characterType) { 
+    function addCharacterButton(id, characterInfo) { 
 
         console.log("Add button "+id);
         var element = document.createElement("Button");
-        element.innerHTML = name + ((characterType != null) ? " ("+characterType+")" : "");
+
+        //Name
+        var charNameElement = document.createElement("P");
+        element.appendChild(charNameElement);
+        charNameElement.innerHTML = characterInfo['CharacterName'] + ((characterInfo['characterType'] != null) ? " ("+characterInfo['characterType']+")" : "");
+
+        //Shortstats
+        var charShortStats = document.createElement("P");
+        element.appendChild(charShortStats);
+        charShortStats.className = "ShortStats";
+        charShortStats.innerHTML =" HD: "+  characterInfo['HD']['Wounds'] + "/" + characterInfo['HD']['CurrentHD'] + " ARM: " + characterInfo['CurrentArmor'] ;
+
         characterButtons[id] = element;
         characterButtons[id].id = id;
         characterButtons[id].className = "CharacterButton ModuleButton";  
@@ -1004,6 +1039,7 @@
 
     //Select a specific character
     function SelectCharacter(idToSelect){
+        inspectItemModal.style.display = "none";
         console.log("Open character: "+idToSelect);
         selectedCharacter = idToSelect;        
         
