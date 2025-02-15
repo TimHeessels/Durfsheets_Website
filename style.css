@@ -173,19 +173,19 @@ div.OverflowScroll {
 }
 
 .ItemNumber {
-    color: rgb(158, 158, 158);
+    color: #a7a7a7;
     opacity: 50%;
     font-size: bold;
     position: fixed;
     font-size: 2em;
-    margin-left: 10px;
+    margin-left: 6px;
     margin-top: 17px;
 }
 
 .CenterBlueText {
     font-weight: bold;
-    width: 94%;
-    margin-left: 3%;
+    width: 87%; 
+    margin-left: 10%;
     top: 50%;
     transform: translateY(-50%);
 }
@@ -421,6 +421,12 @@ div.OverflowScroll {
 
 .ItemBoxBlocked {
     background: repeating-linear-gradient( 45deg, #B0BEC5, #B0BEC5 10px, #78909C 10px, #78909C 20px);
+}
+
+.LightDieBox{
+    border: solid;
+    margin: 0px 0px 10px 0px;
+    text-align: center;
 }
 
 .ItemBoxSpecial {
