@@ -21,49 +21,74 @@
 <body>
 
 
-<!-- Item inspect modal -->
-<div id="inspectItemModal" class="modal">
-
-    <!-- TODO: Add modal for leveling up, including fireworks -->
-
-
-    <!-- TODO: Add spell edit/delete modal-->
+    <!-- Levelup inspect modal -->
+<div id="levelUpModal" class="modal">
 
     <!-- Modal content -->
     <div class="modal-content">
-      <span class="close">&times;</span>
-      <div class = "DoubleBox" style="border:none">
-          <div class = "ItemInspectLeftTitle" >Item name: </div>
-          <div contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectItemName">Item name</div>
-      </div>
-      <div class = "DoubleBox" style="border:none">
-          <div class = "ItemInspectLeftTitle" >Extra info: </div>
-          <div contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectItemExtraInfo"></div>
-      </div>
-      <div class = "DoubleBox" style="border:none" >
-          <div class = "ItemInspectLeftTitle">Armor: </div>
-          <div  contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectItemArmor">5</div>
-      </div>
-      <div class = "DoubleBox" style="border:none" >
-          <div class = "ItemInspectLeftTitle">Weapon damage: </div>
-          <div  contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectItemWeaponDamage">5</div>
-      </div>
-      <div class = "DoubleBox" style="border:none" >
-          <div class = "ItemInspectLeftTitle">Item size:</div>
-          <div  contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectItemSize">5</div>
-      </div>
-      <div class = "DoubleBox" style="border:none" >
-          <div class = "ItemInspectLeftTitle">Item value:</div>
-          <div  contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectItemValue">0</div>
-      </div>
-      <div class = "DoubleBox" style="border:none" >
-          <div class = "ItemInspectLeftTitle">Item broken:</div>
-          <div><input class = "CheckBox" type="checkbox" id="itemIsBroken" name="itemIsBroken"></div>
-      </div>
-      <button id = "DestroyInspectingItemButton" class = "ModuleButton redButton">Remove</button>
-      <button id = "SellInspectingItemButton" class = "ModuleButton redButton">Sell for item value</button>
+        <span id = "closeLevelUp" class="close">&times;</span>
+        <fieldset>
+            <legend>Choose a stat to increase.</legend>          
+            <div>
+              <input type="radio" id="IncreaseSTRButton" name="drone" value="huey" checked />
+              <label id = "IncreaseSTRButtonLabel" for="IncreaseSTRButton">STR 6 > 7</label>
+            </div>
+          
+            <div>
+              <input type="radio" id="IncreaseDEXButton" name="drone" value="dewey" />
+              <label id = "IncreaseDEXButtonLabel" for="IncreaseDEXButton">DEX 6 > 7</label>
+            </div>
+          
+            <div>
+              <input type="radio" id="IncreaseWILButton" name="drone" value="louie" />
+              <label id = "IncreaseWILButtonLabel" for="IncreaseWILButton">WIL MAX</label>
+            </div>
+          </fieldset>
+        <p id = "XPToSpendText">Spend X xp to go from 6 HD to 7!</p>
+        <button id = "ConfirmLevelupButton" class = "ModuleButton">Confirm</button>
     </div>  
-  </div>
+    </div>
+
+
+<!-- Item inspect modal -->
+<div id="inspectItemModal" class="modal">
+
+<!-- Modal content -->
+<div class="modal-content">
+    <span id = "closeItemInspect" class="close">&times;</span>
+    <div class = "DoubleBox" style="border:none">
+        <div class = "ItemInspectLeftTitle" >Item name: </div>
+        <div contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectItemName">Item name</div>
+    </div>
+    <div class = "DoubleBox" style="border:none">
+        <div class = "ItemInspectLeftTitle" >Extra info: </div>
+        <div contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectItemExtraInfo"></div>
+    </div>
+    <div class = "DoubleBox" style="border:none" >
+        <div class = "ItemInspectLeftTitle">Armor: </div>
+        <div  contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectItemArmor">5</div>
+    </div>
+    <div class = "DoubleBox" style="border:none" >
+        <div class = "ItemInspectLeftTitle">Weapon damage: </div>
+        <div  contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectItemWeaponDamage">5</div>
+    </div>
+    <div class = "DoubleBox" style="border:none" >
+        <div class = "ItemInspectLeftTitle">Item size:</div>
+        <div  contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectItemSize">5</div>
+    </div>
+    <div class = "DoubleBox" style="border:none" >
+        <div class = "ItemInspectLeftTitle">Item value:</div>
+        <div  contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectItemValue">0</div>
+    </div>
+    <div class = "DoubleBox" style="border:none" >
+        <div class = "ItemInspectLeftTitle">Item broken:</div>
+        <div><input class = "CheckBox" type="checkbox" id="itemIsBroken" name="itemIsBroken"></div>
+    </div>
+    <button id = "DestroyInspectingItemButton" class = "ModuleButton">Remove</button>
+    <button id = "SellInspectingItemButton" class = "ModuleButton">Sell for item value</button>
+    <button id = "PutInGroupStorage" class = "ModuleButton">Put in shared storage</button>
+</div>  
+</div>
 
 <div id = "SideBar">
     <div id = "SideBarPartyInfo">
@@ -77,18 +102,25 @@
         <button id = "JoinExistingParty" class = "ModuleButton">Join existing party</button>
         <button id = "AddNewCharacterButton" class = "ModuleButton">add character +</button>
     </div>
-    <h2 id = "PartyListTitle">Party list</h2>
-    <div id = "PartyList">
-
-    </div>
+        <div id = "PartyList">
+            
+        </div>
 </div>
 <div id = "CenterPageContent">
-    <div id = "CenterPage">
+    <div id = "CenterPage" class="WhitePage">
         <div id="Character">
             <div class = "TopBar">
-                <div class = "CharacterName" title="Click to edit your name" id ="CharacterNameButton">
-                    <h1 class = "CharacterNameText">Name:</h1>
-                    <p class = "CharacterNameText BlueFont" id = "CharacterNameString"></p>
+                <div class = "CharacterName" title="Click to edit your charact's name" id ="CharacterNameButton">
+                    <h2 class = "CharacterNameText">Name:</h2>
+                    <p class = "CharacterNameText BlueFont" id = "CharacterNameString">?</p>
+                </div> 
+                <div class = "CharacterName" title="Click to edit the player name" id ="UserNameButton">
+                    <h2 class = "CharacterNameText">Player:</h2>
+                    <p class = "CharacterNameText BlueFont" id = "PlayerNameString">?</p>
+                </div>
+                <div class = "CharacterName" title="Click to edit the character type" id ="UserTypeButton">
+                    <h2 class = "CharacterNameText">Type:</h2>
+                    <p class = "CharacterNameText BlueFont" id = "PlayerTypeString">?</p>
                 </div>
                 <img class="DurfLogo" src="/img/DurfLogo.png" alt="">
             </div>
@@ -137,7 +169,13 @@
                             <div class = "BoxRightText WhiteBox leftAlign BlueFont" title="Click to edit your current XP" id = "XPString"></div>
                         </div>
                     </div>
-                    <div class = "XPToNextLevel HideOnNPC" id = "XPToNextLevel">
+                    <div class = "HideOnNPC">
+                        <div class = "XPToNextLevel" id = "XPToNextLevel">   
+                            <p id = "XPToNextLevelText">XP</p>  
+                            <br>
+                            <button id = "LevelupButton" class="ModuleButton">Level up!</button>              
+                         </div>
+                    
                         
                     </div>
                 </div>
@@ -154,7 +192,7 @@
                         <div class = "ItemBox"><p class = "ItemNumber">9</p><p class = "BlueFont CenterBlueText" id = "ItemSlot9"></p></div>
                         <div class = "ItemBox"><p class = "ItemNumber">10</p><p class = "BlueFont CenterBlueText" id = "ItemSlot10"></p></div>
                     </div>
-                    <div class = "ItemSide HideOnNPC">
+                    <div class = "ItemSide">
                         <div class = "ItemBox"><p class = "ItemNumber">11</p><p class = "BlueFont CenterBlueText" id = "ItemSlot11"></p></div>
                         <div class = "ItemBox"><p class = "ItemNumber">12</p><p class = "BlueFont CenterBlueText" id = "ItemSlot12"></p></div>
                         <div class = "ItemBox"><p class = "ItemNumber">13</p><p class = "BlueFont CenterBlueText" id = "ItemSlot13"></p></div>
@@ -163,17 +201,21 @@
                         <div class = "ItemBox"><p class = "ItemNumber">16</p><p class = "BlueFont CenterBlueText" id = "ItemSlot16"></p></div>
                         <div class = "ItemBox"><p class = "ItemNumber">17</p><p class = "BlueFont CenterBlueText" id = "ItemSlot17"></p></div>
                         <div class = "ItemBox"><p class = "ItemNumber">18</p><p class = "BlueFont CenterBlueText" id = "ItemSlot18"></p></div>
-                        <div class = "ItemBoxSpecial DoubleBox" id ="GoldBox">
-                            <div class = "BoxLeftTitle">GOLD:</div>
-                            <div class = "BoxRightText WhiteBox leftAlign BlueFont" title="Click to edit your coins" id = "GoldString">999</div>
+                        <div class = "ItemBoxSpecial" id ="GoldBox">
+                            <div class = "BoxBottomTitle">Stored gold</div>
+                            <div class = "BoxRightText WhiteBox BlueFont" title="Click to edit your coins" id = "GoldString">999</div>
                         </div>
                 </div>
                 </div>
                 <div class = "Other">
                     <div class = "Spells OverflowScroll">
+                        <div class="BoxBottomTitle">Traits</div>
+                        <div id = "TraitListID">
+                        </div>
+                    </div>
+                    <div class = "Spells OverflowScroll">
                         <div class="BoxBottomTitle">Spells</div>
                         <div id = "SpellListID">
-
                         </div>
                     </div>
                 </div>
@@ -182,14 +224,14 @@
     </div>   
     <div id = "Toolkit">
         <div id ="ToolkitButtonRow">
-            <button class = "toolkitButton" id = "toolkitTabButton0">Take damage</button>
-            <button class = "toolkitButton" id = "toolkitTabButton1">Add XP</button>
-            <button class = "toolkitButton" id = "toolkitTabButton2">Add Gold</button>
-            <button class = "toolkitButton" id = "toolkitTabButton3">Rest</button>
-            <button class = "toolkitButton" id = "toolkitTabButton4">Add items</button>
-            <button class = "toolkitButton" id = "toolkitTabButton5">Take stress</button>
-            <button class = "toolkitButton" id = "toolkitTabButton6">Add spell</button>
-            <button class = "toolkitButton" id = "toolkitTabButton7">Spell blunder table</button>
+            <button class = "ModuleButton" id = "toolkitTabButton0">Take damage</button>
+            <button class = "ModuleButton" id = "toolkitTabButton1">Add XP</button>
+            <button class = "ModuleButton" id = "toolkitTabButton2">Add Gold</button>
+            <button class = "ModuleButton" id = "toolkitTabButton3">Rest</button>
+            <button class = "ModuleButton" id = "toolkitTabButton4">Add items</button>
+            <button class = "ModuleButton" id = "toolkitTabButton5">Take stress</button>
+            <button class = "ModuleButton" id = "toolkitTabButton6">Add spell</button>
+            <button class = "ModuleButton" id = "toolkitTabButton7">Spell blunder table</button>
         </div>
         <div style="display:none;" class = "ToolkitPage" id = "toolkitTab0">
             <form>
@@ -202,14 +244,17 @@
             </form>
         </div>
         <div style="display:none;" class = "ToolkitPage" id = "toolkitTab1">
-            <form>
-                <label for="toolkitXPGainAmount">How much XP did you gain?</label><br>
-                <button class= "ModuleButton" onclick="dec('toolkitXPGainAmount')">-</button>
-                <input value = 0 type="text" id="toolkitXPGainAmount" name="toolkitXPGainAmount" class = "NumberBox BlueFont single-line">
-                <button class= "ModuleButton" onclick="inc('toolkitXPGainAmount')">+</button>  <br>
-                <p id = "ToolkitXPGainInfo"></p>
-                <input style="display:none" id="gainXPButton" type="button" value="Gain XP">
-            </form>
+            <div class = "HideOnNPC">
+                <form>
+                    <label for="toolkitXPGainAmount">How much XP did you gain?</label><br>
+                    <button class= "ModuleButton" onclick="dec('toolkitXPGainAmount')">-</button>
+                    <input value = 0 type="text" id="toolkitXPGainAmount" name="toolkitXPGainAmount" class = "NumberBox BlueFont single-line">
+                    <button class= "ModuleButton" onclick="inc('toolkitXPGainAmount')">+</button>  <br>
+                    <p id = "ToolkitXPGainInfo"></p>
+                    <input style="display:none" id="gainXPButton" type="button" value="Gain XP">
+                </form>
+            </div>
+            <p class = "ShowOnNPC">This character cannot gain xp</p>
         </div>
         <div style="display:none;" class = "ToolkitPage" id = "toolkitTab2">
             <form>
@@ -252,10 +297,10 @@
         <div style="display:none;" class = "ToolkitPage" id = "toolkitTab6">
             <p >Create a new spell...</p>
             <br>
-            <input  class="ModuleButton" id="createNewSpellButton" type="button" value="Create a new spell (BUTTON IN DEVELOPMENT)">
+            <input  class="ModuleButton" id="createNewSpellButton" type="button" value="Create a new spell">
             <br><br>
             <p >Or add an existing one from the durf manual</p>
-            <p><i>X = half the caster’s WIL rounded up. (This players value is displayed in brackets behind the X)</i></p>
+            <p><i>$ = half the caster’s WIL rounded up. (This players value is displayed in brackets behind the $)</i></p>
             <div class = "tooltip" style="margin-bottom:15px">
                 <input type="checkbox" id="addSpellAsScroll" name="addSpellAsScroll">
                 <label for="addSpellAsScroll">Add as scroll</label>
@@ -312,7 +357,7 @@
     const analytics = getAnalytics(app);
     const db = getDatabase();
 
-    var captured = /roomID=([^&]+)/.exec(window.location.href);
+    var captured = /partyID=([^&]+)/.exec(window.location.href);
     console.log("captured: "+captured);
     if (captured != null)
         captured = captured[1];
@@ -320,6 +365,7 @@
 
     if (partyID != '')
     {
+        document.getElementById('PartyIDString').innerHTML = partyID;    
         //Check entire party list
         onValue(ref(db, 'Characters/Parties/'+partyID+'/Characters'), (snapshot) => {
             if (snapshot != null)
@@ -387,11 +433,7 @@
 
     function TogglePartyOverview(open){  
                 
-        var divsToHide = document.getElementsByClassName("ShortStats");
-        for(var i = 0; i < divsToHide.length; i++){
-            divsToHide[i].style.display = open ? "inline" : "none";
-        }
-
+        
         document.getElementById('SideBar').style.width = open ? "100%":"240px";
         document.getElementById('AddNewCharacterButton').style.display = open ?  "inline" : "none" ;
         document.getElementById('CreateNewParty').style.display = open ?  "inline" : "none" ;
@@ -432,8 +474,18 @@
 
     if (ConfirmWindowPopup("Are you sure you wish to create a party named "+partyName + "?"))
     {
-        let partyID = "test";        
-        //TODO: Add party entry to firebase and return partyID
+        let partyID = GetUniqueID();        
+        
+        //Add new entry to firebase
+        const REF = ref(db,"Characters/Parties/"+partyID);
+        var newParty = {};
+        newParty['Characters'] = {};
+        newParty['Log'] = {};
+        newParty['PartyName'] =partyName;
+        newParty['PartyStorage'] = {};
+        newParty['PartyStorage']['Gold'] = 0;
+        newParty['PartyStorage']['Items'] = {};
+        set(REF,newParty);
         SetRoomNameAndReload(partyID);               
     } 
     });    
@@ -454,12 +506,28 @@
     //Add new character
     document.getElementById("AddNewCharacterButton").addEventListener("click", function(event) {            
     if (ConfirmWindowPopup("Are you sure you wish to create a new character?"))
-    {
+    {        
+        let characterType = prompt("What type of character joins? Use 'Player' for a regular character. Other types have a maximum of 10 inventory slots and can't gain XP.");
+        if (characterType == null)
+        return;
+
+        if (characterType == "" || characterType == "player")
+        characterType = "Player";
+
+        let playerName = prompt("Who plays/controls this character?");
+        if (playerName == null)
+        return;
+    
+        if (playerName == "")
+        playerName = "Party";
+
         //TODO: Check max party size?
 
             var newCharacter = {};
             newCharacter['CharacterName'] = databaseCharacterGenerator['FirstName'][Math.floor(Math.random()*Object.keys(databaseCharacterGenerator['FirstName']).length)];
+            newCharacter['user'] = playerName;
             newCharacter['CurrentArmor'] = 0;
+            newCharacter['characterType'] = characterType;
             newCharacter['Gold'] = (Math.floor(Math.random()*6) * 2) * 5;
             newCharacter['HD'] = {};
             newCharacter['HD']['CurrentHD'] = 1;
@@ -515,45 +583,56 @@
     var itemsInInventory = 0;
     var slotsInUse = 0;
     var itemList = [];
-    var spellKeys = [];
     var spellList = [];
     function UpdateSelectedCharacterSheet(newCharacterData)
     {
+        if (newCharacterData == null)
+        return;
+
         console.log("newCharacterData['characterType']: "+newCharacterData['characterType']);
             var characterType = newCharacterData['characterType'];
             if (characterType == null)
                 characterType = "Player";
 
-            document.getElementById('CharacterNameString').innerHTML = newCharacterData['CharacterName'];
+            document.getElementById('CharacterNameString').textContent = newCharacterData['CharacterName'];
+            document.getElementById('PlayerNameString').textContent = newCharacterData['User'];
+            document.getElementById('PlayerTypeString').textContent = characterType;
+
             //STATS
             var STR =  newCharacterData['Stats']['STR'];
-            document.getElementById('STRString').innerHTML = STR;
-            document.getElementById('DEXString').innerHTML = newCharacterData['Stats']['DEX'];
-            document.getElementById('WILString').innerHTML = newCharacterData['Stats']['WIL'];
-            document.getElementById('SKILLString').innerHTML = STR;
+            document.getElementById('STRString').textContent = STR != undefined ? STR : "?";
+            var DEX =  newCharacterData['Stats']['DEX'];
+            document.getElementById('DEXString').textContent = DEX != undefined ? DEX : "?";
+            var WIL =  newCharacterData['Stats']['WIL'];
+            document.getElementById('WILString').textContent = WIL != undefined ? WIL : "?";
+            var SKILL =  newCharacterData['Stats']['SKILL'];
+            document.getElementById('SKILLString').textContent = SKILL != undefined ? SKILL : "?";
             
             //HD
             var CurrentHitDie = newCharacterData['HD']['CurrentHD'];
-            document.getElementById('CurrentHDString').innerHTML = CurrentHitDie;
-            document.getElementById('WoundsString').innerHTML = newCharacterData['HD']['Wounds'];
+            document.getElementById('CurrentHDString').textContent = CurrentHitDie;
+            document.getElementById('WoundsString').textContent = newCharacterData['HD']['Wounds'];
             
             //XP            
             var currentXP = newCharacterData['XP'];
-            document.getElementById('XPString').innerHTML = currentXP;
+            document.getElementById('XPString').textContent = currentXP;
             var XPLeft = ((CurrentHitDie + 1) * 1000) - currentXP;
-            if (XPLeft > 0)
+            var canLevelUp = XPLeft > 0;
+            document.getElementById('LevelupButton').style.display = canLevelUp ? "none" : "inline" ;
+            if (canLevelUp)
             {
-                document.getElementById('XPToNextLevel').className = "XPToNextLevel";
-                document.getElementById('XPToNextLevel').innerHTML = newCharacterData['CharacterName'] + " needs " + XPLeft + " more XP to gain a new hit die.";
+                document.getElementById('XPToNextLevelText').className = "XPToNextLevel";
+                document.getElementById('XPToNextLevelText').textContent = newCharacterData['CharacterName'] + " needs " + XPLeft + " more XP to gain a new hit die.";
+                
             }
             else
             {
-                document.getElementById('XPToNextLevel').className = "XPToNextLevelLevelUp";
-                document.getElementById('XPToNextLevel').innerHTML = newCharacterData['CharacterName'] + " can level up!";
+                document.getElementById('XPToNextLevelText').className = "XPToNextLevelLevelUp";
+                document.getElementById('XPToNextLevelText').textContent = newCharacterData['CharacterName'] + " can level up!";
             }
 
             //GOLD
-            document.getElementById('GoldString').innerHTML = newCharacterData['Gold'];
+            document.getElementById('GoldString').textContent = newCharacterData['Gold'];
 
             //Items
             var maxArmorCalculation = 0;
@@ -576,13 +655,12 @@
                 inventoryButton.style = "display:block";
                 inventoryButton.removeAttribute("onclick"); 
                 
-                if (index > CarryingCapacity)                
+                if (index+1 > CarryingCapacity)                
                 document.getElementById('ItemSlot'+(index+1)).parentElement.className = "ItemBox ItemBoxBlocked";
             }
 
             if (newCharacterData['Items'] != null)
             for (const [key, value] of Object.entries(newCharacterData['Items'])) {
-            console.log(key, value);
                 (function () {
                     let inventoryButtonText = document.getElementById('ItemSlot'+(slotsInUse+1));
                     let inventoryButton = inventoryButtonText.parentElement;
@@ -661,31 +739,55 @@
             document.getElementById('CurrentArmorString').innerHTML = newCharacterData['CurrentArmor'];
             document.getElementById('MaxArmorString').innerHTML = maxArmorCalculation;
         
+            spellList = [];
+
             //Spells
             if (newCharacterData['Spells'] == null)
                 document.getElementById('SpellListID').innerHTML = "<p class = 'BlueFont smallMargin'>No spells</p>";
             else
-            {                
-                spellKeys = [];
-                if (newCharacterData['Spells'] != null)
-                    spellKeys = Object.keys(newCharacterData['Spells']);
-                spellList = [];                
+            {               
                 document.getElementById("SpellListID").innerHTML = "";
-                for(let i = 0; i < spellKeys.length; i++) 
-                {
-                    spellList[i] = newCharacterData['Spells'][i];
+
+                for (const [key, value] of Object.entries(newCharacterData['Spells'])) 
+                {                
+                    if (value == null) return;
+                    if (value != null)
+                    {
+                        var spellName = value['SpellName'];
+                        var spellEffect = value['SpellEffect'];
+                        spellList[key] = value;
                     
-                    const div = document.createElement('div');
-                    div.className = "SpellSlot smallMargin";
-                    div.id = "SpellSlot"+i;
-                    console.log("div: "+div);
-                    div.innerHTML = "<p><b>"+spellList[i]['SpellName']+"</b>: "+GetSpellEffectWithX(spellList[i]['SpellEffect'])+"</p>";
-                    document.getElementById('SpellListID').appendChild(div);
-                    div.addEventListener("click", function(event) {    
-                        console.log("Clicked on spell "+i);
-                    });
+                        const div = document.createElement('div');
+                        div.className = "SpellSlot smallMargin";
+                        div.id = "SpellSlot"+key;
+                        
+                        div.innerHTML = "<p><b>"+spellName+"</b>: "+GetSpellEffectWithX(spellEffect,WIL)+"</p>";
+                        document.getElementById('SpellListID').appendChild(div);
+                        div.addEventListener("click", function(event) {   
+                            AskDeleteSpell(key);
+                        });
+                    }
                 }
             }
+            
+            //Hide or show specific elements on sheet
+            var divsToHide = document.getElementsByClassName("HideOnNPC");
+            for(var i = 0; i < divsToHide.length; i++){
+                divsToHide[i].style.display = characterType == "Player" ? "block" : "none";
+            }
+            var divsToShow = document.getElementsByClassName("ShowOnNPC");
+            for(var i = 0; i < divsToShow.length; i++){
+                divsToShow[i].style.display = characterType == "Player" ? "none" : "block";
+            }
+    }
+    
+    function AskDeleteSpell(spellKey)
+    {
+        if (ConfirmWindowPopup("Do you wish to remove "+ spellList[spellKey]["SpellName"] + "?"))
+        {          
+          delete spellList[spellKey];
+            UpdateCharacterElement("Spells",spellList);
+        }
     }
 
     //For use during the inventory creation
@@ -705,12 +807,10 @@
     {
         if ('URLSearchParams' in window) {
             var searchParams = new URLSearchParams(window.location.search);
-            searchParams.set("roomID", _newRoomName);
+            searchParams.set("partyID", _newRoomName);
             window.location.search = searchParams.toString();
         }
-    }
-
-   
+    }   
 
     //Update list of preset items when checkbox is checked
     document.getElementById("addSpellAsScroll").addEventListener("change", function(event) {   
@@ -738,7 +838,7 @@
             //Spell effect
             if (spellEffect == null)
             spellEffect = "-";
-            completeSpellName += '<div class= "SearchRowWide">' + GetSpellEffectWithX(spellEffect) + '</div>';
+            completeSpellName += '<div class= "SearchRowWide">' + spellEffect + '</div>';
 
             li.innerHTML = completeSpellName;
 
@@ -751,7 +851,28 @@
 
         //Update the list for the first time
         updateSearchSpellList();
-    }
+    }    
+
+    document.getElementById("createNewSpellButton").addEventListener("click", function(event) {   
+        let spellName = prompt("What's the spell called?");
+        if (spellName == "" || spellName == null)
+        {
+            alert("Empty spell name.");
+            return;
+        }
+        let spellEffect = prompt("What does the spell do? You can use the $ to represent wil. (Example: Heal $ wounds)");
+        if (spellName == "" || spellName == null)
+        {
+            alert("Empty spell effect");
+            return;
+        }
+        let newSpell = [];
+        newSpell["SpellName"] = spellName;
+        newSpell["SpellEffect"] = spellEffect;
+        let newSpellID = GetUniqueID();
+        spellList[newSpellID] = newSpell;
+        UpdateCharacterElement("Spells",spellList);
+    });
 
     //Adds a new spell to the spell list and updates in database
     function AddSpell(spellToAdd,addAsScroll){
@@ -763,7 +884,7 @@
             {        
                 var scrollItem = {};
                 scrollItem['ItemName'] = spellToAdd['SpellName'] + " scroll";
-                scrollItem['ExtraText'] = GetSpellEffectWithX(spellToAdd['SpellEffect']);
+                scrollItem['ExtraText'] = spellToAdd['SpellEffect'];
                 scrollItem['BoxSize'] = 1;
                 scrollItem['IsBroken'] = false;
                 scrollItem['ItemValue'] = 0;
@@ -776,20 +897,18 @@
         }
         else
         {
-            spellList[spellList.length] = spellToAdd;
+            spellList[GetUniqueID()] = spellToAdd;
             UpdateCharacterElement("Spells",spellList);
 
             alert(spellToAdd['SpellName'] + " added to your arsenal.");
         }
     }
 
-    function GetSpellEffectWithX(stringToConvert)
+    function GetSpellEffectWithX(stringToConvert, currentWil)
     {
-        //TODO: Convert to new system
-        return "???";
-        var WIL = parseInt(databaseInfo['Characters'][selectedCharacter]['Stats']['WIL']);
+        var WIL = parseInt(currentWil);
         var convertedWil = Math.ceil(WIL *.5);
-        return stringToConvert.replace('$', "<i>X("+convertedWil+"</i>)");
+        return stringToConvert.replace('$', "<i>$("+convertedWil+"</i>)");
     }
 
     //Update list of preset items when checkbox is checked
@@ -867,12 +986,13 @@
     }
 
     //MODAL ITEM INSPECT SETTINGS
-    // Get the <span> element that closes the modal
-    var span = document.getElementsByClassName("close")[0];
-
-    // When the user clicks on <span> (x), close the modal
+    var span = document.getElementById("closeItemInspect");
     span.onclick = function() {
         SaveItem();
+    }
+    var span = document.getElementById("closeLevelUp");
+    span.onclick = function() {        
+        levelupModal.style.display = "none";
     }
 
     // When the user clicks anywhere outside of the modal, close it
@@ -880,7 +1000,11 @@
     if (event.target == inspectItemModal) {
             SaveItem();
         }
-    }
+        if (event.target == levelupModal)
+        {
+            levelupModal.style.display = "none";
+        }
+    }   
 
     //Ask users if they want to destroy/sell selected item
     document.getElementById("DestroyInspectingItemButton").addEventListener("click", function(event) {    
@@ -889,6 +1013,10 @@
     document.getElementById("SellInspectingItemButton").addEventListener("click", function(event) {    
             ConfirmDestroyInspectingItem(true);
         });
+        document.getElementById("PutInGroupStorage").addEventListener("click", function(event) {    
+            PutInGroupStorage();
+        });
+        
     function ConfirmDestroyInspectingItem(giveMoneyValue)
     {
         var itemValue = parseInt(itemList[itemIDInspecting]['ItemValue']);
@@ -910,6 +1038,18 @@
         }
     }
 
+    function PutInGroupStorage(){
+        if (ConfirmWindowPopup("Move "+itemList[itemIDInspecting]['ItemName']+" to the group storage?")){            
+            var tempItem = itemList[itemIDInspecting];
+
+            const REF = ref(db,"Characters/Parties/"+partyID+"/PartyStorage/Items/"+itemIDInspecting);
+            set(REF,tempItem);
+
+            RemoveItem(itemIDInspecting);
+        }
+        inspectItemModal.style.display = "none";
+    }
+
     function AddItem(itemToAdd,deduceFromGold,inspectItemAfter)
     {
         //Check if need to pay and if player has enough
@@ -923,13 +1063,13 @@
                 alert("Your inventory is too full to carry anymore");
             else
             {
-                var itemNumberToAdd = itemsInInventory;
-                UpdateCharacterElement("Items/"+itemNumberToAdd,itemToAdd);
+                var randomItemID = GetUniqueID();
+                UpdateCharacterElement("Items/"+randomItemID,itemToAdd);
                 alert(itemToAdd['ItemName'] + " added to your inventory");
 
                 //Inspect the item is inspect item is ticked    
                 if (inspectItemAfter)
-                    InspectItem(itemNumberToAdd);
+                    InspectItem(randomItemID);
             }
         }   
         else
@@ -940,7 +1080,7 @@
 
     //Instantly remove an item
     function RemoveItem(itemToRemove){
-        itemList.splice(itemToRemove, 1);
+        delete itemList[itemToRemove];
         UpdateCharacterElement("Items",itemList);
         itemIDInspecting = -1;
     }
@@ -1007,6 +1147,70 @@
         }
     }
 
+    //Level up modal
+    var levelupModal = document.getElementById("levelUpModal");    
+    document.getElementById("LevelupButton").addEventListener("click", function(event) {    
+
+        //TODO: FIREWORKS!
+        levelupModal.style.display = "block";
+
+        var currStr = parseInt(document.getElementById("STRString").innerHTML);
+        document.getElementById("IncreaseSTRButtonLabel").textContent = (currStr >= 8) ?"STR MAX" : "STR " + currStr + " > "+ (currStr+1);
+
+        var currDex = parseInt(document.getElementById("DEXString").innerHTML);
+        document.getElementById("IncreaseDEXButtonLabel").textContent = (currDex >= 8) ?"DEX MAX" : "DEX "+ currDex + " > "+ (currDex+1);
+        
+        var currWil = parseInt(document.getElementById("WILString").innerHTML);
+        document.getElementById("IncreaseWILButtonLabel").textContent = (currWil >= 8) ? "WIL MAX" : ("WIL "+ currWil + " > "+ (currWil+1));
+
+        var currHD = parseInt(document.getElementById("CurrentHDString").innerHTML);
+        var xpToSpend = ((currHD+1) * 1000);
+        document.getElementById("XPToSpendText").textContent = "Spend " + xpToSpend + " xp to go from " + currHD + " HD to " + (currHD + 1) + "!";        
+    });
+
+    //Confirm levelup    
+    document.getElementById("ConfirmLevelupButton").addEventListener("click", function(event) {   
+
+
+    if (document.getElementById('IncreaseSTRButton').checked)
+    {
+        var currStr = parseInt(document.getElementById("STRString").innerHTML);
+        if (currStr >= 8)
+        {
+            alert("You cannot go higher than 8 STR.");
+            return;
+        }
+        UpdateCharacterElement("Stats/STR",currStr+1);
+    }   
+    if (document.getElementById('IncreaseDEXButton').checked)
+    {
+        var currDex = parseInt(document.getElementById("DEXString").innerHTML);
+        if (currDex >= 8)
+        {
+            alert("You cannot go higher than 8 DEX.");
+            return;
+        }
+        UpdateCharacterElement("Stats/DEX",currDex+1);
+    }   
+    if (document.getElementById('IncreaseWILButton').checked)
+    {
+        var currWill = parseInt(document.getElementById("WILString").innerHTML);
+        if (currWill >= 8)
+        {
+            alert("You cannot go higher than 8 WIL.");
+            return;
+        }
+        UpdateCharacterElement("Stats/WIL",currWill+1);
+    }
+
+        levelupModal.style.display = "none";
+        var currHD = parseInt(document.getElementById("CurrentHDString").innerHTML);    
+        var currXP = parseInt(document.getElementById("XPString").innerHTML);    
+        var newXP = currXP - ((currHD + 1) * 1000);
+        UpdateCharacterElement("XP",newXP);
+        UpdateCharacterElement("HD/CurrentHD",currHD+1);
+    });
+
     //Create an character button dynamically.  
     function addCharacterButton(id, characterInfo) { 
 
@@ -1016,13 +1220,17 @@
         //Name
         var charNameElement = document.createElement("P");
         element.appendChild(charNameElement);
-        charNameElement.innerHTML = characterInfo['CharacterName'] + ((characterInfo['characterType'] != null) ? " ("+characterInfo['characterType']+")" : "");
+        let charType = characterInfo['characterType'];
+        console.log('charType: '+charType);
+        if (charType == null || charType == undefined ||charType == "" || charType == "Player")
+        charType = "Player";
+        charNameElement.textContent = characterInfo['CharacterName'];
 
         //Shortstats
         var charShortStats = document.createElement("P");
         element.appendChild(charShortStats);
         charShortStats.className = "ShortStats";
-        charShortStats.innerHTML =" HD: "+  characterInfo['HD']['Wounds'] + "/" + characterInfo['HD']['CurrentHD'] + " ARM: " + characterInfo['CurrentArmor'] ;
+        charShortStats.textContent =" HD: "+  characterInfo['HD']['Wounds'] + "/" + characterInfo['HD']['CurrentHD'] + " ARM: " + characterInfo['CurrentArmor'] ;
 
         characterButtons[id] = element;
         characterButtons[id].id = id;
@@ -1032,7 +1240,27 @@
         element.onclick = function() {
             SelectCharacter(id);
         };
-        var foo = document.getElementById("PartyList");
+        var partyList = document.getElementById("PartyList");
+        var foo = document.getElementById("Type"+charType);
+
+        //Create a new list and title for each character type
+        if (foo == null)
+        {
+            var newDiv = document.createElement("Div");
+            newDiv.style = "Margin-bottom: 20px";
+            partyList.appendChild(newDiv);
+            var newTitle = document.createElement("H2");
+            newTitle.textContent = charType + "s";
+            newDiv.appendChild(newTitle);
+            //<h2 id = "PartyListTitle">Party</h2>
+            var newTypeDiv = document.createElement("Div");
+            newTypeDiv.id = "Type"+charType;
+            newDiv.appendChild(newTypeDiv);
+            foo = newTypeDiv;
+        }
+
+
+
         //Append the element in page (in span).  
         foo.appendChild(element);
     }
@@ -1118,7 +1346,7 @@
     //EDIT CONTENT BUTTONS
     document.getElementById("CharacterNameButton").addEventListener("click", inputEvt => {    
         let text;
-        let person = prompt("Character name:", document.getElementById("CharacterNameString").innerHTML);
+        let person = prompt("Character name:", document.getElementById("CharacterNameString").textContent);
         if (person == null || person == "") {
             //text = "User cancelled the prompt.";
         } else {
@@ -1126,9 +1354,30 @@
         }
     });
 
+    document.getElementById("UserNameButton").addEventListener("click", inputEvt => {    
+        let text;
+        let person = prompt("User name:", document.getElementById("PlayerNameString").textContent);
+        if (person == null || person == "") {
+            //text = "User cancelled the prompt.";
+        } else {
+            UpdateCharacterElement("User",person);
+        }
+    });   
+    
+    document.getElementById("UserTypeButton").addEventListener("click", inputEvt => {    
+        let text;
+        let person = prompt("What type of character is this? Use 'Player' for a regular character. Other types have a maximum of 10 inventory slots and can't gain XP.", document.getElementById("PlayerTypeString").textContent);
+        if (person == "player" || person == "") person = 'Player';
+        if (person == null || person == "") {
+            //text = "User cancelled the prompt.";
+        } else {
+            UpdateCharacterElement("Type",person);
+        }
+    });
+
     document.getElementById("STRString").addEventListener("click", inputEvt => {    
         let text;
-        let person = prompt("Enter your STR level.", document.getElementById("STRString").innerHTML);
+        let person = prompt("Enter your STR level.", document.getElementById("STRString").textContent);
         if (person == null || person == "" ) {
             //text = "User cancelled the prompt.";
         } else {
@@ -1138,7 +1387,7 @@
 
     document.getElementById("DEXString").addEventListener("click", inputEvt => {    
         let text;
-        let person = prompt("Enter your DEX level", document.getElementById("DEXString").innerHTML);
+        let person = prompt("Enter your DEX level", document.getElementById("DEXString").textContent);
         if (person == null || person == ""|| isNaN(person)) {
             //text = "User cancelled the prompt.";
         } else {
@@ -1148,7 +1397,7 @@
 
     document.getElementById("WILString").addEventListener("click", inputEvt => {    
         let text;
-        let person = prompt("Enter your WIL level", document.getElementById("STRString").innerHTML);
+        let person = prompt("Enter your WIL level", document.getElementById("STRString").textContent);
         if (person == null || person == ""|| isNaN(person)) {
             //text = "User cancelled the prompt.";
         } else {
@@ -1161,7 +1410,7 @@
 
     document.getElementById("CurrentHDString").addEventListener("click", inputEvt => {    
         let text;
-        let person = prompt("Enter your current HD", document.getElementById("CurrentHDString").innerHTML);
+        let person = prompt("Enter your current HD. Note, you can use the toolbar ", document.getElementById("CurrentHDString").textContent);
         if (person == null || person == ""|| isNaN(person)) {
             //text = "User cancelled the prompt.";
         } else {
@@ -1171,7 +1420,7 @@
 
     document.getElementById("WoundsString").addEventListener("click", inputEvt => {    
         let text;
-        let person = prompt("Enter your current wounds", document.getElementById("WoundsString").innerHTML);
+        let person = prompt("Enter your current wounds", document.getElementById("WoundsString").textContent);
         if (person == null || person == ""|| isNaN(person)) {
             //text = "User cancelled the prompt.";
         } else {
@@ -1181,7 +1430,7 @@
 
     document.getElementById("CurrentArmorString").addEventListener("click", inputEvt => {    
         let text;
-        let person = prompt("Enter your current armor", document.getElementById("CurrentArmorString").innerHTML);
+        let person = prompt("Enter your current armor", document.getElementById("CurrentArmorString").textContent);
         if (person == null || person == ""|| isNaN(person)) {
             //text = "User cancelled the prompt.";
         } else {
@@ -1191,7 +1440,7 @@
 
     document.getElementById("XPBox").addEventListener("click", inputEvt => {    
         let text;
-        let person = prompt("Enter your current XP", document.getElementById("XPString").innerHTML);
+        let person = prompt("Enter your current XP", document.getElementById("XPString").textContent);
         if (person == null || person == ""|| isNaN(person)) {
             //text = "User cancelled the prompt.";
         } else {
@@ -1201,7 +1450,7 @@
 
     document.getElementById("GoldBox").addEventListener("click", inputEvt => {    
         let text;
-        let person = prompt("Enter your current Gold", document.getElementById("GoldString").innerHTML);
+        let person = prompt("Enter your current Gold", document.getElementById("GoldString").textContent);
         if (person == null || person == ""|| isNaN(person)) {
             //text = "User cancelled the prompt.";
         } else {
@@ -1413,8 +1662,7 @@
             UpdateCharacterElement("XP",parseInt(goldAmount + CurrentXP));  
             if (goldAmount + CurrentXP >  HD * 1000)            
             {
-                alert("You gained " + goldAmount + " gold and xp, and leveled up!");                  
-                LevelUp();    
+                alert("You gained " + goldAmount + " gold and xp, and leveled up!");    
             }
             else
                 alert("You gained " + goldAmount + " gold and xp.");          
@@ -1426,11 +1674,6 @@
             toolkitGoldAmountChanged();
         }
     });
-
-    function LevelUp(){
-        //TODO: Add a level up menu here where players can choose between a stat or a new spell
-        alert("You may now add a spell OR increase a single stat by 1");
-    }
     //===================================================================================================
 
     //REST

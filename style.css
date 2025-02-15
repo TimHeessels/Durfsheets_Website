@@ -153,10 +153,6 @@ body {
     position: relative;
 }
 
-.Spells {
-    height: 20px;
-}
-
 div.OverflowScroll {
     overflow-x: hidden;
     overflow-y: auto;
@@ -199,7 +195,7 @@ div.OverflowScroll {
     margin: 20px 350px auto;    
 }
 
-#CenterPage {
+.WhitePage {
     /* add this */
     box-shadow: #1156cc;
     background-color: white;
@@ -211,11 +207,16 @@ div.OverflowScroll {
 
 .TopBar {
     position: relative;
+    display: flex;
 }
 
 .SpellSlot:hover {
     background-color: rgb(105, 197, 97);
     cursor: pointer;
+}
+
+.CharacterName{
+    min-width: 240px;
 }
 
 .CharacterName:hover {
@@ -274,7 +275,7 @@ div.OverflowScroll {
 }
 
 .CharacterNameText {
-    margin-right: 20px;
+    margin-right: 10px;
     display: inline-block;
 }
 
@@ -446,7 +447,8 @@ div.OverflowScroll {
 
 .Spells {
     border: solid;
-    height: 600px;
+    height: 295px;
+    margin-bottom: 10px;
 }
 
 #Toolkit {
