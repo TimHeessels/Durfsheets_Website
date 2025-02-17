@@ -15,6 +15,7 @@
 <link rel="manifest" href="/site.webmanifest">
 <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5">
 <script src="https://kit.fontawesome.com/4fcecb6d5d.js" crossorigin="anonymous"></script>
+<script src="d20.js"></script>
 <meta name="msapplication-TileColor" content="#da532c">
 <meta name="theme-color" content="#ffffff">
 <body>
@@ -131,7 +132,7 @@
                     <h2 class = "CharacterNameText">Type:</h2>
                     <p class = "CharacterNameText BlueFont" id = "PlayerTypeString">?</p>
                 </div>
-                <img class="DurfLogo" src="/img/DurfLogo.png" alt="">
+                <img class="DurfLogo" src="./img/DurfLogo.png" alt="">
             </div>
             <div class = "Grid">
                 <div class= "LeftSide">
@@ -235,18 +236,19 @@
             </div>
         </div>        
     </div>   
-    <div id = "Toolkit">
+    <div class = "Toolkit">
         <div id ="ToolkitButtonRow">
-            <button class = "ModuleButton" id = "toolkitTabButton0">Take damage</button>
-            <button class = "ModuleButton" id = "toolkitTabButton1">Add XP</button>
-            <button class = "ModuleButton" id = "toolkitTabButton2">Add Gold</button>
-            <button class = "ModuleButton" id = "toolkitTabButton3">Rest</button>
-            <button class = "ModuleButton" id = "toolkitTabButton4">Add items</button>
-            <button class = "ModuleButton" id = "toolkitTabButton5">Take stress</button>
-            <button class = "ModuleButton" id = "toolkitTabButton6">Add spell</button>
-            <button class = "ModuleButton" id = "toolkitTabButton7">Spell blunder table</button>
-            <button class = "ModuleButton" id = "toolkitTabButton8">Light Dice</button>
-            <button class = "ModuleButton" id = "toolkitTabButton9">Skill Check</button>
+            <button class = "ModuleButton" id = "toolkitTabButton0"> <img src="SVG/heart-stake.svg" alt=""><h3>Take<br>damage</h3> </button>
+            <button class = "ModuleButton" id = "toolkitTabButton1"> <img src="SVG/upgrade.svg" alt=""><h3>Add<br>xp</h3> </button>
+            <button class = "ModuleButton" id = "toolkitTabButton2"> <img src="SVG/receive-money.svg" alt=""><h3>Add/Spend<br>Gold</h3></button>
+            <button class = "ModuleButton" id = "toolkitTabButton3"><img src="SVG/night-sleep.svg" alt=""><h3>Rest and<br>restore</h3></button>
+            <button class = "ModuleButton" id = "toolkitTabButton4"><img src="SVG/battle-gear.svg" alt=""><h3>Add<br>items</h3></button>
+            <button class = "ModuleButton" id = "toolkitTabButton5"><img src="SVG/surprised.svg" alt=""><h3>Take<br>stress</h3></button>
+            <button class = "ModuleButton" id = "toolkitTabButton6"><img src="SVG/book-aura.svg" alt=""><h3>Learn<br>spell</h3></button>
+            <button class = "ModuleButton" id = "toolkitTabButton7"><img src="SVG/falling.svg" alt=""><h3>Blunder<br>table</h3></button>
+            <button class = "ModuleButton" id = "toolkitTabButton8"><img src="SVG/torch.svg" alt=""><h3>Light<br>Dice</h3></button>
+            <button class = "ModuleButton" id = "toolkitTabButton9"><img src="SVG/die.svg" alt=""><h3>Skill<br>Check</h3></button>
+
         </div>
         <div style="display:none;" class = "ToolkitPage" id = "toolkitTab0">
             <form>
@@ -255,7 +257,7 @@
                 <input value = 0 type="text" id="toolkitDamageAmount" name="toolkitDamageAmount" class = "NumberBox BlueFont single-line">
                 <button class= "ModuleButton" onclick="inc('toolkitDamageAmount')">+</button>  <br>
                 <p id = "ToolkitTakeDamageInfo"></p>
-                <input style="display:none" id="takeDamageButton" type="button" value="Deal damage">
+                <input class = "ModuleButton" style="display:none" id="takeDamageButton" type="button" value="Deal damage">
             </form>
         </div>
         <div style="display:none;" class = "ToolkitPage" id = "toolkitTab1">
@@ -266,21 +268,24 @@
                     <input value = 0 type="text" id="toolkitXPGainAmount" name="toolkitXPGainAmount" class = "NumberBox BlueFont single-line">
                     <button class= "ModuleButton" onclick="inc('toolkitXPGainAmount')">+</button>  <br>
                     <p id = "ToolkitXPGainInfo"></p>
-                    <input style="display:none" id="gainXPButton" type="button" value="Gain XP">
+                    <input class = "ModuleButton" style="display:none" id="gainXPButton" type="button" value="Gain XP">
                 </form>
             </div>
             <p class = "ShowOnNPC">This character cannot gain xp</p>
         </div>
         <div style="display:none;" class = "ToolkitPage" id = "toolkitTab2">
             <form>
-                <label for="toolkitGoldGain">How much gold did you gain?</label><br>
+                <label for="toolkitGoldGain">How much gold did you gain/spend?</label><br>
                 <button class= "ModuleButton" onclick="dec('toolkitGoldGain')">-</button>
                 <input value = 0 type="text" id="toolkitGoldGain" name="toolkitGoldGain" class ="NumberBox BlueFont single-line">
                 <button class= "ModuleButton" onclick="inc('toolkitGoldGain')">+</button>  <br>
-                <input type="checkbox" id="goldGainAlsoGainXP" name="goldGainAlsoGainXP" checked>
-                <label for="goldGainAlsoGainXP">Also gain this amount as XP</label>
+                <div id = 'goldGainAlsoGainXPBox'>
+                    <input type="checkbox" id="goldGainAlsoGainXP" name="goldGainAlsoGainXP" checked>
+                    <label for="goldGainAlsoGainXP">Also gain this amount as XP</label>
+                </div>
                 <p id = "ToolkitTakeGoldGainInfo"></p>
-                <input style="display:none" id="gainGoldButton" type="button" value="Gain gold">
+                <input class = "ModuleButton" style="display:none" id="gainGoldButton" type="button" value="Gain gold">
+                <input class = "ModuleButton" style="display:none" id="spendGoldButton" type="button" value="Spend gold">
             </form>
         </div>
         <div style="display:none;" class = "ToolkitPage" id = "toolkitTab3">
@@ -336,7 +341,7 @@
             <input class="ModuleButton" id="lightDiceCheck" type="button" value="Roll light dice">
         </div>
         <div style="display:none;" class = "ToolkitPage" id = "toolkitTab9">
-            <h3>What skill check do you want to make?</h3>
+            <p>What skill check do you want to make?</p>
             <br>
             <div>
                 <div>
@@ -355,36 +360,30 @@
             <br>
             <div id = "BuffAndBreakValues">
                 <h4>Buffs</h4>
-                <button class = "NumberInputButton" id = "toolkitDiceBuffDecrease">-</button>
-                <input type="number" value = 0 type="text" id="toolkitDiceBuff" name="toolkitDiceBuff">
-                <button class = "NumberInputButton" id = "toolkitDiceBuffIncrease">+</button><br>
+                <button class= "ModuleButton" onclick="dec('toolkitDiceBuff')">-</button>
+                <input value = 0 type="text" id="toolkitDiceBuff" name="toolkitDiceBuff" class = "NumberBox BlueFont single-line">
+                <button class= "ModuleButton" onclick="inc('toolkitDiceBuff')">+</button>  <br> 
                 <h4>Breaks</h4>
-                <button class = "NumberInputButton" id = "toolkitDiceBreaksDecrease">-</button>
-                <input type="number" value = 0 type="text" id="toolkitDiceBreaks" name="toolkitDiceBreaks">
-                <button class = "NumberInputButton" id = "toolkitDiceBreaksIncrease">+</button>
-                <br>      
-                <br>
-                <br>
+                <button class= "ModuleButton" onclick="dec('toolkitDiceBreaks')">-</button>
+                <input value = 0 type="text" id="toolkitDiceBreaks" name="toolkitDiceBreaks" class = "NumberBox BlueFont single-line">
+                <button class= "ModuleButton" onclick="inc('toolkitDiceBreaks')">+</button>  <br> 
+                <br>    
             </div>      
             <p id = "RollDiceExplainText"></p>
             <br>
-            <input class="AcceptToolkitButton" id="dieButton" type="button" value="Roll die">            
+            <input class="ModuleButton" id="dieButton" type="button" value="Roll die">            
             <br>
             <br>
             <div id ="RollResults">
                 <h3>Results</h3>
                 <p id= "RollResult0">You've rolled a D20 with 2 buffs, the result is:<br><br></p>
                 <h1 id= "RollResult1">6</h1>
-                <h3 id= "RollResult2">Explain</h3>
                 <p id= "RollResult3"><br><br>You've passed the skillcheck.</p>
                 <p id= "RollResult4">You've rolled a 1! If this roll was for an attack, your weapon is now broken.</p>
+                <br>
+                <p id= "RollResult2">Explain</p>
+                
             </div>
-        </div>
-    </div>
-    <div class = 'Toolkit' style = "margin:80px 0px">
-        <h1>Log</h1>
-        <p>The last 150 changes are kept here.</p>
-        <div id = "LogPage">
         </div>
     </div>
 </div>
@@ -1465,7 +1464,7 @@
     //Click events
     //TOOLKIT BUTTONS
     var activeTab = -1;
-    var tabButtonAmount = 9;
+    var tabButtonAmount = 10;
     for(let i = 0; i < tabButtonAmount; i++) 
     {
         document.getElementById("toolkitTabButton"+i).addEventListener("click", function(event) {    
@@ -1484,6 +1483,28 @@
         }
         else
             activeTab = -1;
+        
+
+        //Reset all content to stock
+        //Wounds, xp and gold
+        document.getElementById('toolkitDamageAmount').value = 0;
+        toolkitDamageAmountChanged();
+        document.getElementById('toolkitXPGainAmount').value = 0;
+        toolkitXPAmountChanged();
+        document.getElementById('toolkitGoldGain').value = 0;
+        toolkitGoldAmountChanged();
+
+        //Reset roll info
+        const rbs = document.querySelectorAll('input[name="skillcheck"]');
+        for (var i = 0; i < rbs.length; i++) {
+            rbs[i].checked = false;
+        }
+        currentSelectedRadioDiceCheck = null;
+        document.getElementById('RollDiceExplainText').innerHTML = "";
+        document.getElementById('RollResults').style = 'display:none;';
+        document.getElementById('toolkitDiceBuff').value = 0;
+        document.getElementById('toolkitDiceBreaks').value = 0;
+        diceRollChanged();
     }
 
     function CollapseAllToolTabs()
@@ -1765,25 +1786,25 @@
     document.getElementById('goldGainAlsoGainXP').addEventListener('input',toolkitGoldAmountChanged);
 
     var XPToAdd = 0;
-
+    
     function toolkitGoldAmountChanged(){
         var goldAmount =  parseInt(document.getElementById('toolkitGoldGain').value);
         var currentGold = parseInt(document.getElementById("GoldString").innerHTML);
         var CurrentXP = parseInt(document.getElementById("XPString").innerHTML);
         var HD = parseInt(document.getElementById("CurrentHDString").innerHTML);
         
-        if (goldAmount < 0 || isNaN(goldAmount))
-        {
-            document.getElementById('toolkitGoldGain').value = 0;
-            document.getElementById('toolkitGoldGain').dispatchEvent(new Event('input', { bubbles: true }))
-            return;
-        }
-
-        if (goldAmount > 0)        
+            document.getElementById('gainGoldButton').style = "display:none";   
+            document.getElementById('spendGoldButton').style = "display:none";  
+            document.getElementById('goldGainAlsoGainXPBox').style =  "display:none";
+            document.getElementById('ToolkitTakeGoldGainInfo').innerHTML = "";
+        if (goldAmount > 0)     
+        {   
+            if (selectedCharacter != -1) 
+                document.getElementById('goldGainAlsoGainXPBox').style =  "display:unset";
+                else
+            document.getElementById('goldGainAlsoGainXP').checked = false;
             document.getElementById('gainGoldButton').style = "display:block";
-        else
-            document.getElementById('gainGoldButton').style = "display:none";            
-
+        
             if (document.getElementById('goldGainAlsoGainXP').checked)
             {
                 if (goldAmount + CurrentXP >  HD * 1000)
@@ -1799,6 +1820,18 @@
             {
                 document.getElementById('ToolkitTakeGoldGainInfo').innerHTML = "";
             }
+        }
+        else if (goldAmount < 0)        
+        {
+            document.getElementById('goldGainAlsoGainXPBox').style =  "display:none";
+            if (currentGold - Math.abs(goldAmount) >= 0)
+                document.getElementById('spendGoldButton').style = "display:block";
+            else
+            {
+                document.getElementById('ToolkitTakeGoldGainInfo').innerHTML = "You don't have enough to spend so much.";
+                document.getElementById('spendGoldButton').style = "display:none";
+            }
+        }
     }
 
     document.getElementById('gainGoldButton').addEventListener('click',(event) =>{     
@@ -1826,6 +1859,18 @@
             toolkitGoldAmountChanged();
         }
     });
+
+    document.getElementById('spendGoldButton').addEventListener('click',(event) =>{     
+        var goldAmount =  parseInt(document.getElementById('toolkitGoldGain').value);
+        goldAmount = Math.abs(goldAmount);
+        var currentGold = parseInt(document.getElementById("GoldString").innerHTML);
+        var newGoldAmount = currentGold - goldAmount;
+        UpdateCharacterElement("Gold",parseInt(newGoldAmount));    
+        
+            alert("You spend " + goldAmount + " gold. You have "+ (newGoldAmount > 0 ? newGoldAmount : "no gold") + " remaining.");
+            toolkitGoldAmountChanged();
+    });
+    
     //===================================================================================================
 
     //REST
@@ -1895,33 +1940,12 @@
 
     //DICE ROLLS
     //===================================================================================================
-    document.getElementById('toolkitDiceBuffIncrease').addEventListener('click', function() {
-        document.getElementById('toolkitDiceBuff').value = parseInt(document.getElementById('toolkitDiceBuff').value)+1;
-        diceRollChanged();
-    });
-    document.getElementById('toolkitDiceBuffDecrease').addEventListener('click', function() {
-        if (parseInt(document.getElementById('toolkitDiceBuff').value)>0)
-        {
-            document.getElementById('toolkitDiceBuff').value = parseInt(document.getElementById('toolkitDiceBuff').value)-1;
-            diceRollChanged();
-        }
-    });
-    document.getElementById('toolkitDiceBreaksIncrease').addEventListener('click', function() {
-        document.getElementById('toolkitDiceBreaks').value = parseInt(document.getElementById('toolkitDiceBreaks').value)+1;
-        diceRollChanged();
-    });
-    document.getElementById('toolkitDiceBreaksDecrease').addEventListener('click', function() {
-        if (parseInt(document.getElementById('toolkitDiceBreaks').value)>0)
-        {
-            document.getElementById('toolkitDiceBreaks').value = parseInt(document.getElementById('toolkitDiceBreaks').value)-1;
-            diceRollChanged();
-        }
-    });
-    document.getElementById('toolkitDiceBuff').addEventListener('input', toolkitDamageAmountChanged);
-    document.getElementById('toolkitDiceBreaks').addEventListener('input', toolkitDamageAmountChanged);
+    document.getElementById('toolkitDiceBuff').addEventListener('input', diceRollChanged);
+    document.getElementById('toolkitDiceBreaks').addEventListener('input', diceRollChanged);
 
     let currentSelectedRadioDiceCheck;
     var buffBreakText = "";
+    diceRollChanged();
     function diceRollChanged(){
         if (currentSelectedRadioDiceCheck != null)
         {
@@ -1946,6 +1970,7 @@
             document.getElementById('BuffAndBreakValues').style = 'Display:none';
             document.getElementById('dieButton').style = 'Display:none';
         }
+        document.getElementById('RollResults').style = 'Display:none';
     }
 
     document.getElementById('dieButton').addEventListener('click',(event) =>{         
@@ -1973,7 +1998,8 @@
 
         var D20 = d20.roll(20);
         var D6 = [];
-        var D6ExplainString = "";
+        var BuffsExplain = "";
+        var HighestBuffText = "";
         if (BuffBreakTotal != 0)
             D6 = d20.verboseRoll(Math.abs(BuffBreakTotal)+"d6");
             var D6Highest = 0;
@@ -1981,13 +2007,14 @@
         for (var i = 0; i < D6.length; i++) {
             if (D6[i] > D6Highest)
             D6Highest= D6[i];
-            D6ExplainString+= ((BuffBreakTotal>0)? "Buff roll ":"Break roll ")+(i+1) + ": "+D6[i]+"<br>";
+            BuffsExplain+= ((BuffBreakTotal>0)? "Buff roll ":"Break roll ")+(i+1) + ": "+D6[i]+"<br>";
         }
-        if (D6Highest != 0)
-            if ((BuffBreakTotal>0)) 
-                D6ExplainString+= "Highest buff roll: "+D6Highest;
-            else 
-                D6ExplainString+= "Highest break roll: "+D6Highest;
+            
+            if (D6Highest != 0)
+                if ((BuffBreakTotal>0)) 
+                HighestBuffText= "Highest buff roll: "+D6Highest;
+                else 
+                HighestBuffText= "Highest break roll: "+D6Highest;
 
         var color = 'black';
         if (D20 == 20) color = 'green';
@@ -2002,7 +2029,7 @@
         else
         document.getElementById('RollResult0').innerHTML = "<p id= 'RollResult0'>You've rolled a D20 and added your "+skillCheckString+" level("+skillLevel+"). The result is:<br><br></p>";
         document.getElementById('RollResult1').innerHTML = "<h1 style = 'color:"+color+"' id= 'RollResult1'>"+totalValue+"</h1>";
-        document.getElementById('RollResult2').innerHTML = "<p id= 'RollResult2'><h4>D20 roll: "+D20+"<br>"+skillCheckString+": "+skillLevel+"<br>"+D6ExplainString+"</h4>";
+        document.getElementById('RollResult2').innerHTML = "<p id= 'RollResult2'><p>D20 roll: "+D20+"<br>"+skillCheckString+": "+skillLevel+"<br>"+HighestBuffText+"<br><br>"+BuffsExplain+"</p>";
             if (totalValue > 15)
         document.getElementById('RollResult3').innerHTML = "<p style = 'color:green' id= 'RollResult3'><br>You've passed the skillcheck.</p>";
         else
@@ -2014,10 +2041,12 @@
         else
             document.getElementById('RollResult4').innerHTML = "<p id= 'RollResult4'></p>";
 
-            var logResult = characterList[selectedCharacter]['CharacterName'] + " made a "+skillCheckString + " check and rolled a total of "+totalValue;
+            /* LOG
+            var logResult = document.getElementById('CharacterNameString').textContent + " made a "+skillCheckString + " check and rolled a total of "+totalValue;
             if (color == 'green') logResult+= " with a 20 on their D20 roll!";
             if (color == 'red') logResult+= " with a 1 on their D20 roll!";
             AddToLog(logResult);
+            */
     });
     //===================================================================================================
 
@@ -2025,6 +2054,7 @@
     document.getElementById('diceRollType1').addEventListener('change', UpdateCurrentSelectedRadioDiceCheck);
     document.getElementById('diceRollType2').addEventListener('change', UpdateCurrentSelectedRadioDiceCheck);
 
+    UpdateCurrentSelectedRadioDiceCheck();
     function UpdateCurrentSelectedRadioDiceCheck()
     {
         const rbs = document.querySelectorAll('input[name="skillcheck"]');
@@ -2094,10 +2124,8 @@
     function dec(element) {
         event.preventDefault();
     let el = document.querySelector(`[id="${element}"]`);
-        if (parseInt(el.value) > 0) {
         el.value = parseInt(el.value) - 1;
         el.dispatchEvent(new Event('input', { bubbles: true }))
-    }
     }
 
     function ConfirmWindowPopup(textToDisplay) {

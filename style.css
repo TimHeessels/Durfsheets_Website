@@ -16,8 +16,7 @@ h1, h2, h3, h4, h5{
 }
 
 #CreditsPanel{
-    position: absolute;
-    bottom: 10px;
+    margin-top: 50px;
     width: 100%;
     text-align: center;
     color: #a7a7a7;
@@ -142,13 +141,26 @@ body {
     color: black !important;
 }
 
+.selectedButton img{
+    filter: invert(100%);
+}
+
 .ModuleButton {
     padding: 0px 20px;
-    height: 50px;
+    min-height: 50px;
     font-family: DURFont;
     color: white;
     background-color: rgba(1, 1, 1, 0.4);
     border: none;
+}
+
+.ModuleButton img{
+    height: 50px;
+    margin-top: 10px;
+}
+
+.toolkitButtonText{
+    vertical-align: bottom;
 }
 
 .ModuleButton:hover{
@@ -469,12 +481,12 @@ div.OverflowScroll {
     margin-bottom: 10px;
 }
 
-#Toolkit {
+.Toolkit {
     box-shadow: #1156cc;
     background-color: white;
     padding: 15px 40px;
     width: 1200px;
-    margin:40px 0px;
+    margin:40px 0px 500px 0px;
     filter: drop-shadow(5px 5px 4px black);
 }
 
