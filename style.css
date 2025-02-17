@@ -196,6 +196,18 @@ div.OverflowScroll {
     margin: 0px;
 }
 
+.filter-red{
+    filter: invert(18%) sepia(74%) saturate(326%) hue-rotate(310deg) brightness(81%) contrast(95%);
+}
+
+.filter-grey{
+    filter: invert(9%) sepia(8%) saturate(355%) hue-rotate(314deg) brightness(88%) contrast(75%);
+}
+
+.filter-purple{
+    filter: invert(13%) sepia(24%) saturate(5316%) hue-rotate(540deg) brightness(86%) contrast(101%);
+}
+
 .ItemNumber {
     color: #a7a7a7;
     opacity: 50%;
@@ -204,6 +216,7 @@ div.OverflowScroll {
     font-size: 2em;
     margin-left: 6px;
     margin-top: 17px;
+    width: 25px;
 }
 
 .CenterBlueText {

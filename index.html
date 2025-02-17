@@ -749,7 +749,6 @@
                         if (value != null)
                         {
                             var iconToUse = document.getElementById('ItemNumber'+(slotsInUse+1));
-                            iconToUse.style.color = '#a7a7a7';
                             var itemName = value['ItemName'];
                             itemList[key] = value;
                             inventoryButton.className = "ItemBox itemBoxHasItem" + (itemName == "Stress" ? " ItemBoxStressed" : "");          
@@ -765,7 +764,8 @@
                             }
                             else
                             {                               
-                                iconToUse.innerHTML = ' <i class="fa-solid fa-suitcase"></i>';
+                                iconToUse.innerHTML = '<img src="SVG/knapsack.svg" alt="">';
+                                iconToUse.className = "ItemNumber filter-grey";
                                 if (value['ArmorValue'] > 0)
                                 {
                                     if (value['IsEquiped'])
@@ -778,13 +778,13 @@
                                 }
                                 if (value['IsEquiped'])
                                 {                                    
-                                    iconToUse.innerHTML = '<i class="fa-solid fa-hand-back-fist"></i>';
-                                    iconToUse.style.color = "#1156cc";
+                                    iconToUse.innerHTML = '<img src="SVG/battle-gear.svg" alt="">';
+                                    iconToUse.className = "ItemNumber filter-purple";
                                 }
                                 if (value['IsBroken'])
                                 {
-                                    iconToUse.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i>';
-                                    iconToUse.style.color = "red";
+                                    iconToUse.innerHTML = '<img src="SVG/broken-axe.svg" alt="">';
+                                    iconToUse.className = "ItemNumber filter-red";
                                 }
                                 if (value['LightDice'] > 0)
                                 {
