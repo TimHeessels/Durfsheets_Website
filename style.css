@@ -15,6 +15,18 @@ h1, h2, h3, h4, h5{
     font-family: DURFont;
 }
 
+#CreditsPanel{
+    position: absolute;
+    bottom: 10px;
+    width: 100%;
+    text-align: center;
+    color: #a7a7a7;
+}
+
+#CreditsPanel a{
+    color: #6f80aa;
+}
+
 #PartyNameString{
     margin-bottom: 20px;
 }

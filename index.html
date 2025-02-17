@@ -112,8 +112,8 @@
         <button id = "AddNewCharacterButton" class = "ModuleButton">add character +</button>
     </div>
         <div id = "PartyList">
-            
         </div>
+        <p id = "CreditsPanel">Durf is made by <a href="https://emielboven.itch.io/" target="blank">Emiel Boven</a>. This site is made by <a href="https://timheessels.com/" target="blank">Tim Heessels</a>. Icons from <a href="https://game-icons.net/" target="blank">game-icons.net</a></p>
 </div>
 <div id = "CenterPageContent">
     <div id = "CenterPage" class="WhitePage">
@@ -246,6 +246,7 @@
             <button class = "ModuleButton" id = "toolkitTabButton6">Add spell</button>
             <button class = "ModuleButton" id = "toolkitTabButton7">Spell blunder table</button>
             <button class = "ModuleButton" id = "toolkitTabButton8">Light Dice</button>
+            <button class = "ModuleButton" id = "toolkitTabButton9">Skill Check</button>
         </div>
         <div style="display:none;" class = "ToolkitPage" id = "toolkitTab0">
             <form>
@@ -333,6 +334,57 @@
             <p id = "ToolkitLightStateText">You are carrying a TORCH with 2 light dice.</p>
             <br>
             <input class="ModuleButton" id="lightDiceCheck" type="button" value="Roll light dice">
+        </div>
+        <div style="display:none;" class = "ToolkitPage" id = "toolkitTab9">
+            <h3>What skill check do you want to make?</h3>
+            <br>
+            <div>
+                <div>
+                    <input type="radio" id="diceRollType0" name="skillcheck" value="diceRollType0">
+                    <label id = "diceRollRadioLabel0" for="diceRollType0">STR</label>
+                </div>
+                <div>
+                    <input type="radio" id="diceRollType1" name="skillcheck" value="diceRollType1">
+                    <label id = "diceRollRadioLabel1" for="diceRollType1">DEX</label>
+                </div>
+                <div>
+                    <input type="radio" id="diceRollType2" name="skillcheck" value="diceRollType2">
+                    <label id = "diceRollRadioLabel2" for="diceRollType2">WIL</label>
+                </div>
+            </div>
+            <br>
+            <div id = "BuffAndBreakValues">
+                <h4>Buffs</h4>
+                <button class = "NumberInputButton" id = "toolkitDiceBuffDecrease">-</button>
+                <input type="number" value = 0 type="text" id="toolkitDiceBuff" name="toolkitDiceBuff">
+                <button class = "NumberInputButton" id = "toolkitDiceBuffIncrease">+</button><br>
+                <h4>Breaks</h4>
+                <button class = "NumberInputButton" id = "toolkitDiceBreaksDecrease">-</button>
+                <input type="number" value = 0 type="text" id="toolkitDiceBreaks" name="toolkitDiceBreaks">
+                <button class = "NumberInputButton" id = "toolkitDiceBreaksIncrease">+</button>
+                <br>      
+                <br>
+                <br>
+            </div>      
+            <p id = "RollDiceExplainText"></p>
+            <br>
+            <input class="AcceptToolkitButton" id="dieButton" type="button" value="Roll die">            
+            <br>
+            <br>
+            <div id ="RollResults">
+                <h3>Results</h3>
+                <p id= "RollResult0">You've rolled a D20 with 2 buffs, the result is:<br><br></p>
+                <h1 id= "RollResult1">6</h1>
+                <h3 id= "RollResult2">Explain</h3>
+                <p id= "RollResult3"><br><br>You've passed the skillcheck.</p>
+                <p id= "RollResult4">You've rolled a 1! If this roll was for an attack, your weapon is now broken.</p>
+            </div>
+        </div>
+    </div>
+    <div class = 'Toolkit' style = "margin:80px 0px">
+        <h1>Log</h1>
+        <p>The last 150 changes are kept here.</p>
+        <div id = "LogPage">
         </div>
     </div>
 </div>
@@ -1838,6 +1890,152 @@
         alert("Your blunder is: "+blunder);
     });
     //===================================================================================================
+
+    
+
+    //DICE ROLLS
+    //===================================================================================================
+    document.getElementById('toolkitDiceBuffIncrease').addEventListener('click', function() {
+        document.getElementById('toolkitDiceBuff').value = parseInt(document.getElementById('toolkitDiceBuff').value)+1;
+        diceRollChanged();
+    });
+    document.getElementById('toolkitDiceBuffDecrease').addEventListener('click', function() {
+        if (parseInt(document.getElementById('toolkitDiceBuff').value)>0)
+        {
+            document.getElementById('toolkitDiceBuff').value = parseInt(document.getElementById('toolkitDiceBuff').value)-1;
+            diceRollChanged();
+        }
+    });
+    document.getElementById('toolkitDiceBreaksIncrease').addEventListener('click', function() {
+        document.getElementById('toolkitDiceBreaks').value = parseInt(document.getElementById('toolkitDiceBreaks').value)+1;
+        diceRollChanged();
+    });
+    document.getElementById('toolkitDiceBreaksDecrease').addEventListener('click', function() {
+        if (parseInt(document.getElementById('toolkitDiceBreaks').value)>0)
+        {
+            document.getElementById('toolkitDiceBreaks').value = parseInt(document.getElementById('toolkitDiceBreaks').value)-1;
+            diceRollChanged();
+        }
+    });
+    document.getElementById('toolkitDiceBuff').addEventListener('input', toolkitDamageAmountChanged);
+    document.getElementById('toolkitDiceBreaks').addEventListener('input', toolkitDamageAmountChanged);
+
+    let currentSelectedRadioDiceCheck;
+    var buffBreakText = "";
+    function diceRollChanged(){
+        if (currentSelectedRadioDiceCheck != null)
+        {
+            var diceBuff = parseInt(document.getElementById("toolkitDiceBuff").value);
+            var diceBreak = parseInt(document.getElementById("toolkitDiceBreaks").value);
+            var total = diceBuff - diceBreak;
+            buffBreakText = "";
+            if (total < 0)
+                buffBreakText = Math.abs(total) + " break"+ ((total<-1)?"s":"");            
+            if (total > 0)
+                buffBreakText = Math.abs(total) + " buff"+ ((total>1)?"s":"");
+            if (buffBreakText != "")
+                document.getElementById('RollDiceExplainText').innerHTML = "Press 'Roll die' to make a "+ document.getElementById('diceRollRadioLabel'+currentSelectedRadioDiceCheck).innerHTML +" check with "+buffBreakText+".";
+            else
+                document.getElementById('RollDiceExplainText').innerHTML = "Press 'Roll die' to make a "+ document.getElementById('diceRollRadioLabel'+currentSelectedRadioDiceCheck).innerHTML +" check.";
+        
+            document.getElementById('dieButton').style = 'Display:unset';
+            document.getElementById('BuffAndBreakValues').style = 'Display:unset';
+        }
+        else
+        {            
+            document.getElementById('BuffAndBreakValues').style = 'Display:none';
+            document.getElementById('dieButton').style = 'Display:none';
+        }
+    }
+
+    document.getElementById('dieButton').addEventListener('click',(event) =>{         
+        console.log("buffBreakText: "+buffBreakText);
+        var diceBuff = parseInt(document.getElementById("toolkitDiceBuff").value);
+        var diceBreak = parseInt(document.getElementById("toolkitDiceBreaks").value);
+        var skillCheckString = document.getElementById('diceRollRadioLabel'+currentSelectedRadioDiceCheck).innerHTML;
+        var skillStringToAdd = "";
+        var BuffBreakTotal = diceBuff - diceBreak;
+        switch(currentSelectedRadioDiceCheck)
+        {
+            case 0:
+            skillStringToAdd = 'STRString';
+                break;
+            case 1:
+            skillStringToAdd = 'DEXString';
+                break;
+            case 2:
+            skillStringToAdd = 'WILString';
+                break;
+            default:
+            skillStringToAdd = "";
+            break;
+        }
+
+        var D20 = d20.roll(20);
+        var D6 = [];
+        var D6ExplainString = "";
+        if (BuffBreakTotal != 0)
+            D6 = d20.verboseRoll(Math.abs(BuffBreakTotal)+"d6");
+            var D6Highest = 0;
+            
+        for (var i = 0; i < D6.length; i++) {
+            if (D6[i] > D6Highest)
+            D6Highest= D6[i];
+            D6ExplainString+= ((BuffBreakTotal>0)? "Buff roll ":"Break roll ")+(i+1) + ": "+D6[i]+"<br>";
+        }
+        if (D6Highest != 0)
+            if ((BuffBreakTotal>0)) 
+                D6ExplainString+= "Highest buff roll: "+D6Highest;
+            else 
+                D6ExplainString+= "Highest break roll: "+D6Highest;
+
+        var color = 'black';
+        if (D20 == 20) color = 'green';
+        if (D20 == 1) color = 'red';
+        var skillLevel = parseInt(document.getElementById(skillStringToAdd).innerHTML);
+
+        var totalValue = D20 + skillLevel + (BuffBreakTotal>0 ? D6Highest : -D6Highest);
+
+        document.getElementById('RollResults').style = 'Display:unset';
+        if (buffBreakText != "")
+        document.getElementById('RollResult0').innerHTML = "<p id= 'RollResult0'>You've rolled a D20 with "+buffBreakText+" and added your "+skillCheckString+" level("+skillLevel+"). The result is:<br><br></p>";
+        else
+        document.getElementById('RollResult0').innerHTML = "<p id= 'RollResult0'>You've rolled a D20 and added your "+skillCheckString+" level("+skillLevel+"). The result is:<br><br></p>";
+        document.getElementById('RollResult1').innerHTML = "<h1 style = 'color:"+color+"' id= 'RollResult1'>"+totalValue+"</h1>";
+        document.getElementById('RollResult2').innerHTML = "<p id= 'RollResult2'><h4>D20 roll: "+D20+"<br>"+skillCheckString+": "+skillLevel+"<br>"+D6ExplainString+"</h4>";
+            if (totalValue > 15)
+        document.getElementById('RollResult3').innerHTML = "<p style = 'color:green' id= 'RollResult3'><br>You've passed the skillcheck.</p>";
+        else
+        document.getElementById('RollResult3').innerHTML = "<p style = 'color:red' id= 'RollResult3'><br>You've failed the skillcheck.</p>";
+        if (color == 'green')
+            document.getElementById('RollResult4').innerHTML = "<p style = 'color:green' id= 'RollResult4'>You've rolled a 20! If this roll was for an attack, your attack deals double damage.</p>";
+        else if (color == 'red')
+            document.getElementById('RollResult4').innerHTML = "<p style = 'color:red' id= 'RollResult4'>You've rolled a 1! If this roll was for an attack, your weapon is now broken.</p>";
+        else
+            document.getElementById('RollResult4').innerHTML = "<p id= 'RollResult4'></p>";
+
+            var logResult = characterList[selectedCharacter]['CharacterName'] + " made a "+skillCheckString + " check and rolled a total of "+totalValue;
+            if (color == 'green') logResult+= " with a 20 on their D20 roll!";
+            if (color == 'red') logResult+= " with a 1 on their D20 roll!";
+            AddToLog(logResult);
+    });
+    //===================================================================================================
+
+    document.getElementById('diceRollType0').addEventListener('change', UpdateCurrentSelectedRadioDiceCheck);
+    document.getElementById('diceRollType1').addEventListener('change', UpdateCurrentSelectedRadioDiceCheck);
+    document.getElementById('diceRollType2').addEventListener('change', UpdateCurrentSelectedRadioDiceCheck);
+
+    function UpdateCurrentSelectedRadioDiceCheck()
+    {
+        const rbs = document.querySelectorAll('input[name="skillcheck"]');
+        for (var i = 0; i < rbs.length; i++) {
+            if (rbs[i].checked) {
+                currentSelectedRadioDiceCheck = i;
+            }
+        }
+        diceRollChanged();
+    }
+
 
   </script>
 </body>

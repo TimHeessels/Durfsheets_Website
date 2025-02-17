@@ -1,0 +1,829 @@
+* {
+    box-sizing: border-box;
+    -moz-box-sizing: border-box;
+    -webkit-box-sizing: border-box;
+    margin:0px;
+    padding:0px;
+}
+
+#LogPage{
+    margin-top: 20px;
+    height: 700px;
+    overflow: scroll;
+}
+
+.LogEntree{
+    border: 3px solid black;
+    padding: 10px 20px;
+}
+
+.tooltip {
+    position: relative;
+    display: inline-block;
+}
+
+.tooltip .tooltiptext {
+    visibility: hidden;
+    width: 520px;
+    background-color: black;
+    color: #fff;
+    text-align: center;
+    border-radius: 6px;
+    padding: 5px 0;
+    /* Position the tooltip */
+    position: absolute;
+    z-index: 1;
+    bottom: 100%;
+    left: 50%;
+    margin-left: -60px;
+}
+
+.tooltip:hover .tooltiptext {
+    visibility: visible;
+}
+
+.NumberInputButton{
+    width: 50px;
+    height: 50px;
+    background: black;
+    color: white;
+    vertical-align: middle;
+    margin: -5px;
+}
+
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+    /* display: none; <- Crashes Chrome on hover */
+    -webkit-appearance: none;
+    margin: 0; /* <-- Apparently some margin are still there even though it's hidden */
+}
+
+input{
+    vertical-align: middle;
+    margin: 0px;
+    padding: 0px;
+}
+label{
+    font-size: 1.2em;
+}
+
+[type="radio"]{    
+    height: 10px;
+    margin: 10px;
+}
+
+[type="number"]{    
+    -moz-appearance:textfield; /* Firefox */
+    -moz-appearance: textfield;
+    width: 10%;
+    height: 50px;
+    font-size: 2em;
+}
+
+[type="checkbox"]{
+    margin-top: 20px;
+    width: 30px;
+    height: 30px;
+}
+
+[contenteditable="true"].single-line {
+    white-space:normal;
+    overflow: hidden;
+}
+
+[contenteditable="true"].single-line br {
+    display: none;
+}
+
+[contenteditable="true"].single-line * {
+    display: inline;
+    white-space: nowrap;
+}
+
+.smallMargin {
+    margin: 15px !important;
+}
+
+body {
+    background-color: #88BF5C;
+    font-family: "Roboto";
+}
+
+#PartyOverview{
+    margin: 20px;
+    padding: 0px;
+    display: flex;
+}
+
+.PartyButtonWide{
+    width: 200px;
+    height: 100px;
+    margin:0px;
+    transition: .2s;
+    background-color: white;
+    padding: 20px;
+    border: 3px solid black;
+    display: inline-block;
+}
+
+.PartyButtonWide:hover{
+    background-color: black;
+    color:white;
+    cursor: pointer;
+}
+
+#CharacterTable{
+    width: 1300px;
+}
+
+.CharacterListClass {
+    background-color: white;
+    margin-top: 0px;
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.CharacterListElement{
+    width: 150px;
+    margin: 12px 10px 0px 10px;
+    height: 190px;
+}
+
+#PartyNameString{
+    width: 200px;
+}
+
+.CharacterButton {
+    border: 3px solid black;
+    background-color: white;
+    color: black;
+    transition: .2s;
+    width: 150px;
+    height: 130px;
+    transition: .2s;
+}
+
+.PetCollapseButton{
+    border-right: 3px solid black;
+    border-left: 3px solid black;
+    border-bottom: 3px solid black;
+    background-color: white;
+    color: black;
+    transition: .2s;
+    width: 150px;
+    height: 53px;
+}
+
+.PetCollapseButton p{
+    text-align: center;
+    margin-top: 5px;
+}
+
+.PetCollapseButton:hover{
+    background-color: black;
+    color: white;
+    cursor: pointer;
+}
+
+.CharacterButton h4 {
+    position:relative;
+    float: unset;
+    text-align: center;
+}
+
+.CharacterButton img{
+    margin: 0px; 
+    position:relative;
+    width: 75px;
+    padding: 0px 15px;
+    filter: invert(100%);
+}
+
+.CharacterButton:hover{
+    background-color: black;
+    color: white;
+    cursor: pointer;
+}
+
+.CharacterButton:hover img{
+    cursor: pointer;
+    filter: invert(0%);   
+}
+
+.selectedButton {
+    background: grey;
+}
+
+.selectedButton img{
+    fill:black
+}
+
+.AcceptToolkitButton{
+    height: 50px;
+    background: black;
+    color: white;
+    font-size: 1.5em;
+    font-weight: bold;
+    padding: 10px;
+    cursor: pointer;
+    margin: 10px 0px;
+}
+
+.selectedToolkitButton {
+    background: grey !important;
+}
+
+.ModuleButton {
+    background-color: white;
+    color: black;
+    width: 100px;
+    height: 100px;
+    border: 3px solid black;
+    padding: 0px 10px;
+    margin: 5px 0px;
+}
+
+.ModuleButton img{
+    width: 70px;
+    padding:0px;
+    filter: invert(100%);
+    position:absolute;
+    margin: -10px -35px;
+}
+
+.ModuleButton h4{
+    display: block;
+    opacity: 0;
+}
+
+.ModuleButton:hover img{
+    opacity: 0;
+}
+
+.ModuleButton:hover h4{
+    display: block;
+    opacity: 1;
+}
+
+.ModuleButton:hover {
+    cursor: pointer;
+    background-color: black;
+    color: white;
+}
+
+.BlueFont {
+    color: #1156cc;
+    font-family: 'Kalam', cursive;
+    font-size: 1.9em;
+    margin: 0px;
+    white-space: pre-wrap;
+    position: relative;
+}
+
+.BlueFontSmall{
+    color: #1156cc;
+    font-family: 'Kalam', cursive;
+    font-size: 1.2em;
+    margin: 0px;
+    white-space: pre-wrap;
+    position: relative;
+}
+
+.Spells {
+    height: 20px;
+}
+
+div.OverflowScroll {
+    overflow-x: hidden;
+    overflow-y: auto;
+    text-align: justify;
+}
+
+.SpellSlot {
+    color: #1156cc;
+    font-family: 'Kalam', cursive;
+    font-size: 1.1em;
+    margin: 0px;
+    transition: .2s;
+}
+
+.SpellSlot p {
+    color: #1156cc;
+    font-family: 'Kalam', cursive;
+    margin: 0px;
+}
+
+.ItemNumber {
+    color: rgb(158, 158, 158);
+    opacity: 50%;
+    font-size: bold;
+    position: fixed;
+    font-size: 2em;
+    margin-left: 10px;
+    margin-top: 17px;
+}
+
+.CenterBlueText {
+    width: 94%;
+    margin-left: 3%;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+#CharacterContentPage{
+    float: left;
+    margin: 20px 50px; 
+}
+
+#CharacterSheet {
+    /* add this */
+    box-shadow: #1156cc;
+    background-color: white;
+    padding: 15px 40px;
+    width: 1200px;
+    filter: drop-shadow(5px 5px 4px black);
+    height: 750px;
+}
+
+.TopBar {
+    position: relative;
+}
+
+.SpellSlot:hover {
+    background-color: black;
+    color: white;
+    cursor: pointer;
+}
+
+.CharacterName:hover {
+    background-color: black;
+    color: white;
+    cursor: pointer;
+    padding: 10px;
+}
+
+#STRString:hover {
+    background-color: black;
+    color: white;
+    cursor: pointer;
+}
+
+#SKILLString:hover {
+    background-color: black;
+    color: white;
+    cursor: pointer;
+}
+
+#DEXString:hover {
+    background-color: black;
+    color: white;
+    cursor: pointer;
+}
+
+#WILString:hover {
+    background-color: black;
+    color: white;
+    cursor: pointer;
+}
+
+#CurrentHDString:hover {
+    background-color: black;
+    color: white;
+    cursor: pointer;
+}
+
+#WoundsString:hover {
+    background-color: black;
+    color: white;
+    cursor: pointer;
+}
+
+#CurrentArmorString:hover {
+    background-color: black;
+    color: white;
+    cursor: pointer;
+}
+
+#XPBox:hover {
+    background-color: black;
+    color: white;
+    cursor: pointer;
+}
+
+#GoldBox:hover {
+    background-color: black;
+    color: white;
+    border-color: black;
+    cursor: pointer;
+}
+
+.itemBoxHasItem:hover {
+    background-color: black;
+    color: white;
+    border-color: black;
+    cursor: pointer;
+}
+
+.itemBoxCanHaveItem:hover {
+    background-color: black;
+    color: white;
+    border-color: black;
+    cursor: crosshair;
+}
+
+.CharacterName {
+    margin: 5px;
+    display: inline-block;
+}
+
+#StorageName {
+    margin: 5px;
+    display: inline-block;
+}
+
+.CharacterNameText {
+    margin-right: 20px;
+    display: inline-block;
+}
+
+.DurfLogo {
+    position: absolute;
+    width: 130px;
+    right: 0;
+    top: 0;
+}
+
+.Grid {
+    display: flex;
+    /* or inline-flex */
+    height: 500px;
+    align-items: flex-start;
+    gap: 10px;
+    justify-content: center;
+}
+
+#LeftSide {
+    flex-grow: .2;
+    flex: 0 0 200px;
+}
+
+.DoubleBox {
+    border-style: solid;
+    display: flex;
+    margin-bottom: 10px;
+}
+
+.XPToNextLevel {
+    font-weight: bold;
+    text-align: center;
+    color: rgb(158, 158, 158);
+    opacity: 50%;
+    margin-top: 10px;
+}
+
+.XPToNextLevelLevelUp {
+    font-weight: bold;
+    text-align: center;
+    color: rgb(255, 0, 0);
+    opacity: 100%;
+    margin-top: 10px;
+}
+
+#XPBarFront{
+    margin-top: -20px;
+    height: 20px;
+    width: 100%;
+    background-color: transparent;
+    border-style: solid;
+}
+
+#XPBarBack{
+    margin-top: -5px;
+    height: 20px;
+}
+
+.BorderBox {
+    border-style: solid;
+    margin-bottom: 10px;
+}
+
+.NoBorder {
+    border: none;
+}
+
+.BoxTitle {
+    text-align: center;
+}
+
+.BoxBottomTitle {
+    font-size: 1.5em;
+    text-align: center;
+    font-weight: bold;
+}
+
+.BoxLeftTitle {
+    font-size: 1.5em;
+    text-align: center;
+    font-weight: bold;
+    margin: 31px;
+}
+
+.ItemInspectLeftTitle {
+    white-space: nowrap;
+    font-size: 1.5em;
+    text-align: left;
+    font-weight: bold;
+    height: 10%;
+    margin: 5px;
+}
+
+.ItemInspectRightText {
+    margin-left: 15px;
+    min-width: 200px;
+}
+
+.BoxRightText {
+    text-align: center;
+    margin: 20px;
+    flex-grow: 1;
+}
+
+.DoubleBoxLeftSize {
+    flex-grow: 1;
+    flex: 0 0 100px;
+}
+
+.DoubleBoxRightSize {
+    flex-grow: 1;
+}
+
+.BlackBox {
+    background-color: black;
+    color: white;
+    font-weight: normal;
+    font-size: 2em;
+    text-align: center;
+    padding: 5px;
+    height: 50px;
+}
+
+.WhiteBox {
+    text-align: center;
+    padding: 5px;
+    height: 50px;
+}
+
+.leftAlign {
+    text-align: left !important;
+    margin: 20px 0px !important;
+}
+
+.Items {
+    flex-grow: 2;
+    display: flex;
+    /* or inline-flex */
+}
+
+.ItemSide {
+    flex-grow: 1;
+    flex: 0 0 270px;
+}
+
+.ItemBox {
+    border: solid;
+    height: 60px;
+    text-align: center;
+    word-break: normal;
+    word-wrap: break-word;
+    font-size: .7em;
+    line-height: 1;
+}
+
+.ItemBoxBlocked {
+    background: repeating-linear-gradient( 45deg, #B0BEC5, #B0BEC5 10px, #78909C 10px, #78909C 20px);
+}
+
+.ItemBoxBlocked:hover {
+    cursor: not-allowed;
+}
+
+.ItemBoxSpecial {
+    border: solid;
+    height: 120px;
+    margin: auto;
+    text-align: center;
+}
+
+.ItemBoxSpecial p {
+    position: absolute;
+}
+
+.Other {
+    flex-grow: 1.3;
+    flex: 0 0 360px;
+}
+
+.Notes {
+    border: solid;
+    height: 340px;
+    margin-bottom: 10px;
+}
+
+.Spells {
+    border: solid;
+    height: 250px;
+}
+
+.Toolkit {
+    box-shadow: #1156cc;
+    background-color: white;
+    padding: 15px 40px;
+    width: 1200px;
+    margin:20px 0px;    
+    filter: drop-shadow(5px 5px 4px black);
+}
+
+.toolkitButton {
+    transition: .2s;
+    vertical-align: top;
+    width: 90px;
+    width: 90px;
+    background: white;
+    color: black;
+    border: 3px solid black;
+}
+
+.toolkitButton h3{
+    font-size: 1em;
+    margin-bottom: 5px;
+}
+
+.toolkitButton img {
+    width: 40px;
+    height: 50px;
+    margin-top: 10px;
+    filter: invert(100%);
+}
+
+.toolkitButton:hover img {
+    filter: invert(0%);
+}
+
+.toolkitButton:hover {
+    background: black;
+    color: white;
+    cursor: pointer;
+}
+
+button, input[type="submit"], input[type="reset"] {
+	background: none;
+	color: inherit;
+	border: none;
+	padding: 0;
+	font: inherit;
+	cursor: pointer;
+	outline: inherit;
+}
+
+.ToolkitPage {
+    border: solid;
+    padding: 10px;
+}
+
+
+/* The Modal (background) */
+
+.modal {
+    display: none;
+    /* Hidden by default */
+    position: fixed;
+    /* Stay in place */
+    z-index: 1;
+    /* Sit on top */
+    left: 0;
+    top: 0;
+    width: 100%;
+    /* Full width */
+    height: 100%;
+    /* Full height */
+    overflow: auto;
+    /* Enable scroll if needed */
+    background-color: rgb(0, 0, 0);
+    /* Fallback color */
+    background-color: rgba(0, 0, 0, 0.4);
+    /* Black w/ opacity */
+}
+
+
+/* Modal Content/Box */
+
+.modal-content {
+    background-color: #fefefe;
+    margin: 15% auto;
+    /* 15% from the top and centered */
+    padding: 20px;
+    border: 1px solid #888;
+    width: 80%;
+    /* Could be more or less, depending on screen size */
+}
+
+
+/* The Close Button */
+
+.close {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.close:hover,
+.close:focus {
+    color: black;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+#BottomCredits{
+    margin-top:500px;
+    float:right;
+}
+
+#ChangePartySize{
+    width: 100px;
+    float:left;
+    margin: 0px 10px;
+}
+
+/* dropdowns */
+/* Style The Dropdown Button */
+.dropbtn {
+    background-color: #4CAF50;
+    color: white;
+    padding: 16px;
+    font-size: 16px;
+    border: none;
+    cursor: pointer;
+  }
+  
+  /* The container <div> - needed to position the dropdown content */
+  .dropdown {
+    position: relative;
+    display: inline-block;
+  }
+  
+  /* Dropdown Content (Hidden by Default) */
+  .dropdown-content {
+    display: none;
+    position: absolute;
+    background-color: #f9f9f9;
+    min-width: 160px;
+    box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+    z-index: 1;
+  }
+  
+  /* Links inside the dropdown */
+  .dropdown-content button {
+    color: black;
+    padding: 12px 16px;
+    text-decoration: none;
+    display: block;
+  }
+  
+  /* Change color of dropdown links on hover */
+  .dropdown-content button:hover {background-color: #f1f1f1}
+  
+  /* Show the dropdown menu on hover */
+  .dropdown:hover .dropdown-content {
+    display: block;
+  }
+  
+  /* Change the background color of the dropdown button when the dropdown content is shown */
+  .dropdown:hover .dropbtn {
+    background-color: #3e8e41;
+  }
+
+@media only screen and (max-width: 1300px){
+
+#CharacterContentPage{
+    zoom: .95;
+    -moz-transform: scale(0.95);
+}    
+
+}
+
+@media only screen and (max-width: 1200px){
+
+#CharacterContentPage{
+    zoom: .85;
+    -moz-transform: scale(0.85);
+}     
+}
+
+@media only screen and (max-width: 1100px){
+
+#CharacterContentPage{
+    zoom: .75;
+    -moz-transform: scale(0.75);
+}     
+}
