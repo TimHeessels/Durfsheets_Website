@@ -22,10 +22,43 @@
 <!-- Page content -->
 <body>
 
+<!-- Trait inspect modal -->
+<div id="editTraitModal" class="modal">
+    <!-- Modal content -->
+    <div class="modal-content">
+        <span id = "closeTraitModal" class="close">&times;</span>
+        <div class = "DoubleBox" style="border:none">
+            <div class = "ItemInspectLeftTitle" >Trait name: </div>
+            <div contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectTraitName">Trait name</div>
+        </div>
+        <div class = "DoubleBox" style="border:none">
+            <div class = "ItemInspectLeftTitle" >Trait effect: </div>
+            <div contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectTraitEffect">Trait name</div>
+        </div>
+        <button id = "RemoveTraitButton" class = "ModuleButton">Remove this trait</button>
+    </div>  
+</div>
+
+<!-- Trait inspect modal -->
+<div id="editSpellModal" class="modal">
+    <!-- Modal content -->
+    <div class="modal-content">
+        <span id = "closeSpellModal" class="close">&times;</span>
+        <div class = "DoubleBox" style="border:none">
+            <div class = "ItemInspectLeftTitle" >Spell name: </div>
+            <div contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectSpellName">Spell name</div>
+        </div>
+        <div class = "DoubleBox" style="border:none">
+            <div class = "ItemInspectLeftTitle" >Spell effect: </div>
+            <div contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectSpellEffect">Spell name</div>
+        </div>
+        <button id = "RemoveSpellButton" class = "ModuleButton">Forget this spell</button>
+    </div>  
+</div>
+
 
     <!-- Levelup inspect modal -->
 <div id="levelUpModal" class="modal">
-
     <!-- Modal content -->
     <div class="modal-content">
         <span id = "closeLevelUp" class="close">&times;</span>
@@ -49,7 +82,8 @@
         <p id = "XPToSpendText">Spend X xp to go from 6 HD to 7!</p>
         <button id = "ConfirmLevelupButton" class = "ModuleButton">Confirm</button>
     </div>  
-    </div>
+</div>
+
 
 <!-- Item inspect modal -->
 <div id="inspectItemModal" class="modal">
@@ -612,36 +646,43 @@
             newCharacter['Items']['0']['ArmorValue'] = 0;
             newCharacter['Items']['0']['WeaponValue'] = 1;
             newCharacter['Items']['0']['ItemValue'] = 5;
-            
-            //Generate 2 random items
-            var arr = [];
-            while(arr.length < 3){
-                var r = Math.floor(Math.random() * 40);
-                if(arr.indexOf(r) === -1) arr.push(r);
-            }
-            for(let i = 0; i < arr.length; i++) 
-            {
-                var randomItem = databaseCharacterGenerator['GeneratedItemList'][arr[i]];
-                console.log("Random item: "+randomItem['ItemName']);
-                var indexString = ''+(i+1)+'';
-                newCharacter['Items'][indexString] = {};
-                newCharacter['Items'][indexString]['ItemName'] = randomItem['ItemName'];
-                newCharacter['Items'][indexString]['IsEquiped'] = false;                
-                newCharacter['Items'][indexString]['LightDice'] = randomItem['LightDice'];
-                newCharacter['Items'][indexString]['BoxSize'] =randomItem['BoxSize'];
-                newCharacter['Items'][indexString]['ExtraInfo'] =randomItem['ExtraInfo'];
-                newCharacter['Items'][indexString]['IsBroken'] = randomItem['IsBroken'];
-                newCharacter['Items'][indexString]['ArmorValue'] = randomItem['ArmorValue'];
-                newCharacter['Items'][indexString]['WeaponValue'] = randomItem['WeaponValue'];
-                newCharacter['Items'][indexString]['ItemValue'] = randomItem['ItemValue'];                    
-            }
 
             //newCharacter['Spells'] = {};
             newCharacter['Stats'] = {};
-            newCharacter['Stats']['DEX'] = 1 + Math.floor(Math.random() * 3);
-            newCharacter['Stats']['STR'] = 1 + Math.floor(Math.random() * 3);
-            newCharacter['Stats']['WIL'] = 1 + Math.floor(Math.random() * 3);
+            var randomSkill = 1 + Math.floor(Math.random() * 6);
+            var randomSTR = 1 + Math.floor(Math.random() * 3);
+            var randomDEX = 1 + Math.floor(Math.random() * 3);
+            var randomWIL = 1 + Math.floor(Math.random() * 3);
+            newCharacter['Stats']['DEX'] = (characterType != "Player") ? randomSkill : randomDEX;
+            newCharacter['Stats']['STR'] = (characterType != "Player") ? randomSkill : randomSTR;
+            newCharacter['Stats']['WIL'] = (characterType != "Player") ? randomSkill : randomWIL;
             newCharacter['XP'] = 0;
+
+            //Generate trait
+            if (characterType == "Player")
+            {
+                var randomTraitID =  d20.roll(20) - randomDEX - randomSTR - randomWIL;
+                for (let index = 0; index < Object.keys(databaseCharacterGenerator['GeneratedTraits']).length; index++) {
+                    if (databaseCharacterGenerator['GeneratedTraits'][index]['TraitValue'] == randomTraitID)
+                    {                    
+                        newCharacter['Traits'] = {}; //No items?
+                        newCharacter['Traits'][GetUniqueID()] = databaseCharacterGenerator['GeneratedTraits'][index];
+                    }
+                }
+            }
+            
+            //Generate a random item from the general belongings table
+            newCharacter['Items'][ GetUniqueID()] = databaseCharacterGenerator['GeneralBelongings'][Math.floor(Math.random()*Object.keys(databaseCharacterGenerator['GeneralBelongings']).length)]                
+            
+            //Genetate an item from the highest stat table
+            const values = [randomSTR, randomDEX, randomWIL];
+            const max = Math.max(randomSTR, randomDEX, randomWIL);
+            const tiedIndices = values.map((v, i) => v === max ? i : -1).filter(i => i !== -1);
+            const randomIndex = tiedIndices[Math.floor(Math.random() * tiedIndices.length)];    
+            var highestStat = "STR";
+            if (randomIndex == 1) highestStat = "DEX";
+            if (randomIndex == 2) highestStat = "WIL";
+            newCharacter['Items'][ GetUniqueID()] = databaseCharacterGenerator[highestStat+'Belongings'][Math.floor(Math.random()*Object.keys(databaseCharacterGenerator[highestStat+'Belongings']).length)]   
             
             var randomID = GetUniqueID();
             const REF = ref(db,"Characters/Parties/"+partyID+"/Characters/"+randomID);
@@ -680,7 +721,7 @@
             document.getElementById('DEXString').textContent = DEX != undefined ? DEX : "?";
             var WIL =  newCharacterData['Stats']['WIL'];
             document.getElementById('WILString').textContent = WIL != undefined ? WIL : "?";
-            var SKILL =  newCharacterData['Stats']['SKILL'];
+            var SKILL =  newCharacterData['Stats']['STR'];
             document.getElementById('SKILLString').textContent = SKILL != undefined ? SKILL : "?";
             
             //HD
@@ -848,18 +889,48 @@
                     if (value == null) return;
                     if (value != null)
                     {
-                        var spellName = value['SpellName'];
-                        var spellEffect = value['SpellEffect'];
+                        var traitName = value['SpellName'];
+                        var traitEffect = value['SpellEffect'];
                         spellList[key] = value;
                     
                         const div = document.createElement('div');
                         div.className = "SpellSlot smallMargin";
                         div.id = "SpellSlot"+key;
                         
-                        div.innerHTML = "<p><b>"+spellName+"</b>: "+GetSpellEffectWithX(spellEffect,WIL)+"</p>";
+                        div.innerHTML = "<p><b>"+traitName+"</b>: "+GetSpellEffectWithX(traitEffect,WIL)+"</p>";
                         document.getElementById('SpellListID').appendChild(div);
                         div.addEventListener("click", function(event) {   
-                            AskDeleteSpell(key);
+                            EditSpellButton(key);
+                        });
+                    }
+                }
+            }
+
+
+            //Traits
+            if (newCharacterData['Traits'] == null)
+                document.getElementById('TraitListID').innerHTML = "<p class = 'BlueFont smallMargin'>No traits</p>";
+            else
+            {               
+                document.getElementById("TraitListID").innerHTML = "";
+
+                for (const [key, value] of Object.entries(newCharacterData['Traits'])) 
+                {                
+                    if (value == null) return;
+                    if (value != null)
+                    {
+                        var traitName = value['TraitName'];
+                        var traitEffect = value['TraitEffect'];
+                        spellList[key] = value;
+                    
+                        const div = document.createElement('div');
+                        div.className = "SpellSlot smallMargin";
+                        div.id = "SpellSlot"+key;
+                        
+                        div.innerHTML = "<p><b>"+traitName+"</b>: "+traitEffect+"</p>";
+                        document.getElementById('TraitListID').appendChild(div);
+                        div.addEventListener("click", function(event) {   
+                            EditTraitButton(key);
                         });
                     }
                 }
@@ -891,13 +962,18 @@
             }
     }
     
-    function AskDeleteSpell(spellKey)
+    function EditSpellButton(spellKey)
     {
-        if (ConfirmWindowPopup("Do you wish to remove "+ spellList[spellKey]["SpellName"] + "?"))
-        {          
-          delete spellList[spellKey];
-            UpdateCharacterElement("Spells",spellList);
-        }
+        //TODO: Set spell name and effect and save on quit
+        //TODO: Ability to delete with the button
+        editSpellModal.style.display = "block";
+    }
+
+    function EditTraitButton(spellKey)
+    {
+        //TODO: Set trait name and effect and save on quit
+        //TODO: Ability to delete with the button
+        editTraitModal.style.display = "block";
     }
 
     //For use during the inventory creation
@@ -1137,6 +1213,15 @@
     span.onclick = function() {        
         levelupModal.style.display = "none";
     }
+    var span = document.getElementById("closeTraitModal");
+    span.onclick = function() {        
+        editTraitModal.style.display = "none";
+    }
+    var span = document.getElementById("closeSpellModal");
+    span.onclick = function() {        
+        editSpellModal.style.display = "none";
+    }
+
 
     // When the user clicks anywhere outside of the modal, close it
     window.onclick = function(event) {
@@ -1146,6 +1231,14 @@
         if (event.target == levelupModal)
         {
             levelupModal.style.display = "none";
+        }
+        if (event.target == editTraitModal)
+        {
+            editTraitModal.style.display = "none";
+        }
+        if (event.target == editSpellModal)
+        {
+            editSpellModal.style.display = "none";
         }
     }   
 
