@@ -151,9 +151,11 @@
         <p id = "CreditsPanel">Durf is made by <a href="https://emielboven.itch.io/" target="blank">Emiel Boven</a>. This site is made by <a href="https://timheessels.com/" target="blank">Tim Heessels</a>. Icons from <a href="https://game-icons.net/" target="blank">game-icons.net</a></p>
 </div>
 <div id = "CenterPageContent">
+    <button id = "PartyOverviewButtonMobile" class = "ModuleButton">Party overview</button>  
     <div id = "CenterPage" class="WhitePage">
         <div id="Character">
             <div class = "TopBar">
+                <img class="DurfLogo" src="./img/DurfLogo.png" alt="">
                 <div class = "CharacterName" title="Click to edit your charact's name" id ="CharacterNameButton">
                     <h2 class = "CharacterNameText">Name:</h2>
                     <p class = "CharacterNameText BlueFont" id = "CharacterNameString">?</p>
@@ -166,7 +168,6 @@
                     <h2 class = "CharacterNameText">Type:</h2>
                     <p class = "CharacterNameText BlueFont" id = "PlayerTypeString">?</p>
                 </div>
-                <img class="DurfLogo" src="./img/DurfLogo.png" alt="">
             </div>
             <div class = "Grid">
                 <div class= "LeftSide">
@@ -274,14 +275,15 @@
         <div id ="ToolkitButtonRow">
             <button class = "ModuleButton" id = "toolkitTabButton0"> <img src="SVG/heart-stake.svg" alt=""><h3>Take<br>damage</h3> </button>
             <button class = "ModuleButton" id = "toolkitTabButton1"> <img src="SVG/upgrade.svg" alt=""><h3>Add<br>xp</h3> </button>
-            <button class = "ModuleButton" id = "toolkitTabButton2"> <img src="SVG/receive-money.svg" alt=""><h3>Add/Spend<br>Gold</h3></button>
-            <button class = "ModuleButton" id = "toolkitTabButton3"><img src="SVG/night-sleep.svg" alt=""><h3>Rest and<br>restore</h3></button>
+            <button class = "ModuleButton" id = "toolkitTabButton2"> <img src="SVG/receive-money.svg" alt=""><h3>Change<br>Gold</h3></button>
+            <button class = "ModuleButton" id = "toolkitTabButton3"><img src="SVG/night-sleep.svg" alt=""><h3>Rest</h3></button>
             <button class = "ModuleButton" id = "toolkitTabButton4"><img src="SVG/battle-gear.svg" alt=""><h3>Add<br>items</h3></button>
             <button class = "ModuleButton" id = "toolkitTabButton5"><img src="SVG/surprised.svg" alt=""><h3>Take<br>stress</h3></button>
             <button class = "ModuleButton" id = "toolkitTabButton6"><img src="SVG/book-aura.svg" alt=""><h3>Learn<br>spell</h3></button>
             <button class = "ModuleButton" id = "toolkitTabButton7"><img src="SVG/falling.svg" alt=""><h3>Blunder<br>table</h3></button>
             <button class = "ModuleButton" id = "toolkitTabButton8"><img src="SVG/torch.svg" alt=""><h3>Light<br>Dice</h3></button>
             <button class = "ModuleButton" id = "toolkitTabButton9"><img src="SVG/die.svg" alt=""><h3>Skill<br>Check</h3></button>
+            <button class = "ModuleButton" id = "toolkitTabButton10"><img src="SVG/drama-masks.svg" alt=""><h3>Add<br>Trait</h3></button>
 
         </div>
         <div style="display:none;" class = "ToolkitPage" id = "toolkitTab0">
@@ -339,7 +341,7 @@
                 <label for="itemToAddCostsGold">I'm buying this item</label>
                 <span class = "tooltiptext">Tick if you want to purchase the items you add to your inventory.</span>
             </div>
-            <input type="text" id="searchItemInput" onkeyup="updateSearchItemList()" placeholder="Search for items..">
+            <input type="text" id="searchItemInput" onkeyup="updateSearchList('searchItemInput','searchItemList')" placeholder="Search for items..">
             <ul id="searchItemList">
             </ul>
         </div>
@@ -354,14 +356,14 @@
             <input  class="ModuleButton" id="createNewSpellButton" type="button" value="Create a new spell">
             <br><br>
             <p >Or add an existing one from the durf manual</p>
-            <p><i>$ = half the caster’s WIL rounded up. (This players value is displayed in brackets behind the $)</i></p>
+            <p><i>$ = half the caster’s WIL rounded up.</i></p>
             <div class = "tooltip" style="margin-bottom:15px">
                 <input type="checkbox" id="addSpellAsScroll" name="addSpellAsScroll">
                 <label for="addSpellAsScroll">Add as scroll</label>
                 <span class = "tooltiptext">Tick if you want to add a the spell as a single-use scroll to your inventory instead.</span>
             </div>
-            <input type="text" id="searchSpellInput" onkeyup="updateSearchSpellList()" placeholder="Search for spells..">
-            <ul id="searchSpellList">
+            <input class = "TwoBarSearchInput" type="text" id="searchSpellInput" onkeyup="updateSearchList('searchSpellInput','searchSpellList')" placeholder="Search for spells..">
+            <ul class = "TwoBarSearchList" id="searchSpellList">
             </ul>
         </div>
         <div style="display:none;" class = "ToolkitPage" id = "toolkitTab7">
@@ -419,6 +421,16 @@
                 
             </div>
         </div>
+        <div style="display:none;" class = "ToolkitPage" id = "toolkitTab10">
+            <p >Add a new trait...</p>
+            <br>
+            <input  class="ModuleButton" id="createNewTraitButton" type="button" value="Create a new trait">
+            <br><br>
+            <p >Or add an existing one from the durf manual</p>
+            <input class = "TwoBarSearchInput" type="text" id="searchTraitInput" onkeyup="updateSearchList('searchTraitInput','searchTraitList')" placeholder="Search for traits..">
+            <ul class = "TwoBarSearchList" id="searchTraitList">
+            </ul>
+        </div>
     </div>
 </div>
 
@@ -443,7 +455,7 @@
     // Import the functions you need from the SDKs you need
     import { initializeApp } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-analytics.js";
-    import { getDatabase,update,set, ref, onValue,off  } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-database.js";
+    import { getDatabase,update,set,remove, ref, onValue,off  } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyA1DkZmjDaC2ACPRGYfLoNhhqwHMGH6RMg",
@@ -516,6 +528,10 @@
         const characterGenerator = ref(db, 'CharacterGenerator/');
         onValue(characterGenerator, (snapshot) => {
             databaseCharacterGenerator = snapshot.val();
+            if (databaseCharacterGenerator['GeneratedTraits'] != null)
+            {
+                UpdatePresetTraitList();
+            }
         });        
         TogglePartyOverview(true);
     }
@@ -530,15 +546,29 @@
         
         TogglePartyOverview(true);
     }
-    
+
+    document.getElementById("PartyOverviewButtonMobile").addEventListener("click", function(event) {                
+            SelectCharacter(-1);
+        });
     document.getElementById("PartyOverviewButton").addEventListener("click", function(event) {                
             SelectCharacter(-1);
         });
 
     function TogglePartyOverview(open){  
                 
-        
+        var width = (window.innerWidth > 0) ? window.innerWidth : screen.width;
+        console.log("width: "+width);
+        if (width < 911 && !open)
+    {        
+        document.getElementById('SideBar').style.width = "0px";
+        document.getElementById('SideBar').style.padding = "0px";
+    }
+    else
+    {
+        document.getElementById('SideBar').style.padding = "0px 20px";
         document.getElementById('SideBar').style.width = open ? "100%":"240px";
+    }
+
         document.getElementById('AddNewCharacterButton').style.display = open ?  "inline" : "none" ;
         document.getElementById('CreateNewParty').style.display = open ?  "inline" : "none" ;
         document.getElementById('JoinExistingParty').style.display = open ? "inline" : "none" ;
@@ -700,6 +730,7 @@
     var slotsInUse = 0;
     var itemList = [];
     var spellList = [];
+    var traitList = [];
     function UpdateSelectedCharacterSheet(newCharacterData)
     {
         if (newCharacterData == null)
@@ -875,9 +906,9 @@
             document.getElementById('CurrentArmorString').innerHTML = newCharacterData['CurrentArmor'];
             document.getElementById('MaxArmorString').innerHTML = maxArmorCalculation;
         
-            spellList = [];
 
             //Spells
+            spellList = [];
             if (newCharacterData['Spells'] == null)
                 document.getElementById('SpellListID').innerHTML = "<p class = 'BlueFont smallMargin'>No spells</p>";
             else
@@ -908,6 +939,7 @@
 
 
             //Traits
+            traitList = [];
             if (newCharacterData['Traits'] == null)
                 document.getElementById('TraitListID').innerHTML = "<p class = 'BlueFont smallMargin'>No traits</p>";
             else
@@ -921,7 +953,7 @@
                     {
                         var traitName = value['TraitName'];
                         var traitEffect = value['TraitEffect'];
-                        spellList[key] = value;
+                        traitList[key] = value;
                     
                         const div = document.createElement('div');
                         div.className = "SpellSlot smallMargin";
@@ -962,18 +994,118 @@
             }
     }
     
+    var spellInspecting= -1;
     function EditSpellButton(spellKey)
-    {
-        //TODO: Set spell name and effect and save on quit
-        //TODO: Ability to delete with the button
+    { 
+        console.log("spellList[spellKey]: "+spellList[spellKey]);
+        if (spellList[spellKey] == null)
+        return;
         editSpellModal.style.display = "block";
+        spellInspecting = spellKey;
+
+        document.getElementById("inspectSpellName").textContent = spellList[spellKey]['SpellName'];
+        document.getElementById("inspectSpellEffect").textContent = spellList[spellKey]['SpellEffect'];      
     }
 
-    function EditTraitButton(spellKey)
-    {
-        //TODO: Set trait name and effect and save on quit
-        //TODO: Ability to delete with the button
+    var traitInspecting= -1;
+    function EditTraitButton(traitKey)
+    { 
+        if (traitList[traitKey] == null)
+        return;
+        traitInspecting = traitKey;
         editTraitModal.style.display = "block";
+        document.getElementById("inspectTraitName").textContent = traitList[traitKey]['TraitName'];
+        document.getElementById("inspectTraitEffect").textContent = traitList[traitKey]['TraitEffect'];
+    }
+    
+    document.getElementById("RemoveTraitButton").addEventListener("click", function(event) {    
+        if (traitInspecting == -1)
+        return;
+        if (traitList[traitInspecting] == null)
+        return;
+        if (!ConfirmWindowPopup("Are you sure you wish to remove the trait " + traitList[traitInspecting]['TraitName'] + "?"))
+            return;
+        RemoveCharacterElement("Traits/"+traitInspecting);
+        editTraitModal.style.display = "none";
+    }); 
+    
+    document.getElementById("createNewTraitButton").addEventListener("click", function(event) {   
+        let traitName = prompt("What's the trait called?");
+        if (traitName == "" || traitName == null)
+        {
+            alert("Empty trait name.");
+            return;
+        }
+        let traitEffect = prompt("What does the trait do?");
+        if (traitName == "" || traitName == null)
+        {
+            alert("Empty trait effect");
+            return;
+        }
+        let newTrait = [];
+        newTrait["TraitName"] = traitName;
+        newTrait["TraitEffect"] = traitEffect;
+        AddTrait(newTrait);
+    });
+
+    //Adds a new spell to the spell list and updates in database
+    function AddTrait(traitToAdd)
+    {
+        var newTraitID = GetUniqueID();
+        traitList[newTraitID] = traitToAdd;
+        UpdateCharacterElement("Traits/"+newTraitID,traitToAdd);
+
+        alert("You now have the " + traitToAdd['TraitName'] + " trait.");
+    }
+    
+    document.getElementById("RemoveSpellButton").addEventListener("click", function(event) {   
+        if (spellInspecting == -1)
+        return;
+        if (spellList[spellInspecting] == null)
+        return;
+        if (!ConfirmWindowPopup("Are you sure you wish to unlearn the spell " + spellList[spellInspecting]['SpellName'] + "?"))
+            return;
+        RemoveCharacterElement("Spells/"+spellInspecting);   
+        editSpellModal.style.display = "none";
+    });  
+
+    function SaveEdittedSpell(){
+        if (spellInspecting == -1)
+        return;
+        if (spellList[spellInspecting] == null)
+        return;
+
+        var spellName = document.getElementById("inspectSpellName").textContent;
+        if (spellName == null || spellName == "")
+        return;
+        var spellEffect = document.getElementById("inspectSpellEffect").textContent;
+        if (spellEffect == null || spellEffect == "")
+        return;
+
+        spellList[spellInspecting]['SpellName'] = spellName;
+        spellList[spellInspecting]['SpellEffect'] =  spellEffect;
+        UpdateCharacterElement("Spells/"+spellInspecting, spellList[spellInspecting]);
+
+        spellInspecting = -1;
+    }
+
+    function SaveEdittedTrait(){
+        if (traitInspecting == -1)
+        return;
+        if (traitList[traitInspecting] == null)
+        return;
+        
+        var traitName = document.getElementById("inspectTraitName").textContent;
+        if (traitName == null || traitName == "")
+        return;
+        var traitEffect = document.getElementById("inspectTraitEffect").textContent;
+        if (traitEffect == null || traitEffect == "")
+        return;
+        traitList[traitInspecting]['TraitName'] = traitName;
+        traitList[traitInspecting]['TraitEffect'] =  traitEffect;
+        UpdateCharacterElement("Traits/"+traitInspecting, traitList[traitInspecting]);
+
+        traitInspecting = -1;
     }
 
     //For use during the inventory creation
@@ -1036,8 +1168,45 @@
         }
 
         //Update the list for the first time
-        updateSearchSpellList();
-    }        
+        updateSearchList("searchSpellInput","searchSpellList");
+    }      
+    
+    
+    //This rebuilds the list of preset spells
+    function UpdatePresetTraitList(){
+        //Add all preset items to the search list
+        var searchTraitList = Object.keys(databaseCharacterGenerator['GeneratedTraits']);
+        var ul = document.getElementById("searchTraitList");
+        while( ul.firstChild ){
+            ul.removeChild( ul.firstChild );
+        }
+
+        for(let i = 0; i < searchTraitList.length; i++) 
+        {           
+            var li = document.createElement("li");
+            li.appendChild(document.createTextNode(''));
+            var completeTraitName = "";
+            var traitEffect = databaseCharacterGenerator['GeneratedTraits'][i]['TraitEffect'];
+            //Spell name
+            completeTraitName = '<a nohref><div class = "SearchRowWide"> <b>'+databaseCharacterGenerator['GeneratedTraits'][i]['TraitName'] + '</b></div>';
+            
+            //Spell effect
+            if (traitEffect == null)
+            traitEffect = "-";
+            completeTraitName += '<div class= "SearchRowWide">' + traitEffect + '</div>';
+
+            li.innerHTML = completeTraitName;
+
+            li.addEventListener("click", function(event) {    
+                AddTrait(databaseCharacterGenerator['GeneratedTraits'][i]);
+            });
+
+            ul.appendChild(li);
+        }
+
+        //Update the list for the first time
+        updateSearchList("searchTraitInput","searchTraitList");
+    }     
 
     document.getElementById("lightDiceCheck").addEventListener("click", function(event) {   
 
@@ -1114,8 +1283,9 @@
         }
         else
         {
-            spellList[GetUniqueID()] = spellToAdd;
-            UpdateCharacterElement("Spells",spellList);
+            var newSpellID = GetUniqueID();
+            spellList[newSpellID] = spellToAdd;
+            UpdateCharacterElement("Spells/"+newSpellID,spellToAdd);
 
             alert(spellToAdd['SpellName'] + " added to your arsenal.");
         }
@@ -1201,7 +1371,7 @@
         }
 
         //Update the list for the first time
-        updateSearchItemList();
+        updateSearchList("searchItemInput","searchItemList");
     }
 
     //MODAL ITEM INSPECT SETTINGS
@@ -1215,10 +1385,12 @@
     }
     var span = document.getElementById("closeTraitModal");
     span.onclick = function() {        
+        SaveEdittedTrait();
         editTraitModal.style.display = "none";
     }
     var span = document.getElementById("closeSpellModal");
     span.onclick = function() {        
+        SaveEdittedSpell();
         editSpellModal.style.display = "none";
     }
 
@@ -1233,11 +1405,13 @@
             levelupModal.style.display = "none";
         }
         if (event.target == editTraitModal)
-        {
+        {   
+            SaveEdittedTrait();
             editTraitModal.style.display = "none";
         }
         if (event.target == editSpellModal)
-        {
+        {    
+            SaveEdittedSpell();
             editSpellModal.style.display = "none";
         }
     }   
@@ -1554,10 +1728,16 @@
        set(REF,valueToChange);
     }
 
+    function RemoveCharacterElement(keyToChange,valueToRemove){        
+       console.log("Removed element from character in database");
+        const REF = ref(db,"Characters/Parties/"+partyID+"/Characters/"+selectedCharacter+"/"+keyToChange);
+       remove(REF,valueToRemove);
+    }
+
     //Click events
     //TOOLKIT BUTTONS
     var activeTab = -1;
-    var tabButtonAmount = 10;
+    var tabButtonAmount = 11;
     for(let i = 0; i < tabButtonAmount; i++) 
     {
         document.getElementById("toolkitTabButton"+i).addEventListener("click", function(event) {    
@@ -1676,7 +1856,7 @@
 
     document.getElementById("CurrentHDString").addEventListener("click", inputEvt => {    
         let text;
-        let person = prompt("Enter your current HD. Note, you can use the toolbar ", document.getElementById("CurrentHDString").textContent);
+        let person = prompt("Enter your current HD. Note, you can use the 'Level up' button when you have enough XP to automatically increase HD.", document.getElementById("CurrentHDString").textContent);
         if (person == null || person == ""|| isNaN(person)) {
             //text = "User cancelled the prompt.";
         } else {
@@ -1686,7 +1866,7 @@
 
     document.getElementById("WoundsString").addEventListener("click", inputEvt => {    
         let text;
-        let person = prompt("Enter your current wounds", document.getElementById("WoundsString").textContent);
+        let person = prompt("Enter your current wounds. Note: You can use tools like 'take damage' and 'rest' below.", document.getElementById("WoundsString").textContent);
         if (person == null || person == ""|| isNaN(person)) {
             //text = "User cancelled the prompt.";
         } else {
@@ -1696,7 +1876,7 @@
 
     document.getElementById("CurrentArmorString").addEventListener("click", inputEvt => {    
         let text;
-        let person = prompt("Enter your current armor", document.getElementById("CurrentArmorString").textContent);
+        let person = prompt("Enter your current armor. Note: You can use tools like 'take damage' and 'rest' below.", document.getElementById("CurrentArmorString").textContent);
         if (person == null || person == ""|| isNaN(person)) {
             //text = "User cancelled the prompt.";
         } else {
@@ -1706,7 +1886,7 @@
 
     document.getElementById("XPBox").addEventListener("click", inputEvt => {    
         let text;
-        let person = prompt("Enter your current XP", document.getElementById("XPString").textContent);
+        let person = prompt("Enter your current XP. Note: You can use the tool below to gain xp.", document.getElementById("XPString").textContent);
         if (person == null || person == ""|| isNaN(person)) {
             //text = "User cancelled the prompt.";
         } else {
@@ -1716,7 +1896,7 @@
 
     document.getElementById("GoldBox").addEventListener("click", inputEvt => {    
         let text;
-        let person = prompt("Enter your current Gold", document.getElementById("GoldString").textContent);
+        let person = prompt("Enter your current Gold. Note: You can use the tool below to gain or spend gold.", document.getElementById("GoldString").textContent);
         if (person == null || person == ""|| isNaN(person)) {
             //text = "User cancelled the prompt.";
         } else {
@@ -2164,34 +2344,13 @@
 </body>
 
 <script>
-    //Item Search function
-    function updateSearchItemList() {
+    //Search update
+    function updateSearchList(input,list) {
       // Declare variables
       var input, filter, ul, li, a, i, txtValue;
-      input = document.getElementById('searchItemInput');
+      input = document.getElementById(input);
       filter = input.value.toUpperCase();
-      ul = document.getElementById("searchItemList");
-      li = ul.getElementsByTagName('li');
-    
-      // Loop through all list items, and hide those who don't match the search query
-      for (i = 0; i < li.length; i++) {
-        a = li[i].getElementsByTagName("a")[0];
-        txtValue = a.textContent || a.innerText;
-        if (txtValue.toUpperCase().indexOf(filter) > -1) {
-          li[i].style.display = "";
-        } else {
-          li[i].style.display = "none";
-        }        
-      }
-    }
-
-    //Spell search
-    function updateSearchSpellList() {
-      // Declare variables
-      var input, filter, ul, li, a, i, txtValue;
-      input = document.getElementById('searchSpellInput');
-      filter = input.value.toUpperCase();
-      ul = document.getElementById("searchSpellList");
+      ul = document.getElementById(list);
       li = ul.getElementsByTagName('li');
     
       // Loop through all list items, and hide those who don't match the search query
