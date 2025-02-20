@@ -318,6 +318,8 @@ div.OverflowScroll {
 .CharacterNameText {
     margin-right: 10px;
     display: inline-block;
+    border: none;
+    background: 0;
 }
 
 #DurfSheetLogo{
@@ -340,7 +342,7 @@ div.OverflowScroll {
     justify-content: center;
 }
 
-.LeftSide {
+#LeftSide {
     flex-grow: .2;
     flex: 0 0 200px;
     max-width: 220px;
@@ -465,7 +467,7 @@ div.OverflowScroll {
     background: repeating-linear-gradient( 45deg, #B0BEC5, #B0BEC5 10px, #78909C 10px, #78909C 20px);
 }
 
-.LightDieBox{
+#LightDieBox{
     border: solid;
     margin: 0px 0px 10px 0px;
     text-align: center;
@@ -482,7 +484,7 @@ div.OverflowScroll {
     position: absolute;
 }
 
-.Other {
+#Other {
     flex-grow: 1.3;
     flex: 0 0 360px;
 }
@@ -558,7 +560,7 @@ div.OverflowScroll {
 
 .modal-content {
     background-color: #fefefe;
-    margin: 15% auto;
+    margin: 150px auto;
     /* 15% from the top and centered */
     padding: 20px;
     border: 1px solid #888;
@@ -582,6 +584,54 @@ div.OverflowScroll {
     text-decoration: none;
     cursor: pointer;
 }
+
+/* dropdowns */
+/* Style The Dropdown Button */
+.dropbtn {
+    background-color: #4CAF50;
+    color: white;
+    padding: 16px;
+    font-size: 16px;
+    border: none;
+    cursor: pointer;
+  }
+  
+  /* The container <div> - needed to position the dropdown content */
+  .dropdown {
+    position: relative;
+    display: inline-block;
+  }
+  
+  /* Dropdown Content (Hidden by Default) */
+  .dropdown-content {
+    display: none;
+    position: absolute;
+    background-color: #f9f9f9;
+    min-width: 160px;
+    box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+    z-index: 1;
+  }
+  
+  /* Links inside the dropdown */
+  .dropdown-content button {
+    color: black;
+    padding: 12px 16px;
+    text-decoration: none;
+    display: block;
+  }
+  
+  /* Change color of dropdown links on hover */
+  .dropdown-content button:hover {background-color: #f1f1f1}
+  
+  /* Show the dropdown menu on hover */
+  .dropdown:hover .dropdown-content {
+    display: block;
+  }
+  
+  /* Change the background color of the dropdown button when the dropdown content is shown */
+  .dropdown:hover .dropbtn {
+    background-color: #3e8e41;
+  }
 
 /* Media query */
 
@@ -633,7 +683,7 @@ div.OverflowScroll {
         margin-bottom: 10px;
     }
     
-    .Other{
+    #Other{
         display: block;
     }
 

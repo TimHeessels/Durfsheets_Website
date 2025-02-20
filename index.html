@@ -127,10 +127,10 @@
         <div class = "ItemInspectLeftTitle">Item equiped:</div>
         <div><input class = "CheckBox" type="checkbox" id="itemIsEquiped" name="itemIsEquiped"></div>
     </div>
-    
-    <button id = "DestroyInspectingItemButton" class = "ModuleButton">Remove</button>
-    <button id = "SellInspectingItemButton" class = "ModuleButton">Sell for item value</button>
-    <button id = "PutInGroupStorage" class = "ModuleButton">Put in shared storage</button>
+
+    <button id = "DestroyInspectingItemButton" class = "ModuleButton" > <img src="SVG/spiky-explosion.svg" alt=""><h3>Destory<br>Item</h3> </button>
+    <button id = "SellInspectingItemButton" class = "ModuleButton" > <img src="SVG/cash.svg" alt=""><h3>Sell<br>Item</h3> </button>
+    <button id = "MoveItemButton" class = "ModuleButton"> <img src="SVG/expense.svg" alt=""><h3>Move<br>Item</h3> </button>
 </div>  
 </div>
 
@@ -164,28 +164,36 @@
                     <h2 class = "CharacterNameText">Player:</h2>
                     <p class = "CharacterNameText BlueFont" id = "PlayerNameString">?</p>
                 </div>
-                <div class = "CharacterName" title="Click to edit the character type" id ="UserTypeButton">
-                    <h2 class = "CharacterNameText">Type:</h2>
-                    <p class = "CharacterNameText BlueFont" id = "PlayerTypeString">?</p>
-                </div>
+                <div class="dropdown" >
+                    <button class="CharacterNameText" id = "characterTypeDropdown">
+                        <h1 class = "CharacterNameText">Type:</h1>
+                     <p class = "CharacterNameText BlueFont" id = "DropdownPlayerTypeString">Player</p>
+                    </button>
+                    <div class="dropdown-content">
+                      <button class = "ModuleButton" id = "DropdownPlayer">Player</button>
+                      <button class = "ModuleButton" id = "DropdownHireling">Hireling</button>
+                      <button class = "ModuleButton"  id = "DropdownPet">Pet</button>
+                      <button class = "ModuleButton"  id = "DropdownVehicle">Vehicle</button>
+                    </div>
+                  </div>
             </div>
             <div class = "Grid">
-                <div class= "LeftSide">
+                <div id= "LeftSide">
                     <div class = "DoubleBox">
                         <div class = "DoubleBoxLeftSize">
-                            <div class = "BlackBox ShowOnNPC" >SKILL</div>
-                            <div class = "BlackBox HideOnNPC" >STR</div>
-                            <div class = "BlackBox HideOnNPC" >DEX</div>
-                            <div class = "BlackBox HideOnNPC" >WIL</div>
+                            <div class = "BlackBox" id = "SkillTitleBox">SKILL</div>
+                                <div class = "BlackBox" id = "STRTitleBox">STR</div>
+                                <div class = "BlackBox" id = "DEXTitleBox">DEX</div>
+                                <div class = "BlackBox" id = "WILTitleBox">WIL</div>
                         </div>
                         <div class = "DoubleBoxRightSize">
-                            <div class = "WhiteBox BlueFont ShowOnNPC" title="Click to edit your STR" id = "SKILLString"></div>
-                            <div class = "WhiteBox BlueFont HideOnNPC" title="Click to edit your STR" id = "STRString"></div>
-                            <div class = "WhiteBox BlueFont HideOnNPC" title="Click to edit your DEX" id = "DEXString"></div>
-                            <div class = "WhiteBox BlueFont HideOnNPC" title="Click to edit your WIL" id = "WILString"></div>
+                            <div class = "WhiteBox BlueFont" title="Click to edit your STR" id = "SKILLString"></div>
+                            <div class = "WhiteBox BlueFont" title="Click to edit your STR" id = "STRString"></div>
+                            <div class = "WhiteBox BlueFont" title="Click to edit your DEX" id = "DEXString"></div>
+                            <div class = "WhiteBox BlueFont" title="Click to edit your WIL" id = "WILString"></div>
                         </div>
                     </div>
-                    <div class = "DoubleBox">
+                    <div id = "HDBox" class = "DoubleBox">
                         <div class = "DoubleBoxLeftSize">
                             <div class = "BlackBox">HD</div>
                             <div class = "WhiteBox BlueFont" title="Click to edit your HD" id = "CurrentHDString"></div>
@@ -195,7 +203,7 @@
                             <div class = "WhiteBox BlueFont" title="Click to edit your Wounds" id = "WoundsString"></div>
                         </div>
                     </div>
-                    <div class = "BorderBox">
+                    <div id = "ArmorBox" class = "BorderBox">
                         <div class = "DoubleBox NoBorder">
                             <div class = "DoubleBoxLeftSize">
                                 <div class = "BoxTitle">Current</div>
@@ -208,24 +216,17 @@
                         </div>
                         <div class = "BoxBottomTitle">ARMOR</div>
                     </div>
-                    <div class = "LightDieBox">
+                    <div id = "LightDieBox">
                         <div class = "BoxBottomTitle">Light Dice</div>
                         <div class = "BlueFont" id = "LightDiesString">None lit</div>
                     </div>
-                    <div class = "HideOnNPC">
                         <div class = "DoubleBox" id ="XPBox">
                             <div class = "BoxLeftTitle">XP</div>
                             <div class = "BoxRightText WhiteBox leftAlign BlueFont" title="Click to edit your current XP" id = "XPString"></div>
                         </div>
-                    </div>
-                    <div class = "HideOnNPC">
                         <div class = "XPToNextLevel" id = "XPToNextLevel">   
                             <p id = "XPToNextLevelText">XP</p>  
-                            <br>
-                            <button id = "LevelupButton" class="ModuleButton">Level up!</button>              
-                         </div>
-                    
-                        
+                            <button id = "LevelupButton" class="ModuleButton">Level up!</button>
                     </div>
                 </div>
                 <div class = "Items">
@@ -256,7 +257,7 @@
                         </div>
                 </div>
                 </div>
-                <div class = "Other">
+                <div id = "Other">
                     <div class = "Spells OverflowScroll">
                         <div class="BoxBottomTitle">Traits</div>
                         <div id = "TraitListID">
@@ -297,7 +298,6 @@
             </form>
         </div>
         <div style="display:none;" class = "ToolkitPage" id = "toolkitTab1">
-            <div class = "HideOnNPC">
                 <form>
                     <label for="toolkitXPGainAmount">How much XP did you gain?</label><br>
                     <button class= "ModuleButton" onclick="dec('toolkitXPGainAmount')">-</button>
@@ -306,8 +306,6 @@
                     <p id = "ToolkitXPGainInfo"></p>
                     <input class = "ModuleButton" style="display:none" id="gainXPButton" type="button" value="Gain XP">
                 </form>
-            </div>
-            <p class = "ShowOnNPC">This character cannot gain xp</p>
         </div>
         <div style="display:none;" class = "ToolkitPage" id = "toolkitTab2">
             <form>
@@ -616,9 +614,6 @@
         newParty['Characters'] = {};
         newParty['Log'] = {};
         newParty['PartyName'] =partyName;
-        newParty['PartyStorage'] = {};
-        newParty['PartyStorage']['Gold'] = 0;
-        newParty['PartyStorage']['Items'] = {};
         set(REF,newParty);
         SetRoomNameAndReload(partyID);               
     } 
@@ -743,7 +738,7 @@
 
             document.getElementById('CharacterNameString').textContent = newCharacterData['CharacterName'];
             document.getElementById('PlayerNameString').textContent = newCharacterData['User'];
-            document.getElementById('PlayerTypeString').textContent = characterType;
+            document.getElementById('DropdownPlayerTypeString').textContent = characterType; 
 
             //STATS
             var STR =  newCharacterData['Stats']['STR'];
@@ -791,8 +786,12 @@
             CarryingCapacity = 10 + STR;
             if (CarryingCapacity > 18) CarryingCapacity = 18;
             if (characterType != "Player") CarryingCapacity = 10; 
+            if (characterType == "Vehicle") CarryingCapacity = 18; 
             var nextItemIsOverflow = 0;
             
+
+            //TODO: Create buttons from code, allowing multiple or less rows for carts and hirelings.
+
             //Empty all inventory slots
             for (let index = 0; index < 18; index++) {
                 let buttonToEmpty = document.getElementById('ItemSlot'+(index+1));
@@ -984,14 +983,33 @@
             }
 
             //Hide or show specific elements on sheet
-            var divsToHide = document.getElementsByClassName("HideOnNPC");
-            for(var i = 0; i < divsToHide.length; i++){
-                divsToHide[i].style.display = characterType == "Player" ? "block" : "none";
-            }
-            var divsToShow = document.getElementsByClassName("ShowOnNPC");
-            for(var i = 0; i < divsToShow.length; i++){
-                divsToShow[i].style.display = characterType == "Player" ? "none" : "block";
-            }
+            document.getElementById("SkillTitleBox").style.display = characterType != "Player" && characterType != "Vehicle" ? "block" : "none";
+            document.getElementById("SKILLString").style.display =  characterType != "Player" && characterType != "Vehicle" ? "block" : "none";
+
+            document.getElementById("LeftSide").style.display =  characterType != "Vehicle" ? "block" : "none";
+            document.getElementById("Other").style.display =  characterType != "Vehicle" ? "block" : "none";
+            
+
+            document.getElementById("STRTitleBox").style.display =  characterType == "Player" ? "block" : "none";
+            document.getElementById("WILTitleBox").style.display =  characterType == "Player" ? "block" : "none";
+            document.getElementById("DEXTitleBox").style.display =  characterType == "Player" ? "block" : "none";
+            document.getElementById("STRString").style.display = characterType == "Player" ? "block" : "none";
+            document.getElementById("DEXString").style.display = characterType == "Player" ? "block" : "none";
+            document.getElementById("WILString").style.display = characterType == "Player" ? "block" : "none";
+            document.getElementById("XPBox").style.display = characterType == "Player" ? "flex" : "none";
+            document.getElementById("XPToNextLevel").style.display = characterType == "Player" ? "block" : "none";
+
+            //Toolbar            
+            document.getElementById("toolkitTabButton0").style.display = characterType != "Vehicle" ? "block" : "none";
+            document.getElementById("toolkitTabButton1").style.display = characterType == "Player" ? "block" : "none";
+            document.getElementById("toolkitTabButton3").style.display = characterType != "Vehicle" ? "block" : "none";
+            document.getElementById("toolkitTabButton5").style.display = characterType != "Vehicle" ? "block" : "none";
+            document.getElementById("toolkitTabButton6").style.display = characterType != "Vehicle" ? "block" : "none";
+            document.getElementById("toolkitTabButton7").style.display = characterType != "Vehicle" ? "block" : "none";
+            document.getElementById("toolkitTabButton8").style.display = characterType != "Vehicle" ? "block" : "none";
+            document.getElementById("toolkitTabButton9").style.display = characterType != "Vehicle" ? "block" : "none";
+            document.getElementById("toolkitTabButton10").style.display = characterType != "Vehicle" ? "block" : "none";
+
     }
     
     var spellInspecting= -1;
@@ -1423,8 +1441,8 @@
     document.getElementById("SellInspectingItemButton").addEventListener("click", function(event) {    
             ConfirmDestroyInspectingItem(true);
         });
-        document.getElementById("PutInGroupStorage").addEventListener("click", function(event) {    
-            PutInGroupStorage();
+        document.getElementById("MoveItemButton").addEventListener("click", function(event) {    
+            MoveItemToOtherPlayer();
         });
         
     function ConfirmDestroyInspectingItem(giveMoneyValue)
@@ -1448,7 +1466,9 @@
         }
     }
 
-    function PutInGroupStorage(){
+    function MoveItemToOtherPlayer(){
+        alert("Not working yet...");
+        /*
         if (ConfirmWindowPopup("Move "+itemList[itemIDInspecting]['ItemName']+" to the group storage?")){            
             var tempItem = itemList[itemIDInspecting];
 
@@ -1457,6 +1477,7 @@
 
             RemoveItem(itemIDInspecting);
         }
+            */
         inspectItemModal.style.display = "none";
     }
 
@@ -1630,14 +1651,12 @@
     //Create an character button dynamically.  
     function addCharacterButton(id, characterInfo) { 
 
-        console.log("Add button "+id);
         var element = document.createElement("Button");
 
         //Name
         var charNameElement = document.createElement("P");
         element.appendChild(charNameElement);
         let charType = characterInfo['characterType'];
-        console.log('charType: '+charType);
         if (charType == null || charType == undefined ||charType == "" || charType == "Player")
         charType = "Player";
         charNameElement.textContent = characterInfo['CharacterName'];
@@ -1807,17 +1826,23 @@
             UpdateCharacterElement("User",person);
         }
     });   
-    
-    document.getElementById("UserTypeButton").addEventListener("click", inputEvt => {    
-        let text;
-        let person = prompt("What type of character is this? Use 'Player' for a regular character. Other types have a maximum of 10 inventory slots and can't gain XP.", document.getElementById("PlayerTypeString").textContent);
-        if (person == "player" || person == "") person = 'Player';
-        if (person == null || person == "") {
-            //text = "User cancelled the prompt.";
-        } else {
-            UpdateCharacterElement("Type",person);
-        }
+
+    //Character type
+    document.getElementById("DropdownPlayer").addEventListener("click", function(event) {     
+        ChangeCharacterType('Player');
     });
+    document.getElementById("DropdownPet").addEventListener("click", function(event) {     
+        ChangeCharacterType('Pet');
+    });
+    document.getElementById("DropdownHireling").addEventListener("click", function(event) {     
+        ChangeCharacterType('Hireling');
+    });
+    document.getElementById("DropdownVehicle").addEventListener("click", function(event) {     
+        ChangeCharacterType('Vehicle');
+    });
+    function ChangeCharacterType(newCharacterType){
+        UpdateCharacterElement('characterType',newCharacterType);
+    }
 
     document.getElementById("STRString").addEventListener("click", inputEvt => {    
         let text;
