@@ -15,6 +15,10 @@ h1, h2, h3, h4, h5{
     font-family: DURFont;
 }
 
+#PartyOverviewButtonMobile{
+    display: none;
+}
+
 #CreditsPanel{
     margin-top: 50px;
     width: 100%;
@@ -146,7 +150,7 @@ body {
 }
 
 .ModuleButton {
-    padding: 0px 20px;
+    padding: 0px 15px;
     min-height: 50px;
     font-family: DURFont;
     color: white;
@@ -155,7 +159,7 @@ body {
 }
 
 .ModuleButton img{
-    height: 50px;
+    height: 40px;
     margin-top: 10px;
 }
 
@@ -339,6 +343,7 @@ div.OverflowScroll {
 .LeftSide {
     flex-grow: .2;
     flex: 0 0 200px;
+    max-width: 220px;
 }
 
 .DoubleBox {
@@ -505,7 +510,7 @@ div.OverflowScroll {
 
 #ToolkitButtonRow{
     display: flex;
-    flex-direction: row;
+    flex-wrap: wrap;
     gap: 10px;
 }
 
@@ -582,6 +587,93 @@ div.OverflowScroll {
 
 @media only screen and (max-width: 1550px){
     
+    .CenterPageContent{
+        margin: 20px 250px auto;
+    }
+}
 
+@media only screen and (max-width: 1420px){    
 
+    #CenterPageContent{
+        margin: 0px;
+    }
+
+    .WhitePage{
+        width: auto;
+        margin-left: 260px;
+        margin-right: 20px;
+    }
+
+    .CenterPage{
+        width: auto;
+    }
+
+    .Character{
+        width: 20px;
+    }
+
+    .TopBar{
+        display: block;
+    }
+
+    .DurfLogo{
+        position: unset;
+    }
+
+    .Grid{
+        display: unset;
+    }
+
+    .Items{
+        display: flex;
+    }
+
+    .ItemSide{
+        flex: 1 1 0px;
+        margin-bottom: 10px;
+    }
+    
+    .Other{
+        display: block;
+    }
+
+    .Toolkit{
+        width: auto;
+        margin-left: 260px;
+        margin-right: 20px;
+    }
+
+}
+
+/*Mobile and very tiny screens*/
+@media only screen and (max-width: 911px){    
+
+    #CenterPageContent{
+        width: auto;
+        float:unset;
+    }
+
+    .WhitePage{
+        margin-left: 10px;
+        margin-right: 10px;
+    }
+
+    .Toolkit{
+        margin-left: 10px;
+        margin-right: 10px;
+    }
+
+    #PartyOverviewButtonMobile{
+        display: block;
+        margin: 20px auto;
+    }
+
+    .Items{
+        display: block;
+    }
+
+    .ItemSide{
+        flex: unset;
+        margin-bottom: 10px;
+    }
 }
