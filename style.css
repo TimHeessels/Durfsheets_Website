@@ -88,6 +88,11 @@ h1, h2, h3, h4, h5{
     white-space: nowrap;
 }
 
+.multi-line{
+    word-wrap: auto;
+    width: 700px;
+}
+
 .smallMargin {
     margin: 5px !important;
 }
@@ -300,11 +305,6 @@ div.OverflowScroll {
     cursor: pointer;
 }
 
-#GoldBox:hover {
-    background-color: rgb(105, 197, 97);
-    cursor: pointer;
-}
-
 .ItemBoxStressed{
     background-color: rgb(255, 163, 163);
 
@@ -346,12 +346,14 @@ div.OverflowScroll {
     flex-grow: .2;
     flex: 0 0 200px;
     max-width: 220px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
 }
 
 .DoubleBox {
     border-style: solid;
     display: flex;
-    margin-bottom: 10px;
 }
 
 .XPToNextLevel {
@@ -370,7 +372,6 @@ div.OverflowScroll {
 
 .BorderBox {
     border-style: solid;
-    margin-bottom: 10px;
 }
 
 .NoBorder {
@@ -389,9 +390,9 @@ div.OverflowScroll {
 
 .BoxLeftTitle {
     font-size: 1.5em;
-    text-align: center;
+    text-align: left;
     font-weight: bold;
-    margin: 31px;
+    margin: 13px 10px;
 }
 
 .ItemInspectLeftTitle {
@@ -439,7 +440,7 @@ div.OverflowScroll {
 
 .leftAlign {
     text-align: left !important;
-    margin: 20px 0px !important;
+    margin: 0px 0px !important;
 }
 
 .Items {
@@ -448,7 +449,7 @@ div.OverflowScroll {
     /* or inline-flex */
 }
 
-.ItemSide {
+.ItemRow {
     flex-grow: 1;
     flex: 0 0 270px;
 }
@@ -469,7 +470,6 @@ div.OverflowScroll {
 
 #LightDieBox{
     border: solid;
-    margin: 0px 0px 10px 0px;
     text-align: center;
 }
 
@@ -484,21 +484,22 @@ div.OverflowScroll {
     position: absolute;
 }
 
-#Other {
+#RightSide {
     flex-grow: 1.3;
     flex: 0 0 360px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
 }
 
 .Notes {
     border: solid;
     height: 340px;
-    margin-bottom: 10px;
 }
 
 .Spells {
     border: solid;
     height: 295px;
-    margin-bottom: 10px;
 }
 
 .Toolkit {
@@ -678,12 +679,12 @@ div.OverflowScroll {
         display: flex;
     }
 
-    .ItemSide{
+    .ItemRow{
         flex: 1 1 0px;
         margin-bottom: 10px;
     }
     
-    #Other{
+    #RightSide{
         display: block;
     }
 
@@ -722,7 +723,7 @@ div.OverflowScroll {
         display: block;
     }
 
-    .ItemSide{
+    .ItemRow{
         flex: unset;
         margin-bottom: 10px;
     }

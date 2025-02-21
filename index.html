@@ -33,7 +33,7 @@
         </div>
         <div class = "DoubleBox" style="border:none">
             <div class = "ItemInspectLeftTitle" >Trait effect: </div>
-            <div contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectTraitEffect">Trait name</div>
+            <div contenteditable="true" class = "ItemInspectRightText BlueFont multi-line" id = "inspectTraitEffect">Trait effect</div>
         </div>
         <button id = "RemoveTraitButton" class = "ModuleButton">Remove this trait</button>
     </div>  
@@ -50,7 +50,7 @@
         </div>
         <div class = "DoubleBox" style="border:none">
             <div class = "ItemInspectLeftTitle" >Spell effect: </div>
-            <div contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectSpellEffect">Spell name</div>
+            <div contenteditable="true" class = "ItemInspectRightText BlueFont multi-line" id = "inspectSpellEffect">Spell name</div>
         </div>
         <button id = "RemoveSpellButton" class = "ModuleButton">Forget this spell</button>
     </div>  
@@ -97,7 +97,7 @@
     </div>
     <div class = "DoubleBox" style="border:none">
         <div class = "ItemInspectLeftTitle" >Extra info: </div>
-        <div contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectItemExtraInfo"></div>
+        <div contenteditable="true" class = "ItemInspectRightText BlueFont multi-line" id = "inspectItemExtraInfo"></div>
     </div>
     <div class = "DoubleBox" style="border:none" >
         <div class = "ItemInspectLeftTitle">Armor: </div>
@@ -174,6 +174,7 @@
                       <button class = "ModuleButton" id = "DropdownHireling">Hireling</button>
                       <button class = "ModuleButton"  id = "DropdownPet">Pet</button>
                       <button class = "ModuleButton"  id = "DropdownVehicle">Vehicle</button>
+                      <button class = "ModuleButton"  id = "DropdownStorage">Storage</button>
                     </div>
                   </div>
             </div>
@@ -229,35 +230,10 @@
                             <button id = "LevelupButton" class="ModuleButton">Level up!</button>
                     </div>
                 </div>
-                <div class = "Items">
-                    <div class = "ItemSide" id = "ItemSideLeft">
-                        <div class = "ItemBox"><p class = "ItemNumber" id = "ItemNumber1">1</p><p class = "BlueFont CenterBlueText" id = "ItemSlot1"></p></div>
-                        <div class = "ItemBox"><p class = "ItemNumber" id = "ItemNumber2">2</p><p class = "BlueFont CenterBlueText" id = "ItemSlot2"></p></div>
-                        <div class = "ItemBox"><p class = "ItemNumber" id = "ItemNumber3">3</p><p class = "BlueFont CenterBlueText" id = "ItemSlot3"></p></div>
-                        <div class = "ItemBox"><p class = "ItemNumber" id = "ItemNumber4">4</p><p class = "BlueFont CenterBlueText" id = "ItemSlot4"></p></div>
-                        <div class = "ItemBox"><p class = "ItemNumber" id = "ItemNumber5">5</p><p class = "BlueFont CenterBlueText" id = "ItemSlot5"></p></div>
-                        <div class = "ItemBox"><p class = "ItemNumber" id = "ItemNumber6">6</p><p class = "BlueFont CenterBlueText" id = "ItemSlot6"></p></div>
-                        <div class = "ItemBox"><p class = "ItemNumber" id = "ItemNumber7">7</p><p class = "BlueFont CenterBlueText" id = "ItemSlot7"></p></div>
-                        <div class = "ItemBox"><p class = "ItemNumber" id = "ItemNumber8">8</p><p class = "BlueFont CenterBlueText" id = "ItemSlot8"></p></div>
-                        <div class = "ItemBox"><p class = "ItemNumber" id = "ItemNumber9">9</p><p class = "BlueFont CenterBlueText" id = "ItemSlot9"></p></div>
-                        <div class = "ItemBox"><p class = "ItemNumber" id = "ItemNumber10">10</p><p class = "BlueFont CenterBlueText" id = "ItemSlot10"></p></div>
-                    </div>
-                    <div class = "ItemSide" id = "ItemSideRight">
-                        <div class = "ItemBox"><p class = "ItemNumber" id = "ItemNumber11">11</p><p class = "BlueFont CenterBlueText" id = "ItemSlot11"></p></div>
-                        <div class = "ItemBox"><p class = "ItemNumber" id = "ItemNumber12">12</p><p class = "BlueFont CenterBlueText" id = "ItemSlot12"></p></div>
-                        <div class = "ItemBox"><p class = "ItemNumber" id = "ItemNumber13">13</p><p class = "BlueFont CenterBlueText" id = "ItemSlot13"></p></div>
-                        <div class = "ItemBox"><p class = "ItemNumber" id = "ItemNumber14">14</p><p class = "BlueFont CenterBlueText" id = "ItemSlot14"></p></div>
-                        <div class = "ItemBox"><p class = "ItemNumber" id = "ItemNumber15">15</p><p class = "BlueFont CenterBlueText" id = "ItemSlot15"></p></div>
-                        <div class = "ItemBox"><p class = "ItemNumber" id = "ItemNumber16">16</p><p class = "BlueFont CenterBlueText" id = "ItemSlot16"></p></div>
-                        <div class = "ItemBox"><p class = "ItemNumber" id = "ItemNumber17">17</p><p class = "BlueFont CenterBlueText" id = "ItemSlot17"></p></div>
-                        <div class = "ItemBox"><p class = "ItemNumber" id = "ItemNumber18">18</p><p class = "BlueFont CenterBlueText" id = "ItemSlot18"></p></div>
-                        <div class = "ItemBoxSpecial" id ="GoldBox">
-                            <div class = "BoxBottomTitle">Stored gold</div>
-                            <div class = "BoxRightText WhiteBox BlueFont" title="Click to edit your coins" id = "GoldString">999</div>
-                        </div>
+                <div id = "MiddleSide" class = "Items">
+                    <!--Generated in code-->
                 </div>
-                </div>
-                <div id = "Other">
+                <div id = "RightSide">
                     <div class = "Spells OverflowScroll">
                         <div class="BoxBottomTitle">Traits</div>
                         <div id = "TraitListID">
@@ -718,6 +694,7 @@
     });
 
 
+    var lastKnownGoldAmount;
     var CarryingCapacity = 0;
     var EquipedLightItem = -1;
     var TotalAmountOfSlotsFilled = 0;
@@ -726,6 +703,7 @@
     var itemList = [];
     var spellList = [];
     var traitList = [];
+
     function UpdateSelectedCharacterSheet(newCharacterData)
     {
         if (newCharacterData == null)
@@ -773,8 +751,7 @@
                 document.getElementById('XPToNextLevelText').textContent = newCharacterData['CharacterName'] + " can level up!";
             }
 
-            //GOLD
-            document.getElementById('GoldString').textContent = newCharacterData['Gold'];
+            lastKnownGoldAmount = newCharacterData['Gold'];
 
             //Items
             var maxArmorCalculation = 0;
@@ -786,118 +763,176 @@
             CarryingCapacity = 10 + STR;
             if (CarryingCapacity > 18) CarryingCapacity = 18;
             if (characterType != "Player") CarryingCapacity = 10; 
-            if (characterType == "Vehicle") CarryingCapacity = 18; 
+            if (characterType == "Vehicle") CarryingCapacity = 38; 
+            if (characterType == "Storage") CarryingCapacity = 38; 
             var nextItemIsOverflow = 0;
             
+            //Clear existing buttons
+            var middleSideDiv = document.getElementById('MiddleSide');
+            middleSideDiv.innerHTML = '';
 
-            //TODO: Create buttons from code, allowing multiple or less rows for carts and hirelings.
+            //Generate buttons and rows
+            var columns = Math.ceil((CarryingCapacity + 2) / 10);
+            var currentButton = 0;
+            for (let currentColumn = 0; currentColumn < columns; currentColumn++) {
+                
+                var isLastRow = (currentColumn + 1) == columns;
+                var rowAmount = (isLastRow ? 8 : 10);
+                var newRow = document.createElement("div");
+                newRow.className = "ItemRow";
+                middleSideDiv.appendChild(newRow);
+                for (let currentRow = 0; currentRow < rowAmount; currentRow++) {      
+                    
+                    currentButton++;
 
-            //Empty all inventory slots
-            for (let index = 0; index < 18; index++) {
-                let buttonToEmpty = document.getElementById('ItemSlot'+(index+1));
-                buttonToEmpty.innerHTML = "";
-                document.getElementById('ItemNumber'+(index+1)).innerHTML = "";
-                
-                let inventoryButton = buttonToEmpty.parentElement;
-                inventoryButton.className = "ItemBox";
-                inventoryButton.style = "display:block";
-                inventoryButton.removeAttribute("onclick"); 
-                
-                if (index+1 > CarryingCapacity)                
-                document.getElementById('ItemSlot'+(index+1)).parentElement.className = "ItemBox ItemBoxBlocked";
+                    var itemSlotDiv = document.createElement("div");
+                    itemSlotDiv.className = "ItemBox" + ((currentButton >= (CarryingCapacity+1)) ? " ItemBoxBlocked" : "");
+                    newRow.appendChild(itemSlotDiv);
+
+                    var itemSlotTitle = document.createElement("p");
+                    itemSlotTitle.className = "ItemNumber";
+                    itemSlotTitle.id = "ItemNumber"+currentButton;
+                    itemSlotDiv.appendChild(itemSlotTitle);
+                    
+                    var itemSlotContent = document.createElement("p");
+                    itemSlotContent.className = "BlueFont CenterBlueText";
+                    itemSlotContent.id = "ItemSlot"+currentButton;
+                    itemSlotDiv.appendChild(itemSlotContent);
+                }
+                if (isLastRow)
+                {
+                    var moneyDiv = document.createElement("div");
+                    moneyDiv.className = "ItemBoxSpecial";
+                    moneyDiv.id = "GoldBox";
+                    newRow.appendChild(moneyDiv);
+
+                    var moneyDivTitle = document.createElement("div");
+                    moneyDivTitle.className = "BoxBottomTitle";
+                    moneyDivTitle.textContent = "Stored gold";
+                    moneyDiv.appendChild(moneyDivTitle);
+                    
+                    var moneyDivContent = document.createElement("div");
+                    moneyDivContent.className = "BoxRightText WhiteBox BlueFont";
+                    moneyDivContent.title = "Click to edit your coins";
+                    moneyDivContent.id = "GoldString";
+                    moneyDivContent.textContent = lastKnownGoldAmount;
+                    moneyDiv.appendChild(moneyDivContent);
+                }
             }
 
             EquipedLightItem = -1;
 
+            var row = 1;
             if (newCharacterData['Items'] != null)
             for (const [key, value] of Object.entries(newCharacterData['Items'])) {
                 (function () {
                     let inventoryButtonText = document.getElementById('ItemSlot'+(slotsInUse+1));
                     let inventoryButton = inventoryButtonText.parentElement;
-                    if (slotsInUse < CarryingCapacity)
+                    if (slotsInUse >= CarryingCapacity)     
+                    {               
+                        console.log("Overflow item");
+                        return;
+                    }
+
+                    if (value == null) 
+                    {               
+                        console.log("Value null");
+                        return;
+                    }
+                    
+                    
+                    var extraIndex = 1;
+                    while(extraIndex>0)
                     {
-                        if (value == null) return;
-                        if (value != null)
+                        var iconToUse = document.getElementById('ItemNumber'+(slotsInUse+1));
+                        var itemName = value['ItemName'];
+                        itemList[key] = value;
+
+                        console.log("Handle " + itemName + ",nextItemIsOverflow: "+nextItemIsOverflow);
+
+                        inventoryButton.className = "ItemBox itemBoxHasItem" + (itemName == "Stress" ? " ItemBoxStressed" : "");          
+                        //inventoryButton.outerHTML = inventoryButton.outerHTML;
+                        inventoryButton.onclick = function(event) {    
+                            InspectItem(key);
+                        };
+
+                        var itemExtraInfo = value['ExtraInfo'];
+                        if (nextItemIsOverflow>0) 
                         {
-                            var iconToUse = document.getElementById('ItemNumber'+(slotsInUse+1));
-                            var itemName = value['ItemName'];
-                            itemList[key] = value;
-                            inventoryButton.className = "ItemBox itemBoxHasItem" + (itemName == "Stress" ? " ItemBoxStressed" : "");          
-                            //inventoryButton.outerHTML = inventoryButton.outerHTML;
-                            inventoryButton.onclick = function(event) {    
-                                InspectItem(key);
-                            };
-
-                            var itemExtraInfo = value['ExtraInfo'];
-                            if (nextItemIsOverflow>0) 
-                            {
-                                itemName = "Extra slot for<br>"+value['ItemName'];
-                            }
-                            else
-                            {                               
-                                iconToUse.innerHTML = '<img src="SVG/knapsack.svg" alt="">';
-                                iconToUse.className = "ItemNumber filter-grey";
-                                if (value['ArmorValue'] > 0)
-                                {
-                                    if (value['IsEquiped'])
-                                    maxArmorCalculation+= value['ArmorValue'];
-                                    itemName+= " ("+value['ArmorValue'] + " arm)";
-                                }
-                                if (value['WeaponValue'] > 0)
-                                {
-                                    itemName+= " ("+value['WeaponValue'] + " dmg)";
-                                }
-                                if (value['IsEquiped'])
-                                {                                    
-                                    iconToUse.innerHTML = '<img src="SVG/battle-gear.svg" alt="">';
-                                    iconToUse.className = "ItemNumber filter-purple";
-                                }
-                                if (value['IsBroken'])
-                                {
-                                    iconToUse.innerHTML = '<img src="SVG/broken-axe.svg" alt="">';
-                                    iconToUse.className = "ItemNumber filter-red";
-                                }
-                                if (value['LightDice'] > 0)
-                                {
-                                    itemName+= " ("+value['LightDice'] + " ld)";
-                                    if (value['IsEquiped'])
-                                    {
-                                        EquipedLightItem = key;
-                                    }
-                                }
-                            }
-                            var SlotsFilled = SafeParseInt(value['BoxSize'])-1;
-
-                            //Check if this item will overlap the page
-                            var slotsOverMaxHeight = 10-(slotsInUse+SlotsFilled+1);
-                            if (slotsOverMaxHeight < 0 && slotsInUse< 10)
-                                slotsOverMaxHeight = Math.abs(slotsOverMaxHeight);
-                            else
-                                slotsOverMaxHeight = 0;
-
-                            if (nextItemIsOverflow>0) 
-                            {
-                                SlotsFilled = nextItemIsOverflow-1;
-                                slotsOverMaxHeight = 0;
-                                nextItemIsOverflow = 0;
-                            }
-
-                            if (slotsOverMaxHeight > 0)                            
-                                SlotsFilled-=(slotsOverMaxHeight);
-                            
-                            TotalAmountOfSlotsFilled += CreateInventorySlot(itemName,itemExtraInfo,slotsInUse,SlotsFilled);             
-
-                            for(let j = 0; j < SlotsFilled; j++) 
-                            {
-                                slotsInUse++;
-                                document.getElementById('ItemSlot'+(slotsInUse+1)).parentElement.style = "display:none";
-                            }
-                            nextItemIsOverflow = slotsOverMaxHeight;
-                            if (nextItemIsOverflow< 1)
-                                itemsInInventory++;
-                            slotsInUse++;
+                            itemName = "Extra slot for "+value['ItemName'];
                         }
-                    }   
+                        else
+                        {                               
+                            iconToUse.innerHTML = '<img src="SVG/knapsack.svg" alt="">';
+                            iconToUse.className = "ItemNumber filter-grey";
+                            if (value['ArmorValue'] > 0)
+                            {
+                                if (value['IsEquiped'])
+                                maxArmorCalculation+= value['ArmorValue'];
+                                itemName+= " ("+value['ArmorValue'] + " arm)";
+                            }
+                            if (value['WeaponValue'] > 0)
+                            {
+                                itemName+= " ("+value['WeaponValue'] + " dmg)";
+                            }
+                            if (value['IsEquiped'])
+                            {                                    
+                                iconToUse.innerHTML = '<img src="SVG/battle-gear.svg" alt="">';
+                                iconToUse.className = "ItemNumber filter-purple";
+                            }
+                            if (value['IsBroken'])
+                            {
+                                iconToUse.innerHTML = '<img src="SVG/broken-axe.svg" alt="">';
+                                iconToUse.className = "ItemNumber filter-red";
+                            }
+                            if (value['LightDice'] > 0)
+                            {
+                                itemName+= " ("+value['LightDice'] + " ld)";
+                                if (value['IsEquiped'])
+                                {
+                                    EquipedLightItem = key;
+                                }
+                            }
+                        }
+                        var SlotsFilled = SafeParseInt(value['BoxSize'])-1;
+
+                        //Check if this item will overlap the page
+                        row = (Math.floor(slotsInUse / 10)+1) * 10;
+                        var slotsOverMaxHeight = row -(slotsInUse+SlotsFilled+1);
+
+                        
+                        if (slotsOverMaxHeight < 0 && slotsInUse< row)
+                            slotsOverMaxHeight = Math.abs(slotsOverMaxHeight);
+                        else
+                            slotsOverMaxHeight = 0;
+
+                            console.log("slotsOverMaxHeight: "+slotsOverMaxHeight);
+
+                        if (nextItemIsOverflow>0) 
+                        {
+                            SlotsFilled = nextItemIsOverflow-1;
+                            slotsOverMaxHeight = 0;
+                            nextItemIsOverflow = 0;
+                        }
+
+                        if (slotsOverMaxHeight > 0)                            
+                            SlotsFilled-=(slotsOverMaxHeight);
+                        
+                        TotalAmountOfSlotsFilled += CreateInventorySlot(itemName,itemExtraInfo,slotsInUse,SlotsFilled);             
+
+                        for(let j = 0; j < SlotsFilled; j++) 
+                        {
+                            slotsInUse++;
+                            document.getElementById('ItemSlot'+(slotsInUse+1)).parentElement.style = "display:none";
+                        }
+                        nextItemIsOverflow = slotsOverMaxHeight;
+                        if (nextItemIsOverflow< 1)
+                            itemsInInventory++;
+                        slotsInUse++;
+
+                        if (nextItemIsOverflow<= 0)
+                        extraIndex--;
+                    }
                 }()); // immediate invocation
             }
 
@@ -983,11 +1018,13 @@
             }
 
             //Hide or show specific elements on sheet
-            document.getElementById("SkillTitleBox").style.display = characterType != "Player" && characterType != "Vehicle" ? "block" : "none";
-            document.getElementById("SKILLString").style.display =  characterType != "Player" && characterType != "Vehicle" ? "block" : "none";
+            var showSkill = characterType != "Player" && characterType != "Vehicle" && characterType != "Storage";
+            document.getElementById("SkillTitleBox").style.display = showSkill ? "block" : "none";
+            document.getElementById("SKILLString").style.display =  showSkill ? "block" : "none";
 
-            document.getElementById("LeftSide").style.display =  characterType != "Vehicle" ? "block" : "none";
-            document.getElementById("Other").style.display =  characterType != "Vehicle" ? "block" : "none";
+            var showSides = characterType != "Vehicle" && characterType != "Storage";
+            document.getElementById("LeftSide").style.display =  showSides ? "flex" : "none";
+            document.getElementById("RightSide").style.display =  showSides ? "flex" : "none";
             
 
             document.getElementById("STRTitleBox").style.display =  characterType == "Player" ? "block" : "none";
@@ -1000,15 +1037,15 @@
             document.getElementById("XPToNextLevel").style.display = characterType == "Player" ? "block" : "none";
 
             //Toolbar            
-            document.getElementById("toolkitTabButton0").style.display = characterType != "Vehicle" ? "block" : "none";
+            document.getElementById("toolkitTabButton0").style.display = showSides ? "block" : "none";
             document.getElementById("toolkitTabButton1").style.display = characterType == "Player" ? "block" : "none";
-            document.getElementById("toolkitTabButton3").style.display = characterType != "Vehicle" ? "block" : "none";
-            document.getElementById("toolkitTabButton5").style.display = characterType != "Vehicle" ? "block" : "none";
-            document.getElementById("toolkitTabButton6").style.display = characterType != "Vehicle" ? "block" : "none";
-            document.getElementById("toolkitTabButton7").style.display = characterType != "Vehicle" ? "block" : "none";
-            document.getElementById("toolkitTabButton8").style.display = characterType != "Vehicle" ? "block" : "none";
-            document.getElementById("toolkitTabButton9").style.display = characterType != "Vehicle" ? "block" : "none";
-            document.getElementById("toolkitTabButton10").style.display = characterType != "Vehicle" ? "block" : "none";
+            document.getElementById("toolkitTabButton3").style.display = showSides ? "block" : "none";
+            document.getElementById("toolkitTabButton5").style.display = showSides ? "block" : "none";
+            document.getElementById("toolkitTabButton6").style.display = showSides ? "block" : "none";
+            document.getElementById("toolkitTabButton7").style.display = showSides ? "block" : "none";
+            document.getElementById("toolkitTabButton8").style.display = showSides ? "block" : "none";
+            document.getElementById("toolkitTabButton9").style.display = showSides ? "block" : "none";
+            document.getElementById("toolkitTabButton10").style.display = showSides ? "block" : "none";
 
     }
     
@@ -1340,8 +1377,7 @@
     //This rebuilds the list of preset items
     function UpdatePresetItemList(includePrices){
         //Add all preset items to the search list
-        var searchItemList = Object.keys(databasePresetItems);
-        var currentGold = SafeParseInt(document.getElementById("GoldString").innerHTML);
+        var searchItemList = Object.keys(databasePresetItems);        
         var ul = document.getElementById("searchItemList");
         while( ul.firstChild ){
             ul.removeChild( ul.firstChild );
@@ -1373,7 +1409,7 @@
                 completeItemName += '<div class= "SearchRowNarrow">'+itemPrice+' gold</div></a>';             
             if (includePrices)
             {
-                if (currentGold < itemPrice)
+                if (lastKnownGoldAmount < itemPrice)
                     li.className = "cantAffondEffect";
                 else
                     li.className = "canAffordEffect";
@@ -1840,6 +1876,9 @@
     document.getElementById("DropdownVehicle").addEventListener("click", function(event) {     
         ChangeCharacterType('Vehicle');
     });
+    document.getElementById("DropdownStorage").addEventListener("click", function(event) {     
+        ChangeCharacterType('Storage');
+    });
     function ChangeCharacterType(newCharacterType){
         UpdateCharacterElement('characterType',newCharacterType);
     }
@@ -1917,6 +1956,8 @@
         }
     });   
 
+    /*
+    No manual editing until system fixed
     document.getElementById("GoldBox").addEventListener("click", inputEvt => {    
         let text;
         let person = prompt("Enter your current Gold. Note: You can use the tool below to gain or spend gold.", document.getElementById("GoldString").textContent);
@@ -1926,6 +1967,7 @@
             UpdateCharacterElement("Gold",SafeParseInt(person));
         }
     });  
+    */
     
     //TOOLKIT STUFF
     //===================================================================================================
