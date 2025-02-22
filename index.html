@@ -51,6 +51,10 @@
             <div class = "ItemInspectLeftTitle" >Spell effect: </div>
             <div contenteditable="true" class = "ItemInspectRightText BlueFont multi-line" id = "inspectSpellEffect">Spell name</div>
         </div>
+        <div class = "DoubleBox" style="border:none" >
+            <div class = "ItemInspectLeftTitle">In spell book:</div>
+            <div><input class = "CheckBox" type="checkbox" id="spellIsInSpellbook" name="spellIsInSpellbook"></div>
+        </div>
         <button id = "RemoveSpellButton" class = "ModuleButton">Forget this spell</button>
     </div>  
 </div>
@@ -1024,7 +1028,6 @@
             document.getElementById('CurrentArmorString').innerHTML = newCharacterData['CurrentArmor'];
             document.getElementById('MaxArmorString').innerHTML = maxArmorCalculation;
         
-
             //Spells
             spellList = [];
             if (newCharacterData['Spells'] == null)
@@ -1038,15 +1041,16 @@
                     if (value == null) return;
                     if (value != null)
                     {
-                        var traitName = value['SpellName'];
+                        var spellName = value['SpellName'];
                         var traitEffect = value['SpellEffect'];
+                        var isInSpellBook = SafeParseBool(value['InSpellBook']);
                         spellList[key] = value;
                     
                         const div = document.createElement('div');
                         div.className = "SpellSlot smallMargin";
                         div.id = "SpellSlot"+key;
                         
-                        div.innerHTML = "<p><b>"+traitName+"</b>: "+GetSpellEffectWithX(traitEffect,WIL)+"</p>";
+                        div.innerHTML = (isInSpellBook ? '<p><i class="fa-solid fa-book"></i> ':"") + "<b>"+spellName+"</b>: "+GetSpellEffectWithX(traitEffect,WIL)+"</p>";
                         document.getElementById('SpellListID').appendChild(div);
                         div.addEventListener("click", function(event) {   
                             EditSpellButton(key);
@@ -1069,7 +1073,7 @@
                     if (value == null) return;
                     if (value != null)
                     {
-                        var traitName = value['TraitName'];
+                        var spellName = value['TraitName'];
                         var traitEffect = value['TraitEffect'];
                         traitList[key] = value;
                     
@@ -1077,7 +1081,7 @@
                         div.className = "SpellSlot smallMargin";
                         div.id = "SpellSlot"+key;
                         
-                        div.innerHTML = "<p><b>"+traitName+"</b>: "+traitEffect+"</p>";
+                        div.innerHTML = "<p><b>"+spellName+"</b>: "+traitEffect+"</p>";
                         document.getElementById('TraitListID').appendChild(div);
                         div.addEventListener("click", function(event) {   
                             EditTraitButton(key);
@@ -1223,6 +1227,8 @@
 
         document.getElementById("inspectSpellName").textContent = spellList[spellKey]['SpellName'];
         document.getElementById("inspectSpellEffect").textContent = spellList[spellKey]['SpellEffect'];      
+        document.getElementById("spellIsInSpellbook").checked = SafeParseBool(spellList[spellKey]['InSpellBook']);   
+        
     }
 
     var traitInspecting= -1;
@@ -1300,8 +1306,11 @@
         if (spellEffect == null || spellEffect == "")
         return;
 
+        var inSpellbook = SafeParseBool(document.getElementById("spellIsInSpellbook").checked);   
+
         spellList[spellInspecting]['SpellName'] = spellName;
         spellList[spellInspecting]['SpellEffect'] =  spellEffect;
+        spellList[spellInspecting]['InSpellBook'] =  inSpellbook;
         UpdateCharacterElement("Spells/"+spellInspecting, spellList[spellInspecting]);
 
         spellInspecting = -1;
