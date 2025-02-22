@@ -431,6 +431,7 @@
 
 <script>
     //VARIABLES
+    let validParty = false;
     let selectedCharacter = -1;
     let currentRefCharacterChanges = null;
     let unsubscribeCharacterChanges = null;
@@ -493,7 +494,7 @@
 
     document.getElementById("LogoutButton").addEventListener("click", function(event) {  
         handleSignOut();
-    }); 
+    });
     const handleSignOut = async () => {
     try {
       await signOut(auth);
@@ -532,7 +533,10 @@
         onValue(ref(db, 'Characters/Parties/'+partyID+'/Characters'), (snapshot) => {
             lastKnownCharacterList = snapshot.val();
             if (snapshot != null)
-                UpdateCharacterList(snapshot);            
+            {
+                validParty = true;
+                UpdateCharacterList(snapshot);   
+            }         
             else            
                 NoPartyFound();            
         });
@@ -590,7 +594,7 @@
     function NoPartyFound(){        
         document.getElementById('PartyNameString').innerHTML = "No party found";    
         document.getElementById('PartyIDString').innerHTML = "-";    
-        
+        validParty = false;
         TogglePartyOverview(true);
     }
 
@@ -615,9 +619,10 @@
         document.getElementById('SideBar').style.padding = "0px 20px";
         document.getElementById('SideBar').style.width = open ? "100%":"240px";
     }
-
+        console.log("validParty: "+validParty);
         document.getElementById('AddNewCharacterButton').style.display = open ?  "inline" : "none" ;
         document.getElementById('CreateNewParty').style.display = open ?  "inline" : "none" ;
+        document.getElementById('LogoutButton').style.display = open ?  "inline" : "none" ;        
         document.getElementById('JoinExistingParty').style.display = open ? "inline" : "none" ;
         document.getElementById('PartyOverviewButton').className = open ? "ModuleButton selectedButton":"ModuleButton";
         document.getElementById('CenterPageContent').style.display = open ? "none" : "inline";
@@ -681,7 +686,14 @@
     });
 
     //Add new character
-    document.getElementById("AddNewCharacterButton").addEventListener("click", function(event) {            
+    document.getElementById("AddNewCharacterButton").addEventListener("click", function(event) {   
+        
+        if (!validParty)
+    {
+        alert("No active party...");
+        return;
+    }
+        
     if (ConfirmWindowPopup("Are you sure you wish to create a new character?"))
     {        
         let characterType = prompt("What type of character joins? Use 'Player' for a regular character. Other types have a maximum of 10 inventory slots and can't gain XP.");
