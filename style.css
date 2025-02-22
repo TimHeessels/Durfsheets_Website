@@ -569,23 +569,6 @@ div.OverflowScroll {
     /* Could be more or less, depending on screen size */
 }
 
-
-/* The Close Button */
-
-.close {
-    color: #aaa;
-    float: right;
-    font-size: 28px;
-    font-weight: bold;
-}
-
-.close:hover,
-.close:focus {
-    color: black;
-    text-decoration: none;
-    cursor: pointer;
-}
-
 /* dropdowns */
 /* Style The Dropdown Button */
 .dropbtn {

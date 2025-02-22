@@ -26,7 +26,6 @@
 <div id="editTraitModal" class="modal">
     <!-- Modal content -->
     <div class="modal-content">
-        <span id = "closeTraitModal" class="close">&times;</span>
         <div class = "DoubleBox" style="border:none">
             <div class = "ItemInspectLeftTitle" >Trait name: </div>
             <div contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectTraitName">Trait name</div>
@@ -43,7 +42,6 @@
 <div id="editSpellModal" class="modal">
     <!-- Modal content -->
     <div class="modal-content">
-        <span id = "closeSpellModal" class="close">&times;</span>
         <div class = "DoubleBox" style="border:none">
             <div class = "ItemInspectLeftTitle" >Spell name: </div>
             <div contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectSpellName">Spell name</div>
@@ -61,7 +59,6 @@
 <div id="levelUpModal" class="modal">
     <!-- Modal content -->
     <div class="modal-content">
-        <span id = "closeLevelUp" class="close">&times;</span>
         <fieldset>
             <legend>Choose a stat to increase.</legend>          
             <div>
@@ -90,7 +87,6 @@
 
 <!-- Modal content -->
 <div class="modal-content">
-    <span id = "closeItemInspect" class="close">&times;</span>
     <div class = "DoubleBox" style="border:none">
         <div class = "ItemInspectLeftTitle" >Item name: </div>
         <div contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectItemName">Item name</div>
@@ -133,6 +129,20 @@
     <button id = "MoveItemButton" class = "ModuleButton"> <img src="SVG/expense.svg" alt=""><h3>Move<br>Item</h3> </button>
 </div>  
 </div>
+
+  <!-- Select player modal -->
+  <div id="playerSelectModal" class="modal">
+    <!-- Select player content -->
+    <div class="modal-content">
+        <div class = "DoubleBox" style="border:none">
+            <div class = "ItemInspectLeftTitle" >Who is the new owner of the item?</div>
+        </div>
+        <div id = "PlayerSelectModal"></div>
+        <button id = "ConfirmPlayerButton" class = "ModuleButton redButton">Hand item over to X</button>
+      </div>
+      <p><br><br>Click anywhere outside this box to cancel.</p>
+    </div>
+  </div>
 
 <div id = "SideBar">
     <div id = "SideBarPartyInfo">
@@ -253,7 +263,7 @@
             <button class = "ModuleButton" id = "toolkitTabButton0"> <img src="SVG/heart-stake.svg" alt=""><h3>Take<br>damage</h3> </button>
             <button class = "ModuleButton" id = "toolkitTabButton1"> <img src="SVG/upgrade.svg" alt=""><h3>Add<br>xp</h3> </button>
             <button class = "ModuleButton" id = "toolkitTabButton2"> <img src="SVG/receive-money.svg" alt=""><h3>Change<br>Gold</h3></button>
-            <button class = "ModuleButton" id = "toolkitTabButton3"><img src="SVG/night-sleep.svg" alt=""><h3>Rest</h3></button>
+            <button class = "ModuleButton" id = "toolkitTabButton3"><img src="SVG/night-sleep.svg" alt=""><h3>Rest<br>Restore</h3></button>
             <button class = "ModuleButton" id = "toolkitTabButton4"><img src="SVG/battle-gear.svg" alt=""><h3>Add<br>items</h3></button>
             <button class = "ModuleButton" id = "toolkitTabButton5"><img src="SVG/surprised.svg" alt=""><h3>Take<br>stress</h3></button>
             <button class = "ModuleButton" id = "toolkitTabButton6"><img src="SVG/book-aura.svg" alt=""><h3>Learn<br>spell</h3></button>
@@ -261,6 +271,7 @@
             <button class = "ModuleButton" id = "toolkitTabButton8"><img src="SVG/torch.svg" alt=""><h3>Light<br>Dice</h3></button>
             <button class = "ModuleButton" id = "toolkitTabButton9"><img src="SVG/die.svg" alt=""><h3>Skill<br>Check</h3></button>
             <button class = "ModuleButton" id = "toolkitTabButton10"><img src="SVG/drama-masks.svg" alt=""><h3>Add<br>Trait</h3></button>
+            <button class = "ModuleButton" id = "toolkitTabButton11"><img src="SVG/notebook.svg" alt=""><h3>Take<br>Notes</h3></button>
 
         </div>
         <div style="display:none;" class = "ToolkitPage" id = "toolkitTab0">
@@ -405,14 +416,20 @@
             <ul class = "TwoBarSearchList" id="searchTraitList">
             </ul>
         </div>
+        <div style="display:none;" class = "ToolkitPage" id = "toolkitTab11">
+            <textarea id="editor" rows="10" cols="50"></textarea>
+        </div>
     </div>
 </div>
 
 <script>
     //VARIABLES
     let selectedCharacter = -1;
-    let currentRef = null;
-    let unsubscribe = null;
+    let currentRefCharacterChanges = null;
+    let unsubscribeCharacterChanges = null;
+    
+    let currentRefTextChanges = null;
+    let unsubscribeTextChanges = null;
 
     let databasePresetItems = null;
     let databasePresetSpells = null;
@@ -447,6 +464,7 @@
     const analytics = getAnalytics(app);
     const db = getDatabase();
 
+    var lastKnownCharacterList = [];
     var captured = /partyID=([^&]+)/.exec(window.location.href);
     console.log("captured: "+captured);
     if (captured != null)
@@ -458,6 +476,7 @@
         document.getElementById('PartyIDString').innerHTML = partyID;    
         //Check entire party list
         onValue(ref(db, 'Characters/Parties/'+partyID+'/Characters'), (snapshot) => {
+            lastKnownCharacterList = snapshot.val();
             if (snapshot != null)
                 UpdateCharacterList(snapshot);            
             else            
@@ -588,7 +607,6 @@
         const REF = ref(db,"Characters/Parties/"+partyID);
         var newParty = {};
         newParty['Characters'] = {};
-        newParty['Log'] = {};
         newParty['PartyName'] =partyName;
         set(REF,newParty);
         SetRoomNameAndReload(partyID);               
@@ -709,7 +727,8 @@
         if (newCharacterData == null)
         return;
 
-        console.log("newCharacterData['characterType']: "+newCharacterData['characterType']);
+        console.log("Update "+newCharacterData['CharacterName']);
+
             var characterType = newCharacterData['characterType'];
             if (characterType == null)
                 characterType = "Player";
@@ -848,8 +867,6 @@
                         var itemName = value['ItemName'];
                         itemList[key] = value;
 
-                        console.log("Handle " + itemName + ",nextItemIsOverflow: "+nextItemIsOverflow);
-
                         inventoryButton.className = "ItemBox itemBoxHasItem" + (itemName == "Stress" ? " ItemBoxStressed" : "");          
                         //inventoryButton.outerHTML = inventoryButton.outerHTML;
                         inventoryButton.onclick = function(event) {    
@@ -905,8 +922,6 @@
                             slotsOverMaxHeight = Math.abs(slotsOverMaxHeight);
                         else
                             slotsOverMaxHeight = 0;
-
-                            console.log("slotsOverMaxHeight: "+slotsOverMaxHeight);
 
                         if (nextItemIsOverflow>0) 
                         {
@@ -1048,6 +1063,85 @@
             document.getElementById("toolkitTabButton10").style.display = showSides ? "block" : "none";
 
     }
+
+
+        
+    document.getElementById("ConfirmPlayerButton").addEventListener("click", function(event) {
+        if (currentSelectedRadioPlayer != null)
+        {
+            var characterName = lastKnownCharacterList[currentSelectedRadioPlayer]['CharacterName'];
+            if (ConfirmWindowPopup('Do you want to move '+itemList[itemIDInspecting]['ItemName'] + ' to '+characterName + '?'))
+            {
+                inspectItemModal.style.display = "none";
+                var tempItem = itemList[itemIDInspecting];
+                var tempSelectedCharacter = selectedCharacter;
+                SelectCharacter(currentSelectedRadioPlayer);
+                if (AddItem(tempItem,false,false))
+                {
+                    SelectCharacter(tempSelectedCharacter);
+                    console.log("Now remove...");
+                    RemoveItem(itemIDInspecting);
+                }
+                else
+                {
+                    console.log("No space...");
+                    SelectCharacter(tempSelectedCharacter); 
+                }
+            }
+            playerSelectModal.style.display = "none";
+        }
+        else
+        {
+            alert("No character selected");                
+        }
+    });
+    
+    var playerSelectModal = document.getElementById("playerSelectModal");
+    document.getElementById("MoveItemButton").addEventListener("click", function(event) {             
+        playerSelectModal.style.display = "block";
+        
+        var parent = document.getElementById('PlayerSelectModal');
+        parent.innerHTML = ""; //Clear
+
+        for (const [key, value] of Object.entries(lastKnownCharacterList)) 
+        {
+            if (key == selectedCharacter)
+            continue;
+            var newDiv = document.createElement("div");
+            var characterID = key;
+            var characterType = value['characterType'];
+            if (characterType == null || characterType === undefined)
+            characterType = "Player";
+            var characterName = value['CharacterName'] + ", "+ characterType+ " controlled by " + value['User'];
+            newDiv.innerHTML = '<input type="radio" id="'+characterID+'" name="playerSelect" value="'+characterName+'"><label for="'+characterID+'">'+characterName+'</label>';
+            newDiv.addEventListener('change', UpdateCurrentSelectedRadioPlayer);
+            parent.appendChild(newDiv);
+            
+        }
+        currentSelectedRadioPlayer = null;
+        UpdateCurrentSelectedRadioPlayer();
+    });
+
+    let currentSelectedRadioPlayer;
+    function UpdateCurrentSelectedRadioPlayer()
+    {
+        const rbs = document.querySelectorAll('input[name="playerSelect"]');
+        for (var i = 0; i < rbs.length; i++) {
+            if (rbs[i].checked) {
+                currentSelectedRadioPlayer = rbs[i].id;
+            }
+        }
+        if (currentSelectedRadioPlayer != null)
+        {
+            document.getElementById('ConfirmPlayerButton').style = 'Display:unset';
+            document.getElementById('ConfirmPlayerButton').innerHTML =  "Hand item over to "+ lastKnownCharacterList[currentSelectedRadioPlayer]['CharacterName']
+        }
+        else
+        {
+            document.getElementById('ConfirmPlayerButton').style = 'Display:none';
+        }
+    }
+
     
     var spellInspecting= -1;
     function EditSpellButton(spellKey)
@@ -1428,26 +1522,6 @@
         updateSearchList("searchItemInput","searchItemList");
     }
 
-    //MODAL ITEM INSPECT SETTINGS
-    var span = document.getElementById("closeItemInspect");
-    span.onclick = function() {
-        SaveItem();
-    }
-    var span = document.getElementById("closeLevelUp");
-    span.onclick = function() {        
-        levelupModal.style.display = "none";
-    }
-    var span = document.getElementById("closeTraitModal");
-    span.onclick = function() {        
-        SaveEdittedTrait();
-        editTraitModal.style.display = "none";
-    }
-    var span = document.getElementById("closeSpellModal");
-    span.onclick = function() {        
-        SaveEdittedSpell();
-        editSpellModal.style.display = "none";
-    }
-
 
     // When the user clicks anywhere outside of the modal, close it
     window.onclick = function(event) {
@@ -1468,6 +1542,9 @@
             SaveEdittedSpell();
             editSpellModal.style.display = "none";
         }
+        if (event.target == playerSelectModal) {
+            playerSelectModal.style.display = "none";
+        }
     }   
 
     //Ask users if they want to destroy/sell selected item
@@ -1476,9 +1553,6 @@
         });
     document.getElementById("SellInspectingItemButton").addEventListener("click", function(event) {    
             ConfirmDestroyInspectingItem(true);
-        });
-        document.getElementById("MoveItemButton").addEventListener("click", function(event) {    
-            MoveItemToOtherPlayer();
         });
         
     function ConfirmDestroyInspectingItem(giveMoneyValue)
@@ -1502,51 +1576,41 @@
         }
     }
 
-    function MoveItemToOtherPlayer(){
-        alert("Not working yet...");
-        /*
-        if (ConfirmWindowPopup("Move "+itemList[itemIDInspecting]['ItemName']+" to the group storage?")){            
-            var tempItem = itemList[itemIDInspecting];
-
-            const REF = ref(db,"Characters/Parties/"+partyID+"/PartyStorage/Items/"+itemIDInspecting);
-            set(REF,tempItem);
-
-            RemoveItem(itemIDInspecting);
-        }
-            */
-        inspectItemModal.style.display = "none";
-    }
-
     function AddItem(itemToAdd,deduceFromGold,inspectItemAfter)
     {
         //Check if need to pay and if player has enough
         var goldAmount = SafeParseInt(document.getElementById("GoldString").innerHTML);
         var itemValue = SafeParseInt(itemToAdd['ItemValue']);
-        if ((deduceFromGold && goldAmount >= itemToAdd['ItemValue']) || !deduceFromGold)
-        {
-            //Check if there is a spot to add a new item else display alert      
-            console.log("Trying to add item. Slots: "+SafeParseInt(itemToAdd['BoxSize']) + ", TotalAmountOfSlotsFilled: "+TotalAmountOfSlotsFilled);  
-            if ((TotalAmountOfSlotsFilled)+SafeParseInt(itemToAdd['BoxSize']) > CarryingCapacity)
-                alert("Your inventory is too full to carry anymore");
-            else
-            {
-                var randomItemID = GetUniqueID();
-                UpdateCharacterElement("Items/"+randomItemID,itemToAdd);
-                alert(itemToAdd['ItemName'] + " added to your inventory");
 
-                //Inspect the item is inspect item is ticked    
-                if (inspectItemAfter)
-                    InspectItem(randomItemID);
-            }
-        }   
-        else
+        if (deduceFromGold && goldAmount >= itemToAdd['ItemValue'])
         {
             alert("You need "+(itemValue - goldAmount)+" more gold to purchase this item");
+            return false;
         }
+        
+        //Check if there is a spot to add a new item else display alert      
+        console.log("Trying to add item. Slots: "+SafeParseInt(itemToAdd['BoxSize']) + ", TotalAmountOfSlotsFilled: "+TotalAmountOfSlotsFilled);  
+        if ((TotalAmountOfSlotsFilled)+SafeParseInt(itemToAdd['BoxSize']) > CarryingCapacity)
+        {
+            alert("Inventory is too full to carry anymore");
+            return false;
+        }
+        else
+        {
+            var randomItemID = GetUniqueID();
+            UpdateCharacterElement("Items/"+randomItemID,itemToAdd);
+            alert(itemToAdd['ItemName'] + " added to your inventory");
+
+            //Inspect the item is inspect item is ticked    
+            if (inspectItemAfter)
+                InspectItem(randomItemID);
+            return true;
+        }        
     }
 
     //Instantly remove an item
     function RemoveItem(itemToRemove){
+        console.log("itemToRemove: "+itemToRemove);
         delete itemList[itemToRemove];
         UpdateCharacterElement("Items",itemList);
         itemIDInspecting = -1;
@@ -1698,11 +1762,13 @@
         charNameElement.textContent = characterInfo['CharacterName'];
 
         //Shortstats
-        var charShortStats = document.createElement("P");
-        element.appendChild(charShortStats);
-        charShortStats.className = "ShortStats";
-        charShortStats.innerHTML ='<i class="fa-solid fa-heart"></i> '+  characterInfo['HD']['CurrentHD'] + "/" + characterInfo['HD']['Wounds'] + '  <i class="fa-solid fa-shield"></i> ' + characterInfo['CurrentArmor'] ;
-
+        if (charType != "Vehicle" && charType != "Storage")
+        {
+            var charShortStats = document.createElement("P");
+            element.appendChild(charShortStats);
+            charShortStats.className = "ShortStats";
+            charShortStats.innerHTML ='<i class="fa-solid fa-heart"></i> '+  characterInfo['HD']['CurrentHD'] + "/" + characterInfo['HD']['Wounds'] + '  <i class="fa-solid fa-shield"></i> ' + characterInfo['CurrentArmor'] ;
+        }
         characterButtons[id] = element;
         characterButtons[id].id = id;
         characterButtons[id].className = "CharacterButton ModuleButton";  
@@ -1743,17 +1809,29 @@
         selectedCharacter = idToSelect;        
         
         //Subscribe to selected character events
-        if (unsubscribe) {
-            off(currentRef); // Remove listener from old ref
+        if (unsubscribeCharacterChanges) {
+            off(currentRefCharacterChanges); // Remove listener from old ref
+        }
+
+        if (unsubscribeTextChanges) {
+            off(currentRefTextChanges); // Remove listener from old ref
         }
 
         // Update the reference
-        currentRef = ref(db, 'Characters/Parties/'+partyID+'/Characters/'+selectedCharacter);
+        currentRefCharacterChanges = ref(db, 'Characters/Parties/'+partyID+'/Characters/'+selectedCharacter);
+
+        currentRefTextChanges = ref(db, 'Characters/Parties/'+partyID+'/TextEditor/'+selectedCharacter);
 
         // Set up a new listener
-        unsubscribe = onValue(currentRef, (snapshot) => {
+        unsubscribeCharacterChanges = onValue(currentRefCharacterChanges, (snapshot) => {
             if (snapshot != null)
                 UpdateSelectedCharacterSheet(snapshot.val());
+        });        
+        
+        // Set up a new listener
+        unsubscribeTextChanges = onValue(currentRefTextChanges, (snapshot) => {
+            if (snapshot != null)
+            document.getElementById("editor").value = snapshot.val();
         });
 
         TogglePartyOverview(selectedCharacter == -1);
@@ -1767,6 +1845,15 @@
         CollapseAllToolTabs();
         activeTab = -1;
     }
+
+    document.getElementById("editor").addEventListener("input", () => {
+        UpdateTextArea();
+        });
+
+        function UpdateTextArea(){        
+            if (currentRefTextChanges != null)    
+            set(currentRefTextChanges,document.getElementById("editor").value);
+        }
 
     function removeElementsByClass(className){
         const elements = document.getElementsByClassName(className);
@@ -1790,7 +1877,7 @@
     //Click events
     //TOOLKIT BUTTONS
     var activeTab = -1;
-    var tabButtonAmount = 11;
+    var tabButtonAmount = 12;
     for(let i = 0; i < tabButtonAmount; i++) 
     {
         document.getElementById("toolkitTabButton"+i).addEventListener("click", function(event) {    
