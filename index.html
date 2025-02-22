@@ -149,10 +149,12 @@
     <div id = "SideBarPartyInfo">
         <img id="DurfSheetLogo" src="img/DurfSheetsLogo.png" alt="">
         <div id = "LoggedIn">
-        <h1 >Party name</h1>
-        <p id = "PartyNameString">Party</p>
-        <h2 >Party-ID</h2>
-        <p id = "PartyIDString">ddd</p>
+        <div id = "ActivePartyInfo">
+            <h1 >Party name</h1>
+            <p id = "PartyNameString">Party</p>
+            <h2 >Party-ID</h2>
+            <p id = "PartyIDString">ddd</p>
+        </div>
         <button id = "PartyOverviewButton" class = "ModuleButton">Party overview</button>         
         <button id = "LogoutButton" class = "ModuleButton">Log out</button>         
         <button id = "CreateNewParty" class = "ModuleButton">Create a new party</button>
@@ -528,6 +530,7 @@
 
     if (partyID != '')
     {
+        document.getElementById('ActivePartyInfo').style.display = "block";  
         document.getElementById('PartyIDString').innerHTML = partyID;    
         //Check entire party list
         onValue(ref(db, 'Characters/Parties/'+partyID+'/Characters'), (snapshot) => {
@@ -591,9 +594,8 @@
         NoPartyFound();
     }
 
-    function NoPartyFound(){        
-        document.getElementById('PartyNameString').innerHTML = "No party found";    
-        document.getElementById('PartyIDString').innerHTML = "-";    
+    function NoPartyFound(){       
+        document.getElementById('ActivePartyInfo').style.display = "none";  
         validParty = false;
         TogglePartyOverview(true);
     }
@@ -605,11 +607,10 @@
             SelectCharacter(-1);
         });
 
-    function TogglePartyOverview(open){  
-                
-        var width = (window.innerWidth > 0) ? window.innerWidth : screen.width;
-        console.log("width: "+width);
-        if (width < 911 && !open)
+    function TogglePartyOverview(open){                  
+    var width = (window.innerWidth > 0) ? window.innerWidth : screen.width;
+    console.log("width: "+width);
+    if (width < 911 && !open)
     {        
         document.getElementById('SideBar').style.width = "0px";
         document.getElementById('SideBar').style.padding = "0px";
@@ -626,6 +627,8 @@
         document.getElementById('JoinExistingParty').style.display = open ? "inline" : "none" ;
         document.getElementById('PartyOverviewButton').className = open ? "ModuleButton selectedButton":"ModuleButton";
         document.getElementById('CenterPageContent').style.display = open ? "none" : "inline";
+        
+      document.getElementById('PartyList').style.width = open ? "900px" : "auto";  
     }
 
     function UpdateCharacterList(characterList){
@@ -688,7 +691,7 @@
     //Add new character
     document.getElementById("AddNewCharacterButton").addEventListener("click", function(event) {   
         
-        if (!validParty)
+    if (!validParty)
     {
         alert("No active party...");
         return;
@@ -1830,10 +1833,24 @@
         //Shortstats
         if (charType != "Vehicle" && charType != "Storage")
         {
+            var characterLightDice = 0;
+            if (characterInfo['Items'] != null)
+            {
+                for (const [key, value] of Object.entries(characterInfo['Items'])) {
+                    if (!SafeParseBool(value['IsEquiped']))
+                    continue;
+                    characterLightDice += SafeParseInt(value['LightDice']); 
+                }            
+            }
+            var lightDiceText =characterLightDice > 0 ? ('&emsp;<i class="fa-solid fa-sun"></i> ' + characterLightDice) : "";
+
+            var armorCurAmount = SafeParseInt(characterInfo['CurrentArmor']);
+            var armorText = armorCurAmount > 0 ? '&emsp;<i class="fa-solid fa-shield"></i> ' + armorCurAmount : "";
+
             var charShortStats = document.createElement("P");
             element.appendChild(charShortStats);
             charShortStats.className = "ShortStats";
-            charShortStats.innerHTML ='<i class="fa-solid fa-heart"></i> '+  characterInfo['HD']['CurrentHD'] + "/" + characterInfo['HD']['Wounds'] + '  <i class="fa-solid fa-shield"></i> ' + characterInfo['CurrentArmor'] ;
+            charShortStats.innerHTML ='<i class="fa-solid fa-heart"></i> '+  characterInfo['HD']['CurrentHD'] + "/" + characterInfo['HD']['Wounds'] + armorText + lightDiceText;
         }
         characterButtons[id] = element;
         characterButtons[id].id = id;
@@ -2619,6 +2636,24 @@
         const parsed = parseInt(value, 10);
         return isNaN(parsed) ? defaultValue : parsed;
     }
+
+    function SafeParseBool(value, defaultValue = false) {
+        if (value === null || value === '') {
+            return defaultValue;
+        }
+
+        if (typeof value === 'boolean') {
+            return value;
+        }
+
+        if (typeof value === 'string') {
+            const lower = value.trim().toLowerCase();
+            if (lower === 'true') return true;
+            if (lower === 'false') return false;
+        }
+
+        return defaultValue;
+    }    
     </script>
 
 
