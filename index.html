@@ -170,6 +170,12 @@
         <button id = "CreateNewParty" class = "ModuleButton">Create a new party</button>
         <button id = "JoinExistingParty" class = "ModuleButton">Join existing party</button>
         <button id = "AddNewCharacterButton" class = "ModuleButton">add character +</button>
+        <div id="PartySelectMenu">
+            <h2>Previous parties</h2>
+            <div id="PartySelectMenuButtons">
+
+            </div>
+        </div>
     </div>
     <div id="LoggedOut">        
         <button id = "LoginButton" class = "ModuleButton">Login using google</button>   
@@ -269,7 +275,7 @@
                         </div>
                     </div>
                     <div class = "Spells OverflowScroll">
-                        <div class="BoxBottomTitle">Spells</div>
+                        <div class="BoxBottomTitle" id = "spellsTitle">Spells</div>
                         <div id = "SpellListID">
                         </div>
                     </div>
@@ -329,17 +335,29 @@
             </form>
         </div>
         <div style="display:none;" class = "ToolkitPage" id = "toolkitTab3">
-            <p id = "RestInformation">Resting wil restore all wounds, hit dies and repairs broken items.</p>
+            <h2>Short rest</h2>
+            <p>A PC who spends a Turn catching their breath may spend a single Supply to repair weapons and armor.</p>
             <br>
-            <input class = "ModuleButton" id="restButton" type="button" value="Rest">
+            <br>
+            <h2>Nights rest</h2>
+            <p id = "RestInformation">Spend a watch sleeping to heal 1 wound and release 1d6 stress. (You may also spend supplies to repair weapons/armor)</p>
+            <br>
+            <input class = "ModuleButton" id="nightRestButton" type="button" value="Nights rest">
+            <br>
+            <br>
+            <br>
+            <h2>Full rest</h2>
+            <p id = "RestInformation">Taking a full rest in a save haven wil restore all wounds and hit dies, repairs broken items and release all stress.</p>
+            <br>
+            <input class = "ModuleButton" id="restButton" type="button" value="Full rest">
         </div>
         <div style="display:none;" class = "ToolkitPage" id = "toolkitTab4">
-            <p >Create a new item...</p>
+            <h2>Create a new item</h2>
             <br>
             <input  class = "ModuleButton" id="createNewItemButton" type="button" value="Create a new item">
             <br>
             <br>
-            <p >Or add an existing one from the durf manual</p>        
+            <h2>Add an item from the durf manual</h2>   
             <div class = "tooltip" style="margin-bottom:15px">
                 <input type="checkbox" id="itemToAddCostsGold" name="itemToAddCostsGold">
                 <label for="itemToAddCostsGold">I'm buying this item</label>
@@ -355,11 +373,11 @@
             <input  class="ModuleButton" id="stressButton" type="button" value="STRESS">
         </div>
         <div style="display:none;" class = "ToolkitPage" id = "toolkitTab6">
-            <p >Create a new spell...</p>
+            <h2>Create a new spell</h2>
             <br>
             <input  class="ModuleButton" id="createNewSpellButton" type="button" value="Create a new spell">
             <br><br>
-            <p >Or add an existing one from the durf manual</p>
+            <h2>Add a spell from the durf manual</h2> 
             <p><i>$ = half the caster’s WIL rounded up.</i></p>
             <div class = "tooltip" style="margin-bottom:15px">
                 <input type="checkbox" id="addSpellAsScroll" name="addSpellAsScroll">
@@ -426,11 +444,11 @@
             </div>
         </div>
         <div style="display:none;" class = "ToolkitPage" id = "toolkitTab10">
-            <p >Add a new trait...</p>
+            <h2>Create a new trait</h2>
             <br>
             <input  class="ModuleButton" id="createNewTraitButton" type="button" value="Create a new trait">
             <br><br>
-            <p >Or add an existing one from the durf manual</p>
+            <h2>Add a trait from the durf manual</h2> 
             <input class = "TwoBarSearchInput" type="text" id="searchTraitInput" onkeyup="updateSearchList('searchTraitInput','searchTraitList')" placeholder="Search for traits..">
             <ul class = "TwoBarSearchList" id="searchTraitList">
             </ul>
@@ -456,6 +474,7 @@
     let blunderTableList = null;
     let databaseCharacterGenerator = null;
     let characterButtons = {};
+    var previousPartyIds = [];
     
 </script>
 
@@ -484,7 +503,7 @@
     // Import the functions you need from the SDKs you need
     import { initializeApp } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-analytics.js";
-    import { getDatabase,update,set,remove, ref, onValue,off  } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-database.js";
+    import { getDatabase,update,set,remove,get,child, ref, onValue,off  } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-database.js";
     import { getAuth, signInWithPopup, GoogleAuthProvider, signOut } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-auth.js";
     
 
@@ -532,12 +551,33 @@
     }
   };
 
-    auth.onAuthStateChanged((user) => {
-    if (user) {        
+    auth.onAuthStateChanged((changedUser) => {
+        user = changedUser;
+    if (user) {     
       document.getElementById('LogoutButton').innerText = "Log out ("+user.displayName+")"
       document.getElementById('LoggedOut').style.display = "none";
       document.getElementById('LoggedIn').style.display = "block";
-      document.getElementById('PartyList').style.display = "block";     
+      document.getElementById('PartyList').style.display = "block";
+      
+        get(ref(db,'Users/'+user.uid)).then((snapshot) => {
+        if (snapshot.exists()) {
+            previousPartyIds = snapshot.val();
+            console.log("previousPartyIds: "+previousPartyIds);
+            console.log("previousPartyIds length "+previousPartyIds.length);
+            document.getElementById('PartySelectMenuButtons').innerHTML = "";
+            for (const [key, value] of Object.entries(previousPartyIds)) {
+                document.getElementById('PartySelectMenuButtons').innerHTML += '<button class = "ModuleButton" id = "OpenExistingParty'+key+'">'+value +'<br>' + key +'</button>'; 
+            }
+            for (const [key, value] of Object.entries(previousPartyIds)) {
+                document.getElementById('OpenExistingParty'+key).onclick = function() { SetRoomNameAndReload(key); }
+            }   
+        } else {
+            console.log("No data available");
+        }
+        }).catch((error) => {
+        console.error(error);
+        });
+
     } else {
         console.log("Disabled");
       document.getElementById('LoggedOut').style.display = "block";
@@ -555,6 +595,15 @@
 
     if (partyID != '')
     {
+        var partyName= "";
+        //Check party name changes
+        onValue(ref(db, 'Characters/Parties/'+partyID+'/PartyName'), (snapshot) => {
+            if (snapshot != null)
+            partyName = snapshot.val(); 
+            document.getElementById('PartyNameString').innerHTML = partyName;      
+        });
+        
+        document.getElementById('PartySelectMenu').style.display = "none";  
         document.getElementById('ActivePartyInfo').style.display = "block";  
         document.getElementById('PartyIDString').innerHTML = partyID;    
         //Check entire party list
@@ -563,16 +612,16 @@
             if (snapshot != null)
             {
                 validParty = true;
+                if (user != null)
+                {
+                    console.log("user.id: "+user.uid);
+                    const REF = ref(db,"Users/" + user.uid + "/" + partyID);                
+                    set(REF,partyName);
+                }
                 UpdateCharacterList(snapshot);   
             }         
             else            
                 NoPartyFound();            
-        });
-
-        //Check party name changes
-        onValue(ref(db, 'Characters/Parties/'+partyID+'/PartyName'), (snapshot) => {
-            if (snapshot != null)
-            document.getElementById('PartyNameString').innerHTML = snapshot.val();      
         });
         
         //Build the list of preset items
@@ -619,8 +668,11 @@
         NoPartyFound();
     }
 
-    function NoPartyFound(){       
+    function NoPartyFound(){
         document.getElementById('ActivePartyInfo').style.display = "none";  
+
+
+
         validParty = false;
         TogglePartyOverview(true);
     }
@@ -936,6 +988,7 @@
 
             EquipedLightItem = -1;
 
+            var spellbooksInInventory = 0;
             var colorFlip = false;
             var row = 1;
             if (newCharacterData['Items'] != null)
@@ -1011,6 +1064,8 @@
                                     EquipedLightItem = key;
                                 }
                             }
+                            if (value['ItemName'] == "Spellbook" || value['ItemName'] == "spellbook")
+                                spellbooksInInventory++;
                         }
                         var SlotsFilled = SafeParseInt(value['BoxSize'],1,10)-1;
 
@@ -1072,6 +1127,7 @@
             {               
                 document.getElementById("SpellListID").innerHTML = "";
 
+                var spellBookSpells = 0;
                 for (const [key, value] of Object.entries(newCharacterData['Spells'])) 
                 {
                     if (value == null) return;
@@ -1080,6 +1136,7 @@
                         var spellName = value['SpellName'];
                         var traitEffect = value['SpellEffect'];
                         var isInSpellBook = SafeParseBool(value['InSpellBook']);
+                        spellBookSpells += isInSpellBook ? 1 : 0;
                         spellList[key] = value;
                     
                         var spellLevel = SafeParseInt(value['SpellLevel']);
@@ -1101,6 +1158,11 @@
                         });
                     }
                 }
+
+                console.log("spellBookSpells: "+spellBookSpells);
+                var hasEnoughBooks = (spellbooksInInventory >=  Math.ceil(spellBookSpells /3));
+                document.getElementById('spellsTitle').textContent = "Spells" + (hasEnoughBooks ? "" : (spellBookSpells > 0 ? (" need "+ Math.ceil(spellBookSpells /3) + " spellbook" + (Math.ceil(spellBookSpells /3) > 1 ? "s":"")) : ""));                
+                document.getElementById('spellsTitle').className = "BoxBottomTitle" + (hasEnoughBooks ? "" : " cantCastSpell");
             }
 
 
@@ -2426,21 +2488,65 @@
         var Wounds = SafeParseInt(document.getElementById("WoundsString").innerHTML);
         var CurrentArmor = SafeParseInt(document.getElementById("CurrentArmorString").innerHTML);
         var MaxArmor = SafeParseInt(document.getElementById("MaxArmorString").innerHTML);
-        var hadABrokenItem = false;
+        var hadABrokenItem = 0;
         UpdateCharacterElement("HD/Wounds",SafeParseInt(0));
         UpdateCharacterElement("CurrentArmor",SafeParseInt(MaxArmor));    
 
-        for (var i = 0; i < itemList.length; i++) {
-            if (itemList[i]['IsBroken']) hadABrokenItem = true;
-            itemList[i]['IsBroken'] = false;
+        var stressItemsToRemove = [];
+        for (const [key, value] of Object.entries(itemList)) {
+            if (value['IsBroken']) 
+                hadABrokenItem++;
+            value['IsBroken'] = false;
+
+            if (value['ItemName'] == "Stress" || value['ItemName'] == "stress")
+                stressItemsToRemove.push(key);
+        }
+        for (let index = 0; index < stressItemsToRemove.length; index++) {
+            delete itemList[stressItemsToRemove[index]];
+        }
+
+        UpdateCharacterElement("Items",itemList);
+
+        var restedResult = "You've rested... ";
+        if (Wounds>0)
+            restedResult += " healed "+ Wounds + " wounds.";
+        if ((MaxArmor-CurrentArmor)>0)
+            restedResult += " repaired "+ (MaxArmor-CurrentArmor) + " armor.";
+        if (hadABrokenItem > 0)
+            restedResult += " fixed "+ hadABrokenItem + " broken items.";
+        if (stressItemsToRemove.length > 0)
+            restedResult += " released "+ stressItemsToRemove.length + " stress.";
+
+        alert(restedResult);
+    });
+
+    document.getElementById('nightRestButton').addEventListener('click',(event) =>{     
+        var Wounds = SafeParseInt(document.getElementById("WoundsString").innerHTML);
+        UpdateCharacterElement("HD/Wounds",SafeParseInt(Wounds-1,0,99));
+
+        var stressToHeal = d20.roll(6);
+        var stressItemsToRemove = [];
+        for (const [key, value] of Object.entries(itemList)) {
+            if (value['ItemName'] == "Stress" || value['ItemName'] == "stress")
+                stressItemsToRemove.push(key);
+            if (stressItemsToRemove.length>= stressToHeal)
+                break;
+        }
+        for (let index = 0; index < stressItemsToRemove.length; index++) {
+            delete itemList[stressItemsToRemove[index]];
         }
         UpdateCharacterElement("Items",itemList);
 
-        if (Wounds == 0 && (MaxArmor-CurrentArmor) == 0 && !hadABrokenItem)
-            alert("You've rested but were already in peak condition.");
-        else
-            alert("You've rested and restored "+Wounds+" wound(s) and " + (MaxArmor-CurrentArmor) + " armor. Also, any broken armor is now restored.");
+        var restedResult = "You've rested... ";
+        if (Wounds>0)
+            restedResult += " healed a wound.";
+        if (stressItemsToRemove.length > 0)
+            restedResult += " released "+ stressItemsToRemove.length + " stress. (D6 result was "+stressToHeal+")";
+
+        alert(restedResult);
     });
+
+    
     //===================================================================================================
 
     //STRESS
