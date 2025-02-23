@@ -207,6 +207,10 @@ div.OverflowScroll {
     margin: 0px;
 }
 
+.cantCastSpell{
+    color: #ca494d !important;
+}
+
 .filter-red{
     filter: invert(18%) sepia(74%) saturate(326%) hue-rotate(310deg) brightness(81%) contrast(95%);
 }
@@ -256,6 +260,7 @@ div.OverflowScroll {
 .TopBar {
     position: relative;
     display: flex;
+    width: 90%;
 }
 
 .SpellSlot:hover {
@@ -307,6 +312,10 @@ div.OverflowScroll {
     cursor: pointer;
 }
 
+.flippedColor{    
+    background-color: rgb(229, 229, 229)
+}
+
 .ItemBoxStressed{
     background-color: rgb(255, 163, 163);
 
@@ -329,10 +338,10 @@ div.OverflowScroll {
 }
 
 .DurfLogo {
-    position: absolute;
+    position: fixed;
     width: 130px;
-    right: 0;
-    top: 0;
+    right: 10px;
+    top: 10px;
 }
 
 .Grid {
@@ -499,9 +508,14 @@ div.OverflowScroll {
     height: 340px;
 }
 
+.Traits {
+    border: solid;
+    height: 170px;
+}
+
 .Spells {
     border: solid;
-    height: 295px;
+    height: 420px;
 }
 
 .Toolkit {

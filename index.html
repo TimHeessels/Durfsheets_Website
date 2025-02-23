@@ -19,6 +19,8 @@
 <meta name="msapplication-TileColor" content="#da532c">
 <meta name="theme-color" content="#ffffff">
 <link type="text/css" rel="stylesheet" href="https://www.gstatic.com/firebasejs/ui/6.0.1/firebase-ui-auth.css" />
+<script src="https://unpkg.com/@popperjs/core@2"></script>
+<script src="https://unpkg.com/tippy.js@6"></script>
 <body>
 <!-- Page content -->
 <body>
@@ -50,6 +52,10 @@
         <div class = "DoubleBox" style="border:none">
             <div class = "ItemInspectLeftTitle" >Spell effect: </div>
             <div contenteditable="true" class = "ItemInspectRightText BlueFont multi-line" id = "inspectSpellEffect">Spell name</div>
+        </div>
+        <div class = "DoubleBox" style="border:none" >
+            <div class = "ItemInspectLeftTitle">Spell level:</div>
+            <div  contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectSpellLevel">0</div>
         </div>
         <div class = "DoubleBox" style="border:none" >
             <div class = "ItemInspectLeftTitle">In spell book:</div>
@@ -179,11 +185,11 @@
         <div id="Character">
             <div class = "TopBar">
                 <img class="DurfLogo" src="./img/DurfLogo.png" alt="">
-                <div class = "CharacterName" title="Click to edit your charact's name" id ="CharacterNameButton">
+                <div class = "CharacterName"  id ="CharacterNameButton">
                     <h2 class = "CharacterNameText">Name:</h2>
                     <p class = "CharacterNameText BlueFont" id = "CharacterNameString">?</p>
                 </div> 
-                <div class = "CharacterName" title="Click to edit the player name" id ="UserNameButton">
+                <div class = "CharacterName"  id ="UserNameButton">
                     <h2 class = "CharacterNameText">Player:</h2>
                     <p class = "CharacterNameText BlueFont" id = "PlayerNameString">?</p>
                 </div>
@@ -211,31 +217,31 @@
                                 <div class = "BlackBox" id = "WILTitleBox">WIL</div>
                         </div>
                         <div class = "DoubleBoxRightSize">
-                            <div class = "WhiteBox BlueFont" title="Click to edit your STR" id = "SKILLString"></div>
-                            <div class = "WhiteBox BlueFont" title="Click to edit your STR" id = "STRString"></div>
-                            <div class = "WhiteBox BlueFont" title="Click to edit your DEX" id = "DEXString"></div>
-                            <div class = "WhiteBox BlueFont" title="Click to edit your WIL" id = "WILString"></div>
+                            <div class = "WhiteBox BlueFont" id = "SKILLString"></div>
+                            <div class = "WhiteBox BlueFont" id = "STRString"></div>
+                            <div class = "WhiteBox BlueFont" id = "DEXString"></div>
+                            <div class = "WhiteBox BlueFont"  id = "WILString"></div>
                         </div>
                     </div>
                     <div id = "HDBox" class = "DoubleBox">
                         <div class = "DoubleBoxLeftSize">
                             <div class = "BlackBox">HD</div>
-                            <div class = "WhiteBox BlueFont" title="Click to edit your HD" id = "CurrentHDString"></div>
+                            <div class = "WhiteBox BlueFont"id = "CurrentHDString"></div>
                         </div>
                         <div class = "DoubleBoxRightSize">
                             <div class = "BlackBox" style = "font-size:  1.3em;" >Wounds</div>
-                            <div class = "WhiteBox BlueFont" title="Click to edit your Wounds" id = "WoundsString"></div>
+                            <div class = "WhiteBox BlueFont"id = "WoundsString"></div>
                         </div>
                     </div>
                     <div id = "ArmorBox" class = "BorderBox">
                         <div class = "DoubleBox NoBorder">
                             <div class = "DoubleBoxLeftSize">
                                 <div class = "BoxTitle">Current</div>
-                                <div class = "WhiteBox BlueFont" title="Click to edit your current Armor" id = "CurrentArmorString"></div>
+                                <div class = "WhiteBox BlueFont" id = "CurrentArmorString"></div>
                             </div>
                             <div class = "DoubleBoxRightSize">
                                 <div class = "BoxTitle">Max</div>
-                                <div class = "WhiteBox BlueFont" title="Your max armour is based on items you carry" id = "MaxArmorString"></div>
+                                <div class = "WhiteBox BlueFont"  id = "MaxArmorString"></div>
                             </div>
                         </div>
                         <div class = "BoxBottomTitle">ARMOR</div>
@@ -246,7 +252,7 @@
                     </div>
                         <div class = "DoubleBox" id ="XPBox">
                             <div class = "BoxLeftTitle">XP</div>
-                            <div class = "BoxRightText WhiteBox leftAlign BlueFont" title="Click to edit your current XP" id = "XPString"></div>
+                            <div class = "BoxRightText WhiteBox leftAlign BlueFont"  id = "XPString"></div>
                         </div>
                         <div class = "XPToNextLevel" id = "XPToNextLevel">   
                             <p id = "XPToNextLevelText">XP</p>  
@@ -257,7 +263,7 @@
                     <!--Generated in code-->
                 </div>
                 <div id = "RightSide">
-                    <div class = "Spells OverflowScroll">
+                    <div class = "Traits OverflowScroll">
                         <div class="BoxBottomTitle">Traits</div>
                         <div id = "TraitListID">
                         </div>
@@ -458,6 +464,23 @@
 
 
 <script type="module">
+
+
+    //TOOLTIPS
+    const characterNameToolTipInstance = tippy('#CharacterNameButton', {content: 'Click to edit the character name', });
+    const playerNameToolTipInstance = tippy('#UserNameButton', { content: 'Click to edit the controlling player name', });
+    const strToolTipInstance = tippy('#STRString', { content: 'Click to directly edit your strength',  });
+    const dexToolTipInstance = tippy('#DEXString', { content: 'Click to directly edit your dexterity',  });
+    const wilToolTipInstance = tippy('#WILString', { content: 'Click to directly edit your willpower',  });
+    const woundsTipInstance = tippy('#WoundsString', { content: 'Click to directly edit your wounds',  });
+    const hdTipInstance = tippy('#CurrentHDString', { content: 'Click to directly edit your hit dice',  });
+    const armourTipInstance = tippy('#CurrentArmorString', { content: 'Click to directly edit your current armor',  });
+    const maxArmourTipInstance = tippy('#MaxArmorString', { content: 'Your max armor value is based on all equiped items with armor',  });
+    const lightDiceTipInstance = tippy('#LightDieBox', { content: 'Your light dice are based on all equiped items with light dice',  });
+    const xpTipInstance = tippy('#XPBox', { content: 'Click to directly edit your current experience',  });
+    const itemTipInstances = [];
+
+
     // Import the functions you need from the SDKs you need
     import { initializeApp } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-analytics.js";
@@ -510,9 +533,7 @@
   };
 
     auth.onAuthStateChanged((user) => {
-    if (user) {
-        console.log("User is signed in:", user);
-        
+    if (user) {        
       document.getElementById('LogoutButton').innerText = "Log out ("+user.displayName+")"
       document.getElementById('LoggedOut').style.display = "none";
       document.getElementById('LoggedIn').style.display = "block";
@@ -811,22 +832,22 @@
             document.getElementById('DropdownPlayerTypeString').textContent = characterType; 
 
             //STATS
-            var STR =  newCharacterData['Stats']['STR'];
+            var STR =  SafeParseInt(newCharacterData['Stats']['STR'],1,8);
             document.getElementById('STRString').textContent = STR != undefined ? STR : "?";
-            var DEX =  newCharacterData['Stats']['DEX'];
+            var DEX =   SafeParseInt(newCharacterData['Stats']['DEX'],1,8);
             document.getElementById('DEXString').textContent = DEX != undefined ? DEX : "?";
-            var WIL =  newCharacterData['Stats']['WIL'];
+            var WIL =   SafeParseInt(newCharacterData['Stats']['WIL'],1,8);
             document.getElementById('WILString').textContent = WIL != undefined ? WIL : "?";
-            var SKILL =  newCharacterData['Stats']['STR'];
+            var SKILL =   SafeParseInt(newCharacterData['Stats']['STR'],1,8);
             document.getElementById('SKILLString').textContent = SKILL != undefined ? SKILL : "?";
             
             //HD
             var CurrentHitDie = newCharacterData['HD']['CurrentHD'];
             document.getElementById('CurrentHDString').textContent = CurrentHitDie;
-            document.getElementById('WoundsString').textContent = newCharacterData['HD']['Wounds'];
+            document.getElementById('WoundsString').textContent = SafeParseInt(newCharacterData['HD']['Wounds'],0,999);
             
             //XP            
-            var currentXP = newCharacterData['XP'];
+            var currentXP = SafeParseInt(newCharacterData['XP'],0,100000);
             document.getElementById('XPString').textContent = currentXP;
             var XPLeft = ((CurrentHitDie + 1) * 1000) - currentXP;
             var canLevelUp = XPLeft > 0;
@@ -879,6 +900,7 @@
 
                     var itemSlotDiv = document.createElement("div");
                     itemSlotDiv.className = "ItemBox" + ((currentButton >= (CarryingCapacity+1)) ? " ItemBoxBlocked" : "");
+                    itemSlotDiv.id = "ItemBox"+currentButton;
                     newRow.appendChild(itemSlotDiv);
 
                     var itemSlotTitle = document.createElement("p");
@@ -914,12 +936,11 @@
 
             EquipedLightItem = -1;
 
+            var colorFlip = false;
             var row = 1;
             if (newCharacterData['Items'] != null)
             for (const [key, value] of Object.entries(newCharacterData['Items'])) {
                 (function () {
-                    let inventoryButtonText = document.getElementById('ItemSlot'+(slotsInUse+1));
-                    let inventoryButton = inventoryButtonText.parentElement;
                     if (slotsInUse >= CarryingCapacity)     
                     {               
                         console.log("Overflow item");
@@ -930,29 +951,36 @@
                     {               
                         console.log("Value null");
                         return;
-                    }
-                    
+                    }                                   
+                    colorFlip = !colorFlip;        
                     
                     var extraIndex = 1;
                     while(extraIndex>0)
                     {
                         var iconToUse = document.getElementById('ItemNumber'+(slotsInUse+1));
                         var itemName = value['ItemName'];
-                        itemList[key] = value;
-
-                        inventoryButton.className = "ItemBox itemBoxHasItem" + (itemName == "Stress" ? " ItemBoxStressed" : "");          
-                        //inventoryButton.outerHTML = inventoryButton.outerHTML;
-                        inventoryButton.onclick = function(event) {    
-                            InspectItem(key);
-                        };
-
                         var itemExtraInfo = value['ExtraInfo'];
+                        if (itemExtraInfo == null) itemExtraInfo = "";
+
+                        if (itemTipInstances[(slotsInUse+1)] == null)
+                            itemTipInstances[(slotsInUse+1)] = tippy('#ItemBox'+(slotsInUse+1), {content: itemExtraInfo, });
+                        
+                        if (itemExtraInfo.length>0)
+                        {
+                            itemTipInstances[(slotsInUse+1)][0].setProps({content: itemExtraInfo,enabled:true});
+                            itemTipInstances[(slotsInUse+1)][0].enable();
+                        }
+                        else
+                            itemTipInstances[(slotsInUse+1)][0].disable();
+                        
+                        itemList[key] = value;                      
+
                         if (nextItemIsOverflow>0) 
                         {
                             itemName = "Extra slot for "+value['ItemName'];
                         }
                         else
-                        {                               
+                        {                             
                             iconToUse.innerHTML = '<img src="SVG/knapsack.svg" alt="">';
                             iconToUse.className = "ItemNumber filter-grey";
                             if (value['ArmorValue'] > 0)
@@ -984,7 +1012,7 @@
                                 }
                             }
                         }
-                        var SlotsFilled = SafeParseInt(value['BoxSize'])-1;
+                        var SlotsFilled = SafeParseInt(value['BoxSize'],1,10)-1;
 
                         //Check if this item will overlap the page
                         row = (Math.floor(slotsInUse / 10)+1) * 10;
@@ -1007,6 +1035,14 @@
                             SlotsFilled-=(slotsOverMaxHeight);
                         
                         TotalAmountOfSlotsFilled += CreateInventorySlot(itemName,itemExtraInfo,slotsInUse,SlotsFilled);             
+                        var inventoryButton = document.getElementById('ItemBox'+(slotsInUse+1));
+                        inventoryButton.className = "ItemBox itemBoxHasItem";
+                        inventoryButton.className += (itemName == "Stress" ? " ItemBoxStressed" : (colorFlip ? " flippedColor" : ""));
+                        
+                        //inventoryButton.outerHTML = inventoryButton.outerHTML;
+                        inventoryButton.onclick = function(event) {    
+                            InspectItem(key);
+                        };
 
                         for(let j = 0; j < SlotsFilled; j++) 
                         {
@@ -1018,8 +1054,8 @@
                             itemsInInventory++;
                         slotsInUse++;
 
-                        if (nextItemIsOverflow<= 0)
-                        extraIndex--;
+                        if (nextItemIsOverflow<= 0)                        
+                            extraIndex--;
                     }
                 }()); // immediate invocation
             }
@@ -1037,7 +1073,7 @@
                 document.getElementById("SpellListID").innerHTML = "";
 
                 for (const [key, value] of Object.entries(newCharacterData['Spells'])) 
-                {                
+                {
                     if (value == null) return;
                     if (value != null)
                     {
@@ -1046,11 +1082,19 @@
                         var isInSpellBook = SafeParseBool(value['InSpellBook']);
                         spellList[key] = value;
                     
+                        var spellLevel = SafeParseInt(value['SpellLevel']);
+                        var spellLevelText = spellLevel > 0 ? " (lvl "+spellLevel+")" : "";
+                        var canCastSpell = false;
+                        if (spellLevel > 0)
+                            if (Math.ceil(WIL / 2) < spellLevel)
+                                canCastSpell = true;
+
                         const div = document.createElement('div');
-                        div.className = "SpellSlot smallMargin";
+                        div.className = "SpellSlot smallMargin" + (canCastSpell ? " cantCastSpell" : "");
                         div.id = "SpellSlot"+key;
+
                         
-                        div.innerHTML = (isInSpellBook ? '<p><i class="fa-solid fa-book"></i> ':"") + "<b>"+spellName+"</b>: "+GetSpellEffectWithX(traitEffect,WIL)+"</p>";
+                        div.innerHTML = (isInSpellBook ? '<p><i class="fa-solid fa-book"></i> ':"") + "<b>"+spellName+spellLevelText+"</b>: "+GetSpellEffectWithX(traitEffect,WIL)+"</p>";
                         document.getElementById('SpellListID').appendChild(div);
                         div.addEventListener("click", function(event) {   
                             EditSpellButton(key);
@@ -1226,7 +1270,8 @@
         spellInspecting = spellKey;
 
         document.getElementById("inspectSpellName").textContent = spellList[spellKey]['SpellName'];
-        document.getElementById("inspectSpellEffect").textContent = spellList[spellKey]['SpellEffect'];      
+        document.getElementById("inspectSpellEffect").textContent = spellList[spellKey]['SpellEffect'];    
+        document.getElementById("inspectSpellLevel").textContent = SafeParseInt(spellList[spellKey]['SpellLevel']);
         document.getElementById("spellIsInSpellbook").checked = SafeParseBool(spellList[spellKey]['InSpellBook']);   
         
     }
@@ -1254,32 +1299,23 @@
     }); 
     
     document.getElementById("createNewTraitButton").addEventListener("click", function(event) {   
-        let traitName = prompt("What's the trait called?");
-        if (traitName == "" || traitName == null)
-        {
-            alert("Empty trait name.");
-            return;
-        }
-        let traitEffect = prompt("What does the trait do?");
-        if (traitName == "" || traitName == null)
-        {
-            alert("Empty trait effect");
-            return;
-        }
         let newTrait = [];
-        newTrait["TraitName"] = traitName;
-        newTrait["TraitEffect"] = traitEffect;
-        AddTrait(newTrait);
+        newTrait["TraitName"] = "Trait name";
+        newTrait["TraitEffect"] = "Trait effect";
+        AddTrait(newTrait,true);
     });
 
     //Adds a new spell to the spell list and updates in database
-    function AddTrait(traitToAdd)
+    function AddTrait(traitToAdd, inspectAfter = false)
     {
         var newTraitID = GetUniqueID();
         traitList[newTraitID] = traitToAdd;
         UpdateCharacterElement("Traits/"+newTraitID,traitToAdd);
 
-        alert("You now have the " + traitToAdd['TraitName'] + " trait.");
+        if (inspectAfter)
+            EditTraitButton(newTraitID);
+        else
+            alert("You now have the " + traitToAdd['TraitName'] + " trait.");
     }
     
     document.getElementById("RemoveSpellButton").addEventListener("click", function(event) {   
@@ -1306,11 +1342,12 @@
         if (spellEffect == null || spellEffect == "")
         return;
 
-        var inSpellbook = SafeParseBool(document.getElementById("spellIsInSpellbook").checked);   
-
+        var inSpellbook = SafeParseBool(document.getElementById("spellIsInSpellbook").checked);  
+        
         spellList[spellInspecting]['SpellName'] = spellName;
         spellList[spellInspecting]['SpellEffect'] =  spellEffect;
         spellList[spellInspecting]['InSpellBook'] =  inSpellbook;
+        spellList[spellInspecting]['SpellLevel'] = SafeParseInt(document.getElementById("inspectSpellLevel").textContent);
         UpdateCharacterElement("Spells/"+spellInspecting, spellList[spellInspecting]);
 
         spellInspecting = -1;
@@ -1465,28 +1502,17 @@
     });
 
     document.getElementById("createNewSpellButton").addEventListener("click", function(event) {   
-        let spellName = prompt("What's the spell called?");
-        if (spellName == "" || spellName == null)
-        {
-            alert("Empty spell name.");
-            return;
-        }
-        let spellEffect = prompt("What does the spell do? You can use the $ to represent wil. (Example: Heal $ wounds)");
-        if (spellName == "" || spellName == null)
-        {
-            alert("Empty spell effect");
-            return;
-        }
+        
         let newSpell = [];
-        newSpell["SpellName"] = spellName;
-        newSpell["SpellEffect"] = spellEffect;
-        let newSpellID = GetUniqueID();
-        spellList[newSpellID] = newSpell;
-        UpdateCharacterElement("Spells",spellList);
+        newSpell["SpellName"] = "Spell name";
+        newSpell["SpellEffect"] = "Spell effect";
+        newSpell["SpellLevel"] = 0;
+        newSpell["InSpellBook"] = false;
+        AddSpell(newSpell,false,true);
     });
 
     //Adds a new spell to the spell list and updates in database
-    function AddSpell(spellToAdd,addAsScroll){
+    function AddSpell(spellToAdd,addAsScroll,inspectAfter = false){
         if (addAsScroll)
         {
             if ((TotalAmountOfSlotsFilled + 1) > CarryingCapacity)
@@ -1514,7 +1540,10 @@
             spellList[newSpellID] = spellToAdd;
             UpdateCharacterElement("Spells/"+newSpellID,spellToAdd);
 
-            alert(spellToAdd['SpellName'] + " added to your arsenal.");
+            if (inspectAfter)
+                EditSpellButton(newSpellID);
+            else
+                alert(spellToAdd['SpellName'] + " added to your arsenal.");
         }
     }
 
@@ -1570,7 +1599,8 @@
             completeItemName += '<div class= "SearchRowWide">' + extraInfo + '</div>';
 
             //Item size
-            var itemSize = SafeParseInt(databasePresetItems[i]['BoxSize']);
+            var itemSize = SafeParseInt(databasePresetItems[i]['BoxSize'],1,10);
+            if (itemSize <= 0) itemSize = 1;
             if (itemSize>1)
                 completeItemName+= '<div class= "SearchRowNarrow">'+itemSize+' slots</div>';
             else
@@ -1667,7 +1697,6 @@
         }
         
         //Check if there is a spot to add a new item else display alert      
-        console.log("Trying to add item. Slots: "+SafeParseInt(itemToAdd['BoxSize']) + ", TotalAmountOfSlotsFilled: "+TotalAmountOfSlotsFilled);  
         if ((TotalAmountOfSlotsFilled)+SafeParseInt(itemToAdd['BoxSize']) > CarryingCapacity)
         {
             alert("Inventory is too full to carry anymore");
@@ -1697,9 +1726,9 @@
     //Save the information on the modal to the item and push to database
     function SaveItem()
     {        
-        var itemSize = SafeParseInt(document.getElementById("inspectItemSize").innerHTML);
-        var weaponDamage = SafeParseInt(document.getElementById("inspectItemWeaponDamage").innerHTML);
-        var armorAmount = SafeParseInt(document.getElementById("inspectItemArmor").innerHTML);
+        var itemSize = SafeParseInt(document.getElementById("inspectItemSize").innerHTML,1,10);
+        var weaponDamage = SafeParseInt(document.getElementById("inspectItemWeaponDamage").innerHTML,0,500);
+        var armorAmount = SafeParseInt(document.getElementById("inspectItemArmor").innerHTML,0,500);
         var itemValue = SafeParseInt(document.getElementById("inspectItemValue").innerHTML);
         var itemExtraInfo = document.getElementById("inspectItemExtraInfo").innerHTML;
         var inspectLightDice = document.getElementById("inspectLightDice").innerHTML;
@@ -1769,16 +1798,16 @@
         //TODO: FIREWORKS!
         levelupModal.style.display = "block";
 
-        var currStr = SafeParseInt(document.getElementById("STRString").innerHTML);
+        var currStr = SafeParseInt(document.getElementById("STRString").innerHTML,1,8);
         document.getElementById("IncreaseSTRButtonLabel").textContent = (currStr >= 8) ?"STR MAX" : "STR " + currStr + " > "+ (currStr+1);
 
-        var currDex = SafeParseInt(document.getElementById("DEXString").innerHTML);
+        var currDex = SafeParseInt(document.getElementById("DEXString").innerHTML,1,8);
         document.getElementById("IncreaseDEXButtonLabel").textContent = (currDex >= 8) ?"DEX MAX" : "DEX "+ currDex + " > "+ (currDex+1);
         
-        var currWil = SafeParseInt(document.getElementById("WILString").innerHTML);
+        var currWil = SafeParseInt(document.getElementById("WILString").innerHTML,1,8);
         document.getElementById("IncreaseWILButtonLabel").textContent = (currWil >= 8) ? "WIL MAX" : ("WIL "+ currWil + " > "+ (currWil+1));
 
-        var currHD = SafeParseInt(document.getElementById("CurrentHDString").innerHTML);
+        var currHD = SafeParseInt(document.getElementById("CurrentHDString").innerHTML,1,10);
         var xpToSpend = ((currHD+1) * 1000);
         document.getElementById("XPToSpendText").textContent = "Spend " + xpToSpend + " xp to go from " + currHD + " HD to " + (currHD + 1) + "!";        
     });
@@ -1789,7 +1818,7 @@
 
     if (document.getElementById('IncreaseSTRButton').checked)
     {
-        var currStr = SafeParseInt(document.getElementById("STRString").innerHTML);
+        var currStr = SafeParseInt(document.getElementById("STRString").innerHTML,1,8);
         if (currStr >= 8)
         {
             alert("You cannot go higher than 8 STR.");
@@ -1799,7 +1828,7 @@
     }   
     if (document.getElementById('IncreaseDEXButton').checked)
     {
-        var currDex = SafeParseInt(document.getElementById("DEXString").innerHTML);
+        var currDex = SafeParseInt(document.getElementById("DEXString").innerHTML,1,8);
         if (currDex >= 8)
         {
             alert("You cannot go higher than 8 DEX.");
@@ -1809,7 +1838,7 @@
     }   
     if (document.getElementById('IncreaseWILButton').checked)
     {
-        var currWill = SafeParseInt(document.getElementById("WILString").innerHTML);
+        var currWill = SafeParseInt(document.getElementById("WILString").innerHTML,1,8);
         if (currWill >= 8)
         {
             alert("You cannot go higher than 8 WIL.");
@@ -1819,8 +1848,8 @@
     }
 
         levelupModal.style.display = "none";
-        var currHD = SafeParseInt(document.getElementById("CurrentHDString").innerHTML);    
-        var currXP = SafeParseInt(document.getElementById("XPString").innerHTML);    
+        var currHD = SafeParseInt(document.getElementById("CurrentHDString").innerHTML,1,10);    
+        var currXP = SafeParseInt(document.getElementById("XPString").innerHTML,0,100000);    
         var newXP = currXP - ((currHD + 1) * 1000);
         UpdateCharacterElement("XP",newXP);
         UpdateCharacterElement("HD/CurrentHD",currHD+1);
@@ -1859,7 +1888,7 @@
             var charShortStats = document.createElement("P");
             element.appendChild(charShortStats);
             charShortStats.className = "ShortStats";
-            charShortStats.innerHTML ='<i class="fa-solid fa-heart"></i> '+  characterInfo['HD']['CurrentHD'] + "/" + characterInfo['HD']['Wounds'] + armorText + lightDiceText;
+            charShortStats.innerHTML ='<i class="fa-solid fa-heart"></i> '+  SafeParseInt(characterInfo['HD']['CurrentHD'],1,11) + "/" + SafeParseInt(characterInfo['HD']['Wounds'],0,999) + armorText + lightDiceText;
         }
         characterButtons[id] = element;
         characterButtons[id].id = id;
@@ -2068,7 +2097,7 @@
         if (person == null || person == "" ) {
             //text = "User cancelled the prompt.";
         } else {
-            UpdateCharacterElement("Stats/STR",SafeParseInt(person));
+            UpdateCharacterElement("Stats/STR",SafeParseInt(person,1,8));
         }
     });
 
@@ -2078,7 +2107,7 @@
         if (person == null || person == ""|| isNaN(person)) {
             //text = "User cancelled the prompt.";
         } else {
-            UpdateCharacterElement("Stats/DEX",SafeParseInt(person));
+            UpdateCharacterElement("Stats/DEX",SafeParseInt(person,1,8));
         }
     });
 
@@ -2088,7 +2117,7 @@
         if (person == null || person == ""|| isNaN(person)) {
             //text = "User cancelled the prompt.";
         } else {
-            UpdateCharacterElement("Stats/WIL",SafeParseInt(person));
+            UpdateCharacterElement("Stats/WIL",SafeParseInt(person,1,8));
         }
     });
 
@@ -2101,7 +2130,7 @@
         if (person == null || person == ""|| isNaN(person)) {
             //text = "User cancelled the prompt.";
         } else {
-            UpdateCharacterElement("HD/CurrentHD",SafeParseInt(person));
+            UpdateCharacterElement("HD/CurrentHD",SafeParseInt(person,1,10));
         }
     });
 
@@ -2131,7 +2160,7 @@
         if (person == null || person == ""|| isNaN(person)) {
             //text = "User cancelled the prompt.";
         } else {
-            UpdateCharacterElement("XP",SafeParseInt(person));
+            UpdateCharacterElement("XP",SafeParseInt(person,1,100000));
         }
     });   
 
@@ -2216,12 +2245,13 @@
         var HD = SafeParseInt(document.getElementById("CurrentHDString").innerHTML);
 
         checkIfDead = wounds > 0;
+        var newWoundAmount = wounds+woundDamage;
         if (woundDamage>0) checkIfDead = true;        
 
         if (armorDamage>0)
         UpdateCharacterElement("CurrentArmor",SafeParseInt(armor-armorDamage));
         if (woundDamage>0)
-        UpdateCharacterElement("HD/Wounds",SafeParseInt(wounds+woundDamage));
+        UpdateCharacterElement("HD/Wounds",SafeParseInt(newWoundAmount));
         document.getElementById('toolkitDamageAmount').value = 0;
 
         var deathRoll = 0;
@@ -2231,11 +2261,11 @@
             deathRoll+= Math.floor(Math.random() * 6)+1;
         }
 
-        if (checkIfDead && wounds > HD){
-            if (deathRoll >= wounds)
-                alert("You lost "+armorDamage + " armor and gained "+woundDamage+" wounds. Since you have some wounds, a death check was made and you... Survived! (Rolled "+deathRoll+", needed: "+wounds+")");
+        if (checkIfDead && newWoundAmount > HD){
+            if (deathRoll >= newWoundAmount)
+                alert("You lost "+armorDamage + " armor and gained "+woundDamage+" wounds. Since you have some wounds, a death check was made and you... Survived! (Rolled "+deathRoll+", needed: "+newWoundAmount+")");
             else
-                alert("You lost "+armorDamage + " armor and gained "+woundDamage+" wounds. Since you have some wounds, a death check was made and you... DIED! (Rolled "+deathRoll+", needed: "+wounds+")");
+                alert("You lost "+armorDamage + " armor and gained "+woundDamage+" wounds. Since you have some wounds, a death check was made and you... DIED! (Rolled "+deathRoll+", needed: "+newWoundAmount+")");
         }
         else
             alert("You lost "+armorDamage + " armor and gained "+woundDamage+" wounds.");
@@ -2468,12 +2498,12 @@
         {
             var diceBuff = SafeParseInt(document.getElementById("toolkitDiceBuff").value);
             var diceBreak = SafeParseInt(document.getElementById("toolkitDiceBreaks").value);
-            var total = diceBuff - diceBreak;
+            var buffbreaktotal = diceBuff - diceBreak;
             buffBreakText = "";
-            if (total < 0)
-                buffBreakText = Math.abs(total) + " break"+ ((total<-1)?"s":"");            
-            if (total > 0)
-                buffBreakText = Math.abs(total) + " buff"+ ((total>1)?"s":"");
+            if (buffbreaktotal < 0)
+                buffBreakText = Math.abs(buffbreaktotal) + " break"+ ((buffbreaktotal<-1)?"s":"");            
+            if (buffbreaktotal > 0)
+                buffBreakText = Math.abs(buffbreaktotal) + " buff"+ ((buffbreaktotal>1)?"s":"");
             if (buffBreakText != "")
                 document.getElementById('RollDiceExplainText').innerHTML = "Press 'Roll die' to make a "+ document.getElementById('diceRollRadioLabel'+currentSelectedRadioDiceCheck).innerHTML +" check with "+buffBreakText+".";
             else
@@ -2533,28 +2563,32 @@
                 else 
                 HighestBuffText= "Highest break roll: "+D6Highest;
 
-        var color = 'black';
-        if (D20 == 20) color = 'green';
-        if (D20 == 1) color = 'red';
         var skillLevel = SafeParseInt(document.getElementById(skillStringToAdd).innerHTML);
 
         var totalValue = D20 + skillLevel + (BuffBreakTotal>0 ? D6Highest : -D6Highest);
+
+        var color = 'black';
+        if (totalValue > 15) 
+            color = 'green';
+        else 
+            color = 'red';
+
 
         document.getElementById('RollResults').style = 'Display:unset';
         if (buffBreakText != "")
         document.getElementById('RollResult0').innerHTML = "<p id= 'RollResult0'>You've rolled a D20 with "+buffBreakText+" and added your "+skillCheckString+" level("+skillLevel+"). The result is:<br><br></p>";
         else
         document.getElementById('RollResult0').innerHTML = "<p id= 'RollResult0'>You've rolled a D20 and added your "+skillCheckString+" level("+skillLevel+"). The result is:<br><br></p>";
-        document.getElementById('RollResult1').innerHTML = "<h1 style = 'color:"+color+"' id= 'RollResult1'>"+totalValue+"</h1>";
-        document.getElementById('RollResult2').innerHTML = "<p id= 'RollResult2'><p>D20 roll: "+D20+"<br>"+skillCheckString+": "+skillLevel+"<br>"+HighestBuffText+"<br><br>"+BuffsExplain+"</p>";
+        document.getElementById('RollResult1').innerHTML = "<h1 style = 'color:"+color+"' id= 'RollResult1'>" + D20 +('<i class="fa-solid fa-dice-d20"></i>') + " + " + skillLevel + ((D6Highest != 0) ? (" + "+D6Highest) : "" ) + " = " + totalValue+"</h1>";
+        document.getElementById('RollResult2').innerHTML = "<p id= 'RollResult2'><p>D20 roll: "+D20+"<br>" + skillCheckString + ": "+skillLevel+"<br>"+HighestBuffText+"<br><br>"+BuffsExplain+"</p>";
             if (totalValue > 15)
         document.getElementById('RollResult3').innerHTML = "<p style = 'color:green' id= 'RollResult3'><br>You've passed the skillcheck.</p>";
         else
         document.getElementById('RollResult3').innerHTML = "<p style = 'color:red' id= 'RollResult3'><br>You've failed the skillcheck.</p>";
-        if (color == 'green')
-            document.getElementById('RollResult4').innerHTML = "<p style = 'color:green' id= 'RollResult4'>You've rolled a 20! If this roll was for an attack, your attack deals double damage.</p>";
-        else if (color == 'red')
-            document.getElementById('RollResult4').innerHTML = "<p style = 'color:red' id= 'RollResult4'>You've rolled a 1! If this roll was for an attack, your weapon is now broken.</p>";
+        if (D20 == 20)
+            document.getElementById('RollResult4').innerHTML = "<p style = 'color:green' id= 'RollResult4'>And rolled a 20! If this roll was for an attack, your attack deals double damage.</p>";
+        else if (D20 == 1)
+            document.getElementById('RollResult4').innerHTML = "<p style = 'color:red' id= 'RollResult4'>And rolled a 1! If this roll was for an attack, your weapon is now broken.</p>";
         else
             document.getElementById('RollResult4').innerHTML = "<p id= 'RollResult4'></p>";
 
@@ -2637,13 +2671,15 @@
         return Date.now().toString(36) + Math.random().toString(36).substring(2, 12).padStart(12, 0);
     }   
     
-    function SafeParseInt(value, defaultValue = 0) {
+    function SafeParseInt(value, minClamp = 0, maxClamp = 999) {
         if (value === null || value === '') {
-            return defaultValue;
+            return minClamp;
         }
         
         const parsed = parseInt(value, 10);
-        return isNaN(parsed) ? defaultValue : parsed;
+        var returnValue = isNaN(parsed) ? minClamp : parsed;
+        returnValue = Math.min(Math.max(returnValue, minClamp), maxClamp);
+        return returnValue;
     }
 
     function SafeParseBool(value, defaultValue = false) {
