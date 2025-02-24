@@ -6,6 +6,10 @@
     padding: 0px;
 }
 
+[contenteditable] {
+    -webkit-user-modify: read-write-plaintext-only;
+  }
+
 @font-face {
     font-family: DURFont;
     src: url('fonts/DURFont.otf')  format('truetype');
@@ -419,7 +423,6 @@ div.OverflowScroll {
 
 .ItemInspectLeftTitle {
     font-size: 1.5em;
-    text-align: center;
     font-weight: bold;
     height: 10%;
     margin: 5px;

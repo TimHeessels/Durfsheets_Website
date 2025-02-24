@@ -111,7 +111,7 @@
         <div  contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectItemArmor">5</div>
     </div>
     <div class = "DoubleBox" style="border:none" >
-        <div class = "ItemInspectLeftTitle">Weapon damage: </div>
+        <div class = "ItemInspectLeftTitle">Damage: </div>
         <div  contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectItemWeaponDamage">5</div>
     </div>
     <div class = "DoubleBox" style="border:none" >
@@ -181,12 +181,12 @@
         <button id = "LoginButton" class = "ModuleButton">Login using google</button>   
     </div>
     </div>
+        <div id = "PartyList">
+        </div>
         <h2>Party information</h2>
         <h4>Light dice</h4>
         <p id = "TotalLightDice"></p>
         <br>
-        <div id = "PartyList">
-        </div>
         <p id = "CreditsPanel">Durf is made by <a href="https://emielboven.itch.io/" target="blank">Emiel Boven</a>. This site is made by <a href="https://timheessels.com/" target="blank">Tim Heessels</a>. Icons from <a href="https://game-icons.net/" target="blank">game-icons.net</a></p>
 </div>
 <div id = "CenterPageContent">
@@ -1826,13 +1826,13 @@
     //Save the information on the modal to the item and push to database
     function SaveItem()
     {        
-        var itemSize = SafeParseInt(document.getElementById("inspectItemSize").innerHTML,1,10);
-        var weaponDamage = SafeParseInt(document.getElementById("inspectItemWeaponDamage").innerHTML,0,500);
-        var armorAmount = SafeParseInt(document.getElementById("inspectItemArmor").innerHTML,0,500);
-        var itemValue = SafeParseInt(document.getElementById("inspectItemValue").innerHTML);
-        var itemExtraInfo = document.getElementById("inspectItemExtraInfo").innerHTML;
-        var inspectLightDice = document.getElementById("inspectLightDice").innerHTML;
-        var itemName = document.getElementById("inspectItemName").innerHTML;
+        var itemSize = SafeParseInt(document.getElementById("inspectItemSize").textContent,1,10);
+        var weaponDamage = SafeParseInt(document.getElementById("inspectItemWeaponDamage").textContent,0,500);
+        var armorAmount = SafeParseInt(document.getElementById("inspectItemArmor").textContent,0,500);
+        var itemValue = SafeParseInt(document.getElementById("inspectItemValue").textContent);
+        var itemExtraInfo = document.getElementById("inspectItemExtraInfo").textContent;
+        var inspectLightDice = document.getElementById("inspectLightDice").textContent;
+        var itemName = document.getElementById("inspectItemName").textContent; 
         var itemIsBroken = document.getElementById("itemIsBroken").checked;
         var itemIsEquiped = document.getElementById("itemIsEquiped").checked;
         
@@ -1898,16 +1898,16 @@
         //TODO: FIREWORKS!
         levelupModal.style.display = "block";
 
-        var currStr = SafeParseInt(document.getElementById("STRString").innerHTML,1,8);
+        var currStr = SafeParseInt(document.getElementById("STRString").textContent,1,8);
         document.getElementById("IncreaseSTRButtonLabel").textContent = (currStr >= 8) ?"STR MAX" : "STR " + currStr + " > "+ (currStr+1);
 
-        var currDex = SafeParseInt(document.getElementById("DEXString").innerHTML,1,8);
+        var currDex = SafeParseInt(document.getElementById("DEXString").textContent,1,8);
         document.getElementById("IncreaseDEXButtonLabel").textContent = (currDex >= 8) ?"DEX MAX" : "DEX "+ currDex + " > "+ (currDex+1);
         
-        var currWil = SafeParseInt(document.getElementById("WILString").innerHTML,1,8);
+        var currWil = SafeParseInt(document.getElementById("WILString").textContent,1,8);
         document.getElementById("IncreaseWILButtonLabel").textContent = (currWil >= 8) ? "WIL MAX" : ("WIL "+ currWil + " > "+ (currWil+1));
 
-        var currHD = SafeParseInt(document.getElementById("CurrentHDString").innerHTML,1,10);
+        var currHD = SafeParseInt(document.getElementById("CurrentHDString").textContent,1,10);
         var xpToSpend = ((currHD+1) * 1000);
         document.getElementById("XPToSpendText").textContent = "Spend " + xpToSpend + " xp to go from " + currHD + " HD to " + (currHD + 1) + "!";        
     });
@@ -1918,7 +1918,7 @@
 
     if (document.getElementById('IncreaseSTRButton').checked)
     {
-        var currStr = SafeParseInt(document.getElementById("STRString").innerHTML,1,8);
+        var currStr = SafeParseInt(document.getElementById("STRString").textContent,1,8);
         if (currStr >= 8)
         {
             alert("You cannot go higher than 8 STR.");
@@ -1928,7 +1928,7 @@
     }   
     if (document.getElementById('IncreaseDEXButton').checked)
     {
-        var currDex = SafeParseInt(document.getElementById("DEXString").innerHTML,1,8);
+        var currDex = SafeParseInt(document.getElementById("DEXString").textContent,1,8);
         if (currDex >= 8)
         {
             alert("You cannot go higher than 8 DEX.");
@@ -1938,7 +1938,7 @@
     }   
     if (document.getElementById('IncreaseWILButton').checked)
     {
-        var currWill = SafeParseInt(document.getElementById("WILString").innerHTML,1,8);
+        var currWill = SafeParseInt(document.getElementById("WILString").textContent,1,8);
         if (currWill >= 8)
         {
             alert("You cannot go higher than 8 WIL.");
@@ -1948,8 +1948,8 @@
     }
 
         levelupModal.style.display = "none";
-        var currHD = SafeParseInt(document.getElementById("CurrentHDString").innerHTML,1,10);    
-        var currXP = SafeParseInt(document.getElementById("XPString").innerHTML,0,100000);    
+        var currHD = SafeParseInt(document.getElementById("CurrentHDString").textContent,1,10);    
+        var currXP = SafeParseInt(document.getElementById("XPString").textContent,0,100000);    
         var newXP = currXP - ((currHD + 1) * 1000);
         UpdateCharacterElement("XP",newXP);
         UpdateCharacterElement("HD/CurrentHD",currHD+1);
@@ -1995,7 +1995,7 @@
             charShortStats.innerHTML ='<i class="fa-solid fa-heart"></i> '+  SafeParseInt(characterInfo['HD']['CurrentHD'],1,11) + "/" + SafeParseInt(characterInfo['HD']['Wounds'],0,999) + armorText + lightDiceText;
         }
 
-        if (charType == "Player")
+        if (charType == "Player" || charType == "Hireling")
             uniquePlayersThatNeedLight++;
 
         characterButtons[id] = element;
@@ -2297,9 +2297,9 @@
     var armorDamage = 0;
 
     function toolkitDamageAmountChanged(){
-        var armor = SafeParseInt(document.getElementById("CurrentArmorString").innerHTML);
-        var wounds = SafeParseInt(document.getElementById("WoundsString").innerHTML);
-        var HD = SafeParseInt(document.getElementById("CurrentHDString").innerHTML);
+        var armor = SafeParseInt(document.getElementById("CurrentArmorString").textContent);
+        var wounds = SafeParseInt(document.getElementById("WoundsString").textContent);
+        var HD = SafeParseInt(document.getElementById("CurrentHDString").textContent);
         var damageAmount =  SafeParseInt(document.getElementById('toolkitDamageAmount').value);
 
         if (damageAmount < 0 || isNaN(damageAmount))
@@ -2311,11 +2311,16 @@
 
         //Calculate damage
         woundDamage = damageAmount - armor;
-        armorDamage = 0;
+        if (woundDamage < 0)
+            woundDamage = 0;
         if (damageAmount >= armor)
             armorDamage = armor;
         else
             armorDamage = damageAmount;
+
+        if (armorDamage<0)
+            armorDamage = 0;
+
 
         if (damageAmount > 0)        
             document.getElementById('takeDamageButton').style = "display:block";
@@ -2348,9 +2353,9 @@
     document.getElementById('takeDamageButton').addEventListener('click',(event) =>{     
         
         var checkIfDead = false;
-        var wounds = SafeParseInt(document.getElementById("WoundsString").innerHTML);
-        var armor = SafeParseInt(document.getElementById("CurrentArmorString").innerHTML);
-        var HD = SafeParseInt(document.getElementById("CurrentHDString").innerHTML);
+        var wounds = SafeParseInt(document.getElementById("WoundsString").textContent);
+        var armor = SafeParseInt(document.getElementById("CurrentArmorString").textContent);
+        var HD = SafeParseInt(document.getElementById("CurrentHDString").textContent);
 
         checkIfDead = wounds > 0;
         var newWoundAmount = wounds+woundDamage;
@@ -2362,12 +2367,7 @@
         UpdateCharacterElement("HD/Wounds",SafeParseInt(newWoundAmount));
         document.getElementById('toolkitDamageAmount').value = 0;
 
-        var deathRoll = 0;
-        
-        for(let i = 0; i <HD; i++) 
-        {
-            deathRoll+= Math.floor(Math.random() * 6)+1;
-        }
+        var deathRoll = d20.roll(HD + "d6");
 
         if (checkIfDead && newWoundAmount > HD){
             if (deathRoll >= newWoundAmount)
@@ -2391,8 +2391,8 @@
 
     function toolkitXPAmountChanged(){
         var xpAmount =  SafeParseInt(document.getElementById('toolkitXPGainAmount').value);
-        var HD = SafeParseInt(document.getElementById("CurrentHDString").innerHTML);
-        var CurrentXP = SafeParseInt(document.getElementById("XPString").innerHTML);
+        var HD = SafeParseInt(document.getElementById("CurrentHDString").textContent);
+        var CurrentXP = SafeParseInt(document.getElementById("XPString").textContent);
         
         if (xpAmount < 0 || isNaN(xpAmount))
         {
@@ -2416,8 +2416,8 @@
 
     document.getElementById('gainXPButton').addEventListener('click',(event) =>{         
         var xpAmount =  SafeParseInt(document.getElementById('toolkitXPGainAmount').value);
-        var HD = SafeParseInt(document.getElementById("CurrentHDString").innerHTML);
-        var CurrentXP = SafeParseInt(document.getElementById("XPString").innerHTML);
+        var HD = SafeParseInt(document.getElementById("CurrentHDString").textContent);
+        var CurrentXP = SafeParseInt(document.getElementById("XPString").textContent);
 
         UpdateCharacterElement("XP",SafeParseInt(xpAmount + CurrentXP));        
         toolkitXPAmountChanged();
@@ -2443,10 +2443,10 @@
     var XPToAdd = 0;
     
     function toolkitGoldAmountChanged(){
-        var goldAmount =  SafeParseInt(document.getElementById('toolkitGoldGain').value);
-        var currentGold = SafeParseInt(document.getElementById("GoldString").innerHTML);
-        var CurrentXP = SafeParseInt(document.getElementById("XPString").innerHTML);
-        var HD = SafeParseInt(document.getElementById("CurrentHDString").innerHTML);
+        var goldAmount =  SafeParseInt(document.getElementById('toolkitGoldGain').value,-999999,999999);
+        var currentGold = SafeParseInt(document.getElementById("GoldString").textContent);
+        var CurrentXP = SafeParseInt(document.getElementById("XPString").textContent);
+        var HD = SafeParseInt(document.getElementById("CurrentHDString").textContent);
         
             document.getElementById('gainGoldButton').style = "display:none";   
             document.getElementById('spendGoldButton').style = "display:none";  
@@ -2491,9 +2491,9 @@
 
     document.getElementById('gainGoldButton').addEventListener('click',(event) =>{     
         var goldAmount =  SafeParseInt(document.getElementById('toolkitGoldGain').value);
-        var currentGold = SafeParseInt(document.getElementById("GoldString").innerHTML);
-        var CurrentXP = SafeParseInt(document.getElementById("XPString").innerHTML);
-        var HD = SafeParseInt(document.getElementById("CurrentHDString").innerHTML);
+        var currentGold = SafeParseInt(document.getElementById("GoldString").textContent);
+        var CurrentXP = SafeParseInt(document.getElementById("XPString").textContent);
+        var HD = SafeParseInt(document.getElementById("CurrentHDString").textContent);
 
         UpdateCharacterElement("Gold",SafeParseInt(goldAmount + currentGold));    
         
@@ -2516,11 +2516,11 @@
     });
 
     document.getElementById('spendGoldButton').addEventListener('click',(event) =>{     
-        var goldAmount =  SafeParseInt(document.getElementById('toolkitGoldGain').value);
+        var goldAmount =  SafeParseInt(document.getElementById('toolkitGoldGain').value,-9999999,9999999);
         goldAmount = Math.abs(goldAmount);
-        var currentGold = SafeParseInt(document.getElementById("GoldString").innerHTML);
+        var currentGold = SafeParseInt(document.getElementById("GoldString").textContent);
         var newGoldAmount = currentGold - goldAmount;
-        UpdateCharacterElement("Gold",SafeParseInt(newGoldAmount));    
+        UpdateCharacterElement("Gold",SafeParseInt(newGoldAmount,0,9999999));    
         
             alert("You spend " + goldAmount + " gold. You have "+ (newGoldAmount > 0 ? newGoldAmount : "no gold") + " remaining.");
             toolkitGoldAmountChanged();
@@ -2531,9 +2531,9 @@
     //REST
     //===================================================================================================
     document.getElementById('restButton').addEventListener('click',(event) =>{     
-        var Wounds = SafeParseInt(document.getElementById("WoundsString").innerHTML);
-        var CurrentArmor = SafeParseInt(document.getElementById("CurrentArmorString").innerHTML);
-        var MaxArmor = SafeParseInt(document.getElementById("MaxArmorString").innerHTML);
+        var Wounds = SafeParseInt(document.getElementById("WoundsString").textContent);
+        var CurrentArmor = SafeParseInt(document.getElementById("CurrentArmorString").textContent);
+        var MaxArmor = SafeParseInt(document.getElementById("MaxArmorString").textContent);
         var hadABrokenItem = 0;
         UpdateCharacterElement("HD/Wounds",SafeParseInt(0));
         UpdateCharacterElement("CurrentArmor",SafeParseInt(MaxArmor));    
@@ -2567,7 +2567,7 @@
     });
 
     document.getElementById('nightRestButton').addEventListener('click',(event) =>{     
-        var Wounds = SafeParseInt(document.getElementById("WoundsString").innerHTML);
+        var Wounds = SafeParseInt(document.getElementById("WoundsString").textContent);
         UpdateCharacterElement("HD/Wounds",SafeParseInt(Wounds-1,0,99));
 
         var stressToHeal = d20.roll(6);
@@ -2800,13 +2800,13 @@
     function inc(element) {
         event.preventDefault();
     let el = document.querySelector(`[id="${element}"]`);
-    el.value = SafeParseInt(el.value) + 1;
+    el.value = SafeParseInt(el.value,-999999,999999) + 1;
     el.dispatchEvent(new Event('input', { bubbles: true }))
     }
     function dec(element) {
         event.preventDefault();
     let el = document.querySelector(`[id="${element}"]`);
-        el.value = SafeParseInt(el.value) - 1;
+        el.value = SafeParseInt(el.value,-999999,999999) - 1;
         el.dispatchEvent(new Event('input', { bubbles: true }))
     }
 
@@ -2823,7 +2823,7 @@
         return Date.now().toString(36) + Math.random().toString(36).substring(2, 12).padStart(12, 0);
     }   
     
-    function SafeParseInt(value, minClamp = 0, maxClamp = 999) {
+    function SafeParseInt(value, minClamp = 0, maxClamp = 99999999) {
         if (value === null || value === '') {
             return minClamp;
         }
