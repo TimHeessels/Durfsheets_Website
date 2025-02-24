@@ -181,6 +181,10 @@
         <button id = "LoginButton" class = "ModuleButton">Login using google</button>   
     </div>
     </div>
+        <h2>Party information</h2>
+        <h4>Light dice</h4>
+        <p id = "TotalLightDice"></p>
+        <br>
         <div id = "PartyList">
         </div>
         <p id = "CreditsPanel">Durf is made by <a href="https://emielboven.itch.io/" target="blank">Emiel Boven</a>. This site is made by <a href="https://timheessels.com/" target="blank">Tim Heessels</a>. Icons from <a href="https://game-icons.net/" target="blank">game-icons.net</a></p>
@@ -708,18 +712,50 @@
       document.getElementById('PartyList').style.width = open ? "900px" : "auto";  
     }
 
+    var lightDiceTotal = 0;
+    var uniquePlayersWithTorches = [];
+    var uniquePlayersThatNeedLight = 0;
     function UpdateCharacterList(characterList){
 
         //Rebuild sidebar
+
         removeElementsByClass("CharacterButton");
         characterButtons = {};
 
         if (characterList == null)
         return;
-        
+
+        lightDiceTotal=0;
+        uniquePlayersWithTorches=[];
+        uniquePlayersThatNeedLight= 0;
+                
         characterList.forEach(element => {
             addCharacterButton(element.key,element.val());
         });
+
+        console.log("uniquePlayersWithTorches.length: "+uniquePlayersWithTorches.length);
+
+        var allTorchBearingPlayers = "";
+        if (uniquePlayersWithTorches.length > 0)
+            allTorchBearingPlayers = "<br>Held by ";
+        for (let index = 0; index < uniquePlayersWithTorches.length; index++) {
+            allTorchBearingPlayers += uniquePlayersWithTorches[index];
+            if (index < uniquePlayersWithTorches.length-2)
+                allTorchBearingPlayers+= ", ";
+            else if (index < uniquePlayersWithTorches.length-1)
+                allTorchBearingPlayers += " and ";
+        }
+        if (uniquePlayersWithTorches.length > 0)
+            allTorchBearingPlayers += ".";
+
+        var light = "Total darkness";
+        if (lightDiceTotal >0)
+            light = "Dim light<br>(" + (uniquePlayersThatNeedLight - lightDiceTotal) + ' more <i class="fa-solid fa-sun" aria-hidden="true"></i> for bright licht)';
+        if (lightDiceTotal >= uniquePlayersThatNeedLight)
+            light = "Bright light";
+            
+            document.getElementById("TotalLightDice").innerHTML = 'Total : <i class="fa-solid fa-sun" aria-hidden="true"></i> '+ lightDiceTotal + allTorchBearingPlayers + "<br>"+light;
+        
     }
 
     //Create new party
@@ -1121,6 +1157,8 @@
         
             //Spells
             spellList = [];
+            document.getElementById('spellsTitle').textContent = "Spells";
+            document.getElementById('spellsTitle').className = "BoxBottomTitle";
             if (newCharacterData['Spells'] == null)
                 document.getElementById('SpellListID').innerHTML = "<p class = 'BlueFont smallMargin'>No spells</p>";
             else
@@ -1942,7 +1980,11 @@
                     characterLightDice += SafeParseInt(value['LightDice']); 
                 }            
             }
-            var lightDiceText =characterLightDice > 0 ? ('&emsp;<i class="fa-solid fa-sun"></i> ' + characterLightDice) : "";
+            var lightDiceText = characterLightDice > 0 ? ('&emsp;<i class="fa-solid fa-sun"></i> ' + characterLightDice) : "";
+
+            lightDiceTotal += characterLightDice;
+            if (characterLightDice > 0)
+                uniquePlayersWithTorches.push(characterInfo['CharacterName']);
 
             var armorCurAmount = SafeParseInt(characterInfo['CurrentArmor']);
             var armorText = armorCurAmount > 0 ? '&emsp;<i class="fa-solid fa-shield"></i> ' + armorCurAmount : "";
@@ -1952,6 +1994,10 @@
             charShortStats.className = "ShortStats";
             charShortStats.innerHTML ='<i class="fa-solid fa-heart"></i> '+  SafeParseInt(characterInfo['HD']['CurrentHD'],1,11) + "/" + SafeParseInt(characterInfo['HD']['Wounds'],0,999) + armorText + lightDiceText;
         }
+
+        if (charType == "Player")
+            uniquePlayersThatNeedLight++;
+
         characterButtons[id] = element;
         characterButtons[id].id = id;
         characterButtons[id].className = "CharacterButton ModuleButton";  
