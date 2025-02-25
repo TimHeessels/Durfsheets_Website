@@ -292,6 +292,11 @@ div.OverflowScroll {
     cursor: pointer;
 }
 
+#SKILLString:hover{
+    background-color: rgb(105, 197, 97);
+    cursor: pointer;
+}
+
 #STRString:hover {
     background-color: rgb(105, 197, 97);
     cursor: pointer;

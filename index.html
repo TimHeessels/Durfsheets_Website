@@ -164,6 +164,10 @@
             <p id = "PartyNameString">Party</p>
             <h2 >Party-ID</h2>
             <p id = "PartyIDString">ddd</p>
+            <h2>Party information</h2>
+            <h4>Light dice</h4>
+            <p id = "TotalLightDice"></p>
+            <br>
         </div>
         <button id = "PartyOverviewButton" class = "ModuleButton">Party overview</button>         
         <button id = "LogoutButton" class = "ModuleButton">Log out</button>         
@@ -183,10 +187,6 @@
     </div>
         <div id = "PartyList">
         </div>
-        <h2>Party information</h2>
-        <h4>Light dice</h4>
-        <p id = "TotalLightDice"></p>
-        <br>
         <p id = "CreditsPanel">Durf is made by <a href="https://emielboven.itch.io/" target="blank">Emiel Boven</a>. This site is made by <a href="https://timheessels.com/" target="blank">Tim Heessels</a>. Icons from <a href="https://game-icons.net/" target="blank">game-icons.net</a></p>
 </div>
 <div id = "CenterPageContent">
@@ -215,7 +215,18 @@
                       <button class = "ModuleButton"  id = "DropdownVehicle">Vehicle</button>
                       <button class = "ModuleButton"  id = "DropdownStorage">Storage</button>
                     </div>
-                  </div>
+                </div>
+                <div class="dropdown" >
+                    <button class="CharacterNameText" id = "characterStateDropdown">
+                        <h1 class = "CharacterNameText">State:</h1>
+                     <p class = "CharacterNameText BlueFont" id = "DropdownPlayerStateString">Unknown</p>
+                    </button>
+                    <div class="dropdown-content">
+                      <button class = "ModuleButton" id = "DropdownActive">Active</button>
+                      <button class = "ModuleButton" id = "DropdownAway">Away</button>
+                      <button class = "ModuleButton"  id = "DropdownDead">Dead</button>
+                    </div>
+                </div>
             </div>
             <div class = "Grid">
                 <div id= "LeftSide">
@@ -915,9 +926,14 @@
             if (characterType == null)
                 characterType = "Player";
 
+            var characterState = newCharacterData['characterState'];
+            if (characterState == null)
+            characterState = "Active";
+
             document.getElementById('CharacterNameString').textContent = newCharacterData['CharacterName'];
             document.getElementById('PlayerNameString').textContent = newCharacterData['User'];
             document.getElementById('DropdownPlayerTypeString').textContent = characterType; 
+            document.getElementById('DropdownPlayerStateString').textContent = characterState; 
 
             //STATS
             var STR =  SafeParseInt(newCharacterData['Stats']['STR'],1,8);
@@ -1963,37 +1979,52 @@
         //Name
         var charNameElement = document.createElement("P");
         element.appendChild(charNameElement);
+        
         let charType = characterInfo['characterType'];
         if (charType == null || charType == undefined ||charType == "" || charType == "Player")
         charType = "Player";
+
+        let charState = characterInfo['characterState'];
+        if (charState == null || charState == undefined ||charState == "")
+        charState = "Active";
+
         charNameElement.textContent = characterInfo['CharacterName'];
 
         //Shortstats
-        if (charType != "Vehicle" && charType != "Storage")
+        var shortStatsHTML = "";
+        if (charState == "Active")
         {
-            var characterLightDice = 0;
-            if (characterInfo['Items'] != null)
+            if (charType != "Vehicle" && charType != "Storage")
             {
-                for (const [key, value] of Object.entries(characterInfo['Items'])) {
-                    if (!SafeParseBool(value['IsEquiped']))
-                    continue;
-                    characterLightDice += SafeParseInt(value['LightDice']); 
-                }            
+                var characterLightDice = 0;
+                if (characterInfo['Items'] != null)
+                {
+                    for (const [key, value] of Object.entries(characterInfo['Items'])) {
+                        if (!SafeParseBool(value['IsEquiped']))
+                        continue;
+                        characterLightDice += SafeParseInt(value['LightDice']); 
+                    }            
+                }
+                var lightDiceText = characterLightDice > 0 ? ('&emsp;<i class="fa-solid fa-sun"></i> ' + characterLightDice) : "";
+
+                lightDiceTotal += characterLightDice;
+                if (characterLightDice > 0)
+                    uniquePlayersWithTorches.push(characterInfo['CharacterName']);
+
+                var armorCurAmount = SafeParseInt(characterInfo['CurrentArmor']);
+                var armorText = armorCurAmount > 0 ? '&emsp;<i class="fa-solid fa-shield"></i> ' + armorCurAmount : "";
+
+                shortStatsHTML = '<i class="fa-solid fa-heart"></i> '+  SafeParseInt(characterInfo['HD']['CurrentHD'],1,11) + "/" + SafeParseInt(characterInfo['HD']['Wounds'],0,999) + armorText + lightDiceText;
             }
-            var lightDiceText = characterLightDice > 0 ? ('&emsp;<i class="fa-solid fa-sun"></i> ' + characterLightDice) : "";
+        }
+        else
+        shortStatsHTML = charState;
 
-            lightDiceTotal += characterLightDice;
-            if (characterLightDice > 0)
-                uniquePlayersWithTorches.push(characterInfo['CharacterName']);
-
-            var armorCurAmount = SafeParseInt(characterInfo['CurrentArmor']);
-            var armorText = armorCurAmount > 0 ? '&emsp;<i class="fa-solid fa-shield"></i> ' + armorCurAmount : "";
-
-            var charShortStats = document.createElement("P");
+        var charShortStats = document.createElement("P");
             element.appendChild(charShortStats);
             charShortStats.className = "ShortStats";
-            charShortStats.innerHTML ='<i class="fa-solid fa-heart"></i> '+  SafeParseInt(characterInfo['HD']['CurrentHD'],1,11) + "/" + SafeParseInt(characterInfo['HD']['Wounds'],0,999) + armorText + lightDiceText;
-        }
+            charShortStats.innerHTML = shortStatsHTML;
+
 
         if (charType == "Player" || charType == "Hireling")
             uniquePlayersThatNeedLight++;
@@ -2006,6 +2037,10 @@
         element.onclick = function() {
             SelectCharacter(id);
         };
+
+        if (charState == "Dead")
+            charType = "Dead character";
+
         var partyList = document.getElementById("PartyList");
         var foo = document.getElementById("Type"+charType);
 
@@ -2177,31 +2212,51 @@
         } else {
             UpdateCharacterElement("User",person);
         }
-    });   
+    });
 
     //Character type
-    document.getElementById("DropdownPlayer").addEventListener("click", function(event) {     
-        ChangeCharacterType('Player');
+    const dropdownsTypes = ["Player", "Pet", "Hireling", "Vehicle", "Storage"];
+    dropdownsTypes.forEach(function(characterType) {
+        document.getElementById(`Dropdown${characterType}`).addEventListener("click", function() {
+            ChangeCharacterType(characterType);
+        });
     });
-    document.getElementById("DropdownPet").addEventListener("click", function(event) {     
-        ChangeCharacterType('Pet');
-    });
-    document.getElementById("DropdownHireling").addEventListener("click", function(event) {     
-        ChangeCharacterType('Hireling');
-    });
-    document.getElementById("DropdownVehicle").addEventListener("click", function(event) {     
-        ChangeCharacterType('Vehicle');
-    });
-    document.getElementById("DropdownStorage").addEventListener("click", function(event) {     
-        ChangeCharacterType('Storage');
-    });
+
     function ChangeCharacterType(newCharacterType){
         UpdateCharacterElement('characterType',newCharacterType);
     }
 
+    //Character state
+    const dropdownsStates = ["Active", "Away", "Dead"];
+    dropdownsStates.forEach(function(characterState) {
+        document.getElementById(`Dropdown${characterState}`).addEventListener("click", function() {
+            ChangeCharacterState(characterState);
+        });
+    });
+
+    function ChangeCharacterState(newCharacterState){
+        UpdateCharacterElement('characterState',newCharacterState);
+    }
+
+    document.getElementById("SKILLString").addEventListener("click", inputEvt => {    
+        let text;
+        let person = prompt("Enter skill level.", document.getElementById("SKILLString").textContent);
+        if (person == null || person == "" ) {
+            //text = "User cancelled the prompt.";
+        } else {
+
+            var skillValue = SafeParseInt(person,1,8);
+            var Stats = [];
+            Stats['STR'] = skillValue;
+            Stats['DEX'] = skillValue;
+            Stats['WIL'] = skillValue;
+            UpdateCharacterElement("Stats",Stats);
+        }
+    });
+
     document.getElementById("STRString").addEventListener("click", inputEvt => {    
         let text;
-        let person = prompt("Enter your STR level.", document.getElementById("STRString").textContent);
+        let person = prompt("Enter STR level.", document.getElementById("STRString").textContent);
         if (person == null || person == "" ) {
             //text = "User cancelled the prompt.";
         } else {
@@ -2211,7 +2266,7 @@
 
     document.getElementById("DEXString").addEventListener("click", inputEvt => {    
         let text;
-        let person = prompt("Enter your DEX level", document.getElementById("DEXString").textContent);
+        let person = prompt("Enter DEX level", document.getElementById("DEXString").textContent);
         if (person == null || person == ""|| isNaN(person)) {
             //text = "User cancelled the prompt.";
         } else {
@@ -2221,7 +2276,7 @@
 
     document.getElementById("WILString").addEventListener("click", inputEvt => {    
         let text;
-        let person = prompt("Enter your WIL level", document.getElementById("STRString").textContent);
+        let person = prompt("Enter WIL level", document.getElementById("STRString").textContent);
         if (person == null || person == ""|| isNaN(person)) {
             //text = "User cancelled the prompt.";
         } else {
