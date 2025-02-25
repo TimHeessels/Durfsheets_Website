@@ -136,7 +136,37 @@ body {
 #PartyList {    
     text-align: center;
     margin: auto;
-    width: auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px 50px;
+    max-width: 900px;
+}
+
+
+
+#TypePlayerParent{
+    order:0;
+}
+
+#TypeHirelingParent{
+    order:1;
+}
+
+#TypePetParent{
+    order:2;
+}
+
+#TypeVehicleParent{
+    order:3;
+}
+
+#TypeStorageParent{
+    order:4;
+}
+
+#TypeDeadParent{
+    order:99;
 }
 
 .CharacterButton {
@@ -637,6 +667,7 @@ div.OverflowScroll {
     padding: 12px 16px;
     text-decoration: none;
     display: block;
+    width: 100%;
   }
   
   /* Change color of dropdown links on hover */

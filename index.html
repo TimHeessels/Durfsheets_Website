@@ -9,9 +9,9 @@
 <link href="style.css" rel = "stylesheet">
 <link href="searchSystem.css" rel = "stylesheet">
 <!--Fav icon stuff-->
-<link rel="apple-touch-icon" sizes="76x76" href="/apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="76x76" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5">
 <script src="https://kit.fontawesome.com/4fcecb6d5d.js" crossorigin="anonymous"></script>
@@ -218,7 +218,7 @@
                 </div>
                 <div class="dropdown" >
                     <button class="CharacterNameText" id = "characterStateDropdown">
-                        <h1 class = "CharacterNameText">State:</h1>
+                        <h1 class = "CharacterNameText">Status:</h1>
                      <p class = "CharacterNameText BlueFont" id = "DropdownPlayerStateString">Unknown</p>
                     </button>
                     <div class="dropdown-content">
@@ -336,6 +336,7 @@
         </div>
         <div style="display:none;" class = "ToolkitPage" id = "toolkitTab2">
             <form>
+                <h2>Gain or spend gold</h2>
                 <label for="toolkitGoldGain">How much gold did you gain/spend?</label><br>
                 <button class= "ModuleButton" onclick="dec('toolkitGoldGain')">-</button>
                 <input value = 0 type="text" id="toolkitGoldGain" name="toolkitGoldGain" class ="NumberBox BlueFont single-line">
@@ -347,6 +348,10 @@
                 <p id = "ToolkitTakeGoldGainInfo"></p>
                 <input class = "ModuleButton" style="display:none" id="gainGoldButton" type="button" value="Gain gold">
                 <input class = "ModuleButton" style="display:none" id="spendGoldButton" type="button" value="Spend gold">
+                <br><br>
+                <h2>Pay taxes</h2>
+                <p>Every month characters have to pay 10% of their HD in taxes.</p>
+                <input class = "ModuleButton" id="payTaxesButton" type="button" value="Pay taxes">
             </form>
         </div>
         <div style="display:none;" class = "ToolkitPage" id = "toolkitTab3">
@@ -572,7 +577,7 @@
       document.getElementById('LogoutButton').innerText = "Log out ("+user.displayName+")"
       document.getElementById('LoggedOut').style.display = "none";
       document.getElementById('LoggedIn').style.display = "block";
-      document.getElementById('PartyList').style.display = "block";
+      document.getElementById('PartyList').style.display = "flex";
       
         get(ref(db,'Users/'+user.uid)).then((snapshot) => {
         if (snapshot.exists()) {
@@ -719,9 +724,7 @@
         document.getElementById('JoinExistingParty').style.display = open ? "inline" : "none" ;
         document.getElementById('PartyOverviewButton').className = open ? "ModuleButton selectedButton":"ModuleButton";
         document.getElementById('CenterPageContent').style.display = open ? "none" : "inline";
-        
-      document.getElementById('PartyList').style.width = open ? "900px" : "auto";  
-    }
+            }
 
     var lightDiceTotal = 0;
     var uniquePlayersWithTorches = [];
@@ -744,8 +747,6 @@
             addCharacterButton(element.key,element.val());
         });
 
-        console.log("uniquePlayersWithTorches.length: "+uniquePlayersWithTorches.length);
-
         var allTorchBearingPlayers = "";
         if (uniquePlayersWithTorches.length > 0)
             allTorchBearingPlayers = "<br>Held by ";
@@ -763,10 +764,8 @@
         if (lightDiceTotal >0)
             light = "Dim light<br>(" + (uniquePlayersThatNeedLight - lightDiceTotal) + ' more <i class="fa-solid fa-sun" aria-hidden="true"></i> for bright licht)';
         if (lightDiceTotal >= uniquePlayersThatNeedLight)
-            light = "Bright light";
-            
+            light = "Bright light";            
             document.getElementById("TotalLightDice").innerHTML = 'Total : <i class="fa-solid fa-sun" aria-hidden="true"></i> '+ lightDiceTotal + allTorchBearingPlayers + "<br>"+light;
-        
     }
 
     //Create new party
@@ -1063,21 +1062,7 @@
                     while(extraIndex>0)
                     {
                         var iconToUse = document.getElementById('ItemNumber'+(slotsInUse+1));
-                        var itemName = value['ItemName'];
-                        var itemExtraInfo = value['ExtraInfo'];
-                        if (itemExtraInfo == null) itemExtraInfo = "";
-
-                        if (itemTipInstances[(slotsInUse+1)] == null)
-                            itemTipInstances[(slotsInUse+1)] = tippy('#ItemBox'+(slotsInUse+1), {content: itemExtraInfo, });
-                        
-                        if (itemExtraInfo.length>0)
-                        {
-                            itemTipInstances[(slotsInUse+1)][0].setProps({content: itemExtraInfo,enabled:true});
-                            itemTipInstances[(slotsInUse+1)][0].enable();
-                        }
-                        else
-                            itemTipInstances[(slotsInUse+1)][0].disable();
-                        
+                        var itemName = value['ItemName'];                                                
                         itemList[key] = value;                      
 
                         if (nextItemIsOverflow>0) 
@@ -1140,7 +1125,21 @@
 
                         if (slotsOverMaxHeight > 0)                            
                             SlotsFilled-=(slotsOverMaxHeight);
-                        
+
+
+                        //Tooltips
+                        var itemExtraInfo = value['ExtraInfo'];
+                        if (itemExtraInfo == null) 
+                            itemExtraInfo = "";
+
+                        if (itemTipInstances[(slotsInUse+1)] != null)
+                            itemTipInstances[(slotsInUse+1)].destroy();
+                            
+                            if (itemExtraInfo.length>0)
+                        itemTipInstances[(slotsInUse+1)] = tippy('#ItemBox'+(slotsInUse+1), {content: itemExtraInfo, })[0];
+
+
+
                         TotalAmountOfSlotsFilled += CreateInventorySlot(itemName,itemExtraInfo,slotsInUse,SlotsFilled);             
                         var inventoryButton = document.getElementById('ItemBox'+(slotsInUse+1));
                         inventoryButton.className = "ItemBox itemBoxHasItem";
@@ -2039,7 +2038,7 @@
         };
 
         if (charState == "Dead")
-            charType = "Dead character";
+            charType = "Dead";
 
         var partyList = document.getElementById("PartyList");
         var foo = document.getElementById("Type"+charType);
@@ -2047,17 +2046,18 @@
         //Create a new list and title for each character type
         if (foo == null)
         {
-            var newDiv = document.createElement("Div");
-            newDiv.style = "Margin-bottom: 20px";
-            partyList.appendChild(newDiv);
-            var newTitle = document.createElement("H2");
-            newTitle.textContent = charType + "s";
-            newDiv.appendChild(newTitle);
-            //<h2 id = "PartyListTitle">Party</h2>
             var newTypeDiv = document.createElement("Div");
-            newTypeDiv.id = "Type"+charType;
-            newDiv.appendChild(newTypeDiv);
-            foo = newTypeDiv;
+            newTypeDiv.style = "Margin-bottom: 20px";
+            newTypeDiv.id = "Type"+charType+"Parent";
+            partyList.appendChild(newTypeDiv);
+            var newTitle = document.createElement("H2");
+            newTitle.textContent = charType;
+            newTypeDiv.appendChild(newTitle);
+            //<h2 id = "PartyListTitle">Party</h2>
+            var newTypeListDiv = document.createElement("Div");
+            newTypeListDiv.id = "Type"+charType;
+            newTypeDiv.appendChild(newTypeListDiv);
+            foo = newTypeListDiv;
         }
 
 
@@ -2580,7 +2580,25 @@
             alert("You spend " + goldAmount + " gold. You have "+ (newGoldAmount > 0 ? newGoldAmount : "no gold") + " remaining.");
             toolkitGoldAmountChanged();
     });
-    
+
+    document.getElementById('payTaxesButton').addEventListener('click',(event) =>{             
+        var currentGold = SafeParseInt(document.getElementById("GoldString").textContent);
+        var currentHD = SafeParseInt(document.getElementById("CurrentHDString").textContent);
+        var currentXP = SafeParseInt(document.getElementById("XPString").textContent);
+        var newGoldAmount = currentGold - (50 * currentHD);
+        var xpSpend = 0;
+        if (newGoldAmount < 0)
+        {
+            xpSpend = Math.abs(newGoldAmount);
+            var newXP = Math.abs(currentXP - xpSpend);
+            UpdateCharacterElement("XP",SafeParseInt(newXP,0,9999999));   
+            newGoldAmount = 0;
+        }
+        UpdateCharacterElement("Gold",SafeParseInt(newGoldAmount,0,9999999));    
+        
+        alert("You spend " + (50 * currentHD) + " gold on taxes. You have "+ (newGoldAmount > 0 ? newGoldAmount : "no gold") + " remaining." + (xpSpend > 0 ? (" You also had to lose "+ xpSpend + " xp, as you did not have enough gold.") :""));
+        toolkitGoldAmountChanged();
+    });
     //===================================================================================================
 
     //REST
