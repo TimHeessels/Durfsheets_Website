@@ -268,6 +268,10 @@ div.OverflowScroll {
     filter: invert(13%) sepia(24%) saturate(5316%) hue-rotate(540deg) brightness(86%) contrast(101%);
 }
 
+#editSpellModal{
+    z-index: 2;
+}
+
 .ItemNumber {
     color: #a7a7a7;
     opacity: 50%;
@@ -308,58 +312,13 @@ div.OverflowScroll {
     width: 90%;
 }
 
-.SpellSlot:hover {
+.HoverEffect:hover {
     background-color: rgb(105, 197, 97);
     cursor: pointer;
 }
 
 .CharacterName{
     min-width: 240px;
-}
-
-.CharacterName:hover {
-    background-color: rgb(105, 197, 97);
-    cursor: pointer;
-}
-
-#SKILLString:hover{
-    background-color: rgb(105, 197, 97);
-    cursor: pointer;
-}
-
-#STRString:hover {
-    background-color: rgb(105, 197, 97);
-    cursor: pointer;
-}
-
-#DEXString:hover {
-    background-color: rgb(105, 197, 97);
-    cursor: pointer;
-}
-
-#WILString:hover {
-    background-color: rgb(105, 197, 97);
-    cursor: pointer;
-}
-
-#CurrentHDString:hover {
-    background-color: rgb(105, 197, 97);
-    cursor: pointer;
-}
-
-#WoundsString:hover {
-    background-color: rgb(105, 197, 97);
-    cursor: pointer;
-}
-
-#CurrentArmorString:hover {
-    background-color: rgb(105, 197, 97);
-    cursor: pointer;
-}
-
-#XPBox:hover {
-    background-color: rgb(105, 197, 97);
-    cursor: pointer;
 }
 
 .flippedColor{    

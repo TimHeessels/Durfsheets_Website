@@ -59,14 +59,9 @@
             <div class = "ItemInspectLeftTitle">Spell level:</div>
             <div  contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectSpellLevel">0</div>
         </div>
-        <div class = "DoubleBox" style="border:none" >
-            <div class = "ItemInspectLeftTitle">In spell book:</div>
-            <div><input class = "CheckBox" type="checkbox" id="spellIsInSpellbook" name="spellIsInSpellbook"></div>
-        </div>
         <button id = "RemoveSpellButton" class = "ModuleButton">Forget this spell</button>
     </div>  
 </div>
-
 
     <!-- Levelup inspect modal -->
 <div id="levelUpModal" class="modal">
@@ -105,7 +100,7 @@
         <div contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectItemName">Item name</div>
     </div>
     <div class = "DoubleBox" style="border:none">
-        <div class = "ItemInspectLeftTitle" >Extra info: </div>
+        <div class = "ItemInspectLeftTitle" >Description: </div>
         <div contenteditable="true" class = "ItemInspectRightText BlueFont multi-line" id = "inspectItemExtraInfo"></div>
     </div>
     <div class = "DoubleBox" style="border:none" >
@@ -136,10 +131,13 @@
         <div class = "ItemInspectLeftTitle">Item equiped:</div>
         <div><input class = "CheckBox" type="checkbox" id="itemIsEquiped" name="itemIsEquiped"></div>
     </div>
+    <div id = "SpellsOnItemList">
+    </div>
 
     <button id = "DestroyInspectingItemButton" class = "ModuleButton" > <img src="SVG/spiky-explosion.svg" alt=""><h3>Destory<br>Item</h3> </button>
     <button id = "SellInspectingItemButton" class = "ModuleButton" > <img src="SVG/cash.svg" alt=""><h3>Sell<br>Item</h3> </button>
     <button id = "MoveItemButton" class = "ModuleButton"> <img src="SVG/expense.svg" alt=""><h3>Move<br>Item</h3> </button>
+    <button id = "AddSpellButton" class = "ModuleButton"> <img src="SVG/book-aura.svg" alt=""><h3>Add<br>Spell</h3> </button>
 </div>  
 </div>
 
@@ -197,11 +195,11 @@
         <div id="Character">
             <div class = "TopBar">
                 <img class="DurfLogo" src="./img/DurfLogo.png" alt="">
-                <div class = "CharacterName"  id ="CharacterNameButton">
+                <div class = "HoverEffect CharacterName"  id ="CharacterNameButton">
                     <h2 class = "CharacterNameText">Name:</h2>
                     <p class = "CharacterNameText BlueFont" id = "CharacterNameString">?</p>
                 </div> 
-                <div class = "CharacterName"  id ="UserNameButton">
+                <div class = "HoverEffect CharacterName"  id ="UserNameButton">
                     <h2 class = "CharacterNameText">Player:</h2>
                     <p class = "CharacterNameText BlueFont" id = "PlayerNameString">?</p>
                 </div>
@@ -240,27 +238,27 @@
                                 <div class = "BlackBox" id = "WILTitleBox">WIL</div>
                         </div>
                         <div class = "DoubleBoxRightSize">
-                            <div class = "WhiteBox BlueFont" id = "SKILLString"></div>
-                            <div class = "WhiteBox BlueFont" id = "STRString"></div>
-                            <div class = "WhiteBox BlueFont" id = "DEXString"></div>
-                            <div class = "WhiteBox BlueFont"  id = "WILString"></div>
+                            <div class = "HoverEffect WhiteBox BlueFont" id = "SKILLString"></div>
+                            <div class = "HoverEffect WhiteBox BlueFont" id = "STRString"></div>
+                            <div class = "HoverEffect WhiteBox BlueFont" id = "DEXString"></div>
+                            <div class = "HoverEffect WhiteBox BlueFont"  id = "WILString"></div>
                         </div>
                     </div>
                     <div id = "HDBox" class = "DoubleBox">
                         <div class = "DoubleBoxLeftSize">
                             <div class = "BlackBox">HD</div>
-                            <div class = "WhiteBox BlueFont"id = "CurrentHDString"></div>
+                            <div class = "HoverEffect WhiteBox BlueFont"id = "CurrentHDString"></div>
                         </div>
                         <div class = "DoubleBoxRightSize">
                             <div class = "BlackBox" style = "font-size:  1.3em;" >Wounds</div>
-                            <div class = "WhiteBox BlueFont"id = "WoundsString"></div>
+                            <div class = "HoverEffect WhiteBox BlueFont"id = "WoundsString"></div>
                         </div>
                     </div>
                     <div id = "ArmorBox" class = "BorderBox">
                         <div class = "DoubleBox NoBorder">
                             <div class = "DoubleBoxLeftSize">
                                 <div class = "BoxTitle">Current</div>
-                                <div class = "WhiteBox BlueFont" id = "CurrentArmorString"></div>
+                                <div class = "HoverEffect WhiteBox BlueFont" id = "CurrentArmorString"></div>
                             </div>
                             <div class = "DoubleBoxRightSize">
                                 <div class = "BoxTitle">Max</div>
@@ -275,7 +273,7 @@
                     </div>
                         <div class = "DoubleBox" id ="XPBox">
                             <div class = "BoxLeftTitle">XP</div>
-                            <div class = "BoxRightText WhiteBox leftAlign BlueFont"  id = "XPString"></div>
+                            <div class = "HoverEffect BoxRightText WhiteBox leftAlign BlueFont"  id = "XPString"></div>
                         </div>
                         <div class = "XPToNextLevel" id = "XPToNextLevel">   
                             <p id = "XPToNextLevelText">XP</p>  
@@ -308,12 +306,11 @@
             <button class = "ModuleButton" id = "toolkitTabButton3"><img src="SVG/night-sleep.svg" alt=""><h3>Rest<br>Restore</h3></button>
             <button class = "ModuleButton" id = "toolkitTabButton4"><img src="SVG/battle-gear.svg" alt=""><h3>Add<br>items</h3></button>
             <button class = "ModuleButton" id = "toolkitTabButton5"><img src="SVG/surprised.svg" alt=""><h3>Take<br>stress</h3></button>
-            <button class = "ModuleButton" id = "toolkitTabButton6"><img src="SVG/book-aura.svg" alt=""><h3>Learn<br>spell</h3></button>
-            <button class = "ModuleButton" id = "toolkitTabButton7"><img src="SVG/falling.svg" alt=""><h3>Blunder<br>table</h3></button>
-            <button class = "ModuleButton" id = "toolkitTabButton8"><img src="SVG/torch.svg" alt=""><h3>Light<br>Dice</h3></button>
-            <button class = "ModuleButton" id = "toolkitTabButton9"><img src="SVG/die.svg" alt=""><h3>Skill<br>Check</h3></button>
-            <button class = "ModuleButton" id = "toolkitTabButton10"><img src="SVG/drama-masks.svg" alt=""><h3>Add<br>Trait</h3></button>
-            <button class = "ModuleButton" id = "toolkitTabButton11"><img src="SVG/notebook.svg" alt=""><h3>Take<br>Notes</h3></button>
+            <button class = "ModuleButton" id = "toolkitTabButton6"><img src="SVG/falling.svg" alt=""><h3>Blunder<br>table</h3></button>
+            <button class = "ModuleButton" id = "toolkitTabButton7"><img src="SVG/torch.svg" alt=""><h3>Light<br>Dice</h3></button>
+            <button class = "ModuleButton" id = "toolkitTabButton8"><img src="SVG/die.svg" alt=""><h3>Skill<br>Check</h3></button>
+            <button class = "ModuleButton" id = "toolkitTabButton9"><img src="SVG/drama-masks.svg" alt=""><h3>Add<br>Trait</h3></button>
+            <button class = "ModuleButton" id = "toolkitTabButton10"><img src="SVG/notebook.svg" alt=""><h3>Take<br>Notes</h3></button>
 
         </div>
         <div style="display:none;" class = "ToolkitPage" id = "toolkitTab0">
@@ -393,34 +390,18 @@
             <p>Press the stress button to add a single stress to your inventory if there is space for it.</p>
             <br>
             <input  class="ModuleButton" id="stressButton" type="button" value="STRESS">
-        </div>
+        </div>        
         <div style="display:none;" class = "ToolkitPage" id = "toolkitTab6">
-            <h2>Create a new spell</h2>
-            <br>
-            <input  class="ModuleButton" id="createNewSpellButton" type="button" value="Create a new spell">
-            <br><br>
-            <h2>Add a spell from the durf manual</h2> 
-            <p><i>$ = half the caster’s WIL rounded up.</i></p>
-            <div class = "tooltip" style="margin-bottom:15px">
-                <input type="checkbox" id="addSpellAsScroll" name="addSpellAsScroll">
-                <label for="addSpellAsScroll">Add as scroll</label>
-                <span class = "tooltiptext">Tick if you want to add a the spell as a single-use scroll to your inventory instead.</span>
-            </div>
-            <input class = "TwoBarSearchInput" type="text" id="searchSpellInput" onkeyup="updateSearchList('searchSpellInput','searchSpellList')" placeholder="Search for spells..">
-            <ul class = "TwoBarSearchList" id="searchSpellList">
-            </ul>
-        </div>
-        <div style="display:none;" class = "ToolkitPage" id = "toolkitTab7">
             <p>Press the blunder button to see what blunder you suffer.</p>
             <br>
             <input class="ModuleButton" id="blunderButton" type="button" value="Roll blunder table">
         </div>
-        <div style="display:none;" class = "ToolkitPage" id = "toolkitTab8">
+        <div style="display:none;" class = "ToolkitPage" id = "toolkitTab7">
             <p id = "ToolkitLightStateText">You are carrying a TORCH with 2 light dice.</p>
             <br>
             <input class="ModuleButton" id="lightDiceCheck" type="button" value="Roll light dice">
         </div>
-        <div style="display:none;" class = "ToolkitPage" id = "toolkitTab9">
+        <div style="display:none;" class = "ToolkitPage" id = "toolkitTab8">
             <p>What skill check do you want to make?</p>
             <br>
             <div>
@@ -465,7 +446,7 @@
                 
             </div>
         </div>
-        <div style="display:none;" class = "ToolkitPage" id = "toolkitTab10">
+        <div style="display:none;" class = "ToolkitPage" id = "toolkitTab9">
             <h2>Create a new trait</h2>
             <br>
             <input  class="ModuleButton" id="createNewTraitButton" type="button" value="Create a new trait">
@@ -475,7 +456,7 @@
             <ul class = "TwoBarSearchList" id="searchTraitList">
             </ul>
         </div>
-        <div style="display:none;" class = "ToolkitPage" id = "toolkitTab11">
+        <div style="display:none;" class = "ToolkitPage" id = "toolkitTab10">
             <textarea id="editor" rows="10" cols="50"></textarea>
         </div>
     </div>
@@ -492,7 +473,6 @@
     let unsubscribeTextChanges = null;
 
     let databasePresetItems = null;
-    let databasePresetSpells = null;
     let blunderTableList = null;
     let databaseCharacterGenerator = null;
     let characterButtons = {};
@@ -656,17 +636,7 @@
                 UpdatePresetItemList();
             }
         });
-
-        //Build the list of preset spells
-        const presetSpellRef = ref(db, 'PresetSpells/');
-        onValue(presetSpellRef, (snapshot) => {
-            databasePresetSpells = snapshot.val();
-
-            if (databasePresetSpells != null)
-            {
-                UpdatePresetSpellList();
-            }
-        });
+        
 
         //Build the blunder table
         const BlunderTableRef = ref(db, 'BlunderTable/');
@@ -1038,8 +1008,8 @@
             }
 
             EquipedLightItem = -1;
-
-            var spellbooksInInventory = 0;
+            
+            document.getElementById("SpellListID").innerHTML = "";
             var colorFlip = false;
             var row = 1;
             if (newCharacterData['Items'] != null)
@@ -1101,8 +1071,38 @@
                                     EquipedLightItem = key;
                                 }
                             }
-                            if (value['ItemName'] == "Spellbook" || value['ItemName'] == "spellbook")
-                                spellbooksInInventory++;
+                            var spellsToCheck = value['Spells'];
+                            if (spellsToCheck != null)
+                            {
+                                itemName+= " ("+(Object.keys(value['Spells']).length) + " spells)";
+                                //Create div with reference to item
+                                var clickDiv = document.createElement('div');
+                                clickDiv.className = "HoverEffect";
+                                document.getElementById('SpellListID').appendChild(clickDiv);
+                                clickDiv.addEventListener("click", function(event) {   
+                                        InspectItem(key);
+                                    });
+                                for (const [key, value] of Object.entries(spellsToCheck)) {  
+                                    var spellName = value['SpellName'];
+                                    var traitEffect = value['SpellEffect'];
+                                    var isInSpellBook = SafeParseBool(value['InSpellBook']);
+                                
+                                    var spellLevel = SafeParseInt(value['SpellLevel']);
+                                    var spellLevelText = spellLevel > 0 ? " (lvl "+spellLevel+")" : "";
+                                    var canCastSpell = false;
+                                    if (spellLevel > 0)
+                                        if (Math.ceil(WIL / 2) < spellLevel)
+                                            canCastSpell = true;
+
+                                    const div = document.createElement('div');
+                                    div.className = "SpellSlot smallMargin" + (canCastSpell ? " cantCastSpell" : "");
+                                    div.id = "SpellSlot"+key;
+
+                                    
+                                    div.innerHTML = "<b>"+spellName+spellLevelText+"</b>: "+GetSpellEffectWithX(traitEffect,WIL)+"</p>";
+                                    clickDiv.appendChild(div);      
+                                }
+                            }
                         }
                         var SlotsFilled = SafeParseInt(value['BoxSize'],1,10)-1;
 
@@ -1166,59 +1166,15 @@
                 }()); // immediate invocation
             }
 
+            if (document.getElementById("SpellListID").innerHTML == "")
+            {
+                document.getElementById("SpellListID").innerHTML = '<p class="BlueFont smallMargin">No spells</p>';
+            }
+
             //Armor
             document.getElementById('CurrentArmorString').innerHTML = newCharacterData['CurrentArmor'];
             document.getElementById('MaxArmorString').innerHTML = maxArmorCalculation;
         
-            //Spells
-            spellList = [];
-            document.getElementById('spellsTitle').textContent = "Spells";
-            document.getElementById('spellsTitle').className = "BoxBottomTitle";
-            if (newCharacterData['Spells'] == null)
-                document.getElementById('SpellListID').innerHTML = "<p class = 'BlueFont smallMargin'>No spells</p>";
-            else
-            {               
-                document.getElementById("SpellListID").innerHTML = "";
-
-                var spellBookSpells = 0;
-                for (const [key, value] of Object.entries(newCharacterData['Spells'])) 
-                {
-                    if (value == null) return;
-                    if (value != null)
-                    {
-                        var spellName = value['SpellName'];
-                        var traitEffect = value['SpellEffect'];
-                        var isInSpellBook = SafeParseBool(value['InSpellBook']);
-                        spellBookSpells += isInSpellBook ? 1 : 0;
-                        spellList[key] = value;
-                    
-                        var spellLevel = SafeParseInt(value['SpellLevel']);
-                        var spellLevelText = spellLevel > 0 ? " (lvl "+spellLevel+")" : "";
-                        var canCastSpell = false;
-                        if (spellLevel > 0)
-                            if (Math.ceil(WIL / 2) < spellLevel)
-                                canCastSpell = true;
-
-                        const div = document.createElement('div');
-                        div.className = "SpellSlot smallMargin" + (canCastSpell ? " cantCastSpell" : "");
-                        div.id = "SpellSlot"+key;
-
-                        
-                        div.innerHTML = (isInSpellBook ? '<p><i class="fa-solid fa-book"></i> ':"") + "<b>"+spellName+spellLevelText+"</b>: "+GetSpellEffectWithX(traitEffect,WIL)+"</p>";
-                        document.getElementById('SpellListID').appendChild(div);
-                        div.addEventListener("click", function(event) {   
-                            EditSpellButton(key);
-                        });
-                    }
-                }
-
-                console.log("spellBookSpells: "+spellBookSpells);
-                var hasEnoughBooks = (spellbooksInInventory >=  Math.ceil(spellBookSpells /3));
-                document.getElementById('spellsTitle').textContent = "Spells" + (hasEnoughBooks ? "" : (spellBookSpells > 0 ? (" need "+ Math.ceil(spellBookSpells /3) + " spellbook" + (Math.ceil(spellBookSpells /3) > 1 ? "s":"")) : ""));                
-                document.getElementById('spellsTitle').className = "BoxBottomTitle" + (hasEnoughBooks ? "" : " cantCastSpell");
-            }
-
-
             //Traits
             traitList = [];
             if (newCharacterData['Traits'] == null)
@@ -1237,7 +1193,7 @@
                         traitList[key] = value;
                     
                         const div = document.createElement('div');
-                        div.className = "SpellSlot smallMargin";
+                        div.className = "HoverEffect SpellSlot smallMargin";
                         div.id = "SpellSlot"+key;
                         
                         div.innerHTML = "<p><b>"+spellName+"</b>: "+traitEffect+"</p>";
@@ -1292,7 +1248,6 @@
             document.getElementById("toolkitTabButton7").style.display = showSides ? "block" : "none";
             document.getElementById("toolkitTabButton8").style.display = showSides ? "block" : "none";
             document.getElementById("toolkitTabButton9").style.display = showSides ? "block" : "none";
-            document.getElementById("toolkitTabButton10").style.display = showSides ? "block" : "none";
 
     }
 
@@ -1354,6 +1309,50 @@
         UpdateCurrentSelectedRadioPlayer();
     });
 
+    document.getElementById("AddSpellButton").addEventListener("click", function(event) {             
+                
+        if (itemIDInspecting == -1)
+        return;
+
+        if (itemList[itemIDInspecting]['Spells'] == null)
+            itemList[itemIDInspecting]['Spells'] = [];
+
+        var newSpell = [];
+        newSpell["SpellName"] = "Spell name";
+        newSpell["SpellEffect"] = "Spell effect";
+        newSpell["SpellLevel"] = 0;
+        var spellID = GetUniqueID();
+        itemList[itemIDInspecting]['Spells'][spellID] = newSpell;
+        AddSpellToInspectItem("Spell name", "Spell effect",0,spellID);        
+    });
+
+    function AddSpellToInspectItem(spellName,spellEffect,spellLevel,spellID)
+    {
+        var spellListid = document.getElementById('SpellsOnItemList');
+        var newDiv = document.createElement("div");
+        newDiv.className = "DoubleBox";
+        newDiv.style = "border:none";
+
+        var spelTitle = document.createElement("div");
+        spelTitle.className = "ItemInspectLeftTitle";
+        spelTitle.textContent = "Spell: ";
+        newDiv.appendChild(spelTitle);
+
+        var spelName = document.createElement("div");
+        spelName.id = "editSpell" + spellID;
+        spelName.className = "HoverEffect ItemInspectRightText BlueFont single-line";  
+        
+        spelName.addEventListener("click", function(event) {   
+                            EditSpellButton(spellID);
+                        });
+        
+        var spellLevelText = spellLevel > 0 ? " (lvl "+spellLevel+")" : "";        
+        spelName.innerHTML = "<b>"+spellName+spellLevelText+"</b>: "+spellEffect+"</p>";
+        newDiv.appendChild(spelName);
+        spellListid.appendChild(newDiv);
+    }
+    
+
     let currentSelectedRadioPlayer;
     function UpdateCurrentSelectedRadioPlayer()
     {
@@ -1378,17 +1377,15 @@
     var spellInspecting= -1;
     function EditSpellButton(spellKey)
     { 
-        console.log("spellList[spellKey]: "+spellList[spellKey]);
-        if (spellList[spellKey] == null)
+        console.log("spellList[spellKey]: "+itemList[itemIDInspecting]['Spells'][spellKey]);
+        if (itemList[itemIDInspecting]['Spells'][spellKey] == null)
         return;
         editSpellModal.style.display = "block";
         spellInspecting = spellKey;
 
-        document.getElementById("inspectSpellName").textContent = spellList[spellKey]['SpellName'];
-        document.getElementById("inspectSpellEffect").textContent = spellList[spellKey]['SpellEffect'];    
-        document.getElementById("inspectSpellLevel").textContent = SafeParseInt(spellList[spellKey]['SpellLevel']);
-        document.getElementById("spellIsInSpellbook").checked = SafeParseBool(spellList[spellKey]['InSpellBook']);   
-        
+        document.getElementById("inspectSpellName").textContent = itemList[itemIDInspecting]['Spells'][spellKey]['SpellName'];
+        document.getElementById("inspectSpellEffect").textContent = itemList[itemIDInspecting]['Spells'][spellKey]['SpellEffect'];    
+        document.getElementById("inspectSpellLevel").textContent = SafeParseInt(itemList[itemIDInspecting]['Spells'][spellKey]['SpellLevel']);
     }
 
     var traitInspecting= -1;
@@ -1438,20 +1435,28 @@
     document.getElementById("RemoveSpellButton").addEventListener("click", function(event) {   
         if (spellInspecting == -1)
         return;
-        if (spellList[spellInspecting] == null)
+        if (itemList[itemIDInspecting] == null)
         return;
-        ConfirmWindowPopup("Are you sure you wish to unlearn the spell " + spellList[spellInspecting]['SpellName'] + "?", function ()
+        if (itemList[itemIDInspecting]['Spells'] == null)
+        return;
+        if (itemList[itemIDInspecting]['Spells'][spellInspecting] == null)
+        return;
+        ConfirmWindowPopup("Are you sure you wish to remove the spell " + itemList[itemIDInspecting]['Spells'][spellInspecting]['SpellName'] + "?", function ()
         {
-            PositiveToast(spellList[spellInspecting]['SpellName'] + " removed from arsenal.");
-            RemoveCharacterElement("Spells/"+spellInspecting);   
+            delete itemList[itemIDInspecting]['Spells'][spellInspecting];
             editSpellModal.style.display = "none";
+            RebuildItemSpellList();
         });
     });  
 
     function SaveEdittedSpell(){
         if (spellInspecting == -1)
         return;
-        if (spellList[spellInspecting] == null)
+        if (itemList[itemIDInspecting] == null)
+        return;
+        if (itemList[itemIDInspecting]['Spells'] == null)
+        return;
+        if (itemList[itemIDInspecting]['Spells'][spellInspecting] == null)
         return;
 
         var spellName = document.getElementById("inspectSpellName").textContent;
@@ -1461,15 +1466,12 @@
         if (spellEffect == null || spellEffect == "")
         return;
 
-        var inSpellbook = SafeParseBool(document.getElementById("spellIsInSpellbook").checked);  
+        itemList[itemIDInspecting]['Spells'][spellInspecting]['SpellName'] = spellName;
+        itemList[itemIDInspecting]['Spells'][spellInspecting]['SpellEffect'] = spellEffect;
+        itemList[itemIDInspecting]['Spells'][spellInspecting]['SpellLevel'] = SafeParseInt(document.getElementById("inspectSpellLevel").textContent);
         
-        spellList[spellInspecting]['SpellName'] = spellName;
-        spellList[spellInspecting]['SpellEffect'] =  spellEffect;
-        spellList[spellInspecting]['InSpellBook'] =  inSpellbook;
-        spellList[spellInspecting]['SpellLevel'] = SafeParseInt(document.getElementById("inspectSpellLevel").textContent);
-        UpdateCharacterElement("Spells/"+spellInspecting, spellList[spellInspecting]);
-
         spellInspecting = -1;
+        RebuildItemSpellList();
     }
 
     function SaveEdittedTrait(){
@@ -1486,6 +1488,7 @@
         return;
         traitList[traitInspecting]['TraitName'] = traitName;
         traitList[traitInspecting]['TraitEffect'] =  traitEffect;
+        PositiveToast(traitList[traitInspecting]['TraitName'] + " updated");
         UpdateCharacterElement("Traits/"+traitInspecting, traitList[traitInspecting]);
 
         traitInspecting = -1;
@@ -1512,48 +1515,6 @@
             window.location.search = searchParams.toString();
         }
     }   
-
-    //Update list of preset items when checkbox is checked
-    document.getElementById("addSpellAsScroll").addEventListener("change", function(event) {   
-        UpdatePresetSpellList(document.getElementById("addSpellAsScroll").checked);
-    });
-
-    //This rebuilds the list of preset spells
-    function UpdatePresetSpellList(addAsScroll){
-        //Add all preset items to the search list
-        var searchSpellList = Object.keys(databasePresetSpells);
-        var ul = document.getElementById("searchSpellList");
-        while( ul.firstChild ){
-            ul.removeChild( ul.firstChild );
-        }
-
-        for(let i = 0; i < searchSpellList.length; i++) 
-        {           
-            var li = document.createElement("li");
-            li.appendChild(document.createTextNode(''));
-            var completeSpellName = "";
-            var spellEffect = databasePresetSpells[i]['SpellEffect'];
-            //Spell name
-            completeSpellName = '<a nohref><div class = "SearchRowWide"> <b>'+databasePresetSpells[i]['SpellName'] + '</b></div>';
-            
-            //Spell effect
-            if (spellEffect == null)
-            spellEffect = "-";
-            completeSpellName += '<div class= "SearchRowWide">' + spellEffect + '</div>';
-
-            li.innerHTML = completeSpellName;
-
-            li.addEventListener("click", function(event) {    
-                AddSpell(databasePresetSpells[i],addAsScroll);
-            });
-
-            ul.appendChild(li);
-        }
-
-        //Update the list for the first time
-        updateSearchList("searchSpellInput","searchSpellList");
-    }      
-    
     
     //This rebuilds the list of preset spells
     function UpdatePresetTraitList(){
@@ -1619,52 +1580,7 @@
             UpdateCharacterElement("Items/"+EquipedLightItem,itemList[EquipedLightItem]);
         });
     });
-
-    document.getElementById("createNewSpellButton").addEventListener("click", function(event) {   
-        
-        let newSpell = [];
-        newSpell["SpellName"] = "Spell name";
-        newSpell["SpellEffect"] = "Spell effect";
-        newSpell["SpellLevel"] = 0;
-        newSpell["InSpellBook"] = false;
-        AddSpell(newSpell,false,true);
-    });
-
-    //Adds a new spell to the spell list and updates in database
-    function AddSpell(spellToAdd,addAsScroll,inspectAfter = false){
-        if (addAsScroll)
-        {
-            if ((TotalAmountOfSlotsFilled + 1) > CarryingCapacity)
-            NegativeAlert("Your inventory is too full to carry any more spell scrolls");
-            else
-            {        
-                var scrollItem = {};
-                scrollItem['ItemName'] = spellToAdd['SpellName'] + " scroll";
-                scrollItem['ExtraText'] = spellToAdd['SpellEffect'];
-                scrollItem['BoxSize'] = 1;
-                scrollItem['IsBroken'] = false;
-                scrollItem['ItemValue'] = 0;
-                scrollItem['WeaponValue'] = 0;
-                scrollItem['ArmorValue'] = 0;
-                scrollItem['LightDice'] = 0;
-                scrollItem['IsEquiped'] = false;
-
-                UpdateCharacterElement("Items/"+itemsInInventory,scrollItem);
-                PositiveToast("Scroll with spell " + scrollItem['ItemName'] + " added to your inventory");
-            }
-        }
-        else
-        {
-            var newSpellID = GetUniqueID();
-            spellList[newSpellID] = spellToAdd;
-            UpdateCharacterElement("Spells/"+newSpellID,spellToAdd);
-
-            if (inspectAfter)
-                EditSpellButton(newSpellID);
-            else
-            PositiveToast(spellToAdd['SpellName'] + " added to your arsenal.");
-        }
-    }
+    
 
     function GetSpellEffectWithX(stringToConvert, currentWil)
     {
@@ -1682,7 +1598,7 @@
     document.getElementById("createNewItemButton").addEventListener("click", function(event) {    
                 var emptyItem = {};
                 emptyItem['ItemName'] = "New item";
-                emptyItem['ExtraText'] = "";
+                emptyItem['ExtraInfo'] = "";
                 emptyItem['BoxSize'] = 1;
                 emptyItem['IsBroken'] = false;
                 emptyItem['ItemValue'] = 0;
@@ -1876,7 +1792,9 @@
                 itemList[itemIDInspecting]['LightDice'] = inspectLightDice;                
                 itemList[itemIDInspecting]['IsBroken'] = itemIsBroken;       
                 itemList[itemIDInspecting]['IsEquiped'] = itemIsEquiped;       
-                         
+
+                    PositiveToast( itemList[itemIDInspecting]['ItemName'] + " updated");     
+
                 UpdateCharacterElement("Items/"+itemIDInspecting,itemList[itemIDInspecting]);
             }
             itemIDInspecting = -1;
@@ -1907,8 +1825,20 @@
             document.getElementById("inspectLightDice").textContent =SafeParseInt(itemList[itemIDInspecting]['LightDice']);
             document.getElementById("itemIsBroken").checked = itemList[itemIDInspecting]['IsBroken']  != null ? itemList[itemIDInspecting]['IsBroken'] : false ;
             document.getElementById("itemIsEquiped").checked = itemList[itemIDInspecting]['IsEquiped'] != null ? itemList[itemIDInspecting]['IsEquiped'] : false ;
+
+            RebuildItemSpellList();
+
             inspectItemModal.style.display = "block";
         }
+    }
+
+    function RebuildItemSpellList()
+    {
+        document.getElementById('SpellsOnItemList').innerHTML = "";
+            if (itemList[itemIDInspecting]['Spells'] != null)            
+            for (const [key, value] of Object.entries(itemList[itemIDInspecting]['Spells'])) {                
+                AddSpellToInspectItem(value['SpellName'], value['SpellEffect'], SafeParseInt(value['SpellLevel']),key);  
+            }
     }
 
     //Level up modal
@@ -2146,7 +2076,7 @@
     //Click events
     //TOOLKIT BUTTONS
     var activeTab = -1;
-    var tabButtonAmount = 12;
+    var tabButtonAmount = 11;
     for(let i = 0; i < tabButtonAmount; i++) 
     {
         document.getElementById("toolkitTabButton"+i).addEventListener("click", function(event) {    
@@ -2678,6 +2608,7 @@
     document.getElementById('stressButton').addEventListener('click',(event) =>{ 
         var stressItem = {};
         stressItem['ItemName'] = "Stress";
+        stressItem['ExtraInfo'] = "Rest to get rid of this";
         stressItem['BoxSize'] = 1;
         stressItem['IsBroken'] = false;
         stressItem['ItemValue'] = 0;
