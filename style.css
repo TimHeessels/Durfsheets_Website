@@ -238,6 +238,9 @@ div.OverflowScroll {
     overflow-y: auto;
     text-align: justify;
     padding: 10px;
+    flex-grow: 1;
+    min-height: 130px;
+    border: solid;
 }
 
 .SpellSlot {
@@ -285,6 +288,7 @@ div.OverflowScroll {
 }
 
 .CenterBlueText {
+    text-wrap: balance;
     font-weight: bold;
     width: 87%; 
     margin-left: 10%;
@@ -354,10 +358,15 @@ div.OverflowScroll {
     top: 10px;
 }
 
+#ExtraElementsBar{
+    display: flex;
+    flex-wrap: wrap;
+    margin: 10px 0px;
+    gap: 10px;
+}
+
 .Grid {
     display: flex;
-    /* or inline-flex */
-    height: 500px;
     align-items: flex-start;
     gap: 10px;
     justify-content: center;
@@ -463,6 +472,13 @@ div.OverflowScroll {
     margin: 0px 0px !important;
 }
 
+.leftAlignCheckBoxes{
+    text-align: left !important;
+    margin: auto !important;
+    display: flex;
+    gap: 10px;
+}
+
 .Items {
     flex-grow: 2;
     display: flex;
@@ -505,6 +521,7 @@ div.OverflowScroll {
 }
 
 #RightSide {
+    height: 600px;
     flex-grow: 1.3;
     flex: 0 0 500px;
     display: flex;
@@ -515,16 +532,6 @@ div.OverflowScroll {
 .Notes {
     border: solid;
     height: 340px;
-}
-
-.Traits {
-    border: solid;
-    height: 170px;
-}
-
-.Spells {
-    border: solid;
-    height: 420px;
 }
 
 .Toolkit {

@@ -19,13 +19,14 @@
 <meta name="msapplication-TileColor" content="#da532c">
 <meta name="theme-color" content="#ffffff">
 <link type="text/css" rel="stylesheet" href="https://www.gstatic.com/firebasejs/ui/6.0.1/firebase-ui-auth.css" />
+<link type="text/css" rel="stylesheet" href="fireworkCSS.css" />
 <script src="https://unpkg.com/@popperjs/core@2"></script>
 <script src="https://unpkg.com/tippy.js@6"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <body>
 <!-- Page content -->
-<body>
+
 
 <!-- Trait inspect modal -->
 <div id="editTraitModal" class="modal">
@@ -65,6 +66,12 @@
 
     <!-- Levelup inspect modal -->
 <div id="levelUpModal" class="modal">
+
+    <div class="pyro" id = "PyroEffect">
+        <div class="before"></div>
+        <div class="after"></div>
+    </div>
+    
     <!-- Modal content -->
     <div class="modal-content">
         <fieldset>
@@ -123,6 +130,13 @@
         <div class = "ItemInspectLeftTitle">Light Dice:</div>
         <div  contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectLightDice">0</div>
     </div>
+    <div class = "DoubleBox" style="border:none" >
+        <div class = "ItemInspectLeftTitle">Arcane blocks:</div>
+        <div  contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectArcaneBlocks">0</div>
+    </div>    <div class = "DoubleBox" style="border:none" >
+        <div class = "ItemInspectLeftTitle">Arcane strikes:</div>
+        <div  contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectArcaneStrikes">0</div>
+    </div>    
     <div class = "DoubleBox" style="border:none" >
         <div class = "ItemInspectLeftTitle">Item broken:</div>
         <div><input class = "CheckBox" type="checkbox" id="itemIsBroken" name="itemIsBroken"></div>
@@ -240,6 +254,16 @@
                     </div>
                 </div>
             </div>
+            <div id = "ExtraElementsBar">
+                <div class = "DoubleBox" id = "ArcaneBlockBox">
+                    <div class = "BoxLeftTitle">Arcane blocks</div>
+                    <div class = "BoxRightText WhiteBox leftAlignCheckBoxes" id = "ArcaneBlockTicks"></div>
+                </div>
+                <div class = "DoubleBox"  id = "ArcaneStrikesBox">
+                    <div class = "BoxLeftTitle">Arcane strikes</div>
+                    <div class = "BoxRightText WhiteBox leftAlignCheckBoxes" id = "ArcaneStrikesTicks" ></div>
+                </div>
+            </div>
             <div class = "Grid">
                 <div id= "LeftSide">
                     <div class = "DoubleBox">
@@ -306,8 +330,10 @@
                         <div id = "SpellListID">
                         </div>
                     </div>
-                </div>
+                </div> 
+                
             </div>
+
         </div>        
     </div>   
     <div class = "Toolkit">
@@ -921,6 +947,17 @@
         });
     });
 
+    function ArcaneBlockTicksChanged(){
+        var checkedCount = Array.from(document.querySelectorAll("#ArcaneBlockTicks input[type='checkbox']")).filter(checkbox => checkbox.checked).length;
+        UpdateCharacterElement("ArcaneBlocksRemaining",checkedCount);
+    }
+
+    function ArcaneStrikesTicksChanged(){
+        var checkedCount = Array.from(document.querySelectorAll("#ArcaneStrikesTicks input[type='checkbox']")).filter(checkbox => checkbox.checked).length;
+        console.log("checkedCount: "+checkedCount);
+        UpdateCharacterElement("ArcaneStrikesRemaining",checkedCount);
+    }
+
 
     var lastKnownGoldAmount;
     var CarryingCapacity = 0;
@@ -1055,9 +1092,12 @@
                 }
             }
 
+
             EquipedLightItem = -1;
             
             document.getElementById("SpellListID").innerHTML = "";
+            var totalArcaneBlocks = 0;
+            var totalArcaneStrikes = 0;
             var colorFlip = false;
             var row = 1;
             if (newCharacterData['Items'] != null)
@@ -1080,7 +1120,8 @@
                     while(extraIndex>0)
                     {
                         var iconToUse = document.getElementById('ItemNumber'+(slotsInUse+1));
-                        var itemName = value['ItemName'];                                                
+                        var itemName = value['ItemName'];
+                        var totalItemName = " ";
                         itemList[key] = value;                      
 
                         if (nextItemIsOverflow>0) 
@@ -1091,15 +1132,29 @@
                         {                             
                             iconToUse.innerHTML = '<img src="SVG/knapsack.svg" alt="">';
                             iconToUse.className = "ItemNumber filter-grey";
+
+                            var arcBlocks = SafeParseInt(value['ArcaneBlocks']);
+                            if (arcBlocks > 0)
+                            {
+                                totalItemName+= '<i class="fa-solid fa-hand-sparkles" aria-hidden="true">'+arcBlocks+'</i> ';
+                                totalArcaneBlocks+= arcBlocks;
+                            }
+                            var arcStrikes = SafeParseInt(value['ArcaneStrikes']);
+                            if (arcStrikes > 0)
+                            {
+                                totalItemName+= '<i class="fa-solid fa-hand-sparkles" aria-hidden="true">'+arcStrikes+'</i> ';
+                                totalArcaneStrikes+= arcStrikes;
+                            }
+
                             if (value['ArmorValue'] > 0)
                             {
                                 if (value['IsEquiped'])
                                 maxArmorCalculation+= value['ArmorValue'];
-                                itemName+= " ("+value['ArmorValue'] + " arm)";
+                                totalItemName+= '<i class="fa-solid fa-shield" aria-hidden="true">'+value['ArmorValue']+'</i> ';
                             }
                             if (value['WeaponValue'] > 0)
                             {
-                                itemName+= " ("+value['WeaponValue'] + " dmg)";
+                                totalItemName+= '<i class="fa-solid fa-burst" aria-hidden="true">'+value['WeaponValue']+'</i> ';
                             }
                             if (value['IsEquiped'])
                             {                                    
@@ -1113,7 +1168,7 @@
                             }
                             if (value['LightDice'] > 0)
                             {
-                                itemName+= " ("+value['LightDice'] + " ld)";
+                                totalItemName+= '<i class="fa-solid fa-sun" aria-hidden="true">'+value['LightDice']+'</i> ';
                                 if (value['IsEquiped'])
                                 {
                                     EquipedLightItem = key;
@@ -1122,7 +1177,7 @@
                             var spellsToCheck = value['Spells'];
                             if (spellsToCheck != null)
                             {
-                                itemName+= " ("+(Object.keys(value['Spells']).length) + " spells)";
+                                totalItemName+= " ("+(Object.keys(value['Spells']).length) + " spells)";
                                 //Create div with reference to item
                                 var clickDiv = document.createElement('div');
                                 clickDiv.className = "HoverEffect";
@@ -1188,10 +1243,10 @@
 
 
 
-                        TotalAmountOfSlotsFilled += CreateInventorySlot(itemName,itemExtraInfo,slotsInUse,SlotsFilled);             
+                        TotalAmountOfSlotsFilled += CreateInventorySlot(itemName,totalItemName,itemExtraInfo,slotsInUse,SlotsFilled);             
                         var inventoryButton = document.getElementById('ItemBox'+(slotsInUse+1));
                         inventoryButton.className = "ItemBox itemBoxHasItem";
-                        inventoryButton.className += (itemName == "Stress" ? " ItemBoxStressed" : (colorFlip ? " flippedColor" : ""));
+                        inventoryButton.className += (totalItemName == "Stress" ? " ItemBoxStressed" : (colorFlip ? " flippedColor" : ""));
                         
                         //inventoryButton.outerHTML = inventoryButton.outerHTML;
                         inventoryButton.onclick = function(event) {    
@@ -1212,6 +1267,34 @@
                             extraIndex--;
                     }
                 }()); // immediate invocation
+            }
+
+            //Arcane stuff
+            document.getElementById('ArcaneBlockBox').style.display = (totalArcaneBlocks>0) ? "inherit" : "none";
+            document.getElementById('ArcaneStrikesBox').style.display = (totalArcaneStrikes>0) ? "inherit" : "none";
+
+            var playerArcaneBlocks = SafeParseInt(newCharacterData['ArcaneBlocksRemaining']);
+            document.getElementById('ArcaneBlockTicks').innerHTML = "";
+            for (let index = 0; index < totalArcaneBlocks; index++) {
+
+                var newTick = document.createElement('input');
+                newTick.type = 'checkbox';
+                newTick.className = "CheckBox";
+                newTick.checked = (playerArcaneBlocks > index);
+                newTick.addEventListener("change",ArcaneBlockTicksChanged);
+                document.getElementById('ArcaneBlockTicks').appendChild(newTick);
+            }
+
+            var playerArcaneStrikes = SafeParseInt(newCharacterData['ArcaneStrikesRemaining']);
+            document.getElementById('ArcaneStrikesTicks').innerHTML = "";
+            for (let index = 0; index < totalArcaneStrikes; index++) {
+
+                var newTick = document.createElement('input');
+                newTick.type = 'checkbox';
+                newTick.className = "CheckBox";
+                newTick.checked = (playerArcaneStrikes > index);
+                newTick.addEventListener("change",ArcaneStrikesTicksChanged);
+                document.getElementById('ArcaneStrikesTicks').appendChild(newTick);
             }
 
             if (document.getElementById("SpellListID").innerHTML == "")
@@ -1298,8 +1381,6 @@
             document.getElementById("toolkitTabButton9").style.display = showSides ? "block" : "none";
 
     }
-
-
         
     document.getElementById("ConfirmPlayerButton").addEventListener("click", function(event) {
         if (currentSelectedRadioPlayer != null)
@@ -1547,12 +1628,12 @@
     }
 
     //For use during the inventory creation
-    function CreateInventorySlot(itemName,itemExtraInfo,slotIndex,SlotsFilled)
+    function CreateInventorySlot(itemName, extraNameContent, itemDescription,slotIndex,SlotsFilled)
     {        
         var dynamicFontSize = 2.2 - (itemName.length * .013);
         dynamicFontSize =  Math.min(Math.max(dynamicFontSize, .5), 3);
         document.getElementById('ItemSlot'+(slotIndex+1)).style.fontSize = dynamicFontSize+'em';                      
-        document.getElementById('ItemSlot'+(slotIndex+1)).textContent = itemName;
+        document.getElementById('ItemSlot'+(slotIndex+1)).innerHTML = itemName + extraNameContent;
         document.getElementById('ItemSlot'+(slotIndex+1)).parentElement.style = "height:"+(60*(SlotsFilled+1))+"px";
         if (SlotsFilled<0)SlotsFilled = 0;
         return SlotsFilled+1;
@@ -1659,6 +1740,8 @@
                 emptyItem['WeaponValue'] = 0;
                 emptyItem['ArmorValue'] = 0;
                 emptyItem['LightDice'] = 0;
+                emptyItem['ArcaneBlocks'] = 0;
+                emptyItem['ArcaneStrikes'] = 0;
                 emptyItem['IsEquiped'] = false;                
                 AddItem(emptyItem,false,true);
             });
@@ -1823,10 +1906,12 @@
         var armorAmount = SafeParseInt(document.getElementById("inspectItemArmor").textContent,0,500);
         var itemValue = SafeParseInt(document.getElementById("inspectItemValue").textContent);
         var itemExtraInfo = document.getElementById("inspectItemExtraInfo").textContent;
-        var inspectLightDice = document.getElementById("inspectLightDice").textContent;
         var itemName = document.getElementById("inspectItemName").textContent; 
         var itemIsBroken = document.getElementById("itemIsBroken").checked;
         var itemIsEquiped = document.getElementById("itemIsEquiped").checked;
+        var inspectLightDice = SafeParseInt(document.getElementById("inspectLightDice").textContent);
+        var inspectArcaneBlocks = SafeParseInt(document.getElementById("inspectArcaneBlocks").textContent);
+        var inspectArcaneStrikes = SafeParseInt(document.getElementById("inspectArcaneStrikes").textContent);
         
         var settingsAreLegal = itemSize != null && weaponDamage  != null && armorAmount  != null && itemValue != null && itemName.length>0;
         
@@ -1847,6 +1932,8 @@
                 itemList[itemIDInspecting]['ExtraInfo'] = itemExtraInfo;                
                 itemList[itemIDInspecting]['ItemValue'] = itemValue;                
                 itemList[itemIDInspecting]['LightDice'] = inspectLightDice;                
+                itemList[itemIDInspecting]['ArcaneBlocks'] = inspectArcaneBlocks;        
+                itemList[itemIDInspecting]['ArcaneStrikes'] = inspectArcaneStrikes;           
                 itemList[itemIDInspecting]['IsBroken'] = itemIsBroken;       
                 itemList[itemIDInspecting]['IsEquiped'] = itemIsEquiped;       
 
@@ -1876,7 +1963,6 @@
         itemIDInspecting = itemToInspect;
         if (itemList[itemIDInspecting] != null)
         {
-            console.log("itemList[itemIDInspecting]['LightDice']: "+itemList[itemIDInspecting]['LightDice']);
             document.getElementById("inspectItemName").textContent = itemList[itemIDInspecting]['ItemName'] != null ? itemList[itemIDInspecting]['ItemName'] : "Item name" ;
             document.getElementById("inspectItemExtraInfo").textContent = itemList[itemIDInspecting]['ExtraInfo'] != null ? itemList[itemIDInspecting]['ExtraInfo'] : "-" ;
             document.getElementById("inspectItemArmor").textContent = SafeParseInt(itemList[itemIDInspecting]['ArmorValue']);
@@ -1884,6 +1970,8 @@
             document.getElementById("inspectItemSize").textContent = SafeParseInt(itemList[itemIDInspecting]['BoxSize']);
             document.getElementById("inspectItemValue").textContent =  SafeParseInt(itemList[itemIDInspecting]['ItemValue']);
             document.getElementById("inspectLightDice").textContent =SafeParseInt(itemList[itemIDInspecting]['LightDice']);
+            document.getElementById("inspectArcaneBlocks").textContent =SafeParseInt(itemList[itemIDInspecting]['ArcaneBlocks']);
+            document.getElementById("inspectArcaneStrikes").textContent =SafeParseInt(itemList[itemIDInspecting]['ArcaneStrikes']);
             document.getElementById("itemIsBroken").checked = itemList[itemIDInspecting]['IsBroken']  != null ? itemList[itemIDInspecting]['IsBroken'] : false ;
             document.getElementById("itemIsEquiped").checked = itemList[itemIDInspecting]['IsEquiped'] != null ? itemList[itemIDInspecting]['IsEquiped'] : false ;
 
@@ -2484,7 +2572,6 @@
         if (xpAmount + CurrentXP >  HD * 1000)
         {
             InformationAlert(characterName + " gained " + xpAmount + " XP and leveled up!","Gained XP",true); //TODO: Convert to text variant
-            LevelUp();
         }
         else
         {
