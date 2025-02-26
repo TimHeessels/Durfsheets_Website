@@ -19,11 +19,7 @@ h1, h2, h3, h4, h5{
     font-family: DURFont;
 }
 
-#PartySelectMenu{
-    margin-top: 50px;
-}
-
-#PartySelectMenuButtons{
+.FlexAlign{
     display: flex;
     gap: 10px;
     justify-content: center;
@@ -52,9 +48,15 @@ h1, h2, h3, h4, h5{
     margin-bottom: 20px;
 }
 
+.logEntry{
+    max-width: 500px;
+    margin: 0px auto;
+    text-align: left;
+    text-indent: -0.6em;
+}
+
 .tooltip {
     position: relative;
-    display: inline-block;
 }
 
 .NumberBox{
@@ -126,7 +128,7 @@ body {
     position: fixed;
     overflow: scroll;
     height: 100%;
-    width: 240px;
+    width: 100%;
 }
 
 .ShortStats{
@@ -139,8 +141,7 @@ body {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 10px 50px;
-    max-width: 900px;
+    gap: 10px 10px;
 }
 
 

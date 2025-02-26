@@ -59,7 +59,7 @@
             <div class = "ItemInspectLeftTitle">Spell level:</div>
             <div  contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectSpellLevel">0</div>
         </div>
-        <button id = "RemoveSpellButton" class = "ModuleButton">Forget this spell</button>
+        <button id = "RemoveSpellButton" class = "ModuleButton">Remove this spell</button>
     </div>  
 </div>
 
@@ -158,25 +158,32 @@
 <div id = "SideBar">
     <div id = "SideBarPartyInfo">
         <img id="DurfSheetLogo" src="img/DurfSheetsLogo.png" alt="">
-        <div id = "LoggedIn">
-        <div id = "ActivePartyInfo">
-            <h1 >Party name</h1>
-            <p id = "PartyNameString">Party</p>
-            <h2 >Party-ID</h2>
-            <p id = "PartyIDString">ddd</p>
+        <div class = "FlexAlign" id = "LoggedIn">
+            <div id = "BasicPartyInfo">
+                <h1 >Party name</h1>
+                <p id = "PartyNameString">Party</p>
+                <h2 >Party-ID</h2>
+                <p id = "PartyIDString">ddd</p>
+                <button id = "AddNewCharacterButton" class = "ModuleButton">add character +</button>
+                <button id = "ClosePartyButton" class = "ModuleButton">close party</button>
+            </div>
+            <div id = "PartyButtons">   
+                <h2>Party settings</h2>       
+                <button id = "LogoutButton" class = "ModuleButton">Log out</button>         
+                <button id = "CreateNewParty" class = "ModuleButton">Create a new party</button>
+                <button id = "JoinExistingParty" class = "ModuleButton">Join existing party</button>
+            </div>
+        <div id = "ActivePartyInfo">            
             <h2>Party information</h2>
             <h4>Light dice</h4>
             <p id = "TotalLightDice"></p>
             <br>
-        </div>
-        <button id = "PartyOverviewButton" class = "ModuleButton">Party overview</button>         
-        <button id = "LogoutButton" class = "ModuleButton">Log out</button>         
-        <button id = "CreateNewParty" class = "ModuleButton">Create a new party</button>
-        <button id = "JoinExistingParty" class = "ModuleButton">Join existing party</button>
-        <button id = "AddNewCharacterButton" class = "ModuleButton">add character +</button>
+            <button id = "PartyOverviewButton" class = "ModuleButton">Party overview</button>  
+        </div>      
+
         <div id="PartySelectMenu">
             <h2>Previous parties</h2>
-            <div id="PartySelectMenuButtons">
+            <div class = "FlexAlign" id="PartySelectMenuButtons">
 
             </div>
         </div>
@@ -187,8 +194,13 @@
     </div>
         <div id = "PartyList">
         </div>
+        <div id = "LogPanel">
+            <h4>Log</h4>
+            <div id = "FullLogWindow"></div>
+        </div>
         <p id = "CreditsPanel">Durf is made by <a href="https://emielboven.itch.io/" target="blank">Emiel Boven</a>. This site is made by <a href="https://timheessels.com/" target="blank">Tim Heessels</a>. Icons from <a href="https://game-icons.net/" target="blank">game-icons.net</a></p>
 </div>
+
 <div id = "CenterPageContent">
     <button id = "PartyOverviewButtonMobile" class = "ModuleButton">Party overview</button>  
     <div id = "CenterPage" class="WhitePage">
@@ -465,6 +477,7 @@
 <script>
     //VARIABLES
     let validParty = false;
+    let partyOverviewOpen = false;
     let selectedCharacter = -1;
     let currentRefCharacterChanges = null;
     let unsubscribeCharacterChanges = null;
@@ -505,7 +518,7 @@
     // Import the functions you need from the SDKs you need
     import { initializeApp } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-analytics.js";
-    import { getDatabase,update,set,remove,get,child, ref, onValue,off  } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-database.js";
+    import { getDatabase,update,set,remove,get,child, ref,push , onValue,off  } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-database.js";
     import { getAuth, signInWithPopup, GoogleAuthProvider, signOut } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-auth.js";
     
 
@@ -558,8 +571,8 @@
     if (user) {     
       document.getElementById('LogoutButton').innerText = "Log out ("+user.displayName+")"
       document.getElementById('LoggedOut').style.display = "none";
-      document.getElementById('LoggedIn').style.display = "block";
-      document.getElementById('PartyList').style.display = "flex";
+      document.getElementById('LoggedIn').style.display = "flex";
+      
       
         get(ref(db,'Users/'+user.uid)).then((snapshot) => {
         if (snapshot.exists()) {
@@ -583,8 +596,7 @@
     } else {
         console.log("Disabled");
       document.getElementById('LoggedOut').style.display = "block";
-      document.getElementById('LoggedIn').style.display = "none";
-      document.getElementById('PartyList').style.display = "none";      
+      document.getElementById('LoggedIn').style.display = "none";   
     }
     });
     
@@ -605,8 +617,6 @@
             document.getElementById('PartyNameString').innerHTML = partyName;      
         });
         
-        document.getElementById('PartySelectMenu').style.display = "none";  
-        document.getElementById('ActivePartyInfo').style.display = "block";  
         document.getElementById('PartyIDString').innerHTML = partyID;    
         //Check entire party list
         onValue(ref(db, 'Characters/Parties/'+partyID+'/Characters'), (snapshot) => {
@@ -621,10 +631,34 @@
                     set(REF,partyName);
                 }
                 UpdateCharacterList(snapshot);   
+                SetActiveClasses();
             }         
             else            
                 NoPartyFound();            
         });
+        
+        //Display the log
+        onValue(ref(db, 'Characters/Parties/'+partyID+'/Log'), (snapshot) => {
+            
+            var logText = "";
+            var logList = [];
+            snapshot.forEach(element => {
+                logList.push(element.val());                
+            }); 
+            logList = logList.reverse(); 
+            logList.forEach(element => {
+                logText+= "<div class = 'tooltip logEntry'<p>&#x2022; "+element['Change']+"</p><span class = 'tooltiptext'>"+element['Timestamp'] + " by " +element['user']+"</span></div>";     
+                
+                /*
+                <div class = "tooltip">
+                <p>I'm buying this item</p>
+                <span class = "tooltiptext">Tick if you want to purchase the items you add to your inventory.</span>
+                </div>
+                */
+            });
+            document.getElementById("FullLogWindow").innerHTML = logText;      
+        });
+        
         
         //Build the list of preset items
         const presetItemRef = ref(db, 'PresetItems/');
@@ -661,9 +695,12 @@
     }
 
     function NoPartyFound(){
-        document.getElementById('ActivePartyInfo').style.display = "none";  
-
-
+        console.log("No party found");
+        document.getElementById('ActivePartyInfo').style.display = "none";
+        document.getElementById('BasicPartyInfo').style.display = "none";        
+        document.getElementById('PartyList').style.display = "none";               
+        document.getElementById('LogPanel').style.display = "none";               
+        
 
         validParty = false;
         TogglePartyOverview(true);
@@ -690,13 +727,19 @@
         document.getElementById('SideBar').style.width = open ? "100%":"240px";
     }
         console.log("validParty: "+validParty);
-        document.getElementById('AddNewCharacterButton').style.display = open ?  "inline" : "none" ;
-        document.getElementById('CreateNewParty').style.display = open ?  "inline" : "none" ;
-        document.getElementById('LogoutButton').style.display = open ?  "inline" : "none" ;        
-        document.getElementById('JoinExistingParty').style.display = open ? "inline" : "none" ;
-        document.getElementById('PartyOverviewButton').className = open ? "ModuleButton selectedButton":"ModuleButton";
-        document.getElementById('CenterPageContent').style.display = open ? "none" : "inline";
-            }
+        partyOverviewOpen = open;
+        SetActiveClasses();
+    }
+
+    function SetActiveClasses()
+    {
+        document.getElementById('PartyOverviewButton').className = partyOverviewOpen ? "ModuleButton selectedButton":"ModuleButton";
+        document.getElementById('CenterPageContent').style.display = partyOverviewOpen ? "none" : "inline";
+        document.getElementById('BasicPartyInfo').style.display = (partyOverviewOpen && validParty) ? "inline" : "none";
+        document.getElementById('LogPanel').style.display = (partyOverviewOpen && validParty) ? "inline" : "none";        
+        document.getElementById('PartyButtons').style.display = (partyOverviewOpen && !validParty) ? "block" : "none";        
+        document.getElementById('PartySelectMenu').style.display = (partyOverviewOpen && !validParty) ? "block" : "none";  
+    }
 
     var lightDiceTotal = 0;
     var uniquePlayersWithTorches = [];
@@ -746,12 +789,12 @@
 
         if (partyName == "" | partyName == null)
         {
-            NegativeAlert("Name cannot be empty");
+            NegativeAlert("Name cannot be empty","No name");
             return;
         }        
         if (partyName.length > 30)
         {
-            NegativeAlert("The name is too long, choose a shorter name.");
+            NegativeAlert("The name is too long, choose a shorter name.","Name too long");
             return;
         }
 
@@ -775,18 +818,23 @@
 
     if (partyID == "" | partyID == null)
     {
-        NegativeAlert("Invalid party-ID");
+        NegativeAlert("The party-ID you've entered doesn't exist","Invalid party-ID");
         return;
     }
 
     SetRoomNameAndReload(partyID);                
     });
 
+        //Join existing party
+    document.getElementById("ClosePartyButton").addEventListener("click", function(event) {   
+        SetRoomNameAndReload("");                
+    });    
+
     //Add new character
     document.getElementById("AddNewCharacterButton").addEventListener("click", function(event) {           
         if (!validParty)
         {
-            NegativeAlert("No active party...");
+            NegativeAlert("You are trying to add a character to a non existing party","No active party...");
             return;
         }
             
@@ -869,7 +917,7 @@
                 const REF = ref(db,"Characters/Parties/"+partyID+"/Characters/"+randomID);
                 set(REF,newCharacter);
                 SelectCharacter(randomID);
-                PositiveToast("Welcome "+ newCharacter['CharacterName'] + " to the party!");    
+                PositiveToast("Welcome "+ newCharacter['CharacterName'] + " to the party!", true);    
         });
     });
 
@@ -1279,7 +1327,7 @@
         }
         else
         {
-            NegativeAlert("No character selected");                
+            NegativeAlert("Select a character...","No character selected");                
         }
     });
     
@@ -1323,7 +1371,8 @@
         newSpell["SpellLevel"] = 0;
         var spellID = GetUniqueID();
         itemList[itemIDInspecting]['Spells'][spellID] = newSpell;
-        AddSpellToInspectItem("Spell name", "Spell effect",0,spellID);        
+        AddSpellToInspectItem("Spell name", "Spell effect",0,spellID);    
+        EditSpellButton(spellID);    
     });
 
     function AddSpellToInspectItem(spellName,spellEffect,spellLevel,spellID)
@@ -1406,7 +1455,7 @@
         return;
         ConfirmWindowPopup("Are you sure you wish to remove the trait " + traitList[traitInspecting]['TraitName'] + "?", function ()
         {
-            PositiveToast(spellList[spellInspecting]['TraitName'] + " removed.");
+            PositiveToast(traitList[traitInspecting]['TraitName'] + " removed.");
             RemoveCharacterElement("Traits/"+traitInspecting);
             editTraitModal.style.display = "none";
         });
@@ -1429,7 +1478,10 @@
         if (inspectAfter)
             EditTraitButton(newTraitID);
         else
-            PositiveToast("You now have the " + traitToAdd['TraitName'] + " trait.");
+        {
+            var characterName = document.getElementById("CharacterNameString").textContent;
+            PositiveToast(characterName + " now has the " + traitToAdd['TraitName'] + " trait.", true);
+        }
     }
     
     document.getElementById("RemoveSpellButton").addEventListener("click", function(event) {   
@@ -1557,6 +1609,7 @@
         if (itemList[EquipedLightItem] == null)
         return;
 
+        
         var lightDiesToRoll = itemList[EquipedLightItem]['LightDice'];
         ConfirmWindowPopup("You are about to roll for " + itemList[EquipedLightItem]['ItemName'] + " with " + lightDiesToRoll + " light dice. Is that OK?", function ()
         {
@@ -1566,15 +1619,16 @@
                 if (randomNumber == 1)
                     lightDiesThatDie++;
             }
+            var characterName = document.getElementById("CharacterNameString").textContent;
             if (lightDiesThatDie <= 0)
             {
-                InformationAlert("No light dies went out.","You're in luck!"); //TODO: Convert to text variant
+                InformationAlert(characterName + " rolled for light dice and no light dies went out.","You're in luck!",true); //TODO: Convert to text variant
                 return;
             }
             if (lightDiesThatDie == lightDiesToRoll)
-                InformationAlert("All light dies have gone out!"); //TODO: Convert to text variant
+                InformationAlert(characterName + " rolled for light dice and  all light dies have gone out!","Lights out!",true); //TODO: Convert to text variant
             else 
-                InformationAlert("You've lost "+ lightDiesThatDie + " light die(s), leaving you with " + (lightDiesToRoll-lightDiesThatDie)); //TODO: Convert to text variant
+                InformationAlert(characterName + " rolled for light dice and lost "+ lightDiesThatDie + " light die(s), leaving them with " + (lightDiesToRoll-lightDiesThatDie),"The lights going out!",true); //TODO: Convert to text variant
 
             itemList[EquipedLightItem]['LightDice'] = lightDiesToRoll-lightDiesThatDie;
             UpdateCharacterElement("Items/"+EquipedLightItem,itemList[EquipedLightItem]);
@@ -1704,7 +1758,7 @@
         var itemName = itemList[itemIDInspecting]['ItemName'];
         if (giveMoneyValue && itemValue < 1)
         {
-            NegativeAlert("You cannot sell an items worth nothing. Drop it to the floor or discuss a price with the DM and sell it.");
+            NegativeAlert("You cannot sell an items worth nothing. Drop it to the floor or discuss a price with the DM and sell it.","Trying to sell an item worth nothing.");
             return;
         }
         ConfirmWindowPopup(giveMoneyValue ? "Do you want to sell "+itemName+" for "+itemValue+" gold?" : "Do you want to drop "+itemName+" and lose it forever?",function()
@@ -1716,7 +1770,8 @@
             }
             inspectItemModal.style.display = "none";
             RemoveItem(itemIDInspecting);
-            PositiveToast(itemName + " removed from inventory");
+            var characterName = document.getElementById("CharacterNameString").textContent;
+            PositiveToast(characterName + " removed " + itemName + " from their inventory.",true);
         });
     }
 
@@ -1728,21 +1783,22 @@
 
         if (deduceFromGold && goldAmount >= itemToAdd['ItemValue'])
         {
-            NegativeAlert("You need "+(itemValue - goldAmount)+" more gold to purchase this item");
+            NegativeAlert("You need "+(itemValue - goldAmount)+" more gold to purchase this item","Not enough gold");
             return false;
         }
         
         //Check if there is a spot to add a new item else display alert      
         if ((TotalAmountOfSlotsFilled)+SafeParseInt(itemToAdd['BoxSize']) > CarryingCapacity)
         {
-            NegativeAlert("Inventory is too full to carry anymore");
+            NegativeAlert("Drop or sell items to make room for more.","Inventory too full");
             return false;
         }
         else
         {
             var randomItemID = GetUniqueID();
             UpdateCharacterElement("Items/"+randomItemID,itemToAdd);
-            PositiveToast(itemToAdd['ItemName'] + " added to your inventory");
+            var characterName = document.getElementById("CharacterNameString").textContent;
+            PositiveToast(characterName + " added " + itemToAdd['ItemName'] + " to their inventory",true);
 
             //Inspect the item is inspect item is ticked    
             if (inspectItemAfter)
@@ -1783,17 +1839,22 @@
             inspectItemModal.style.display = "none";
             if (itemIDInspecting != null)
             {
+                var oldItemName = itemList[itemIDInspecting]['ItemName'];
+                itemList[itemIDInspecting]['ItemName'] = itemName;
                 itemList[itemIDInspecting]['BoxSize'] = itemSize;
                 itemList[itemIDInspecting]['WeaponValue'] = weaponDamage;
                 itemList[itemIDInspecting]['ArmorValue'] = armorAmount;
-                itemList[itemIDInspecting]['ItemName'] = itemName;
                 itemList[itemIDInspecting]['ExtraInfo'] = itemExtraInfo;                
                 itemList[itemIDInspecting]['ItemValue'] = itemValue;                
                 itemList[itemIDInspecting]['LightDice'] = inspectLightDice;                
                 itemList[itemIDInspecting]['IsBroken'] = itemIsBroken;       
                 itemList[itemIDInspecting]['IsEquiped'] = itemIsEquiped;       
 
-                    PositiveToast( itemList[itemIDInspecting]['ItemName'] + " updated");     
+                var characterName = document.getElementById("CharacterNameString").textContent;
+                if (oldItemName != itemList[itemIDInspecting]['ItemName'])
+                    PositiveToast(characterName + " changed " + oldItemName + " into " + itemList[itemIDInspecting]['ItemName'] + ".",true);    
+
+                //TODO: Maybe more info on smaller changes?
 
                 UpdateCharacterElement("Items/"+itemIDInspecting,itemList[itemIDInspecting]);
             }
@@ -1802,9 +1863,9 @@
         else
         {
             if (!settingsAreLegal)
-            NegativeAlert("Some fields are empty");
+            NegativeAlert("Check if you filled all important text boxes","Some fields are empty");
             if (!itemFitsInInventory)
-            NegativeAlert("With the new item size you've entered, this item will not fit in your inventory.");
+            NegativeAlert("With the new item size you've entered, this item will not fit in your inventory.","New item too large");
         }
     }
 
@@ -1871,7 +1932,7 @@
         var currStr = SafeParseInt(document.getElementById("STRString").textContent,1,8);
         if (currStr >= 8)
         {
-            NegativeAlert("You cannot go higher than 8 STR.");
+            NegativeAlert("You cannot go higher than 8 STR.","Max level reached");
             return;
         }
         UpdateCharacterElement("Stats/STR",currStr+1);
@@ -1881,7 +1942,7 @@
         var currDex = SafeParseInt(document.getElementById("DEXString").textContent,1,8);
         if (currDex >= 8)
         {
-            NegativeAlert("You cannot go higher than 8 DEX.");
+            NegativeAlert("You cannot go higher than 8 DEX.","Max level reached");
             return;
         }
         UpdateCharacterElement("Stats/DEX",currDex+1);
@@ -1891,7 +1952,7 @@
         var currWill = SafeParseInt(document.getElementById("WILString").textContent,1,8);
         if (currWill >= 8)
         {
-            NegativeAlert("You cannot go higher than 8 WIL.");
+            NegativeAlert("You cannot go higher than 8 WIL.","Max level reached");
             return;
         }
         UpdateCharacterElement("Stats/WIL",currWill+1);
@@ -1982,7 +2043,7 @@
         if (foo == null)
         {
             var newTypeDiv = document.createElement("Div");
-            newTypeDiv.style = "Margin-bottom: 20px";
+            newTypeDiv.style = "Margin-bottom: 20px; max-width:450px";
             newTypeDiv.id = "Type"+charType+"Parent";
             partyList.appendChild(newTypeDiv);
             var newTitle = document.createElement("H2");
@@ -2131,20 +2192,26 @@
     //EDIT CONTENT BUTTONS
     document.getElementById("CharacterNameButton").addEventListener("click", inputEvt => {    
         let text;
+        let oldName = document.getElementById("CharacterNameString").textContent;
+        let playerName = document.getElementById("PlayerNameString").textContent;
         let person = prompt("Character name:", document.getElementById("CharacterNameString").textContent);
-        if (person == null || person == "") {
+        if (person == null || person == "" || person == oldName) {
             //text = "User cancelled the prompt.";
         } else {
+            PositiveToast(oldName + " (played by "+playerName+") is now called "+person,true);
             UpdateCharacterElement("CharacterName",person);
         }
     });
 
     document.getElementById("UserNameButton").addEventListener("click", inputEvt => {    
         let text;
+        let characterName = document.getElementById("CharacterNameString").textContent;
+        let oldName = document.getElementById("PlayerNameString").textContent;
         let person = prompt("User name:", document.getElementById("PlayerNameString").textContent);
-        if (person == null || person == "") {
+        if (person == null || person == "" || person == oldName) {
             //text = "User cancelled the prompt.";
         } else {
+            PositiveToast(characterName + " is now played by "+ person,true);
             UpdateCharacterElement("User",person);
         }
     });
@@ -2358,15 +2425,16 @@
         document.getElementById('toolkitDamageAmount').value = 0;
 
         var deathRoll = d20.roll(HD + "d6");
+        var characterName = document.getElementById("CharacterNameString").textContent;
 
         if (checkIfDead && newWoundAmount > HD){
             if (deathRoll >= newWoundAmount)
-                InformationAlert("You lost "+armorDamage + " armor and gained "+woundDamage+" wounds. Since you have some wounds, a death check was made and you... Survived! (Rolled "+deathRoll+", needed: "+newWoundAmount+")","Ouch!"); //TODO: Convert to text variant
+                InformationAlert(characterName + " lost "+armorDamage + " armor and gained "+woundDamage+" wounds. Since they had some wounds, a death check was made and they... Survived! (Rolled "+deathRoll+", needed: "+newWoundAmount+")","Ouch!",true); //TODO: Convert to text variant
             else
-                InformationAlert("You lost "+armorDamage + " armor and gained "+woundDamage+" wounds. Since you have some wounds, a death check was made and you... DIED! (Rolled "+deathRoll+", needed: "+newWoundAmount+")","Ouch!"); //TODO: Convert to text variant
+                InformationAlert(characterName + " lost "+armorDamage + " armor and gained "+woundDamage+" wounds. Since they had some wounds, a death check was made and they... DIED! (Rolled "+deathRoll+", needed: "+newWoundAmount+")","Ouch!",true); //TODO: Convert to text variant
         }
         else
-            InformationAlert("You lost "+armorDamage + " armor and gained "+woundDamage+" wounds.","Ouch!"); //TODO: Convert to text variant
+            InformationAlert(characterName+" lost "+armorDamage + " armor and gained "+woundDamage+" wounds.","Ouch!",true); //TODO: Convert to text variant
 
         toolkitDamageAmountChanged();
     });
@@ -2408,18 +2476,19 @@
         var xpAmount =  SafeParseInt(document.getElementById('toolkitXPGainAmount').value);
         var HD = SafeParseInt(document.getElementById("CurrentHDString").textContent);
         var CurrentXP = SafeParseInt(document.getElementById("XPString").textContent);
+        var characterName = document.getElementById("CharacterNameString").textContent;
 
         UpdateCharacterElement("XP",SafeParseInt(xpAmount + CurrentXP));        
         toolkitXPAmountChanged();
         
         if (xpAmount + CurrentXP >  HD * 1000)
         {
-            InformationAlert(xpAmount + " XP and leveled up!","Gained"); //TODO: Convert to text variant
+            InformationAlert(characterName + " gained " + xpAmount + " XP and leveled up!","Gained XP",true); //TODO: Convert to text variant
             LevelUp();
         }
         else
         {
-            InformationAlert(xpAmount + " XP.","Gained"); //TODO: Convert to text variant
+            InformationAlert(characterName + " gained " + xpAmount + " XP.","Gained XP",true); //TODO: Convert to text variant
         }
     });
     //===================================================================================================
@@ -2484,6 +2553,7 @@
         var currentGold = SafeParseInt(document.getElementById("GoldString").textContent);
         var CurrentXP = SafeParseInt(document.getElementById("XPString").textContent);
         var HD = SafeParseInt(document.getElementById("CurrentHDString").textContent);
+        var characterName = document.getElementById("CharacterNameString").textContent;
 
         UpdateCharacterElement("Gold",SafeParseInt(goldAmount + currentGold));    
         
@@ -2492,15 +2562,15 @@
             UpdateCharacterElement("XP",SafeParseInt(goldAmount + CurrentXP));  
             if (goldAmount + CurrentXP >  HD * 1000)            
             {
-                InformationAlert(goldAmount + " gold and xp, and leveled up!","Gained");  //TODO: Convert to text variant   
+                InformationAlert(characterName + " gained " + goldAmount + " gold and xp, and leveled up!","Gained gold");  //TODO: Convert to text variant   
             }
             else
-            InformationAlert(goldAmount + " gold and xp.","Gained");    //TODO: Convert to text variant      
+            InformationAlert(characterName + " gained " + goldAmount + " gold and xp.","Gained gold");    //TODO: Convert to text variant      
             toolkitGoldAmountChanged();
         }
         else
         {
-            InformationAlert(goldAmount + " gold","Gained");//TODO: Convert to text variant
+            InformationAlert(characterName + " gained " + goldAmount + " gold","Gained gold");//TODO: Convert to text variant
             toolkitGoldAmountChanged();
         }
     });
@@ -2512,7 +2582,8 @@
         var newGoldAmount = currentGold - goldAmount;
         UpdateCharacterElement("Gold",SafeParseInt(newGoldAmount,0,9999999));    
         
-        InformationAlert(goldAmount + " gold. You have "+ (newGoldAmount > 0 ? newGoldAmount : "no gold") + " remaining.","You spend");
+        var characterName = document.getElementById("CharacterNameString").textContent;
+        InformationAlert(characterName + " spend " + goldAmount + " gold. They have "+ (newGoldAmount > 0 ? newGoldAmount : "no gold") + " remaining.","You spend gold");
             toolkitGoldAmountChanged();
     });
 
@@ -2531,7 +2602,8 @@
         }
         UpdateCharacterElement("Gold",SafeParseInt(newGoldAmount,0,9999999));    
         
-        PositiveToast("You spend " + (50 * currentHD) + " gold on taxes. You have "+ (newGoldAmount > 0 ? newGoldAmount : "no gold") + " remaining." + (xpSpend > 0 ? (" You also had to lose "+ xpSpend + " xp, as you did not have enough gold.") :""));
+        let characterName = document.getElementById("PlayerNameString").textContent;
+        PositiveToast(characterName + " spend " + (50 * currentHD) + " gold on taxes and now has "+ (newGoldAmount > 0 ? newGoldAmount : "no gold") + " remaining." + (xpSpend > 0 ? (" They also had to lose "+ xpSpend + " xp, as they did not have enough gold.") :""),true);
         toolkitGoldAmountChanged();
     });
     //===================================================================================================
@@ -2571,7 +2643,8 @@
         if (stressItemsToRemove.length > 0)
             restedResult += " released "+ stressItemsToRemove.length + " stress.";
 
-            InformationAlert(restedResult,"You've rested..."); //TODO: Convert to text variant
+        var characterName = document.getElementById("CharacterNameString").textContent;
+            InformationAlert(characterName + " took a full rest. " + restedResult,"You've rested..."); //TODO: Convert to text variant
     });
 
     document.getElementById('nightRestButton').addEventListener('click',(event) =>{     
@@ -2597,7 +2670,8 @@
         if (stressItemsToRemove.length > 0)
             restedResult += " released "+ stressItemsToRemove.length + " stress. (D6 result was "+stressToHeal+")";
 
-        InformationAlert(restedResult,"You've rested..."); //TODO: Convert to text variant
+            var characterName = document.getElementById("CharacterNameString").textContent;
+        InformationAlert(characterName + " took a night's rest. " + restedResult,"You've rested..."); //TODO: Convert to text variant
     });
 
     
@@ -2640,7 +2714,8 @@
             blunder = blunder.substring(0,signIndex)+'d'+blunder.substring(signIndex+1);
         }
 
-        InformationAlert("Your blunder is: "+blunder); //TODO: Convert to text variant
+        var characterName = document.getElementById("CharacterNameString").textContent;
+        InformationAlert(characterName + " Rolled for blunder: "+blunder, "Blunder!",true); //TODO: Convert to text variant
     });
     //===================================================================================================
 
@@ -2753,12 +2828,8 @@
         else
             document.getElementById('RollResult4').innerHTML = "<p id= 'RollResult4'></p>";
 
-            /* LOG
-            var logResult = document.getElementById('CharacterNameString').textContent + " made a "+skillCheckString + " check and rolled a total of "+totalValue;
-            if (color == 'green') logResult+= " with a 20 on their D20 roll!";
-            if (color == 'red') logResult+= " with a 1 on their D20 roll!";
-            AddToLog(logResult);
-            */
+        var logResult = document.getElementById('CharacterNameString').textContent + " made a "+skillCheckString + " check and rolled a total of "+totalValue;
+        AddToLog(logResult);
     });
     //===================================================================================================
 
@@ -2778,11 +2849,6 @@
         diceRollChanged();
     }
 
-
-  </script>
-</body>
-
-<script>
     //Search update
     function updateSearchList(input,list) {
       // Declare variables
@@ -2804,21 +2870,6 @@
       }
     }
 
-
-    //Increase/decrease number input values
-    function inc(element) {
-        event.preventDefault();
-    let el = document.querySelector(`[id="${element}"]`);
-    el.value = SafeParseInt(el.value,-999999,999999) + 1;
-    el.dispatchEvent(new Event('input', { bubbles: true }))
-    }
-    function dec(element) {
-        event.preventDefault();
-    let el = document.querySelector(`[id="${element}"]`);
-        el.value = SafeParseInt(el.value,-999999,999999) - 1;
-        el.dispatchEvent(new Event('input', { bubbles: true }))
-    }
-
     function ConfirmWindowPopup(textToDisplay, confirmedFunction) {
         Swal.fire({
             title: "Are you sure?",
@@ -2836,25 +2887,29 @@
             });
     }
 
-    function NegativeAlert(alertText, title = "Whoops!"){
+    function NegativeAlert(alertText, title, addTextToLog = false){
         Swal.fire({
             title: title,
             text: alertText,
             icon: 'error',
             confirmButtonText: 'Got it'
         })
+        if (addTextToLog)
+            AddToLog(alertText);
     }
 
-    function InformationAlert(alertText, title = "Whoops!"){
+    function InformationAlert(alertText, title,addTextToLog = false){
         Swal.fire({
             title: title,
             text: alertText,
             icon: 'info',
             confirmButtonText: 'Got it'
         })
+        if (addTextToLog)
+            AddToLog(alertText);
     }
 
-    function PositiveToast(toastText){
+    function PositiveToast(toastText,addTextToLog = false){
         Swal.fire({
             icon:"success",
             title: toastText,
@@ -2868,41 +2923,85 @@
                 toast.onmouseleave = Swal.resumeTimer;
             }
         });
+        if (addTextToLog)
+            AddToLog(toastText);
     }
 
-    function GetUniqueID(){
-        return Date.now().toString(36) + Math.random().toString(36).substring(2, 12).padStart(12, 0);
-    }   
-    
-    function SafeParseInt(value, minClamp = 0, maxClamp = 99999999) {
-        if (value === null || value === '') {
-            return minClamp;
-        }
-        
-        const parsed = parseInt(value, 10);
-        var returnValue = isNaN(parsed) ? minClamp : parsed;
-        returnValue = Math.min(Math.max(returnValue, minClamp), maxClamp);
-        return returnValue;
+    ///LOG
+    function AddToLog(change)
+    {
+        //TODO: Remove older entries
+        var newLogEntree = {};
+        newLogEntree['Change'] = change;
+        var today = new Date();
+        newLogEntree['Timestamp'] = "On " + today.toLocaleDateString() + " at "+ today.getHours() + ":" + today.getMinutes();
+        newLogEntree['user'] = user != null ? user.displayName : "Unknown user";
+        const REF = ref(db,"Characters/Parties/"+partyID+"/Log/");
+        push(REF,newLogEntree).then(() => {
+            // Ensure only the last 50 items remain
+            get(REF).then((snapshot) => {
+                
+            if (Object.keys(snapshot.val()).length > 100) {
+                const firstKey = Object.keys(snapshot.val())[0]; // Get the oldest entry's key
+                remove( ref(db,"Characters/Parties/"+partyID+"/Log/"+firstKey));                
+            }
+            });
+        });
     }
-
-    function SafeParseBool(value, defaultValue = false) {
-        if (value === null || value === '') {
-            return defaultValue;
-        }
-
-        if (typeof value === 'boolean') {
-            return value;
-        }
-
-        if (typeof value === 'string') {
-            const lower = value.trim().toLowerCase();
-            if (lower === 'true') return true;
-            if (lower === 'false') return false;
-        }
-
-        return defaultValue;
-    }    
     </script>
+
+
+    <script>
+        //Extra javascript features
+
+            //Increase/decrease number input values
+        function inc(element) {
+            event.preventDefault();
+        let el = document.querySelector(`[id="${element}"]`);
+        el.value = SafeParseInt(el.value,-999999,999999) + 1;
+        el.dispatchEvent(new Event('input', { bubbles: true }))
+        }
+        function dec(element) {
+            event.preventDefault();
+        let el = document.querySelector(`[id="${element}"]`);
+            el.value = SafeParseInt(el.value,-999999,999999) - 1;
+            el.dispatchEvent(new Event('input', { bubbles: true }))
+        }
+
+        function GetUniqueID(){
+            return Date.now().toString(36) + Math.random().toString(36).substring(2, 12).padStart(12, 0);
+        }   
+
+        function SafeParseInt(value, minClamp = 0, maxClamp = 99999999) {
+            if (value === null || value === '') {
+                return minClamp;
+            }
+            
+            const parsed = parseInt(value, 10);
+            var returnValue = isNaN(parsed) ? minClamp : parsed;
+            returnValue = Math.min(Math.max(returnValue, minClamp), maxClamp);
+            return returnValue;
+        }
+
+        function SafeParseBool(value, defaultValue = false) {
+            if (value === null || value === '') {
+                return defaultValue;
+            }
+
+            if (typeof value === 'boolean') {
+                return value;
+            }
+
+            if (typeof value === 'string') {
+                const lower = value.trim().toLowerCase();
+                if (lower === 'true') return true;
+                if (lower === 'false') return false;
+            }
+
+            return defaultValue;
+        }    
+    </script>
+</body>
 
 
 </html>
