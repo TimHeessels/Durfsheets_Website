@@ -49,10 +49,18 @@ h1, h2, h3, h4, h5{
 }
 
 .logEntry{
+    cursor: help;
     max-width: 500px;
-    margin: 0px auto;
     text-align: left;
-    text-indent: -0.6em;
+    background: #6d6d6d75;
+    border-radius: 15px;
+    padding: 5px;
+    margin: 5px auto;
+}
+
+.firstLogEntry{
+    font-size: 1.3em;
+    max-width: 750px;    
 }
 
 .tooltip {
@@ -87,6 +95,19 @@ h1, h2, h3, h4, h5{
 
 .tooltip:hover .tooltiptext {
     visibility: visible;
+}
+
+.logEntryDate {
+    opacity: 0;
+    transition: opacity 0.3s ease, max-height 0.3s ease;
+    max-height: 0;
+    overflow: hidden;
+}
+
+.logEntry:hover .logEntryDate {
+    display: block;
+    opacity: 1;
+    max-height: 100px;
 }
 
 [contenteditable="true"].single-line {
@@ -306,9 +327,9 @@ div.OverflowScroll {
     box-shadow: #1156cc;
     background-color: white;
     padding: 15px 40px;
+    margin-bottom: 20px;
     width: 1340px;
     filter: drop-shadow(5px 5px 4px black);
-    min-height: 750px;
 }
 
 .TopBar {
@@ -539,7 +560,6 @@ div.OverflowScroll {
     background-color: white;
     padding: 15px 40px;
     width: 1340px;
-    margin:40px 0px 500px 0px;
     filter: drop-shadow(5px 5px 4px black);
 }
 

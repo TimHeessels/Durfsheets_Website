@@ -217,7 +217,7 @@
 
 <div id = "CenterPageContent">
     <button id = "PartyOverviewButtonMobile" class = "ModuleButton">Party overview</button>  
-    <div id = "CenterPage" class="WhitePage">
+    <div class="WhitePage">
         <div id="Character">
             <div class = "TopBar">
                 <img class="DurfLogo" src="./img/DurfLogo.png" alt="">
@@ -544,7 +544,7 @@
     // Import the functions you need from the SDKs you need
     import { initializeApp } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-analytics.js";
-    import { getDatabase,update,set,remove,get,child, ref,push , onValue,off  } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-database.js";
+    import { getDatabase,update,set,remove,get,child, ref,push , onValue,onChildAdded,off  } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-database.js";
     import { getAuth, signInWithPopup, GoogleAuthProvider, signOut } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-auth.js";
     
 
@@ -664,27 +664,25 @@
         });
         
         //Display the log
+        var initialLogBuild = true;
         onValue(ref(db, 'Characters/Parties/'+partyID+'/Log'), (snapshot) => {
             
             var logText = "";
             var logList = [];
             snapshot.forEach(element => {
                 logList.push(element.val());                
-            }); 
-            logList = logList.reverse(); 
-            logList.forEach(element => {
-                logText+= "<div class = 'tooltip logEntry'<p>&#x2022; "+element['Change']+"</p><span class = 'tooltiptext'>"+element['Timestamp'] + " by " +element['user']+"</span></div>";     
-                
-                /*
-                <div class = "tooltip">
-                <p>I'm buying this item</p>
-                <span class = "tooltiptext">Tick if you want to purchase the items you add to your inventory.</span>
-                </div>
-                */
             });
-            document.getElementById("FullLogWindow").innerHTML = logText;      
-        });
-        
+            logList = logList.reverse();
+            var firstEntry = true;
+            logList.forEach(element => {
+                logText+= "<div class = 'logEntry"+(firstEntry ? " firstLogEntry":"")+"'<p>"+element['Change']+"</p><div class = 'logEntryDate'>"+element['Timestamp'] + " by " +element['user']+"</div></div>";     
+                if (firstEntry && !initialLogBuild)
+                    LogUpdateToast(element['Change']); //Show log updates 
+                firstEntry = false;
+            });
+            document.getElementById("FullLogWindow").innerHTML = logText;   
+            initialLogBuild = false;   
+        });      
         
         //Build the list of preset items
         const presetItemRef = ref(db, 'PresetItems/');
@@ -943,7 +941,7 @@
                 const REF = ref(db,"Characters/Parties/"+partyID+"/Characters/"+randomID);
                 set(REF,newCharacter);
                 SelectCharacter(randomID);
-                PositiveToast("Welcome "+ newCharacter['CharacterName'] + " to the party!", true);    
+                AddToLog("Welcome "+ newCharacter['CharacterName'] + " to the party!");
         });
     });
 
@@ -1536,7 +1534,8 @@
         return;
         ConfirmWindowPopup("Are you sure you wish to remove the trait " + traitList[traitInspecting]['TraitName'] + "?", function ()
         {
-            PositiveToast(traitList[traitInspecting]['TraitName'] + " removed.");
+            var characterName = document.getElementById("CharacterNameString").textContent;
+            AddToLog(characterName + " removed the trait " + traitList[traitInspecting]['TraitName']);
             RemoveCharacterElement("Traits/"+traitInspecting);
             editTraitModal.style.display = "none";
         });
@@ -1561,7 +1560,7 @@
         else
         {
             var characterName = document.getElementById("CharacterNameString").textContent;
-            PositiveToast(characterName + " now has the " + traitToAdd['TraitName'] + " trait.", true);
+            AddToLog(characterName + " now has the " + traitToAdd['TraitName'] + " trait.");
         }
     }
     
@@ -1621,7 +1620,8 @@
         return;
         traitList[traitInspecting]['TraitName'] = traitName;
         traitList[traitInspecting]['TraitEffect'] =  traitEffect;
-        PositiveToast(traitList[traitInspecting]['TraitName'] + " updated");
+        var characterName = document.getElementById("CharacterNameString").textContent;
+        AddToLog(characterName + " updated their trait " + traitList[traitInspecting]['TraitName']);
         UpdateCharacterElement("Traits/"+traitInspecting, traitList[traitInspecting]);
 
         traitInspecting = -1;
@@ -1703,13 +1703,13 @@
             var characterName = document.getElementById("CharacterNameString").textContent;
             if (lightDiesThatDie <= 0)
             {
-                InformationAlert(characterName + " rolled for light dice and no light dies went out.","You're in luck!",true); //TODO: Convert to text variant
+                InformationAlert(characterName + " rolled for light dice and no light dies went out.","You're in luck!"); //TODO: Convert to text variant
                 return;
             }
             if (lightDiesThatDie == lightDiesToRoll)
-                InformationAlert(characterName + " rolled for light dice and  all light dies have gone out!","Lights out!",true); //TODO: Convert to text variant
+                InformationAlert(characterName + " rolled for light dice and  all light dies have gone out!","Lights out!"); //TODO: Convert to text variant
             else 
-                InformationAlert(characterName + " rolled for light dice and lost "+ lightDiesThatDie + " light die(s), leaving them with " + (lightDiesToRoll-lightDiesThatDie),"The lights going out!",true); //TODO: Convert to text variant
+                InformationAlert(characterName + " rolled for light dice and lost "+ lightDiesThatDie + " light die(s), leaving them with " + (lightDiesToRoll-lightDiesThatDie),"The lights going out!"); //TODO: Convert to text variant
 
             itemList[EquipedLightItem]['LightDice'] = lightDiesToRoll-lightDiesThatDie;
             UpdateCharacterElement("Items/"+EquipedLightItem,itemList[EquipedLightItem]);
@@ -1854,7 +1854,7 @@
             inspectItemModal.style.display = "none";
             RemoveItem(itemIDInspecting);
             var characterName = document.getElementById("CharacterNameString").textContent;
-            PositiveToast(characterName + " removed " + itemName + " from their inventory.",true);
+            AddToLog(characterName + " removed " + itemName + " from their inventory.");
         });
     }
 
@@ -1881,7 +1881,7 @@
             var randomItemID = GetUniqueID();
             UpdateCharacterElement("Items/"+randomItemID,itemToAdd);
             var characterName = document.getElementById("CharacterNameString").textContent;
-            PositiveToast(characterName + " added " + itemToAdd['ItemName'] + " to their inventory",true);
+            AddToLog(characterName + " added " + itemToAdd['ItemName'] + " to their inventory");
 
             //Inspect the item is inspect item is ticked    
             if (inspectItemAfter)
@@ -1939,7 +1939,7 @@
 
                 var characterName = document.getElementById("CharacterNameString").textContent;
                 if (oldItemName != itemList[itemIDInspecting]['ItemName'])
-                    PositiveToast(characterName + " changed " + oldItemName + " into " + itemList[itemIDInspecting]['ItemName'] + ".",true);    
+                    AddToLog(characterName + " changed " + oldItemName + " into " + itemList[itemIDInspecting]['ItemName'] + ".");    
 
                 //TODO: Maybe more info on smaller changes?
 
@@ -2012,8 +2012,11 @@
     });
 
     //Confirm levelup    
-    document.getElementById("ConfirmLevelupButton").addEventListener("click", function(event) {   
-
+    document.getElementById("ConfirmLevelupButton").addEventListener("click", function(event) {        
+        var charName = document.getElementById("CharacterNameString").textContent;
+        var currHD = SafeParseInt(document.getElementById("CurrentHDString").textContent,1,10);    
+        var currXP = SafeParseInt(document.getElementById("XPString").textContent,0,100000);    
+        var newXP = currXP - ((currHD + 1) * 1000);
 
     if (document.getElementById('IncreaseSTRButton').checked)
     {
@@ -2023,7 +2026,8 @@
             NegativeAlert("You cannot go higher than 8 STR.","Max level reached");
             return;
         }
-        UpdateCharacterElement("Stats/STR",currStr+1);
+        UpdateCharacterElement("Stats/STR",currStr+1);        
+        AddToLog(charName + " leveled up and increase STR to "+(currStr+1)+"! They now have "+ (currHD+1) + " HD");
     }   
     if (document.getElementById('IncreaseDEXButton').checked)
     {
@@ -2034,6 +2038,7 @@
             return;
         }
         UpdateCharacterElement("Stats/DEX",currDex+1);
+        AddToLog(charName + " leveled up and increase DEX to "+(currDex+1)+"! They now have "+ (currHD+1) + " HD");
     }   
     if (document.getElementById('IncreaseWILButton').checked)
     {
@@ -2044,14 +2049,14 @@
             return;
         }
         UpdateCharacterElement("Stats/WIL",currWill+1);
+        AddToLog(charName + " leveled up and increase WIL to "+(currWill+1)+"! They now have "+ (currHD+1) + " HD");
     }
 
         levelupModal.style.display = "none";
-        var currHD = SafeParseInt(document.getElementById("CurrentHDString").textContent,1,10);    
-        var currXP = SafeParseInt(document.getElementById("XPString").textContent,0,100000);    
-        var newXP = currXP - ((currHD + 1) * 1000);
         UpdateCharacterElement("XP",newXP);
         UpdateCharacterElement("HD/CurrentHD",currHD+1);
+
+        //currHD+1
     });
 
     //Create an character button dynamically.  
@@ -2286,7 +2291,7 @@
         if (person == null || person == "" || person == oldName) {
             //text = "User cancelled the prompt.";
         } else {
-            PositiveToast(oldName + " (played by "+playerName+") is now called "+person,true);
+            AddToLog(oldName + " (played by "+playerName+") is now called "+person);
             UpdateCharacterElement("CharacterName",person);
         }
     });
@@ -2299,7 +2304,7 @@
         if (person == null || person == "" || person == oldName) {
             //text = "User cancelled the prompt.";
         } else {
-            PositiveToast(characterName + " is now played by "+ person,true);
+            AddToLog(characterName + " is now played by "+ person);
             UpdateCharacterElement("User",person);
         }
     });
@@ -2517,12 +2522,12 @@
 
         if (checkIfDead && newWoundAmount > HD){
             if (deathRoll >= newWoundAmount)
-                InformationAlert(characterName + " lost "+armorDamage + " armor and gained "+woundDamage+" wounds. Since they had some wounds, a death check was made and they... Survived! (Rolled "+deathRoll+", needed: "+newWoundAmount+")","Ouch!",true); //TODO: Convert to text variant
+                InformationAlert(characterName + " lost "+armorDamage + " armor and gained "+woundDamage+" wounds. Since they had some wounds, a death check was made and they... Survived! (Rolled "+deathRoll+", needed: "+newWoundAmount+")","Ouch!"); //TODO: Convert to text variant
             else
-                InformationAlert(characterName + " lost "+armorDamage + " armor and gained "+woundDamage+" wounds. Since they had some wounds, a death check was made and they... DIED! (Rolled "+deathRoll+", needed: "+newWoundAmount+")","Ouch!",true); //TODO: Convert to text variant
+                InformationAlert(characterName + " lost "+armorDamage + " armor and gained "+woundDamage+" wounds. Since they had some wounds, a death check was made and they... DIED! (Rolled "+deathRoll+", needed: "+newWoundAmount+")","Ouch!"); //TODO: Convert to text variant
         }
         else
-            InformationAlert(characterName+" lost "+armorDamage + " armor and gained "+woundDamage+" wounds.","Ouch!",true); //TODO: Convert to text variant
+            InformationAlert(characterName+" lost "+armorDamage + " armor and gained "+woundDamage+" wounds.","Ouch!"); //TODO: Convert to text variant
 
         toolkitDamageAmountChanged();
     });
@@ -2571,11 +2576,11 @@
         
         if (xpAmount + CurrentXP >  HD * 1000)
         {
-            InformationAlert(characterName + " gained " + xpAmount + " XP and leveled up!","Gained XP",true); //TODO: Convert to text variant
+            InformationAlert(characterName + " gained " + xpAmount + " XP and can level up!","Gained XP"); //TODO: Convert to text variant
         }
         else
         {
-            InformationAlert(characterName + " gained " + xpAmount + " XP.","Gained XP",true); //TODO: Convert to text variant
+            InformationAlert(characterName + " gained " + xpAmount + " XP.","Gained XP"); //TODO: Convert to text variant
         }
     });
     //===================================================================================================
@@ -2690,7 +2695,7 @@
         UpdateCharacterElement("Gold",SafeParseInt(newGoldAmount,0,9999999));    
         
         let characterName = document.getElementById("PlayerNameString").textContent;
-        PositiveToast(characterName + " spend " + (50 * currentHD) + " gold on taxes and now has "+ (newGoldAmount > 0 ? newGoldAmount : "no gold") + " remaining." + (xpSpend > 0 ? (" They also had to lose "+ xpSpend + " xp, as they did not have enough gold.") :""),true);
+        AddToLog(characterName + " spend " + (50 * currentHD) + " gold on taxes and now has "+ (newGoldAmount > 0 ? newGoldAmount : "no gold") + " remaining." + (xpSpend > 0 ? (" They also had to lose "+ xpSpend + " xp, as they did not have enough gold.") :""));
         toolkitGoldAmountChanged();
     });
     //===================================================================================================
@@ -2802,7 +2807,7 @@
         }
 
         var characterName = document.getElementById("CharacterNameString").textContent;
-        InformationAlert(characterName + " Rolled for blunder: "+blunder, "Blunder!",true); //TODO: Convert to text variant
+        InformationAlert(characterName + " Rolled for blunder: "+blunder, "Blunder!"); //TODO: Convert to text variant
     });
     //===================================================================================================
 
@@ -2974,31 +2979,28 @@
             });
     }
 
-    function NegativeAlert(alertText, title, addTextToLog = false){
+    function NegativeAlert(alertText, title){
         Swal.fire({
             title: title,
             text: alertText,
             icon: 'error',
             confirmButtonText: 'Got it'
         })
-        if (addTextToLog)
-            AddToLog(alertText);
     }
 
-    function InformationAlert(alertText, title,addTextToLog = false){
+    function InformationAlert(alertText, title){
         Swal.fire({
             title: title,
             text: alertText,
             icon: 'info',
             confirmButtonText: 'Got it'
         })
-        if (addTextToLog)
-            AddToLog(alertText);
+        AddToLog(alertText);
     }
 
-    function PositiveToast(toastText,addTextToLog = false){
+    function LogUpdateToast(toastText){
         Swal.fire({
-            icon:"success",
+            icon:"info",
             title: toastText,
             toast: true,
             position: "top-end",
@@ -3010,8 +3012,6 @@
                 toast.onmouseleave = Swal.resumeTimer;
             }
         });
-        if (addTextToLog)
-            AddToLog(toastText);
     }
 
     ///LOG
