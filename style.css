@@ -229,6 +229,8 @@ body {
     color: white;
     background-color: rgba(1, 1, 1, 0.4);
     border: none;
+    margin-right: 5px;
+    margin-bottom: 5px;
 }
 
 .ModuleButton img{
@@ -684,7 +686,7 @@ div.OverflowScroll {
     }
 }
 
-@media only screen and (max-width: 1420px){    
+@media only screen and (max-width: 1490px){    
 
     #CenterPageContent{
         margin: 0px;

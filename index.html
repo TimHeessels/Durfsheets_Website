@@ -61,6 +61,12 @@
             <div  contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectSpellLevel">0</div>
         </div>
         <button id = "RemoveSpellButton" class = "ModuleButton">Remove this spell</button>
+        <br><br>
+        <p>Tip: The $ in spell effects represents your X value, which is half of your WIL</p>
+        <br><br>
+        <input type="text" id="searchSpellInput" onkeyup="updateSearchList('searchSpellInput','searchSpellList')" placeholder="Search for spells..">
+        <ul id="searchSpellList">
+        </ul>
     </div>  
 </div>
 
@@ -196,7 +202,7 @@
 
         <div id="PartySelectMenu">
             <h2>Previous parties</h2>
-            <div class = "FlexAlign" id="PartySelectMenuButtons">
+            <div id="PartySelectMenuButtons">
 
             </div>
         </div>
@@ -507,8 +513,7 @@
                 <p id= "RollResult3"><br><br>You've passed the skillcheck.</p>
                 <p id= "RollResult4">You've rolled a 1! If this roll was for an attack, your weapon is now broken.</p>
                 <br>
-                <p id= "RollResult2">Explain</p>
-                
+                <p id= "RollResult2">Explain</p>                
             </div>
         </div>
         <div style="display:none;" class = "ToolkitPage" id = "toolkitTab9">
@@ -537,12 +542,13 @@
     let currentRefTextChanges = null;
     let unsubscribeTextChanges = null;
     let databasePresetItems = null;
+    let databasePresetSpells = null;
+    
     let blunderTableList = null;
     let databaseCharacterGenerator = null;
     let characterButtons = {};
     var previousPartyIds = [];    
 </script>
-
 
 <script type="module">
 
@@ -713,7 +719,15 @@
                 UpdatePresetItemList();
             }
         });
-        
+        const presetSpellRef = ref(db, 'PresetSpells/');
+        onValue(presetSpellRef, (snapshot) => {
+            databasePresetSpells = snapshot.val();
+
+            if (databasePresetSpells != null)
+            {
+                UpdatePresetSpellList();
+            }
+        });
 
         //Build the blunder table
         const BlunderTableRef = ref(db, 'BlunderTable/');
@@ -1210,13 +1224,15 @@
                         var spellsToCheck = element['Spells'];
                         if (spellsToCheck != null)
                         {
-                            totalItemName+= " ("+(Object.keys(element['Spells']).length) + " spells)";
+                            var spellAmount = Object.keys(element['Spells']).length;
+                            totalItemName+= " ("+(spellAmount) + " spell" + ((spellAmount > 1) ? "s":"") +")";
                             //Create div with reference to item
                             var clickDiv = document.createElement('div');
+                            clickDiv.innerHTML = "<p style='text-align: center;'>in "+itemName+"</p>";
                             clickDiv.className = "HoverEffect";
                             document.getElementById('SpellListID').appendChild(clickDiv);
                             clickDiv.addEventListener("click", function(event) {   
-                                    InspectItem(key);
+                                    InspectItem(element['Key']);
                                 });
                             for (const [key, value] of Object.entries(spellsToCheck)) {  
                                 var spellName = value['SpellName'];
@@ -1878,6 +1894,52 @@
         updateSearchList("searchItemInput","searchItemList");
     }
 
+    //This rebuilds the list of preset spells
+    function UpdatePresetSpellList(addAsScroll){
+        //Add all preset items to the search list
+        var searchSpellList = Object.keys(databasePresetSpells);
+        var ul = document.getElementById("searchSpellList");
+        while( ul.firstChild ){
+            ul.removeChild( ul.firstChild );
+        }
+
+        for(let i = 0; i < searchSpellList.length; i++) 
+        {           
+            var li = document.createElement("li");
+            li.appendChild(document.createTextNode(''));
+            var completeSpellName = "";
+            var spellName = databasePresetSpells[i]['SpellName'];
+            var spellEffect = databasePresetSpells[i]['SpellEffect'];
+            var spellLevel = SafeParseInt(databasePresetSpells[i]['SpellLevel']);
+            //Spell name
+            completeSpellName = '<a nohref><div class = "SearchRowWide"> <b>'+spellName + ' (lvl '+spellLevel+')</b></div>';
+            
+            //Spell effect
+            if (spellEffect == null)
+            spellEffect = "-";
+            completeSpellName += '<div class= "SearchRowWide">' + spellEffect + '</div>';
+
+            li.innerHTML = completeSpellName;
+
+            li.addEventListener("click", function() {            
+                EditAndSavePresetSpell(i);
+            });
+
+            ul.appendChild(li);
+        }
+
+        //Update the list for the first time
+        updateSearchList("searchSpellInput","searchSpellList");
+    }
+
+    function EditAndSavePresetSpell(i)
+    {
+        document.getElementById("inspectSpellName").textContent = databasePresetSpells[i]['SpellName'];
+        document.getElementById("inspectSpellEffect").textContent = databasePresetSpells[i]['SpellEffect'];   
+        document.getElementById("inspectSpellLevel").textContent = databasePresetSpells[i]['SpellLevel'];
+        SaveEdittedSpell();
+        editSpellModal.style.display = "none";
+    }
 
     // When the user clicks anywhere outside of the modal, close it
     window.onclick = function(event) {
@@ -2233,7 +2295,11 @@
 
     //Select a specific character
     function SelectCharacter(idToSelect){
+        playerSelectModal.style.display = "none";
         inspectItemModal.style.display = "none";
+        editSpellModal.style.display = "none";
+        levelupModal.style.display = "none";
+        editTraitModal.style.display = "none";
         
         console.log("Open character: "+idToSelect);
         selectedCharacter = idToSelect;        
@@ -2604,7 +2670,7 @@
         resultstring += " gained "+woundDamage+" wounds."
 
         if (checkIfDead)
-            resultstring += " A death check was made and they... "+ ((deathRoll >= newWoundAmount) ? "DIED!" : "SURVIVED!") + "(Rolled "+deathRoll+", needed: "+newWoundAmount+")","Ouch!"
+            resultstring += " A death check was made and they... "+ ((deathRoll >= newWoundAmount) ? "SURVIVED!" : "DIED!") + "(Rolled "+deathRoll+", needed: "+newWoundAmount+")","Ouch!"
         
         InformationAlert(resultstring,"Ouch!");
         document.getElementById('toolkitDamageAmount').value = 0;
@@ -2642,7 +2708,7 @@
             document.getElementById('gainXPButton').style = "display:none";
 
         if (xpGainAmount + CurrentXP >=  (HD+1) * 1000)        
-            document.getElementById('ToolkitXPGainInfo').innerHTML = "This would make you level up!";        
+            document.getElementById('ToolkitXPGainInfo').innerHTML = "This will give you enough xp to level up!";        
         else
             document.getElementById('ToolkitXPGainInfo').innerHTML = "";
 
@@ -2739,7 +2805,7 @@
             {
                 if (goldGainedAmount + CurrentXP >  HD * 1000)
                 {
-                    document.getElementById('ToolkitTakeGoldGainInfo').innerHTML = "This will also give you "+ goldGainedAmount+" XP, which will make you level up!";
+                    document.getElementById('ToolkitTakeGoldGainInfo').innerHTML = "This will also give you "+ goldGainedAmount+" XP, which will make you have enough xp to level up!";
                 }
                 else
                 {
@@ -3130,27 +3196,6 @@
         diceRollChanged();
     }
 
-    //Search update
-    function updateSearchList(input,list) {
-      // Declare variables
-      var input, filter, ul, li, a, i, txtValue;
-      input = document.getElementById(input);
-      filter = input.value.toUpperCase();
-      ul = document.getElementById(list);
-      li = ul.getElementsByTagName('li');
-    
-      // Loop through all list items, and hide those who don't match the search query
-      for (i = 0; i < li.length; i++) {
-        a = li[i].getElementsByTagName("a")[0];
-        txtValue = a.textContent || a.innerText;
-        if (txtValue.toUpperCase().indexOf(filter) > -1) {
-          li[i].style.display = "";
-        } else {
-          li[i].style.display = "none";
-        }        
-      }
-    }
-
     function ConfirmWindowPopup(textToDisplay, confirmedFunction) {
         Swal.fire({
             title: "Are you sure?",
@@ -3228,6 +3273,27 @@
 
 
     <script>
+
+        //Search update
+        function updateSearchList(input,list) {
+          // Declare variables
+          var input, filter, ul, li, a, i, txtValue;
+          input = document.getElementById(input);
+          filter = input.value.toUpperCase();
+          ul = document.getElementById(list);
+          li = ul.getElementsByTagName('li');
+        
+          // Loop through all list items, and hide those who don't match the search query
+          for (i = 0; i < li.length; i++) {
+            a = li[i].getElementsByTagName("a")[0];
+            txtValue = a.textContent || a.innerText;
+            if (txtValue.toUpperCase().indexOf(filter) > -1) {
+              li[i].style.display = "";
+            } else {
+              li[i].style.display = "none";
+            }        
+          }
+        }
         //Extra javascript features
 
             //Increase/decrease number input values
