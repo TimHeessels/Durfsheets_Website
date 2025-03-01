@@ -281,18 +281,6 @@ div.OverflowScroll {
     color: #ca494d !important;
 }
 
-.filter-red{
-    filter: invert(18%) sepia(74%) saturate(326%) hue-rotate(310deg) brightness(81%) contrast(95%);
-}
-
-.filter-grey{
-    filter: invert(9%) sepia(8%) saturate(355%) hue-rotate(314deg) brightness(88%) contrast(75%);
-}
-
-.filter-purple{
-    filter: invert(13%) sepia(24%) saturate(5316%) hue-rotate(540deg) brightness(86%) contrast(101%);
-}
-
 #editSpellModal{
     z-index: 2;
 }
@@ -319,7 +307,7 @@ div.OverflowScroll {
 
 #CenterPageContent{
     float: left;
-    margin: 20px 350px auto;    
+    margin: 20px 350px 1000px;    
 }
 
 .WhitePage {
@@ -352,13 +340,15 @@ div.OverflowScroll {
 }
 
 .ItemBoxStressed{
-    background-color: rgb(255, 163, 163);
-
+    background-color: rgba(255, 95, 95, 0.53);
 }
 
-.itemBoxHasItem:hover {
-    background-color: rgb(105, 197, 97);
-    cursor: pointer;
+.ItemBoxEquiped{
+    background-color: rgba(117, 135, 255, 0.54);
+}
+
+.ItemBoxBroken{
+    background-color: rgba(0, 0, 0, 0.46)
 }
 
 .CharacterNameText {
