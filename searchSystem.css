@@ -11,14 +11,14 @@
     margin-bottom: 12px; /* Add some space below the input */
   }
   
-  #searchItemList {
+  .TwoBarSearchList {
     /* Remove default list styling */
     list-style-type: none;
     padding: 0;
     margin: 0;
   }
   
-  #searchItemList li a {
+  .TwoBarSearchList li a {
     border: 1px solid #ddd; /* Add a border to all links */
     margin-top: -1px; /* Prevent double borders */
     padding: 12px; /* Add some padding */
@@ -29,12 +29,12 @@
     cursor: pointer;
   }
   
-  #searchItemList li a:hover:not(.header) {
+ .TwoBarSearchList li a:hover:not(.header) {
     background-color: #eee; /* Add a hover effect to all links, except for headers */
   }
 
   /* Spells */
-  #searchSpellInput {
+  .TwoBarSearchInput {
     background-image: url('/css/searchicon.png'); /* Add a search icon to input */
     background-size:20px;
     background-position: 10px 12px; /* Position the search icon */

@@ -64,8 +64,8 @@
         <br><br>
         <p>Tip: The $ in spell effects represents your X value, which is half of your WIL</p>
         <br><br>
-        <input type="text" id="searchSpellInput" onkeyup="updateSearchList('searchSpellInput','searchSpellList')" placeholder="Search for spells..">
-        <ul id="searchSpellList">
+        <input class = "TwoBarSearchInput" type="text" id="searchSpellInput" onkeyup="updateSearchList('searchSpellInput','searchSpellList')" placeholder="Search for spells..">
+        <ul id="searchSpellList" class = "TwoBarSearchList">
         </ul>
     </div>  
 </div>
@@ -326,7 +326,7 @@
                 </div>
                 <div id = "RightSide">
                     <div class = "Traits OverflowScroll">
-                        <div class="BoxBottomTitle">Traits</div>
+                        <div class="BoxBottomTitle HoverEffect" id = "traitsTitle">Traits</div>
                         <div id = "TraitListID">
                         </div>
                     </div>
@@ -563,7 +563,11 @@
     const armourTipInstance = tippy('#ArmorBox', { content: 'Your max armor value is based on all equiped items with armor.',  });
     const lightDiceTipInstance = tippy('#LightDieBox', { content: 'Your light dice are based on all equiped items with light dice',  });
     const xpTipInstance = tippy('#XPBox', { content: 'Click to change your experience',  });
+    const traitsTitleTipInstance = tippy('#traitsTitle', { content: 'Characters can have traits that add small gameplay changes. Click to view or add traits.',  });
+    const spellsTitleTipInstance = tippy('#spellsTitle', { content: 'You can add spells to items. All spells from all items can then be viewed here, grouped per item.',  });
+    
     const itemTipInstances = [];
+    let goldBarTipInstance;
 
 
     // Import the functions you need from the SDKs you need
@@ -832,12 +836,12 @@
         if (uniquePlayersWithTorches.length > 0)
             allTorchBearingPlayers += ".";
 
-        var light = "Total darkness";
+        var light = " (Total darkness)";
         if (lightDiceTotal >0)
-            light = "Dim light<br>(" + (uniquePlayersThatNeedLight - lightDiceTotal) + ' more <i class="fa-solid fa-sun" aria-hidden="true"></i> for bright licht)';
+            light = ' (Dim light)<br>(<i class="fa-solid fa-sun" aria-hidden="true"></i>' + (uniquePlayersThatNeedLight - lightDiceTotal) + ' more for bright licht)';
         if (lightDiceTotal >= uniquePlayersThatNeedLight)
-            light = "Bright light";            
-            document.getElementById("TotalLightDice").innerHTML = 'Total : <i class="fa-solid fa-sun" aria-hidden="true"></i> '+ lightDiceTotal + allTorchBearingPlayers + "<br>"+light;
+            light = " (Bright light)";            
+            document.getElementById("TotalLightDice").innerHTML = 'Total: <i class="fa-solid fa-sun" aria-hidden="true"></i>'+ lightDiceTotal +light + allTorchBearingPlayers + "<br>";
     }
 
     //Create new party
@@ -992,7 +996,7 @@
 
     var lastKnownGoldAmount;
     var CarryingCapacity = 0;
-    var EquipedLightItem = -1;
+    var EquipedLightItems = [];
     var TotalAmountOfSlotsFilled = 0;
     var itemsInInventory = 0;
     var slotsInUse = 0;
@@ -1112,6 +1116,8 @@
                         };
                     newRow.appendChild(moneyDiv);
 
+                    goldBarTipInstance = tippy('#GoldBox', { content: 'This is your stored gold, click to spend/gain your wealth. You can also give to other players.',  });
+
                     var moneyDivTitle = document.createElement("div");
                     moneyDivTitle.className = "BoxBottomTitle";
                     moneyDivTitle.textContent = "Stored gold";
@@ -1127,7 +1133,7 @@
             }
 
 
-            EquipedLightItem = -1;
+            EquipedLightItems = [];
             
             document.getElementById("SpellListID").innerHTML = "";
             var totalArcaneBlocks = 0;
@@ -1218,7 +1224,7 @@
                             totalItemName+= '<i class="fa-solid fa-sun" aria-hidden="true">'+element['LightDice']+'</i> ';
                             if (element['IsEquiped'])
                             {
-                                EquipedLightItem = element['Key'];
+                                EquipedLightItems.push(element['Key']);
                             }
                         }
                         var spellsToCheck = element['Spells'];
@@ -1388,7 +1394,16 @@
             }
 
             //Light die info
-            if (itemList[EquipedLightItem] == null || EquipedLightItem == -1)
+            var lightDiceActive = 0;
+            var combinedLightItemString = "";
+            for (let index = 0; index < EquipedLightItems.length; index++) {
+                if (itemList[EquipedLightItems[index]] != null)
+                {
+                    lightDiceActive += SafeParseInt(itemList[EquipedLightItems[index]]['LightDice']);
+                    combinedLightItemString += itemList[EquipedLightItems[index]]['ItemName'] + (index < (EquipedLightItems.length-1) ? " and " : "");
+                }
+            }
+            if (combinedLightItemString == "")
             {
                 document.getElementById('ToolkitLightStateText').textContent = "You don't have any light! Equip an item with light dice in your inventory.";
                 document.getElementById('lightDiceCheck').style.display = "none";
@@ -1396,9 +1411,8 @@
             }
             else
             {
-                var lightDiceActive = SafeParseInt(itemList[EquipedLightItem]['LightDice']);
                 document.getElementById('LightDiesString').innerHTML = ('<i class="fa-solid fa-sun"></i> ' + lightDiceActive);
-                document.getElementById('ToolkitLightStateText').textContent = "You are carrying a " + itemList[EquipedLightItem]['ItemName'] + " with " + lightDiceActive + " light die active.";
+                document.getElementById('ToolkitLightStateText').textContent = "You are carrying a " + combinedLightItemString + " with a total of " + lightDiceActive + " light die active.";
                 document.getElementById('lightDiceCheck').style.display = "inline";
             }
 
@@ -1777,34 +1791,49 @@
         updateSearchList("searchTraitInput","searchTraitList");
     }     
 
-    document.getElementById("lightDiceCheck").addEventListener("click", function(event) {   
+    document.getElementById("lightDiceCheck").addEventListener("click", function(event) {
 
-        if (itemList[EquipedLightItem] == null)
-        return;
 
-        
-        var lightDiesToRoll = itemList[EquipedLightItem]['LightDice'];
-        ConfirmWindowPopup("You are about to roll for " + itemList[EquipedLightItem]['ItemName'] + " with " + lightDiesToRoll + " light dice. Is that OK?", function ()
-        {
-            var lightDiesThatDie = 0;
-            for (let index = 0; index < lightDiesToRoll; index++) {
-                let randomNumber = Math.floor(Math.random() * 6) + 1;
-                if (randomNumber == 1)
-                    lightDiesThatDie++;
-            }
-            var characterName = document.getElementById("CharacterNameString").textContent;
-            if (lightDiesThatDie <= 0)
+        console.log("lightDiceCheck: "+EquipedLightItems.length);
+        var lightDiceActive = 0;
+        var combinedLightItemString = "";
+        for (let index = 0; index < EquipedLightItems.length; index++) {
+            if (itemList[EquipedLightItems[index]] != null)
             {
-                InformationAlert(characterName + " rolled for light dice and no light dies went out.","You're in luck!"); //TODO: Convert to text variant
-                return;
+                lightDiceActive += SafeParseInt(itemList[EquipedLightItems[index]]['LightDice']);
+                combinedLightItemString += itemList[EquipedLightItems[index]]['ItemName'] + (index < (EquipedLightItems.length-1) ? " and " : "");
             }
-            if (lightDiesThatDie == lightDiesToRoll)
-                InformationAlert(characterName + " rolled for light dice and  all light dies have gone out!","Lights out!"); //TODO: Convert to text variant
-            else 
-                InformationAlert(characterName + " rolled for light dice and lost "+ lightDiesThatDie + " light die(s), leaving them with " + (lightDiesToRoll-lightDiesThatDie),"The lights going out!"); //TODO: Convert to text variant
+        }
+        if (lightDiceActive < 1)
+        {
+            NegativeAlert("You don't have any items with light dice equiped.");
+            return;
+        }
 
-            itemList[EquipedLightItem]['LightDice'] = lightDiesToRoll-lightDiesThatDie;
-            UpdateCharacterElement("Items/"+EquipedLightItem,itemList[EquipedLightItem]);
+        ConfirmWindowPopup("You are about to roll for " + combinedLightItemString + " with a total " + lightDiceActive + " light dice. Is that OK?", function ()
+        {
+            console.log("Check!");
+            var characterName = document.getElementById("CharacterNameString").textContent;
+            var resultString = resultString = characterName + " made a light dice check.";
+            for (let index = 0; index < EquipedLightItems.length; index++) {
+                var itemToCheck = itemList[EquipedLightItems[index]];
+                var lightDiesToRoll = SafeParseInt(itemToCheck['LightDice']);
+                var lightDiesThatDie = 0;
+                for (let index = 0; index < lightDiesToRoll; index++) {
+                    if (d20.roll("1d6") == 1)
+                        lightDiesThatDie++;
+                }
+                if (lightDiesThatDie == lightDiesToRoll)
+                    resultString += " Their " + itemToCheck['ItemName']  + " went out!";
+                else if (lightDiesThatDie <= 0)                
+                    resultString += " No light dice went out on their " + itemToCheck['ItemName'] + ".";  
+                else
+                    resultString += " Their " + itemToCheck['ItemName'] + " lost " + lightDiesThatDie + " light die" + ((lightDiesThatDie > 1) ? "s" : "") + ", leaving it with " + (lightDiesToRoll-lightDiesThatDie) + ".";
+
+                    itemToCheck['LightDice'] = lightDiesToRoll-lightDiesThatDie;
+            }
+            InformationAlert(resultString,"Light dice check!");
+            UpdateCharacterElement("Items/",itemList);
         });
     });
     
@@ -1824,7 +1853,7 @@
     
     document.getElementById("createNewItemButton").addEventListener("click", function(event) {    
                 var emptyItem = {};
-                emptyItem['ItemName'] = "New item";
+                emptyItem['ItemName'] = "Custom item";
                 emptyItem['ExtraInfo'] = "";
                 emptyItem['BoxSize'] = 1;
                 emptyItem['IsBroken'] = false;
@@ -2382,8 +2411,13 @@
     }
     
     document.getElementById("LightDieBox").addEventListener("click", function(event) {    
-            ToggleTab(7);
-        });
+        ToggleTab(7);
+    });
+
+    document.getElementById("traitsTitle").addEventListener("click", function(event) {    
+        ToggleTab(9);
+    });
+        
 
     function ToggleTab(tabToActivate)
     {
@@ -2528,9 +2562,6 @@
         }
     });
 
-    //TODO: Add onclick for skill
-    //SKILLString
-
     document.getElementById("CurrentHDString").addEventListener("click", inputEvt => {    
         let text;
         let person = prompt("Enter your current HD. Note, you can use the 'Level up' button when you have enough XP to automatically increase HD.", document.getElementById("CurrentHDString").textContent);
@@ -2558,19 +2589,6 @@
     document.getElementById("XPBox").addEventListener("click", inputEvt => {    
         ToggleTab(1);
     });   
-
-    /*
-    No manual editing until system fixed
-    document.getElementById("GoldBox").addEventListener("click", inputEvt => {    
-        let text;
-        let person = prompt("Enter your current Gold. Note: You can use the tool below to gain or spend gold.", document.getElementById("GoldString").textContent);
-        if (person == null || person == ""|| isNaN(person)) {
-            //text = "User cancelled the prompt.";
-        } else {
-            UpdateCharacterElement("Gold",SafeParseInt(person));
-        }
-    });  
-    */
     
     //TOOLKIT STUFF
     //===================================================================================================
