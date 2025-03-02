@@ -64,8 +64,8 @@
         <br><br>
         <p>Tip: The $ in spell effects represents your X value, which is half of your WIL</p>
         <br><br>
-        <input class = "TwoBarSearchInput" type="text" id="searchSpellInput" onkeyup="updateSearchList('searchSpellInput','searchSpellList')" placeholder="Search for spells..">
-        <ul id="searchSpellList" class = "TwoBarSearchList">
+        <input class = BarSearchInput type="text" id="searchSpellInput" onkeyup="updateSearchList('searchSpellInput','searchSpellList')" placeholder="Search for spells..">
+        <ul id="searchSpellList" class = BarSearchList>
         </ul>
     </div>  
 </div>
@@ -453,8 +453,8 @@
                 <label for="itemToAddCostsGold">I'm buying this item</label>
                 <span class = "tooltiptext">Tick if you want to purchase the items you add to your inventory.</span>
             </div>
-            <input type="text" id="searchItemInput" onkeyup="updateSearchList('searchItemInput','searchItemList')" placeholder="Search for items..">
-            <ul id="searchItemList">
+            <input class = BarSearchInput type="text" id="searchItemInput" onkeyup="updateSearchList('searchItemInput','searchItemList')" placeholder="Search for items..">
+            <ul class = BarSearchList id="searchItemList">
             </ul>
         </div>
         <div style="display:none;" class = "ToolkitPage" id = "toolkitTab5">
@@ -522,8 +522,8 @@
             <input  class="ModuleButton" id="createNewTraitButton" type="button" value="Create a new trait">
             <br><br>
             <h2>Add a trait from the durf manual</h2> 
-            <input class = "TwoBarSearchInput" type="text" id="searchTraitInput" onkeyup="updateSearchList('searchTraitInput','searchTraitList')" placeholder="Search for traits..">
-            <ul class = "TwoBarSearchList" id="searchTraitList">
+            <input class = BarSearchInput type="text" id="searchTraitInput" onkeyup="updateSearchList('searchTraitInput','searchTraitList')" placeholder="Search for traits..">
+            <ul class = BarSearchList id="searchTraitList">
             </ul>
         </div>
         <div style="display:none;" class = "ToolkitPage" id = "toolkitTab10">
@@ -1847,7 +1847,7 @@
 
     //Update list of preset items when checkbox is checked
     document.getElementById("itemToAddCostsGold").addEventListener("change", function(event) {   
-        UpdatePresetItemList(document.getElementById("itemToAddCostsGold").checked);
+        UpdatePresetItemList();
     });
 
     
@@ -1869,7 +1869,8 @@
     
 
     //This rebuilds the list of preset items
-    function UpdatePresetItemList(includePrices){
+    function UpdatePresetItemList(){
+        var includePrices = document.getElementById("itemToAddCostsGold").checked;
         //Add all preset items to the search list
         var searchItemList = Object.keys(databasePresetItems);        
         var ul = document.getElementById("searchItemList");
@@ -2013,7 +2014,7 @@
         }
         ConfirmWindowPopup(giveMoneyValue ? "Do you want to sell "+itemName+" for "+itemValue+" gold?" : "Do you want to drop "+itemName+" and lose it forever?",function()
         { 
-            if (itemValue>0) 
+            if (itemValue>0 && giveMoneyValue) 
             {              
                 var currentGold =  SafeParseInt(document.getElementById("GoldString").innerHTML);
                 UpdateCharacterElement("Gold",SafeParseInt(itemValue +currentGold ));
@@ -2031,9 +2032,9 @@
         var goldAmount = SafeParseInt(document.getElementById("GoldString").innerHTML);
         var itemValue = SafeParseInt(itemToAdd['ItemValue']);
 
-        if (deduceFromGold && goldAmount >= itemToAdd['ItemValue'])
+        if (deduceFromGold && goldAmount < itemValue)
         {
-            NegativeAlert("You need "+(itemValue - goldAmount)+" more gold to purchase this item","Not enough gold");
+            NegativeAlert("You need "+ (itemValue - goldAmount) +" more gold to purchase this item","Not enough gold");
             return false;
         }
         
@@ -2045,6 +2046,11 @@
         }
         else
         {
+            if (deduceFromGold)
+            {
+                var newGoldAmount = goldAmount - itemValue;
+                UpdateCharacterElement("Gold",SafeParseInt(newGoldAmount,0,9999999));  
+            }
             var randomItemID = GetUniqueID();
             UpdateCharacterElement("Items/"+randomItemID,itemToAdd);
             var characterName = document.getElementById("CharacterNameString").textContent;
@@ -2637,25 +2643,37 @@
         //Set the info string
         var completeString = "";
         if (armor == 0 && damageAmount > 0)
-            completeString = "As you've got no armor, you take "+woundDamage+" wound(s)."
+            completeString = "As you've got no armor, you take "+woundDamage+" wound"+(woundDamage > 1 ? "s":"")+"."
         if (armor > 0 && woundDamage < 1)
-            completeString = "You lose "+armorDamage+" armor, but take no wound(s)";
+            completeString = "You lose "+armorDamage+" armor, but take no wound"+(woundDamage > 1 ? "s":"")+"";
         if (armor > 0 && woundDamage>0)
-            completeString = "You lose "+armorDamage+" armor and take "+woundDamage+" wound(s)."
+            completeString = "You lose "+armorDamage+" armor and take "+woundDamage+" wound"+(woundDamage > 1 ? "s":"")+"."
         if (damageAmount <1)
             completeString = "This attack does no damage";
 
         //Calculate chance of death
-        if (wounds + woundDamage < HD)
+        var totalDamage = wounds + woundDamage;
+        var percentChanceOfDying = calculateProbability(totalDamage,HD,HD*6);
+        if (totalDamage < HD)
             completeString+= "<br>You will not die to this damage.";
-        else if (wounds + woundDamage >= HD && wounds + woundDamage < HD*6)        
-            completeString+= "<br>If you take this damage you wil have a chance of dying from your wounds.";
+        else if (totalDamage < HD*6)        
+            completeString+= "<br>If you take this damage you wil have a "+percentChanceOfDying+"% chance of dying from your wounds.";
         else
             completeString+= "<p style = 'color:red' ><br>If you take this damage YOU WIL DIE!</p>";
     
         //Output info to html
         document.getElementById('ToolkitTakeDamageInfo').innerHTML =completeString;
     }
+    
+    function calculateProbability(A, B_min, B_max) {
+    if (A <= B_min) {
+        return 0;
+    }
+    const B_range = B_max - B_min;
+    const A_range = A - B_min;
+    const probability = (A_range / B_range) * 100;
+    return Math.round(probability);
+}
 
     document.getElementById('takeDamageButton').addEventListener('click',(event) =>{     
         
@@ -2664,9 +2682,9 @@
         var oldArmorAmount = SafeParseInt(document.getElementById("CurrentArmorString").textContent);
         var currentHD = SafeParseInt(document.getElementById("CurrentHDString").textContent);
 
-        checkIfDead = woundDamage >= currentHD;
-        var newWoundAmount = oldWoundAmount+woundDamage;
-        if (woundDamage>0) checkIfDead = true;        
+        console.log("currentHD: "+currentHD + " woundDamage: "+woundDamage + " ");
+        checkIfDead = oldWoundAmount >= currentHD && woundDamage>0;
+        var newWoundAmount = oldWoundAmount+woundDamage;       
 
         if (armorDamage>0)
         UpdateCharacterElement("CurrentArmor",SafeParseInt(oldArmorAmount-armorDamage));
@@ -2685,10 +2703,10 @@
         }
 
         if (woundDamage > 0)
-        resultstring += " gained "+woundDamage+" wounds."
+        resultstring += " gained "+woundDamage+" wound"+(woundDamage > 1 ? "s" : "")+"."
 
         if (checkIfDead)
-            resultstring += " A death check was made and they... "+ ((deathRoll >= newWoundAmount) ? "SURVIVED!" : "DIED!") + "(Rolled "+deathRoll+", needed: "+newWoundAmount+")","Ouch!"
+            resultstring += " A death check was made and they... "+ ((deathRoll >= newWoundAmount) ? "SURVIVED!" : "DIED!") + " (Rolled "+deathRoll+", needed: "+newWoundAmount+")","Ouch!"
         
         InformationAlert(resultstring,"Ouch!");
         document.getElementById('toolkitDamageAmount').value = 0;
