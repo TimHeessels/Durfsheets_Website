@@ -411,6 +411,11 @@
                 <h2>Pay taxes</h2>
                 <p>Every month characters have to pay 10% of their HD in taxes.</p>
                 <input class = "ModuleButton" id="payTaxesButton" type="button" value="Pay taxes">
+                <br><br>
+                <h2>Carousing</h2>
+                <p>You can spend a week carousing, this costs d6 X your HD X 100 GP, for which you get 1xp for every 2gp you spend!</p>
+                <p>You also have a 1 in 6 chance to roll on the carousing table for a negative or positive effect.</p>
+                <input class = "ModuleButton" id="carouseButton" type="button" value="Pay for carousing">
             </form>
         </div>
         <div style="display:none;" class = "ToolkitPage" id = "toolkitTab3">
@@ -543,6 +548,7 @@
     let unsubscribeTextChanges = null;
     let databasePresetItems = null;
     let databasePresetSpells = null;
+    let databasePresetCarousing = null;
     
     let blunderTableList = null;
     let databaseCharacterGenerator = null;
@@ -714,8 +720,7 @@
         });      
         
         //Build the list of preset items
-        const presetItemRef = ref(db, 'PresetItems/');
-        onValue(presetItemRef, (snapshot) => {
+        onValue(ref(db, 'PresetItems/'), (snapshot) => {
             databasePresetItems = snapshot.val();
 
             if (databasePresetItems != null)
@@ -723,25 +728,28 @@
                 UpdatePresetItemList();
             }
         });
-        const presetSpellRef = ref(db, 'PresetSpells/');
-        onValue(presetSpellRef, (snapshot) => {
+        
+        //Build the list of preset spells
+        onValue(ref(db, 'PresetSpells/'), (snapshot) => {
             databasePresetSpells = snapshot.val();
-
             if (databasePresetSpells != null)
             {
                 UpdatePresetSpellList();
             }
         });
 
+        //Build the preset carousing table
+        onValue(ref(db, 'PresetCarousing/'), (snapshot) => {
+            databasePresetCarousing = snapshot.val();
+        });        
+
         //Build the blunder table
-        const BlunderTableRef = ref(db, 'BlunderTable/');
-        onValue(BlunderTableRef, (snapshot) => {
+        onValue(ref(db, 'BlunderTable/'), (snapshot) => {
             blunderTableList = snapshot.val();
         });
 
         //Build the character generation table
-        const characterGenerator = ref(db, 'CharacterGenerator/');
-        onValue(characterGenerator, (snapshot) => {
+        onValue(ref(db, 'CharacterGenerator/'), (snapshot) => {
             databaseCharacterGenerator = snapshot.val();
             if (databaseCharacterGenerator['GeneratedTraits'] != null)
             {
@@ -2932,6 +2940,47 @@
             toolkitGoldAmountChanged();
         });
     });
+
+    document.getElementById('carouseButton').addEventListener('click',(event) =>{        
+        var currentHD = SafeParseInt(document.getElementById("CurrentHDString").textContent);
+        var currentGold = SafeParseInt(document.getElementById("GoldString").textContent);
+        var carousingMinCost = currentHD * 100;
+        var carousingMaxCost = (6 * currentHD) * 100;
+        ConfirmWindowPopup("Are you sure you wish to spend a week carousing? This will cost between "+carousingMinCost+" and " + carousingMaxCost + " GP." + (currentGold < carousingMaxCost ? " There is a chance this will put you in debt!": " You have enough to pay for it regardless."),function()    
+        {
+            currentGold = SafeParseInt(document.getElementById("GoldString").textContent);
+            var actualCarousingCost = (d20.roll("1d6") * currentHD) * 100;
+            var currentXP = SafeParseInt(document.getElementById("XPString").textContent);
+            var debt = actualCarousingCost - currentGold;
+            if (debt < 0) debt = 0;
+            var xpGained = Math.floor((actualCarousingCost - debt) * 0.5);
+            if (debt>0)
+                UpdateCharacterElement("Gold",0);    
+            else
+                UpdateCharacterElement("Gold",SafeParseInt(currentGold - actualCarousingCost,0,9999999));    
+            
+                UpdateCharacterElement("XP",SafeParseInt(currentXP + xpGained,0,9999999));  
+
+            var carousingResult = "";
+            let characterName = document.getElementById("CharacterNameString").textContent;
+            if (debt > 0)
+                carousingResult += characterName + " spend everything they had carousing and are now "+ debt + "gp in debt. They gained " + xpGained + "XP for this.";     
+            else
+                carousingResult += characterName + " spend "+actualCarousingCost+"gp carousing. They gained " + xpGained + "XP for this.";     
+            
+                console.log("databasePresetCarousing: "+databasePresetCarousing);
+            if (d20.roll("1d6") == 1 && databasePresetCarousing != null)
+            {                
+                var randomCarousing = databasePresetCarousing[Math.floor(Math.random()*Object.keys(databasePresetCarousing).length)];
+                carousingResult += " Something happened: " + randomCarousing['carousingEffect'] + " ("+randomCarousing['carousingTitle']  + ")"; //TODO: Get from firebase
+            }
+            else
+                carousingResult += " No special carousing event happened.";
+
+            InformationAlert(carousingResult,"Carousing");
+        });
+    });
+    
     //===================================================================================================
 
     //REST
