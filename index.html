@@ -34,11 +34,11 @@
     <div class="modal-content">
         <div class = "DoubleBox" style="border:none">
             <div class = "ItemInspectLeftTitle" >Trait name: </div>
-            <div contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectTraitName">Trait name</div>
+            <div contenteditable="true" class = "editable ItemInspectRightText BlueFont single-line" id = "inspectTraitName">Trait name</div>
         </div>
         <div class = "DoubleBox" style="border:none">
             <div class = "ItemInspectLeftTitle" >Trait effect: </div>
-            <div contenteditable="true" class = "ItemInspectRightText BlueFont multi-line" id = "inspectTraitEffect">Trait effect</div>
+            <div contenteditable="true" class = "editable ItemInspectRightText BlueFont multi-line" id = "inspectTraitEffect">Trait effect</div>
         </div>
         <button id = "RemoveTraitButton" class = "ModuleButton">Remove this trait</button>
     </div>  
@@ -50,15 +50,15 @@
     <div class="modal-content">
         <div class = "DoubleBox" style="border:none">
             <div class = "ItemInspectLeftTitle" >Spell name: </div>
-            <div contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectSpellName">Spell name</div>
+            <div contenteditable="true" class = "editable ItemInspectRightText BlueFont single-line" id = "inspectSpellName">Spell name</div>
         </div>
         <div class = "DoubleBox" style="border:none">
             <div class = "ItemInspectLeftTitle" >Spell effect: </div>
-            <div contenteditable="true" class = "ItemInspectRightText BlueFont multi-line" id = "inspectSpellEffect">Spell name</div>
+            <div contenteditable="true" class = "editable ItemInspectRightText BlueFont multi-line" id = "inspectSpellEffect">Spell name</div>
         </div>
         <div class = "DoubleBox" style="border:none" >
             <div class = "ItemInspectLeftTitle">Spell level:</div>
-            <div  contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectSpellLevel">0</div>
+            <div  contenteditable="true" class = "editable ItemInspectRightText BlueFont single-line" id = "inspectSpellLevel">0</div>
         </div>
         <button id = "RemoveSpellButton" class = "ModuleButton">Remove this spell</button>
         <br><br>
@@ -110,38 +110,38 @@
 <div class="modal-content">
     <div class = "DoubleBox" style="border:none">
         <div class = "ItemInspectLeftTitle" >Item name: </div>
-        <div contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectItemName">Item name</div>
+        <div contenteditable="true" class = "editable ItemInspectRightText BlueFont single-line" id = "inspectItemName">Item name</div>
     </div>
     <div class = "DoubleBox" style="border:none">
         <div class = "ItemInspectLeftTitle" >Description: </div>
-        <div contenteditable="true" class = "ItemInspectRightText BlueFont multi-line" id = "inspectItemExtraInfo"></div>
+        <div contenteditable="true" class = "editable ItemInspectRightText BlueFont multi-line" id = "inspectItemExtraInfo"></div>
     </div>
     <div class = "DoubleBox" style="border:none" >
         <div class = "ItemInspectLeftTitle">Armor: </div>
-        <div  contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectItemArmor">5</div>
+        <div  contenteditable="true" class = "editable ItemInspectRightText BlueFont single-line" id = "inspectItemArmor">5</div>
     </div>
     <div class = "DoubleBox" style="border:none" >
         <div class = "ItemInspectLeftTitle">Damage: </div>
-        <div  contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectItemWeaponDamage">5</div>
+        <div  contenteditable="true" class = "editable ItemInspectRightText BlueFont single-line" id = "inspectItemWeaponDamage">5</div>
     </div>
     <div class = "DoubleBox" style="border:none" >
         <div class = "ItemInspectLeftTitle">Item size:</div>
-        <div  contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectItemSize">5</div>
+        <div  contenteditable="true" class = "editable ItemInspectRightText BlueFont single-line" id = "inspectItemSize">5</div>
     </div>
     <div class = "DoubleBox" style="border:none" >
         <div class = "ItemInspectLeftTitle">Item value:</div>
-        <div  contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectItemValue">0</div>
+        <div  contenteditable="true" class = "editable ItemInspectRightText BlueFont single-line" id = "inspectItemValue">0</div>
     </div>
     <div class = "DoubleBox" style="border:none" >
         <div class = "ItemInspectLeftTitle">Light Dice:</div>
-        <div  contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectLightDice">0</div>
+        <div  contenteditable="true" class = "editable ItemInspectRightText BlueFont single-line" id = "inspectLightDice">0</div>
     </div>
     <div class = "DoubleBox" style="border:none" >
         <div class = "ItemInspectLeftTitle">Arcane blocks:</div>
-        <div  contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectArcaneBlocks">0</div>
+        <div  contenteditable="true" class = "editable ItemInspectRightText BlueFont single-line" id = "inspectArcaneBlocks">0</div>
     </div>    <div class = "DoubleBox" style="border:none" >
         <div class = "ItemInspectLeftTitle">Arcane strikes:</div>
-        <div  contenteditable="true" class = "ItemInspectRightText BlueFont single-line" id = "inspectArcaneStrikes">0</div>
+        <div  contenteditable="true" class = "editable ItemInspectRightText BlueFont single-line" id = "inspectArcaneStrikes">0</div>
     </div>    
     <div class = "DoubleBox" style="border:none" >
         <div class = "ItemInspectLeftTitle">Item broken:</div>
@@ -1150,7 +1150,12 @@
             var row = 1;
             var databaseItemList = [];
 
-            for (const [key, value] of Object.entries((newCharacterData != null) ? newCharacterData['Items'] : [])) {
+            if ((newCharacterData == null || newCharacterData == undefined))
+                newCharacterData = [];
+            if (newCharacterData['Items'] == null || newCharacterData['Items'] == undefined)
+                newCharacterData['Items'] = [];
+
+            for (const [key, value] of Object.entries(newCharacterData['Items'])) {
                 console.log("Checking "+ key + " = " + value['ItemName']);
                 var item = value;
                 item['Key'] = key;
@@ -1470,11 +1475,11 @@
                     inspectItemModal.style.display = "none";
                     var tempItem = itemList[itemIDInspecting];
                     SelectCharacter(currentSelectedRadioPlayer);
-                    if (AddItem(tempItem,false,false))
+                    if (AddItem(tempItem,false,false,false))
                     {
                         SelectCharacter(tempSelectedCharacter);
                         RemoveItem(itemIDInspecting);
-                        AddToLog(oldOwnerCharacterName + " gave "+itemList[itemIDInspecting]['ItemName']+" to "+ newOwnerCharacterName+".");
+                        AddToLog(oldOwnerCharacterName + " gave "+tempItem['ItemName']+" to "+ newOwnerCharacterName+".");
                     }
                     else
                     {
@@ -1872,7 +1877,7 @@
                 emptyItem['ArcaneBlocks'] = 0;
                 emptyItem['ArcaneStrikes'] = 0;
                 emptyItem['IsEquiped'] = false;                
-                AddItem(emptyItem,false,true);
+                AddItem(emptyItem,false,true,true);
             });
     
 
@@ -1897,7 +1902,7 @@
             
             //Extra info
             if (extraInfo == null)
-                extraInfo = "-";
+                extraInfo = "";
             completeItemName += '<div class= "SearchRowWide">' + extraInfo + '</div>';
 
             //Item size
@@ -1922,7 +1927,7 @@
             li.innerHTML = completeItemName;
 
             li.addEventListener("click", function(event) {    
-                AddItem(databasePresetItems[i],includePrices,false);
+                AddItem(databasePresetItems[i],includePrices,false,true);
             });
 
             ul.appendChild(li);
@@ -2034,7 +2039,7 @@
         });
     }
 
-    function AddItem(itemToAdd,deduceFromGold,inspectItemAfter)
+    function AddItem(itemToAdd,deduceFromGold,inspectItemAfter,addToLog)
     {
         //Check if need to pay and if player has enough
         var goldAmount = SafeParseInt(document.getElementById("GoldString").innerHTML);
@@ -2062,7 +2067,8 @@
             var randomItemID = GetUniqueID();
             UpdateCharacterElement("Items/"+randomItemID,itemToAdd);
             var characterName = document.getElementById("CharacterNameString").textContent;
-            AddToLog(characterName + " added " + itemToAdd['ItemName'] + " to their inventory.");
+            if (addToLog)
+                AddToLog(characterName + " added " + itemToAdd['ItemName'] + " to their inventory.");
 
             //Inspect the item is inspect item is ticked    
             if (inspectItemAfter)
@@ -2087,7 +2093,7 @@
         var armorAmount = SafeParseInt(document.getElementById("inspectItemArmor").textContent,0,500);
         var itemValue = SafeParseInt(document.getElementById("inspectItemValue").textContent);
         var itemExtraInfo = document.getElementById("inspectItemExtraInfo").textContent;
-        var itemName = document.getElementById("inspectItemName").textContent; 
+        var itemName = document.getElementById("inspectItemName").textContent;
         var itemIsBroken = SafeParseBool(document.getElementById("itemIsBroken").checked);
         var itemIsEquiped = SafeParseBool(document.getElementById("itemIsEquiped").checked) && !itemIsBroken;
         var inspectLightDice = SafeParseInt(document.getElementById("inspectLightDice").textContent);
@@ -2136,6 +2142,38 @@
             NegativeAlert("With the new item size you've entered, this item will not fit in your inventory.","New item too large");
         }
     }
+    
+    const editableElements = document.querySelectorAll('.editable');
+    // Loop through each element and add event listeners
+    editableElements.forEach(editableDiv => {
+        // Prevent Enter key and unwanted characters
+        editableDiv.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault(); // Prevent Enter key behavior (new lines)
+            }
+
+            const invalidKeys = [
+                'Control', 'Alt', 'Shift', 'Meta',
+                'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+                'Backspace', 'Delete', 'Tab', 'Escape', 'Insert'
+            ];
+
+            if (invalidKeys.includes(event.key)) {
+                event.preventDefault();
+            }
+        });
+
+        // Prevent pasted text from retaining formatting
+        editableDiv.addEventListener('paste', function(event) {
+            event.preventDefault(); // Prevent the default paste behavior
+
+            // Get the plain text version of the clipboard data
+            const text = event.clipboardData.getData('text/plain');
+
+            // Insert the plain text into the editable area
+            document.execCommand('insertText', false, text);
+        });
+    });
 
     //Item inspect modal
     var itemIDInspecting = -1;
@@ -2889,9 +2927,9 @@
         if (document.getElementById('goldGainAlsoGainXP').checked)
         {
             UpdateCharacterElement("XP",SafeParseInt(goldAmount + CurrentXP));  
-            if (goldAmount + CurrentXP >  HD * 1000)            
+            if (goldAmount + CurrentXP >  (HD+1) * 1000)            
             {
-                InformationAlert(characterName + " gained " + goldAmount + " gold and xp, and leveled up!","Gained gold");  //TODO: Convert to text variant   
+                InformationAlert(characterName + " gained " + goldAmount + " gold and xp, and can level up!","Gained gold");  //TODO: Convert to text variant   
             }
             else
             InformationAlert(characterName + " gained " + goldAmount + " gold and xp.","Gained gold");    //TODO: Convert to text variant      
@@ -3121,7 +3159,7 @@
         stressItem['WeaponValue'] = 0;
         stressItem['ArmorValue'] = 0;
         stressItem['LightDice'] = 0;
-        AddItem(stressItem,false,false);
+        AddItem(stressItem,false,false,true);
     });
     //===================================================================================================
 
