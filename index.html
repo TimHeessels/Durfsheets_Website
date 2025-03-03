@@ -1101,7 +1101,7 @@
 
                     var itemSlotDiv = document.createElement("div");
                     itemSlotDiv.className = "ItemBox" + ((currentButton >= (CarryingCapacity+1)) ? " ItemBoxBlocked" : "");
-                    itemSlotDiv.id = "ItemBox"+currentButton;
+                    itemSlotDiv.id = "ItemBox"+currentButton;                    
                     newRow.appendChild(itemSlotDiv);
 
                     var itemSlotTitle = document.createElement("p");
@@ -1180,7 +1180,7 @@
                 {
                     var iconToUse = document.getElementById('ItemNumber'+(slotsInUse+1));
                     var itemName = element['ItemName'];
-                    var totalItemName = " ";
+                    var totalItemName = "&nbsp;";
                     itemList[element['Key']] = element;                      
 
                     if (nextItemIsOverflow>0) 
@@ -1197,29 +1197,29 @@
                         {
                             if (SafeParseBool(element['IsEquiped']))
                                 totalArcaneBlocks+= arcBlocks;
-                            totalItemName+= '<i class="fa-solid fa-hand-sparkles" aria-hidden="true">'+arcBlocks+'</i> ';
+                            totalItemName+= '<i class="fa-solid fa-hand-sparkles" aria-hidden="true">'+arcBlocks+'</i>&nbsp;';
                         }
                         var arcStrikes = SafeParseInt(element['ArcaneStrikes']);
                         if (arcStrikes > 0)
                         {
                             if (SafeParseBool(element['IsEquiped']))
                                 totalArcaneStrikes+= arcStrikes;
-                            totalItemName+= '<i class="fa-solid fa-hand-sparkles" aria-hidden="true">'+arcStrikes+'</i> ';
+                            totalItemName+= '<i class="fa-solid fa-hand-sparkles" aria-hidden="true">'+arcStrikes+'</i>&nbsp;';
                         }
 
                         if (SafeParseInt(element['ArmorValue']) > 0)
                         {
                             if (SafeParseBool(element['IsEquiped']))
                                 maxArmorCalculation+= element['ArmorValue'];
-                            totalItemName+= '<i class="fa-solid fa-shield" aria-hidden="true">'+element['ArmorValue']+'</i> ';
+                            totalItemName+= '<i class="fa-solid fa-shield" aria-hidden="true">'+element['ArmorValue']+'</i>&nbsp;';
                         }
                         if (SafeParseInt(element['WeaponValue']) > 0)
                         {
-                            totalItemName+= '<i class="fa-solid fa-burst" aria-hidden="true">'+element['WeaponValue']+'</i> ';
+                            totalItemName+= '<i class="fa-solid fa-burst" aria-hidden="true">'+element['WeaponValue']+'</i>&nbsp;';
                         }
                         if (SafeParseBool(element['IsEquiped']))
                         {                                    
-                            iconToUse.innerHTML = '<img src="SVG/battle-gear.svg" alt="">';
+                            iconToUse.innerHTML = '<img src="SVG/battle-gear.svg" alt="">&nbsp;';
                             iconToUse.className = "ItemNumber";
                         }
                         if (SafeParseBool(element['IsBroken']))
@@ -1229,7 +1229,7 @@
                         }
                         if (SafeParseInt(element['LightDice']) > 0)
                         {
-                            totalItemName+= '<i class="fa-solid fa-sun" aria-hidden="true">'+element['LightDice']+'</i> ';
+                            totalItemName+= '<i class="fa-solid fa-sun" aria-hidden="true">'+element['LightDice']+'</i>&nbsp;';
                             if (element['IsEquiped'])
                             {
                                 EquipedLightItems.push(element['Key']);
@@ -1239,7 +1239,7 @@
                         if (spellsToCheck != null)
                         {
                             var spellAmount = Object.keys(element['Spells']).length;
-                            totalItemName+= " ("+(spellAmount) + " spell" + ((spellAmount > 1) ? "s":"") +")";
+                            totalItemName+= "("+(spellAmount) + " spell" + ((spellAmount > 1) ? "s":"") +")&nbsp;";
                             //Create div with reference to item
                             var clickDiv = document.createElement('div');
                             clickDiv.innerHTML = "<p style='text-align: center;'>in "+itemName+"</p>";
