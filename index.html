@@ -1717,7 +1717,7 @@
             itemIDInspecting = itemToInspect;
             if (itemList[itemIDInspecting] != null) {
                 document.getElementById("inspectItemName").textContent = itemList[itemIDInspecting]['ItemName'] != null ? itemList[itemIDInspecting]['ItemName'] : "Item name";
-                document.getElementById("inspectItemExtraInfo").textContent = itemList[itemIDInspecting]['ExtraInfo'] != null ? itemList[itemIDInspecting]['ExtraInfo'] : "-";
+                document.getElementById("inspectItemExtraInfo").textContent = itemList[itemIDInspecting]['ExtraInfo'] != null ? itemList[itemIDInspecting]['ExtraInfo'] : "";
                 document.getElementById("inspectItemArmor").textContent = SafeParseInt(itemList[itemIDInspecting]['ArmorValue']);
                 document.getElementById("inspectItemWeaponDamage").textContent = SafeParseInt(itemList[itemIDInspecting]['WeaponValue']);
                 document.getElementById("inspectItemSize").textContent = SafeParseInt(itemList[itemIDInspecting]['BoxSize']);
@@ -1994,13 +1994,13 @@
             onValue(statsChangesRef, (snapshot) => {
                 if (lastKnownVariables['Stats'] == null)
                     lastKnownVariables['Stats'] = [];
-                lastKnownVariables['Stats']['STR'] = SafeParseInt(snapshot.val()['STR'], 1, 8);
+                lastKnownVariables['Stats']['STR'] = SafeParseInt(snapshot?.val()['STR'] || 0, 1, 8);
                 document.getElementById('STRString').textContent = lastKnownVariables['Stats']['STR'];
-                lastKnownVariables['Stats']['DEX'] = SafeParseInt(snapshot.val()['DEX'], 1, 8);
+                lastKnownVariables['Stats']['DEX'] = SafeParseInt(snapshot?.val()['DEX'] || 0, 1, 8);
                 document.getElementById('DEXString').textContent = lastKnownVariables['Stats']['DEX'];
-                lastKnownVariables['Stats']['WIL'] = SafeParseInt(snapshot.val()['WIL'], 1, 8);
+                lastKnownVariables['Stats']['WIL'] = SafeParseInt(snapshot?.val()['WIL'] || 0, 1, 8);
                 document.getElementById('WILString').textContent = lastKnownVariables['Stats']['WIL'];
-                lastKnownVariables['Stats']['SKILL'] = SafeParseInt(snapshot.val()['STR'], 1, 8);
+                lastKnownVariables['Stats']['SKILL'] = lastKnownVariables['Stats']['STR'];
                 document.getElementById('SKILLString').textContent = lastKnownVariables['Stats']['SKILL'];
             });
 
@@ -2016,17 +2016,6 @@
                 }
             });
 
-            //Armor
-            if (ArmorChangesRef)
-                off(ArmorChangesRef);
-            ArmorChangesRef = ref(db, 'Characters/Parties/' + partyID + '/Characters/' + selectedCharacter + "/CurrentArmor");
-            onValue(ArmorChangesRef, (snapshot) => {
-                if (lastKnownVariables['Armor'] == null)
-                    lastKnownVariables['Armor'] = [];
-                lastKnownVariables['Armor']['Current'] = SafeParseInt(snapshot?.val() || 0);
-                UpdateArmorInfo();
-            });
-
             //XP
             if (XPChangesRef)
                 off(XPChangesRef);
@@ -2036,7 +2025,7 @@
                 document.getElementById('XPString').textContent = lastKnownVariables['XP'];
                 var XPLeft = ((lastKnownVariables['HD']['CurrentHD'] + 1) * 1000) - lastKnownVariables['XP'];
                 var canLevelUp = XPLeft <= 0;
-                document.getElementById('LevelupButton').style.display = canLevelUp ? "none" : "inline";
+                document.getElementById('LevelupButton').style.display = canLevelUp ? "inline" : "none";
                 if (canLevelUp) {
                     document.getElementById('XPToNextLevelText').className = "XPToNextLevelLevelUp";
                     document.getElementById('XPToNextLevelText').textContent = lastKnownVariables['CharacterName'] + " can level up!";
@@ -2090,6 +2079,17 @@
                 UpdateArmorInfo();
             });
 
+            //Armor
+            if (ArmorChangesRef)
+                off(ArmorChangesRef);
+            ArmorChangesRef = ref(db, 'Characters/Parties/' + partyID + '/Characters/' + selectedCharacter + "/CurrentArmor");
+            onValue(ArmorChangesRef, (snapshot) => {
+                if (lastKnownVariables['Armor'] == null)
+                    lastKnownVariables['Armor'] = [];
+                lastKnownVariables['Armor']['Current'] = SafeParseInt(snapshot?.val() || 0);
+                UpdateArmorInfo();
+            });
+
             //ArcaneBlocks
             if (ArcaneBlocksChangesRef)
                 off(ArcaneBlocksChangesRef);
@@ -2133,12 +2133,14 @@
             activeTab = -1;
         }
 
-        function UpdateArmorInfo(){            
+        function UpdateArmorInfo(){     
+            console.log("current: "+lastKnownVariables['Armor']['Current'] + ", max: "+lastKnownVariables['Armor']['Max']);       
             if (lastKnownVariables['Armor']['Current'] == undefined)
                 return;
+            if (lastKnownVariables['Armor']['Max'] != undefined)
+                if (lastKnownVariables['Armor']['Current'] > lastKnownVariables['Armor']['Max'])
+                    lastKnownVariables['Armor']['Current'] = lastKnownVariables['Armor']['Max']
             document.getElementById('MaxArmorString').textContent = lastKnownVariables['Armor']['Max'];
-            if (lastKnownVariables['Armor']['Current'] > lastKnownVariables['Armor']['Max'])
-                lastKnownVariables['Armor']['Current'] = lastKnownVariables['Armor']['Max'];
             document.getElementById('CurrentArmorString').textContent = lastKnownVariables['Armor']['Current'];
         }
 
@@ -2812,7 +2814,7 @@
             UpdateCharacterElement("XP", SafeParseInt(xpAmount + lastKnownVariables['XP']));
 
 
-            if (xpAmount + lastKnownVariables['XP'] > lastKnownVariables['HD']['CurrentHD'] * 1000) {
+            if (xpAmount + lastKnownVariables['XP'] > (lastKnownVariables['HD']['CurrentHD'] + 1) * 1000) {
                 InformationAlert(lastKnownVariables['CharacterName'] + " gained " + xpAmount + " XP and can level up!", "Gained XP"); //TODO: Convert to text variant
             }
             else {
