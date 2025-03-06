@@ -139,6 +139,14 @@ body {
     font-family: "Roboto";
 }
 
+#ChangeImageButton{
+    width: 50px;
+    border: none;
+    background: none;
+    font-size: 30px;
+    margin-right: 20px;
+}
+
 #SideBar {
     text-align: center;
     z-index: 5;
@@ -150,6 +158,31 @@ body {
     overflow: scroll;
     height: 100%;
     width: 100%;
+}
+
+.ExpandedCharacterButton{
+    min-height: 200px !important;
+}
+
+.DisableBackgroundImage{
+background-image: none !important;
+}
+
+.CharacterButton {
+    background-repeat: round;
+    margin: 0px 5px 5px 0px;	
+    flex-grow: 1;
+    width: 200px;
+    display: flex;
+    transition: .2s;
+    padding: 0px !important;
+}
+
+.NamePanel{
+    display: inline-block;
+    align-self: flex-end;
+    width: 100%;
+    padding: 10px;
 }
 
 .ShortStats{
@@ -191,12 +224,6 @@ body {
     order:99;
 }
 
-.CharacterButton {
-    margin: 0px 5px 5px 0px;	
-    flex-grow: 1;
-    width: 200px;
-}
-
 #SideBarPartyInfo{
     margin-bottom: 40px;
     margin: auto auto 40px auto;
@@ -214,7 +241,7 @@ body {
 }
 
 .selectedButton {
-    background: white !important;
+    background: #ffffffba !important;
     color: black !important;
 }
 
@@ -329,7 +356,7 @@ div.OverflowScroll {
 }
 
 .HoverEffect:hover {
-    background-color: rgb(105, 197, 97);
+    background-color: rgb(105, 197, 97) !important;
     cursor: pointer;
 }
 

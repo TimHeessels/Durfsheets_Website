@@ -253,6 +253,7 @@
             <div id="Character">
                 <div class="TopBar">
                     <img class="DurfLogo" src="./img/DurfLogo.png" alt="">
+                    <button class="HoverEffect" id="ChangeImageButton"><i class="fa-regular fa-image"></i></button>
                     <div class="HoverEffect CharacterName" id="CharacterNameButton">
                         <h2 class="CharacterNameText">Name:</h2>
                         <p class="CharacterNameText BlueFont" id="CharacterNameString">?</p>
@@ -879,6 +880,7 @@
             characterList.forEach(element => {
                 addCharacterButton(element.key, element.val());
             });
+            UpdateCharacterButtons();
 
             var allTorchBearingPlayers = "";
             if (uniquePlayersWithTorches.length > 0)
@@ -899,6 +901,17 @@
             if (lightDiceTotal >= uniquePlayersThatNeedLight)
                 light = " (Bright light)";
             document.getElementById("TotalLightDice").innerHTML = 'Total: <i class="fa-solid fa-sun" aria-hidden="true"></i>' + lightDiceTotal + light + allTorchBearingPlayers + "<br>";
+        }
+
+        function UpdateCharacterButtons(){
+            for (var key in characterButtons) {
+                characterButtons[key].className = "CharacterButton ModuleButton DisableBackgroundImage";
+                characterButtons[key].getElementsByClassName("NamePanel")[0].className = "NamePanel";
+                if (characterButtons[key].id == selectedCharacter) {
+                    characterButtons[key].className = characterButtons[key].className = "CharacterButton ModuleButton ExpandedCharacterButton";
+                    characterButtons[key].getElementsByClassName("NamePanel")[0].className = "NamePanel selectedButton";
+                }
+            }
         }
 
         //Create new party
@@ -1746,7 +1759,6 @@
         var levelupModal = document.getElementById("levelUpModal");
         document.getElementById("LevelupButton").addEventListener("click", function (event) {
 
-            //TODO: FIREWORKS!
             levelupModal.style.display = "block";
 
             document.getElementById("IncreaseSTRButtonLabel").textContent = (lastKnownVariables['Stats']['STR'] >= 8) ? "STR MAX" : "STR " + lastKnownVariables['Stats']['STR'] + " > " + (lastKnownVariables['Stats']['STR'] + 1);
@@ -1789,18 +1801,22 @@
             levelupModal.style.display = "none";
             UpdateCharacterElement("XP", newXP);
             UpdateCharacterElement("HD/CurrentHD", lastKnownVariables['HD']['CurrentHD'] + 1);
-
-            //currHD+1
         });
 
         //Create an character button dynamically.  
         function addCharacterButton(id, characterInfo) {
 
-            var element = document.createElement("Button");
+            var buttonElement = document.createElement("Button");
+
+            //Nameplate
+            var namePlateElement = document.createElement("div");
+            namePlateElement.className = "NamePanel";
+            buttonElement.appendChild(namePlateElement);
 
             //Name
             var charNameElement = document.createElement("P");
-            element.appendChild(charNameElement);
+            namePlateElement.appendChild(charNameElement);
+            
 
             let charType = characterInfo['characterType'];
             if (charType == null || charType == undefined || charType == "" || charType == "Player")
@@ -1842,7 +1858,7 @@
                 shortStatsHTML = charState;
 
             var charShortStats = document.createElement("P");
-            element.appendChild(charShortStats);
+            namePlateElement.appendChild(charShortStats);
             charShortStats.className = "ShortStats";
             charShortStats.innerHTML = shortStatsHTML;
 
@@ -1850,12 +1866,18 @@
             if (charType == "Player" || charType == "Hireling")
                 uniquePlayersThatNeedLight++;
 
-            characterButtons[id] = element;
+            characterButtons[id] = buttonElement;
             characterButtons[id].id = id;
-            characterButtons[id].className = "CharacterButton ModuleButton";
-            if (id == selectedCharacter)
-                characterButtons[id].className = characterButtons[id].className + " " + "selectedButton";
-            element.onclick = function () {
+            characterButtons[id].className = "CharacterButton ModuleButton DisableBackgroundImage";
+            
+            var imgURL = characterInfo['CharacterImageLink'];
+            if (imgURL != null && imgURL != undefined)
+            characterButtons[id].style.backgroundImage = "url('"+imgURL+"')";
+        else        
+        characterButtons[id].style.backgroundImage = "url('img/DefaultCharImg.png')";
+            characterButtons[id].style.disabled = true;
+            
+            buttonElement.onclick = function () {
                 SelectCharacter(id);
             };
 
@@ -1878,7 +1900,7 @@
                 newTypeDiv.appendChild(newTypeListDiv);
                 foo = newTypeListDiv;
             }
-            foo.appendChild(element);
+            foo.appendChild(buttonElement);
         }
 
         //References for specific characters
@@ -1911,6 +1933,16 @@
             editSpellModal.style.display = "none";
             levelupModal.style.display = "none";
             editTraitModal.style.display = "none";
+
+            CollapseAllToolTabs();
+            activeTab = -1;
+
+            TogglePartyOverview(selectedCharacter == -1);
+            UpdateCharacterButtons();
+
+            //The rest is only for valid characters
+            if (selectedCharacter == -1)
+                return;
 
             //Note take reference
             if (notesChangesRef)
@@ -2120,21 +2152,10 @@
                 if (goldElement != null)
                     goldElement.textContent = lastKnownVariables['Gold'];
             });
-
-            TogglePartyOverview(selectedCharacter == -1);
-
-            for (var key in characterButtons) {
-                characterButtons[key].className = "CharacterButton ModuleButton";
-                if (characterButtons[key].id == selectedCharacter)
-                    characterButtons[key].className = characterButtons[key].className + " " + "selectedButton";
-            }
-
-            CollapseAllToolTabs();
-            activeTab = -1;
         }
 
-        function UpdateArmorInfo(){     
-            console.log("current: "+lastKnownVariables['Armor']['Current'] + ", max: "+lastKnownVariables['Armor']['Max']);       
+        function UpdateArmorInfo() {
+            console.log("current: " + lastKnownVariables['Armor']['Current'] + ", max: " + lastKnownVariables['Armor']['Max']);
             if (lastKnownVariables['Armor']['Current'] == undefined)
                 return;
             if (lastKnownVariables['Armor']['Max'] != undefined)
@@ -2198,7 +2219,7 @@
 
         function UpdateItemSlots(itemToFill) {
             if (lastKnownVariables['Armor'] == null)
-            lastKnownVariables['Armor'] = [];
+                lastKnownVariables['Armor'] = [];
             lastKnownVariables['Armor']['Max'] = 0;
             itemList = [];
             TotalAmountOfSlotsFilled = 0;
@@ -2469,7 +2490,7 @@
         }
 
         function UpdateCharacterElement(keyToChange, valueToChange) {
-            console.log("Updated "+keyToChange+" in database to "+valueToChange);
+            console.log("Updated " + keyToChange + " in database to " + valueToChange);
             const REF = ref(db, "Characters/Parties/" + partyID + "/Characters/" + selectedCharacter + "/" + keyToChange);
             set(REF, valueToChange);
         }
@@ -2636,7 +2657,7 @@
 
         document.getElementById("CurrentHDString").addEventListener("click", inputEvt => {
             let text;
-            let person = prompt("Enter your current HD. Note, you can use the 'Level up' button when you have enough XP to automatically increase HD.",lastKnownVariables['HD']['CurrentHD']);
+            let person = prompt("Enter your current HD. Note, you can use the 'Level up' button when you have enough XP to automatically increase HD.", lastKnownVariables['HD']['CurrentHD']);
             if (person == null || person == "" || isNaN(person)) {
                 //text = "User cancelled the prompt.";
             } else {
@@ -2661,6 +2682,25 @@
         document.getElementById("XPBox").addEventListener("click", inputEvt => {
             ToggleTab(1);
         });
+
+        document.getElementById("ChangeImageButton").addEventListener("click", inputEvt => {
+            let resultString = prompt("Enter the URL of an image you wish to use. Square images work best. Tip: You can also upload your own image to something like google drive and use that link.");
+            console.log("resultString: "+resultString);
+            if (resultString == "" || resultString == null)
+                return;
+            var image = new Image();
+            image.onload = function () {
+                if (this.width > 0) {
+                    console.log("image exists");
+                    UpdateCharacterElement("CharacterImageLink",resultString);
+                }
+            }
+            image.onerror = function () {
+                NegativeAlert("I don't think that's an image. Try something else.");
+            }
+            image.src = resultString;
+        });
+
 
         //TOOLKIT STUFF
         //===================================================================================================
