@@ -272,34 +272,34 @@
     </div>
 
     <div id="SideBar">
-        <div id="SideBarPartyInfo">
+        <div id="SideBarPartyInfo" class="FlexAlign">
             <img id="DurfSheetLogo" src="img/DurfSheetsLogo.png" alt="">
-            <div class="FlexAlign" id="LoggedIn">
-                <div id="BasicPartyInfo">
-                    <h1>Party name</h1>
-                    <p id="PartyNameString">Party</p>
-                    <h2>Party-ID</h2>
-                    <p id="PartyIDString">ddd</p>
-                    <button id="AddNewCharacterButton" class="ModuleButton">add character +</button>
-                    <button id="ClosePartyButton" class="ModuleButton">close party</button>
+            <div id="LoggedIn" class="FlexAlign">
+                <div id="BasicPartyInfo" class="FlexAlign">
+                    <div>
+                        <h2>Party name</h2>
+                        <p id="PartyNameString">Party</p>
+                    </div>
+                    <div>
+                        <h2>Party-ID</h2>
+                        <p id="PartyIDString">ddd</p>
+                    </div>
+                    <div>
+                    <h2>Light dice</h2>
+                <p id="TotalLightDice"></p>
+                    </div>
                 </div>
-                <div id="PartyButtons">
+                <div id="PartyButtons" style="width: 205px;">
                     <h2>Party settings</h2>
-                    <button id="LogoutButton" class="ModuleButton">Log out</button>
-                    <button id="CreateNewParty" class="ModuleButton">Create a new party</button>
-                    <button id="JoinExistingParty" class="ModuleButton">Join existing party</button>
+                    <div id="PartyOptionButtons" class="FlexAlign" style="flex-direction: column;">
+                        <button id="LogoutButton" class="ModuleButton">Log out</button>
+                        <button id="CreateNewParty" class="ModuleButton">Create a new party</button>
+                        <button id="JoinExistingParty" class="ModuleButton">Join existing party</button>
+                    </div>
                 </div>
-                <div id="ActivePartyInfo">
-                    <h2>Party information</h2>
-                    <h4>Light dice</h4>
-                    <p id="TotalLightDice"></p>
-                    <br>
-                    <button id="PartyOverviewButton" class="ModuleButton">Party overview</button>
-                </div>
-
                 <div id="PartySelectMenu">
                     <h2>Previous parties</h2>
-                    <div id="PartySelectMenuButtons">
+                    <div id="PartySelectMenuButtons" class="FlexAlign" style="flex-direction: column;">
 
                     </div>
                 </div>
@@ -308,10 +308,15 @@
                 <button id="LoginButton" class="ModuleButton">Login using google</button>
             </div>
         </div>
-        <div id="PartyList">
+        <div id="ActivePartyButtons" style="margin-bottom: 40px;">
+            <button id="PartyOverviewButton" class="ModuleButton" style="width: 200px; margin-bottom:5px">Party overview</button>
+            <button id="AddNewCharacterButton" class="ModuleButton"  style="width: 200px; margin-bottom:5px">Add character +</button>
+            <button id="ClosePartyButton" class="ModuleButton"  style="width: 200px; margin-bottom:5px">Switch party</button>
+        </div>
+        <div id="PartyList" class="FlexAlign">
         </div>
         <div id="LogPanel">
-            <h4>Log</h4>
+            <h3>Log</h3>
             <div id="FullLogWindow"></div>
         </div>
         <p id="CreditsPanel">Durf is made by <a href="https://emielboven.itch.io/" target="blank">Emiel Boven</a>. This
@@ -891,10 +896,11 @@
 
         function NoPartyFound() {
             console.log("No party found");
-            document.getElementById('ActivePartyInfo').style.display = "none";
             document.getElementById('BasicPartyInfo').style.display = "none";
             document.getElementById('PartyList').style.display = "none";
             document.getElementById('LogPanel').style.display = "none";
+            document.getElementById('ActivePartyButtons').style.display = "none";
+            
 
             validParty = false;
             TogglePartyOverview(true);
@@ -922,9 +928,11 @@
         }
 
         function SetActiveClasses() {
+            document.getElementById('ClosePartyButton').style.display =  (partyOverviewOpen && validParty) ? "inline" : "none";
+            document.getElementById('AddNewCharacterButton').style.display =  (partyOverviewOpen && validParty) ? "inline" : "none";
             document.getElementById('PartyOverviewButton').className = partyOverviewOpen ? "ModuleButton selectedButton" : "ModuleButton";
             document.getElementById('CenterPageContent').style.display = partyOverviewOpen ? "none" : "inline";
-            document.getElementById('BasicPartyInfo').style.display = (partyOverviewOpen && validParty) ? "inline" : "none";
+            document.getElementById('BasicPartyInfo').style.display = (partyOverviewOpen && validParty) ? "flex" : "none";
             document.getElementById('LogPanel').style.display = (partyOverviewOpen && validParty) ? "inline" : "none";
             document.getElementById('PartyButtons').style.display = (partyOverviewOpen && !validParty) ? "block" : "none";
             document.getElementById('PartySelectMenu').style.display = (partyOverviewOpen && !validParty) ? "block" : "none";
@@ -1986,11 +1994,10 @@
 
             if (foo == null) {
                 var newTypeDiv = document.createElement("Div");
-                newTypeDiv.style = "Margin-bottom: 20px; max-width:450px";
                 newTypeDiv.id = "Type" + charType + "Parent";
                 partyList.appendChild(newTypeDiv);
-                var newTitle = document.createElement("H2");
-                newTitle.textContent = charType;
+                var newTitle = document.createElement("H3");
+                newTitle.textContent = charType + (charType != "Dead" ? "s":"");
                 newTypeDiv.appendChild(newTitle);
                 var newTypeListDiv = document.createElement("Div");
                 newTypeListDiv.id = "Type" + charType;
@@ -2219,8 +2226,7 @@
                 off(ItemsChangesRef);
             ItemsChangesRef = ref(db, 'Parties/' + partyID + '/Characters/' + selectedCharacter + "/Items");
             onValue(ItemsChangesRef, (snapshot) => {
-                if (snapshot.val() != null)
-                {
+                if (snapshot.val() != null) {
                     UpdateItemSlots(snapshot?.val() || []);
                     UpdateArcaneBoxes();
                     UpdateLightDiceInfo();
@@ -2233,8 +2239,7 @@
                 off(ArmorChangesRef);
             ArmorChangesRef = ref(db, 'Parties/' + partyID + '/CharactersBasic/' + selectedCharacter + "/CurrentArmor");
             onValue(ArmorChangesRef, (snapshot) => {
-                if (snapshot.val() != null)
-                {
+                if (snapshot.val() != null) {
                     if (lastKnownVariables['Armor'] == null)
                         lastKnownVariables['Armor'] = [];
                     lastKnownVariables['Armor']['Current'] = SafeParseInt(snapshot?.val() || 0);

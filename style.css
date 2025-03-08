@@ -21,7 +21,8 @@ h1, h2, h3, h4, h5{
 
 .FlexAlign{
     display: flex;
-    gap: 10px;
+    flex-wrap: wrap;
+    gap: 10px 50px;
     justify-content: center;
 }
 
@@ -192,14 +193,8 @@ background-image: none !important;
 
 #PartyList {    
     text-align: center;
-    margin: auto;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 10px 10px;
+    margin-bottom: 40px;
 }
-
-
 
 #TypePlayerParent{
     order:0;
@@ -227,7 +222,6 @@ background-image: none !important;
 
 #SideBarPartyInfo{
     margin-bottom: 40px;
-    margin: auto auto 40px auto;
     display: block;
 }
 
