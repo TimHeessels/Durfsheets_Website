@@ -150,7 +150,7 @@
             </fieldset>
             <p class="BoxFullWidth" id="XPToSpendText">Spend X xp to go from 6 HD to 7!</p>
             <div style="width:100%">
-                <button id="ConfirmLevelupButton" class="ModuleButton">Confirm</button>
+                <button id="ConfirmLevelupButton" class="ModuleButton" >Confirm</button>
             </div>
         </div>
     </div>
@@ -285,8 +285,8 @@
                         <p id="PartyIDString">ddd</p>
                     </div>
                     <div>
-                    <h2>Light dice</h2>
-                <p id="TotalLightDice"></p>
+                        <h2>Light dice</h2>
+                        <p id="TotalLightDice"></p>
                     </div>
                 </div>
                 <div id="PartyButtons" style="width: 205px;">
@@ -309,9 +309,12 @@
             </div>
         </div>
         <div id="ActivePartyButtons" style="margin-bottom: 40px;">
-            <button id="PartyOverviewButton" class="ModuleButton" style="width: 200px; margin-bottom:5px">Party overview</button>
-            <button id="AddNewCharacterButton" class="ModuleButton"  style="width: 200px; margin-bottom:5px">Add character +</button>
-            <button id="ClosePartyButton" class="ModuleButton"  style="width: 200px; margin-bottom:5px">Switch party</button>
+            <button id="PartyOverviewButton" class="ModuleButton" style="width: 200px; margin-bottom:5px">Party
+                overview</button>
+            <button id="AddNewCharacterButton" class="ModuleButton" style="width: 200px; margin-bottom:5px">Add
+                character +</button>
+            <button id="ClosePartyButton" class="ModuleButton" style="width: 200px; margin-bottom:5px">Switch
+                party</button>
         </div>
         <div id="PartyList" class="FlexAlign">
         </div>
@@ -420,13 +423,15 @@
                             <div class="BoxBottomTitle">Light Dice</div>
                             <div class="BlueFont" id="LightDiesString">None lit</div>
                         </div>
-                        <div class="DoubleBox HoverEffect" id="XPBox">
+                        <div class="DoubleBox HoverEffect" id="XPBox" style="position: relative;">
                             <div class="BoxLeftTitle">XP</div>
                             <div class="BoxRightText WhiteBox leftAlign BlueFont" id="XPString"></div>
+                            <div id = "XPBar"></div>
+                            <div id = "XPBarBackground"></div>
                         </div>
                         <div class="XPToNextLevel" id="XPToNextLevel">
                             <p id="XPToNextLevelText">XP</p>
-                            <button id="LevelupButton" class="ModuleButton">Level up!</button>
+                            <button id="LevelupButton" class="ModuleButton" style = "width:100%">Level up!</button>
                         </div>
                     </div>
                     <div id="MiddleSide" class="Items">
@@ -485,7 +490,7 @@
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabHD">
                 <form>
-                    <label for="toolkitDamageAmount">How much damage do you have to take?</label><br>
+                    <h2>Take damage</h2>
                     <button class="ModuleButton" onclick="dec('toolkitDamageAmount')">-</button>
                     <input value=0 min="0" id="toolkitDamageAmount" name="toolkitDamageAmount"
                         class="NumberBox BlueFont single-line">
@@ -493,6 +498,14 @@
                     <p id="ToolkitTakeDamageInfo"></p>
                     <input class="ModuleButton" style="display:none" id="takeDamageButton" type="button"
                         value="Deal damage">
+                    <br>
+                    <br>
+                    <h2>Drain stats</h2>
+                    <p>Some monsters or events can drain your stats. You can regain one statpoint per rest.</p>
+
+                    <input class="ModuleButton" id="strDrainButton" type="button" value="Drain 1 STR">
+                    <input class="ModuleButton" id="dexDrainButton" type="button" value="Drain 1 DEX">
+                    <input class="ModuleButton" id="wilDrainButton" type="button" value="Drain 1 WIL">
                 </form>
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabXP">
@@ -900,7 +913,7 @@
             document.getElementById('PartyList').style.display = "none";
             document.getElementById('LogPanel').style.display = "none";
             document.getElementById('ActivePartyButtons').style.display = "none";
-            
+
 
             validParty = false;
             TogglePartyOverview(true);
@@ -928,8 +941,8 @@
         }
 
         function SetActiveClasses() {
-            document.getElementById('ClosePartyButton').style.display =  (partyOverviewOpen && validParty) ? "inline" : "none";
-            document.getElementById('AddNewCharacterButton').style.display =  (partyOverviewOpen && validParty) ? "inline" : "none";
+            document.getElementById('ClosePartyButton').style.display = (partyOverviewOpen && validParty) ? "inline" : "none";
+            document.getElementById('AddNewCharacterButton').style.display = (partyOverviewOpen && validParty) ? "inline" : "none";
             document.getElementById('PartyOverviewButton').className = partyOverviewOpen ? "ModuleButton selectedButton" : "ModuleButton";
             document.getElementById('CenterPageContent').style.display = partyOverviewOpen ? "none" : "inline";
             document.getElementById('BasicPartyInfo').style.display = (partyOverviewOpen && validParty) ? "flex" : "none";
@@ -1873,6 +1886,12 @@
         var levelupModal = document.getElementById("levelUpModal");
         document.getElementById("LevelupButton").addEventListener("click", function (event) {
 
+            if (lastKnownVariables['Stats']['STRDrain'] > 0 || lastKnownVariables['Stats']['DEXDrain'] > 0 || lastKnownVariables['Stats']['WILDrain'] > 0)
+        {
+            NegativeAlert("You've got stat drains, please take care of those before leveling up.","You're drained...");
+            return;
+        }
+
             levelupModal.style.display = "block";
 
             document.getElementById("IncreaseSTRButtonLabel").textContent = (lastKnownVariables['Stats']['STR'] >= 8) ? "STR MAX" : "STR " + lastKnownVariables['Stats']['STR'] + " > " + (lastKnownVariables['Stats']['STR'] + 1);
@@ -1997,7 +2016,7 @@
                 newTypeDiv.id = "Type" + charType + "Parent";
                 partyList.appendChild(newTypeDiv);
                 var newTitle = document.createElement("H3");
-                newTitle.textContent = charType + (charType != "Dead" ? "s":"");
+                newTitle.textContent = charType + (charType != "Dead" ? "s" : "");
                 newTypeDiv.appendChild(newTitle);
                 var newTypeListDiv = document.createElement("Div");
                 newTypeListDiv.id = "Type" + charType;
@@ -2137,11 +2156,20 @@
                     if (lastKnownVariables['Stats'] == null)
                         lastKnownVariables['Stats'] = [];
                     lastKnownVariables['Stats']['STR'] = SafeParseInt(snapshot?.val()['STR'] || 0, 1, 8);
-                    document.getElementById('STRString').textContent = lastKnownVariables['Stats']['STR'];
+                    lastKnownVariables['Stats']['STRDrain'] = SafeParseInt(snapshot?.val()['STRDrain'] || 0, 0, 8);
+                    var strDrained = lastKnownVariables['Stats']['STRDrain'] > 0;
+                    document.getElementById('STRString').innerHTML = "<div " + (strDrained ? 'class="cantCastSpell"' : '') + ">" + lastKnownVariables['Stats']['STR'] + (strDrained ? "/" + (lastKnownVariables['Stats']['STR'] + lastKnownVariables['Stats']['STRDrain']) : "") + "</div>";
+
                     lastKnownVariables['Stats']['DEX'] = SafeParseInt(snapshot?.val()['DEX'] || 0, 1, 8);
-                    document.getElementById('DEXString').textContent = lastKnownVariables['Stats']['DEX'];
+                    lastKnownVariables['Stats']['DEXDrain'] = SafeParseInt(snapshot?.val()['DEXDrain'] || 0, 0, 8);
+                    var dexDrained = lastKnownVariables['Stats']['DEXDrain'] > 0;
+                    document.getElementById('DEXString').innerHTML = "<div " + (dexDrained ? 'class="cantCastSpell"' : '') + ">" + lastKnownVariables['Stats']['DEX'] + (dexDrained ? "/" + (lastKnownVariables['Stats']['DEX'] + lastKnownVariables['Stats']['DEXDrain']) : "") + "</div>";
+
                     lastKnownVariables['Stats']['WIL'] = SafeParseInt(snapshot?.val()['WIL'] || 0, 1, 8);
-                    document.getElementById('WILString').textContent = lastKnownVariables['Stats']['WIL'];
+                    lastKnownVariables['Stats']['WILDrain'] = SafeParseInt(snapshot?.val()['WILDrain'] || 0, 0, 8);
+                    var wilDrained = lastKnownVariables['Stats']['WILDrain'] > 0;
+                    document.getElementById('WILString').innerHTML = "<div " + (wilDrained ? 'class="cantCastSpell"' : '') + ">" + lastKnownVariables['Stats']['WIL'] + (wilDrained ? "/" + (lastKnownVariables['Stats']['WIL'] + lastKnownVariables['Stats']['WILDrain']) : "") + "</div>";
+
                     lastKnownVariables['Stats']['SKILL'] = lastKnownVariables['Stats']['STR'];
                     document.getElementById('SKILLString').textContent = lastKnownVariables['Stats']['SKILL'];
                 }
@@ -2176,17 +2204,23 @@
             onValue(XPChangesRef, (snapshot) => {
                 lastKnownVariables['XP'] = SafeParseInt(snapshot?.val() || 0);
                 document.getElementById('XPString').textContent = lastKnownVariables['XP'];
-                var XPLeft = ((lastKnownVariables['HD'] + 1) * 1000) - lastKnownVariables['XP'];
+                var NextLevelXPReq = ((lastKnownVariables['HD'] + 1) * 1000) ;
+                var XPLeft = NextLevelXPReq - lastKnownVariables['XP'];
                 var canLevelUp = XPLeft <= 0;
+                var nextLevelPercent = Math.min(100, Math.max(0, (lastKnownVariables['XP'] / NextLevelXPReq) * 100));
+
                 document.getElementById('LevelupButton').style.display = canLevelUp ? "inline" : "none";
-                if (canLevelUp) {
-                    document.getElementById('XPToNextLevelText').className = "XPToNextLevelLevelUp";
-                    document.getElementById('XPToNextLevelText').textContent = lastKnownVariables['CharacterName'] + " can level up!";
-                }
-                else {
+                document.getElementById('XPToNextLevelText').style.display = canLevelUp ? "none" : "inline";
+                document.getElementById('XPBar').style.display = canLevelUp ? "none" : "inline";                
+                document.getElementById('XPBarBackground').style.display = canLevelUp ? "none" : "inline";                
+
+                if (!canLevelUp) {
                     document.getElementById('XPToNextLevelText').className = "XPToNextLevel";
                     document.getElementById('XPToNextLevelText').textContent = lastKnownVariables['CharacterName'] + " needs " + XPLeft + " more XP to gain a new hit die.";
                 }
+
+                document.getElementById('XPBar').style.width = nextLevelPercent + "%";
+                
             });
 
             //Traits
@@ -2313,6 +2347,7 @@
         }
 
         function UpdateArcaneBoxes() {
+
             //Arcane stuff
             document.getElementById('ArcaneBlockBox').style.display = (lastKnownVariables['Arcane']['TotalBlocks'] > 0) ? "inherit" : "none";
             document.getElementById('ArcaneStrikesBox').style.display = (lastKnownVariables['Arcane']['TotalStrikes'] > 0) ? "inherit" : "none";
@@ -2420,8 +2455,8 @@
             document.getElementById("SpellListID").innerHTML = "";
             if (lastKnownVariables['Arcane'] == null)
                 lastKnownVariables['Arcane'] = [];
-            lastKnownVariables['Arcane']['TotalBlocks'] = 0;
-            lastKnownVariables['Arcane']['TotalStrikes'] = 0;
+            var newTotalBlocks = 0;
+            var newTotalStrikes = 0;
             var colorFlip = false;
             var row = 1;
             var databaseItemList = [];
@@ -2459,20 +2494,18 @@
                     else {
                         iconToUse.innerHTML = '';
                         iconToUse.className = "ItemNumber";
-
                         var arcBlocks = SafeParseInt(element['ArcaneBlocks']);
                         if (arcBlocks > 0) {
                             if (SafeParseBool(element['IsEquiped']))
-                                lastKnownVariables['Arcane']['TotalBlocks'] += arcBlocks;
+                                newTotalBlocks += arcBlocks;
                             totalItemName += '<i class="fa-solid fa-hand-sparkles" aria-hidden="true">' + arcBlocks + '</i>&nbsp;';
                         }
                         var arcStrikes = SafeParseInt(element['ArcaneStrikes']);
                         if (arcStrikes > 0) {
                             if (SafeParseBool(element['IsEquiped']))
-                                lastKnownVariables['Arcane']['TotalStrikes'] += arcStrikes;
+                                newTotalStrikes += arcStrikes;
                             totalItemName += '<i class="fa-solid fa-hand-sparkles" aria-hidden="true">' + arcStrikes + '</i>&nbsp;';
                         }
-
                         var thisItemArmorValue = SafeParseInt(element['ArmorValue']);
                         if (thisItemArmorValue > 0) {
                             if (SafeParseBool(element['IsEquiped']))
@@ -2594,6 +2627,9 @@
             if (document.getElementById("SpellListID").innerHTML == "") {
                 document.getElementById("SpellListID").innerHTML = '<p class="BlueFont smallMargin">No spells</p>';
             }
+
+            lastKnownVariables['Arcane']['TotalBlocks'] = newTotalBlocks;
+            lastKnownVariables['Arcane']['TotalStrikes'] = newTotalStrikes;
         }
 
         document.getElementById("editor").addEventListener("input", () => {
@@ -2758,33 +2794,78 @@
             }
         });
 
+        document.getElementById("strDrainButton").addEventListener("click", inputEvt => {
+            lastKnownVariables['Stats']['STR']--;
+            if (lastKnownVariables['Stats']['STR'] < 0) {
+                lastKnownVariables['Stats']['STR'] = 0;
+            }
+            else
+                lastKnownVariables['Stats']['STRDrain']++;
+            if (lastKnownVariables['Stats']['STR'] <= 0)
+                AddToLog(lastKnownVariables['CharacterName'] + " had their STR drained so much their muscles fail and they collapse... " + lastKnownVariables['CharacterName'] + " DIED!");
+            else
+                AddToLog(lastKnownVariables['CharacterName'] + " had their STR drained to " + lastKnownVariables['Stats']['STR']);
+            UpdateCharacterElement("Stats", lastKnownVariables['Stats']);
+        });
+
+        document.getElementById("dexDrainButton").addEventListener("click", inputEvt => {
+            lastKnownVariables['Stats']['DEX']--;
+            if (lastKnownVariables['Stats']['DEX'] < 0) {
+                lastKnownVariables['Stats']['DEX'] = 0;
+            }
+            else
+                lastKnownVariables['Stats']['DEXDrain']++;
+            if (lastKnownVariables['Stats']['DEX'] <= 0)
+                AddToLog(lastKnownVariables['CharacterName'] + " had their DEX drained so much they stumble and hit their head on the floor... " + lastKnownVariables['CharacterName'] + " DIED!");
+            else
+                AddToLog(lastKnownVariables['CharacterName'] + " had their DEX drained to " + lastKnownVariables['Stats']['DEX']);
+            UpdateCharacterElement("Stats", lastKnownVariables['Stats']);
+        });
+
+        document.getElementById("wilDrainButton").addEventListener("click", inputEvt => {
+            lastKnownVariables['Stats']['WIL']--;
+            if (lastKnownVariables['Stats']['WIL'] < 0) {
+                lastKnownVariables['Stats']['WIL'] = 0;
+            }
+            else
+                lastKnownVariables['Stats']['WILDrain']++;
+            if (lastKnownVariables['Stats']['WIL'] <= 0)
+                AddToLog(lastKnownVariables['CharacterName'] + " had their WIL drained so much they went insane... " + lastKnownVariables['CharacterName'] + " DIED!");
+            else
+                AddToLog(lastKnownVariables['CharacterName'] + " had their WIL drained to " + lastKnownVariables['Stats']['WIL']);
+            UpdateCharacterElement("Stats", lastKnownVariables['Stats']);
+        });
+
         document.getElementById("STRString").addEventListener("click", inputEvt => {
             let text;
-            let person = prompt("Enter STR level.", lastKnownVariables['Stats']['STR']);
+            let person = prompt("Enter STR level. Editing STR this way also resets stat drain.", lastKnownVariables['Stats']['STR']);
             if (person == null || person == "") {
                 //text = "User cancelled the prompt.";
             } else {
                 UpdateCharacterElement("Stats/STR", SafeParseInt(person, 1, 8));
+                UpdateCharacterElement("Stats/STRDrain", 0);
             }
         });
 
         document.getElementById("DEXString").addEventListener("click", inputEvt => {
             let text;
-            let person = prompt("Enter DEX level", lastKnownVariables['Stats']['DEX']);
+            let person = prompt("Enter DEX level.  Editing DEX this way also resets stat drain.", lastKnownVariables['Stats']['DEX']);
             if (person == null || person == "" || isNaN(person)) {
                 //text = "User cancelled the prompt.";
             } else {
                 UpdateCharacterElement("Stats/DEX", SafeParseInt(person, 1, 8));
+                UpdateCharacterElement("Stats/DEXDrain", 0);
             }
         });
 
         document.getElementById("WILString").addEventListener("click", inputEvt => {
             let text;
-            let person = prompt("Enter WIL level", lastKnownVariables['Stats']['WIL']);
+            let person = prompt("Enter WIL level.  Editing WIL this way also resets stat drain.", lastKnownVariables['Stats']['WIL']);
             if (person == null || person == "" || isNaN(person)) {
                 //text = "User cancelled the prompt.";
             } else {
                 UpdateCharacterElement("Stats/WIL", SafeParseInt(person, 1, 8));
+                UpdateCharacterElement("Stats/WILDrain", 0);
             }
         });
 
@@ -3112,8 +3193,7 @@
                 var xpSpend = 0;
                 if (newGoldAmount < 0) {
                     xpSpend = Math.abs(newGoldAmount);
-                    var newXP = Math.abs(lastKnownVariables['XP'] - xpSpend);
-                    UpdateCharacterElement("XP", SafeParseInt(newXP, 0, 9999999));
+                    UpdateCharacterElement("XP", SafeParseInt(lastKnownVariables['XP'] - xpSpend, 0, 9999999));
                     newGoldAmount = 0;
                 }
                 UpdateCharacterElement("Gold", SafeParseInt(newGoldAmount, 0, 9999999));
@@ -3166,6 +3246,13 @@
             var hadABrokenItem = 0;
             UpdateCharacterElement("Wounds", SafeParseInt(0), true);
             UpdateCharacterElement("CurrentArmor", SafeParseInt(lastKnownVariables['Armor']['Max']), true);
+            if (lastKnownVariables['Stats']['STRDrain'] > 0) lastKnownVariables['Stats']['STR']++;
+            lastKnownVariables['Stats']['STRDrain'] = SafeParseInt(lastKnownVariables['Stats']['STRDrain'] - 1);
+            if (lastKnownVariables['Stats']['DEXDrain'] > 0) lastKnownVariables['Stats']['DEX']++;
+            lastKnownVariables['Stats']['DEXDrain'] = SafeParseInt(lastKnownVariables['Stats']['DEXDrain'] - 1);
+            if (lastKnownVariables['Stats']['WILDrain'] > 0) lastKnownVariables['Stats']['WIL']++;
+            lastKnownVariables['Stats']['WILDrain'] = SafeParseInt(lastKnownVariables['Stats']['WILDrain'] - 1);
+            UpdateCharacterElement("Stats", lastKnownVariables['Stats']);
 
             var stressItemsToRemove = [];
             for (const [key, value] of Object.entries(itemList)) {
@@ -3191,6 +3278,12 @@
                 restedResult += " fixed " + hadABrokenItem + " broken items.";
             if (stressItemsToRemove.length > 0)
                 restedResult += " released " + stressItemsToRemove.length + " stress.";
+            if (lastKnownVariables['Stats']['STRDrain'] > 0)
+                restedResult += " regained a STR point.";
+            if (lastKnownVariables['Stats']['DEXDrain'] > 0)
+                restedResult += " regained a DEX point.";
+            if (lastKnownVariables['Stats']['WILDrain'] > 0)
+                restedResult += " regained a WIL point.";
 
             InformationAlert(lastKnownVariables['CharacterName'] + " took a full rest. " + restedResult, "You've rested..."); //TODO: Convert to text variant
         });
