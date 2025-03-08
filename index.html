@@ -28,18 +28,56 @@
 <body>
     <!-- Page content -->
 
+    <!-- Create characters modal -->
+    <div id="createCharacterModal" class="modal">
+        <!-- Modal content -->
+        <div class="modal-content">
+            <div class="BoxMaxSize" style="border:none">
+                <div class="ItemInspectLeftTitle">
+                    <h1>Character name</h1>
+                </div>
+                <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
+                    id="modalCharacterName">Character name</div>
+            </div>
+            <div class="dropdown BoxMaxSize" style="border:none; margin: 0px !important;">
+                <button class="CharacterNameText" id="characterTypeDropdown">
+                    <h1 class="CharacterNameText">Type:</h1>
+                    <p class="CharacterNameText BlueFont" id="DropdownTypeNewCharacterString">Player</p>
+                </button>
+                <div class="dropdown-content">
+                    <button class="ModuleButton" id="DropdownTypeNewCharacterPlayer">Player</button>
+                    <button class="ModuleButton" id="DropdownTypeNewCharacterHireling">Hireling</button>
+                    <button class="ModuleButton" id="DropdownTypeNewCharacterPet">Pet</button>
+                    <button class="ModuleButton" id="DropdownTypeNewCharacterVehicle">Vehicle</button>
+                    <button class="ModuleButton" id="DropdownTypeNewCharacterStorage">Storage</button>
+                </div>
+            </div>
+            <div class="BoxFullWidth" style="border:none">
+                <div class="ItemInspectLeftTitle">
+                    <h1>Player</h1>
+                </div>
+                <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
+                    id="modalPlayerName">Party</div>
+            </div>
+            <button id="ActuallyCreateCharacterButton" class="ModuleButton">Create character</button>
+        </div>
+    </div>
 
     <!-- Trait inspect modal -->
     <div id="editTraitModal" class="modal">
         <!-- Modal content -->
         <div class="modal-content">
-            <div class="DoubleBox" style="border:none">
-                <div class="ItemInspectLeftTitle">Trait name: </div>
+            <div class="BoxFullWidth" style="border:none">
+                <div class="ItemInspectLeftTitle">
+                    <h1>Trait name</h1>
+                </div>
                 <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
                     id="inspectTraitName">Trait name</div>
             </div>
-            <div class="DoubleBox" style="border:none">
-                <div class="ItemInspectLeftTitle">Trait effect: </div>
+            <div class="BoxFullWidth" style="border:none">
+                <div class="ItemInspectLeftTitle">
+                    <h1>Trait effect</h1>
+                </div>
                 <div contenteditable="true" class="editable ItemInspectRightText BlueFont multi-line"
                     id="inspectTraitEffect">Trait effect</div>
             </div>
@@ -51,24 +89,30 @@
     <div id="editSpellModal" class="modal">
         <!-- Modal content -->
         <div class="modal-content">
-            <div class="DoubleBox" style="border:none">
-                <div class="ItemInspectLeftTitle">Spell name: </div>
+            <div class="BoxFullWidth" style="border:none">
+                <div class="ItemInspectLeftTitle">
+                    <h1>Spell name</h1>
+                </div>
                 <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
                     id="inspectSpellName">Spell name</div>
             </div>
-            <div class="DoubleBox" style="border:none">
-                <div class="ItemInspectLeftTitle">Spell effect: </div>
+            <div class="BoxFullWidth" style="border:none">
+                <div class="ItemInspectLeftTitle">
+                    <h1>Spell effect: </h1>
+                </div>
                 <div contenteditable="true" class="editable ItemInspectRightText BlueFont multi-line"
                     id="inspectSpellEffect">Spell name</div>
             </div>
-            <div class="DoubleBox" style="border:none">
-                <div class="ItemInspectLeftTitle">Spell level:</div>
+            <div class="BoxFullWidth" style="border:none">
+                <div class="ItemInspectLeftTitle">
+                    <h1>Spell level:</h1>
+                </div>
                 <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
                     id="inspectSpellLevel">0</div>
             </div>
             <button id="RemoveSpellButton" class="ModuleButton">Remove this spell</button>
             <br><br>
-            <p>Tip: The $ in spell effects represents your X value, which is half of your WIL</p>
+            <p class="BoxFullWidth">Tip: The $ in spell effects represents your X value, which is half of your WIL</p>
             <br><br>
             <input class=BarSearchInput type="text" id="searchSpellInput"
                 onkeyup="updateSearchList('searchSpellInput','searchSpellList')" placeholder="Search for spells..">
@@ -87,7 +131,7 @@
 
         <!-- Modal content -->
         <div class="modal-content">
-            <fieldset>
+            <fieldset class="BoxFullWidth">
                 <legend>Choose a stat to increase.</legend>
                 <div>
                     <input type="radio" id="IncreaseSTRButton" name="drone" value="huey" checked />
@@ -104,8 +148,10 @@
                     <label id="IncreaseWILButtonLabel" for="IncreaseWILButton">WIL MAX</label>
                 </div>
             </fieldset>
-            <p id="XPToSpendText">Spend X xp to go from 6 HD to 7!</p>
-            <button id="ConfirmLevelupButton" class="ModuleButton">Confirm</button>
+            <p class="BoxFullWidth" id="XPToSpendText">Spend X xp to go from 6 HD to 7!</p>
+            <div style="width:100%">
+                <button id="ConfirmLevelupButton" class="ModuleButton">Confirm</button>
+            </div>
         </div>
     </div>
 
@@ -115,74 +161,100 @@
 
         <!-- Modal content -->
         <div class="modal-content">
-            <div class="DoubleBox" style="border:none">
-                <div class="ItemInspectLeftTitle">Item name: </div>
+            <div class="BoxFullWidth" style="border:none">
+                <div class="ItemInspectLeftTitle">
+                    <h1>Item name</h1>
+                </div>
                 <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
                     id="inspectItemName">Item name</div>
             </div>
-            <div class="DoubleBox" style="border:none">
-                <div class="ItemInspectLeftTitle">Description: </div>
+            <div class="BoxFullWidth" style="border:none">
+                <div class="ItemInspectLeftTitle">
+                    <h1>Description</h1>
+                </div>
                 <div contenteditable="true" class="editable ItemInspectRightText BlueFont multi-line"
                     id="inspectItemExtraInfo"></div>
             </div>
-            <div class="DoubleBox" style="border:none">
-                <div class="ItemInspectLeftTitle">Armor: </div>
+            <div class="BoxMaxSize" style="border:none">
+                <div class="ItemInspectLeftTitle">
+                    <h1>Armor</h1>
+                </div>
                 <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
                     id="inspectItemArmor">5</div>
             </div>
-            <div class="DoubleBox" style="border:none">
-                <div class="ItemInspectLeftTitle">Damage: </div>
+            <div class="BoxMaxSize" style="border:none">
+                <div class="ItemInspectLeftTitle">
+                    <h1>Damage</h1>
+                </div>
                 <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
                     id="inspectItemWeaponDamage">5</div>
             </div>
-            <div class="DoubleBox" style="border:none">
-                <div class="ItemInspectLeftTitle">Item size:</div>
+            <div class="BoxMaxSize" style="border:none">
+                <div class="ItemInspectLeftTitle">
+                    <h1>Item size</h1>
+                </div>
                 <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
                     id="inspectItemSize">5</div>
             </div>
-            <div class="DoubleBox" style="border:none">
-                <div class="ItemInspectLeftTitle">Item value:</div>
+            <div class="BoxMaxSize" style="border:none">
+                <div class="ItemInspectLeftTitle">
+                    <h1>Item value</h1>
+                </div>
                 <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
                     id="inspectItemValue">0</div>
             </div>
-            <div class="DoubleBox" style="border:none">
-                <div class="ItemInspectLeftTitle">Light Dice:</div>
+            <div class="BoxMaxSize" style="border:none">
+                <div class="ItemInspectLeftTitle">
+                    <h1>Light Dice</h1>
+                </div>
                 <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
                     id="inspectLightDice">0</div>
             </div>
-            <div class="DoubleBox" style="border:none">
-                <div class="ItemInspectLeftTitle">Arcane blocks:</div>
+            <div class="BoxMaxSize" style="border:none">
+                <div class="ItemInspectLeftTitle">
+                    <h1>Arcane blocks</h1>
+                </div>
                 <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
                     id="inspectArcaneBlocks">0</div>
             </div>
-            <div class="DoubleBox" style="border:none">
-                <div class="ItemInspectLeftTitle">Arcane strikes:</div>
+            <div class="BoxMaxSize" style="border:none">
+                <div class="ItemInspectLeftTitle">
+                    <h1>Arcane strikes</h1>
+                </div>
                 <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
                     id="inspectArcaneStrikes">0</div>
             </div>
-            <div class="DoubleBox" style="border:none">
-                <div class="ItemInspectLeftTitle">Item broken:</div>
-                <div><input class="CheckBox" type="checkbox" id="itemIsBroken" name="itemIsBroken"></div>
+            <div class="BoxMaxSize" style="border:none">
+                <div class="ItemInspectLeftTitle">
+                    <h1>Item broken</h1>
+                </div>
+                <div class="CheckboxDiv"><input class="CheckBox" type="checkbox" id="itemIsBroken" name="itemIsBroken">
+                </div>
             </div>
-            <div class="DoubleBox" style="border:none">
-                <div class="ItemInspectLeftTitle">Item equiped:</div>
-                <div><input class="CheckBox" type="checkbox" id="itemIsEquiped" name="itemIsEquiped"></div>
+            <div class="BoxMaxSize" style="border:none">
+                <div class="ItemInspectLeftTitle">
+                    <h1>Item equiped</h1>
+                </div>
+                <div class="CheckboxDiv"><input class="CheckBox" type="checkbox" id="itemIsEquiped"
+                        name="itemIsEquiped"></div>
             </div>
-            <div id="SpellsOnItemList">
+            <div id="SpellsOnItemList" class="BoxFullWidth">
             </div>
-
-            <button id="DestroyInspectingItemButton" class="ModuleButton"> <img src="SVG/spiky-explosion.svg" alt="">
-                <h3>Destory<br>Item</h3>
-            </button>
-            <button id="SellInspectingItemButton" class="ModuleButton"> <img src="SVG/cash.svg" alt="">
-                <h3>Sell<br>Item</h3>
-            </button>
-            <button id="MoveItemButton" class="ModuleButton"> <img src="SVG/expense.svg" alt="">
-                <h3>Move<br>Item</h3>
-            </button>
-            <button id="AddSpellButton" class="ModuleButton"> <img src="SVG/book-aura.svg" alt="">
-                <h3>Add<br>Spell</h3>
-            </button>
+            <div style="width:100%">
+                <button id="DestroyInspectingItemButton" class="ModuleButton"> <img src="SVG/spiky-explosion.svg"
+                        alt="">
+                    <h3>Destory<br>Item</h3>
+                </button>
+                <button id="SellInspectingItemButton" class="ModuleButton"> <img src="SVG/cash.svg" alt="">
+                    <h3>Sell<br>Item</h3>
+                </button>
+                <button id="MoveItemButton" class="ModuleButton"> <img src="SVG/expense.svg" alt="">
+                    <h3>Move<br>Item</h3>
+                </button>
+                <button id="AddSpellButton" class="ModuleButton"> <img src="SVG/book-aura.svg" alt="">
+                    <h3>Add<br>Spell</h3>
+                </button>
+            </div>
         </div>
     </div>
 
@@ -190,10 +262,10 @@
     <div id="playerSelectModal" class="modal">
         <!-- Select player content -->
         <div class="modal-content">
-            <div class="DoubleBox" style="border:none">
+            <div class="BoxFullWidth" style="border:none">
                 <div class="ItemInspectLeftTitle" id="PlayerSelectTitle">Who is the new owner of the item?</div>
             </div>
-            <div id="PlayerSelectModal"></div>
+            <div id="PlayerSelectModal" class="BoxFullWidth"></div>
             <button id="ConfirmPlayerButton" class="ModuleButton redButton">Hand item over to X</button>
         </div>
     </div>
@@ -253,7 +325,10 @@
             <div id="Character">
                 <div class="TopBar">
                     <img class="DurfLogo" src="./img/DurfLogo.png" alt="">
-                    <button class="HoverEffect" id="ChangeImageButton"><i class="fa-regular fa-image"></i></button>
+                    <button class="HoverEffect TopBarImage" id="RemoveCharacterButton"><i
+                            class="fa-solid fa-skull-crossbones"></i></button>
+                    <button class="HoverEffect TopBarImage" id="ChangeImageButton"><i
+                            class="fa-regular fa-image"></i></button>
                     <div class="HoverEffect CharacterName" id="CharacterNameButton">
                         <h2 class="CharacterNameText">Name:</h2>
                         <p class="CharacterNameText BlueFont" id="CharacterNameString">?</p>
@@ -268,11 +343,11 @@
                             <p class="CharacterNameText BlueFont" id="DropdownPlayerTypeString">Player</p>
                         </button>
                         <div class="dropdown-content">
-                            <button class="ModuleButton" id="DropdownPlayer">Player</button>
-                            <button class="ModuleButton" id="DropdownHireling">Hireling</button>
-                            <button class="ModuleButton" id="DropdownPet">Pet</button>
-                            <button class="ModuleButton" id="DropdownVehicle">Vehicle</button>
-                            <button class="ModuleButton" id="DropdownStorage">Storage</button>
+                            <button class="ModuleButton" id="DropdownTypePlayer">Player</button>
+                            <button class="ModuleButton" id="DropdownTypeHireling">Hireling</button>
+                            <button class="ModuleButton" id="DropdownTypePet">Pet</button>
+                            <button class="ModuleButton" id="DropdownTypeVehicle">Vehicle</button>
+                            <button class="ModuleButton" id="DropdownTypeStorage">Storage</button>
                         </div>
                     </div>
                     <div class="dropdown">
@@ -281,9 +356,9 @@
                             <p class="CharacterNameText BlueFont" id="DropdownPlayerStateString">Unknown</p>
                         </button>
                         <div class="dropdown-content">
-                            <button class="ModuleButton" id="DropdownActive">Active</button>
-                            <button class="ModuleButton" id="DropdownAway">Away</button>
-                            <button class="ModuleButton" id="DropdownDead">Dead</button>
+                            <button class="ModuleButton" id="DropdownStateActive">Active</button>
+                            <button class="ModuleButton" id="DropdownStateAway">Away</button>
+                            <button class="ModuleButton" id="DropdownStateDead">Dead</button>
                         </div>
                     </div>
                 </div>
@@ -371,42 +446,39 @@
         </div>
         <div class="Toolkit">
             <div id="ToolkitButtonRow">
-                <button class="ModuleButton" id="toolkitTabButton0"> <img src="SVG/heart-stake.svg" alt="">
+                <button class="ModuleButton" id="toolkitTabButtonHD"> <img src="SVG/heart-stake.svg" alt="">
                     <h3>Take<br>damage</h3>
                 </button>
-                <button class="ModuleButton" id="toolkitTabButton1"> <img src="SVG/upgrade.svg" alt="">
+                <button class="ModuleButton" id="toolkitTabButtonXP"> <img src="SVG/upgrade.svg" alt="">
                     <h3>Change<br>xp</h3>
                 </button>
-                <button class="ModuleButton" id="toolkitTabButton2"> <img src="SVG/receive-money.svg" alt="">
+                <button class="ModuleButton" id="toolkitTabButtonGold"> <img src="SVG/receive-money.svg" alt="">
                     <h3>Change<br>Gold</h3>
                 </button>
-                <button class="ModuleButton" id="toolkitTabButton3"><img src="SVG/night-sleep.svg" alt="">
+                <button class="ModuleButton" id="toolkitTabButtonRestore"><img src="SVG/night-sleep.svg" alt="">
                     <h3>Rest<br>Restore</h3>
                 </button>
-                <button class="ModuleButton" id="toolkitTabButton4"><img src="SVG/battle-gear.svg" alt="">
+                <button class="ModuleButton" id="toolkitTabButtonItems"><img src="SVG/battle-gear.svg" alt="">
                     <h3>Add<br>items</h3>
                 </button>
-                <button class="ModuleButton" id="toolkitTabButton5"><img src="SVG/surprised.svg" alt="">
+                <button class="ModuleButton" id="toolkitTabButtonStress"><img src="SVG/surprised.svg" alt="">
                     <h3>Take<br>stress</h3>
                 </button>
-                <button class="ModuleButton" id="toolkitTabButton6"><img src="SVG/falling.svg" alt="">
-                    <h3>Blunder<br>table</h3>
-                </button>
-                <button class="ModuleButton" id="toolkitTabButton7"><img src="SVG/torch.svg" alt="">
+                <button class="ModuleButton" id="toolkitTabButtonLightDice"><img src="SVG/torch.svg" alt="">
                     <h3>Light<br>Dice</h3>
                 </button>
-                <button class="ModuleButton" id="toolkitTabButton8"><img src="SVG/die.svg" alt="">
-                    <h3>Skill<br>Check</h3>
+                <button class="ModuleButton" id="toolkitTabButtonSkillCheck"><img src="SVG/die.svg" alt="">
+                    <h3>Roll<br>Dice</h3>
                 </button>
-                <button class="ModuleButton" id="toolkitTabButton9"><img src="SVG/drama-masks.svg" alt="">
+                <button class="ModuleButton" id="toolkitTabButtonTraits"><img src="SVG/drama-masks.svg" alt="">
                     <h3>Add<br>Trait</h3>
                 </button>
-                <button class="ModuleButton" id="toolkitTabButton10"><img src="SVG/notebook.svg" alt="">
+                <button class="ModuleButton" id="toolkitTabButtonNotes"><img src="SVG/notebook.svg" alt="">
                     <h3>Take<br>Notes</h3>
                 </button>
 
             </div>
-            <div style="display:none;" class="ToolkitPage" id="toolkitTab0">
+            <div style="display:none;" class="ToolkitPage" id="toolkitTabHD">
                 <form>
                     <label for="toolkitDamageAmount">How much damage do you have to take?</label><br>
                     <button class="ModuleButton" onclick="dec('toolkitDamageAmount')">-</button>
@@ -418,7 +490,7 @@
                         value="Deal damage">
                 </form>
             </div>
-            <div style="display:none;" class="ToolkitPage" id="toolkitTab1">
+            <div style="display:none;" class="ToolkitPage" id="toolkitTabXP">
                 <form>
                     <h2>Gain XP</h2>
                     <label for="toolkitXPGainAmount">How much XP did you gain?</label><br>
@@ -439,7 +511,7 @@
                     <input class="ModuleButton" style="display:none" id="loseXPButton" type="button" value="Lose XP">
                 </form>
             </div>
-            <div style="display:none;" class="ToolkitPage" id="toolkitTab2">
+            <div style="display:none;" class="ToolkitPage" id="toolkitTabGold">
                 <form>
                     <h2>Gain gold</h2>
                     <label for="toolkitGoldGain">How much gold did you gain?</label><br>
@@ -479,7 +551,7 @@
                     <input class="ModuleButton" id="carouseButton" type="button" value="Pay for carousing">
                 </form>
             </div>
-            <div style="display:none;" class="ToolkitPage" id="toolkitTab3">
+            <div style="display:none;" class="ToolkitPage" id="toolkitTabRestore">
                 <h2>Short rest</h2>
                 <p>A PC who spends a Turn catching their breath may spend a single Supply to repair weapons and armor.
                 </p>
@@ -510,7 +582,7 @@
                 <br>
                 <input class="ModuleButton" id="fullyRepairArmorButton" type="button" value="Fully repair armor">
             </div>
-            <div style="display:none;" class="ToolkitPage" id="toolkitTab4">
+            <div style="display:none;" class="ToolkitPage" id="toolkitTabItems">
                 <h2>Create a new item</h2>
                 <br>
                 <input class="ModuleButton" id="createNewItemButton" type="button" value="Create a new item">
@@ -527,22 +599,17 @@
                 <ul class=BarSearchList id="searchItemList">
                 </ul>
             </div>
-            <div style="display:none;" class="ToolkitPage" id="toolkitTab5">
+            <div style="display:none;" class="ToolkitPage" id="toolkitTabStress">
                 <p>Press the stress button to add a single stress to your inventory if there is space for it.</p>
                 <br>
                 <input class="ModuleButton" id="stressButton" type="button" value="STRESS">
             </div>
-            <div style="display:none;" class="ToolkitPage" id="toolkitTab6">
-                <p>Press the blunder button to see what blunder you suffer.</p>
-                <br>
-                <input class="ModuleButton" id="blunderButton" type="button" value="Roll blunder table">
-            </div>
-            <div style="display:none;" class="ToolkitPage" id="toolkitTab7">
+            <div style="display:none;" class="ToolkitPage" id="toolkitTabLightDice">
                 <p id="ToolkitLightStateText">You are carrying a TORCH with 2 light dice.</p>
                 <br>
                 <input class="ModuleButton" id="lightDiceCheck" type="button" value="Roll light dice">
             </div>
-            <div style="display:none;" class="ToolkitPage" id="toolkitTab8">
+            <div style="display:none;" class="ToolkitPage" id="toolkitTabSkillCheck">
                 <p>What skill check do you want to make?</p>
                 <br>
                 <div>
@@ -588,8 +655,12 @@
                     <br>
                     <p id="RollResult2">Explain</p>
                 </div>
+                <input style="display: none;" class="ModuleButton" id="blunderButton" type="button"
+                    value="Roll on the spell blunder table">
+                <input style="display: none;" class="ModuleButton" id="pushForStressButton" type="button"
+                    value="Push yourself (1 stress)">
             </div>
-            <div style="display:none;" class="ToolkitPage" id="toolkitTab9">
+            <div style="display:none;" class="ToolkitPage" id="toolkitTabTraits">
                 <h2>Create a new trait</h2>
                 <br>
                 <input class="ModuleButton" id="createNewTraitButton" type="button" value="Create a new trait">
@@ -600,7 +671,7 @@
                 <ul class=BarSearchList id="searchTraitList">
                 </ul>
             </div>
-            <div style="display:none;" class="ToolkitPage" id="toolkitTab10">
+            <div style="display:none;" class="ToolkitPage" id="toolkitTabNotes">
                 <textarea id="editor" rows="10" cols="50"></textarea>
             </div>
         </div>
@@ -902,7 +973,7 @@
             document.getElementById("TotalLightDice").innerHTML = 'Total: <i class="fa-solid fa-sun" aria-hidden="true"></i>' + lightDiceTotal + light + allTorchBearingPlayers + "<br>";
         }
 
-        function UpdateCharacterButtons(){
+        function UpdateCharacterButtons() {
             for (var key in characterButtons) {
                 characterButtons[key].className = "CharacterButton ModuleButton DisableBackgroundImage";
                 characterButtons[key].getElementsByClassName("NamePanel")[0].className = "NamePanel";
@@ -956,92 +1027,108 @@
             SetRoomNameAndReload("");
         });
 
+
+        document.getElementById("RemoveCharacterButton").addEventListener("click", function (event) {
+            var charName = lastKnownVariables['CharacterName'];
+            ConfirmWindowPopup("Are you sure you wish to permanently remove " + charName + " from the party? This is irreversible.", function () {
+                InformationAlert(charName + " left the party, bye bye!");
+                remove(ref(db, "Parties/" + partyID + "/Characters/" + selectedCharacter));
+                remove(ref(db, "Parties/" + partyID + "/CharactersBasic/" + selectedCharacter));
+                SelectCharacter(-1);
+            });
+        });
+
+        var createCharacterModal = document.getElementById("createCharacterModal");
         //Add new character
         document.getElementById("AddNewCharacterButton").addEventListener("click", function (event) {
             if (!validParty) {
                 NegativeAlert("You are trying to add a character to a non existing party", "No active party...");
                 return;
             }
+            createCharacterModal.style.display = "block";
+            document.getElementById('modalCharacterName').textContent = databaseCharacterGenerator['FirstName'][Math.floor(Math.random() * Object.keys(databaseCharacterGenerator['FirstName']).length)];
+        });
 
-            ConfirmWindowPopup("Are you sure you wish to create a new character?", function () {
-                let characterType = prompt("What type of character joins? Use 'Player' for a regular character. Other types have a maximum of 10 inventory slots and can't gain XP.");
-                if (characterType == null)
-                    return;
+        document.getElementById("ActuallyCreateCharacterButton").addEventListener("click", function (event) {
+            let characterType = document.getElementById('DropdownTypeNewCharacterString').textContent;
+            if (characterType == null || characterType == "" || characterType == "player")
+                characterType = "Player";
 
-                if (characterType == "" || characterType == "player")
-                    characterType = "Player";
+            let userName = document.getElementById('modalPlayerName').textContent;
+            if (userName == null || userName == "" || userName == "party")
+                userName = "Party";
 
-                let playerName = prompt("Who plays/controls this character?");
-                if (playerName == null)
-                    return;
+            let playerName = document.getElementById('modalCharacterName').textContent;
+            if (playerName == null || playerName == "") {
+                NegativeAlert("Enter a name for this character.");
+                return;
+            }
 
-                if (playerName == "")
-                    playerName = "Party";
+            createCharacterModal.style.display = "none";
 
-                var newCharacterBasicInfo = {};
-                newCharacterBasicInfo['CharacterName'] = databaseCharacterGenerator['FirstName'][Math.floor(Math.random() * Object.keys(databaseCharacterGenerator['FirstName']).length)];
-                newCharacterBasicInfo['CurrentArmor'] = 0;
-                newCharacterBasicInfo['HD'] = 1;
-                newCharacterBasicInfo['Wounds'] = 0;
-                newCharacterBasicInfo['characterType'] = characterType;
-                newCharacterBasicInfo['characterState'] = "Active";
-                newCharacterBasicInfo['ActiveLightDice'] = 0;
+            var newCharacterBasicInfo = {};
+            newCharacterBasicInfo['CharacterName'] = playerName;
+            newCharacterBasicInfo['CurrentArmor'] = 0;
+            newCharacterBasicInfo['HD'] = 1;
+            newCharacterBasicInfo['Wounds'] = 0;
+            newCharacterBasicInfo['characterType'] = characterType;
+            newCharacterBasicInfo['characterState'] = "Active";
+            newCharacterBasicInfo['ActiveLightDice'] = 0;
 
-                var newCharacterInfo = {};
-                newCharacterInfo['User'] = playerName;
-                newCharacterInfo['Gold'] = (Math.floor(Math.random() * 6) * 2) * 5;
-                newCharacterInfo['Items'] = {};
-                newCharacterInfo['Items']['0'] = {};
-                newCharacterInfo['Items']['0']['ItemName'] = 'Dagger';
-                newCharacterInfo['Items']['0']['LightDice'] = 0;
-                newCharacterInfo['Items']['0']['IsEquiped'] = true;
-                newCharacterInfo['Items']['0']['BoxSize'] = 1;
-                newCharacterInfo['Items']['0']['IsBroken'] = false;
-                newCharacterInfo['Items']['0']['ArmorValue'] = 0;
-                newCharacterInfo['Items']['0']['WeaponValue'] = 1;
-                newCharacterInfo['Items']['0']['ItemValue'] = 5;
+            var newCharacterInfo = {};
+            newCharacterInfo['User'] = userName;
+            newCharacterInfo['Gold'] = (Math.floor(Math.random() * 6) * 2) * 5;
+            newCharacterInfo['Items'] = {};
+            newCharacterInfo['Items']['0'] = {};
+            newCharacterInfo['Items']['0']['ItemName'] = 'Dagger';
+            newCharacterInfo['Items']['0']['LightDice'] = 0;
+            newCharacterInfo['Items']['0']['IsEquiped'] = true;
+            newCharacterInfo['Items']['0']['BoxSize'] = 1;
+            newCharacterInfo['Items']['0']['IsBroken'] = false;
+            newCharacterInfo['Items']['0']['ArmorValue'] = 0;
+            newCharacterInfo['Items']['0']['WeaponValue'] = 1;
+            newCharacterInfo['Items']['0']['ItemValue'] = 5;
 
-                //newCharacter['Spells'] = {};
-                newCharacterInfo['Stats'] = {};
-                var randomSkill = 1 + Math.floor(Math.random() * 6);
-                var randomSTR = 1 + Math.floor(Math.random() * 3);
-                var randomDEX = 1 + Math.floor(Math.random() * 3);
-                var randomWIL = 1 + Math.floor(Math.random() * 3);
-                newCharacterInfo['Stats']['DEX'] = (characterType != "Player") ? randomSkill : randomDEX;
-                newCharacterInfo['Stats']['STR'] = (characterType != "Player") ? randomSkill : randomSTR;
-                newCharacterInfo['Stats']['WIL'] = (characterType != "Player") ? randomSkill : randomWIL;
-                newCharacterInfo['XP'] = 0;
+            //newCharacter['Spells'] = {};
+            newCharacterInfo['Stats'] = {};
+            var randomSkill = 1 + Math.floor(Math.random() * 6);
+            var randomSTR = 1 + Math.floor(Math.random() * 3);
+            var randomDEX = 1 + Math.floor(Math.random() * 3);
+            var randomWIL = 1 + Math.floor(Math.random() * 3);
+            newCharacterInfo['Stats']['DEX'] = (characterType != "Player") ? randomSkill : randomDEX;
+            newCharacterInfo['Stats']['STR'] = (characterType != "Player") ? randomSkill : randomSTR;
+            newCharacterInfo['Stats']['WIL'] = (characterType != "Player") ? randomSkill : randomWIL;
+            newCharacterInfo['XP'] = 0;
 
-                //Generate trait
-                if (characterType == "Player") {
-                    var randomTraitID = d20.roll(20) - randomDEX - randomSTR - randomWIL;
-                    for (let index = 0; index < Object.keys(databaseCharacterGenerator['GeneratedTraits']).length; index++) {
-                        if (databaseCharacterGenerator['GeneratedTraits'][index]['TraitValue'] == randomTraitID) {
-                            newCharacterInfo['Traits'] = {}; //No items?
-                            newCharacterInfo['Traits'][GetUniqueID()] = databaseCharacterGenerator['GeneratedTraits'][index];
-                        }
+            //Generate trait
+            if (characterType == "Player") {
+                var randomTraitID = d20.roll(20) - randomDEX - randomSTR - randomWIL;
+                for (let index = 0; index < Object.keys(databaseCharacterGenerator['GeneratedTraits']).length; index++) {
+                    if (databaseCharacterGenerator['GeneratedTraits'][index]['TraitValue'] == randomTraitID) {
+                        newCharacterInfo['Traits'] = {}; //No items?
+                        newCharacterInfo['Traits'][GetUniqueID()] = databaseCharacterGenerator['GeneratedTraits'][index];
                     }
                 }
+            }
 
-                //Generate a random item from the general belongings table
-                newCharacterInfo['Items'][GetUniqueID()] = databaseCharacterGenerator['GeneralBelongings'][Math.floor(Math.random() * Object.keys(databaseCharacterGenerator['GeneralBelongings']).length)]
+            //Generate a random item from the general belongings table
+            newCharacterInfo['Items'][GetUniqueID()] = databaseCharacterGenerator['GeneralBelongings'][Math.floor(Math.random() * Object.keys(databaseCharacterGenerator['GeneralBelongings']).length)]
 
-                //Genetate an item from the highest stat table
-                const values = [randomSTR, randomDEX, randomWIL];
-                const max = Math.max(randomSTR, randomDEX, randomWIL);
-                const tiedIndices = values.map((v, i) => v === max ? i : -1).filter(i => i !== -1);
-                const randomIndex = tiedIndices[Math.floor(Math.random() * tiedIndices.length)];
-                var highestStat = "STR";
-                if (randomIndex == 1) highestStat = "DEX";
-                if (randomIndex == 2) highestStat = "WIL";
-                newCharacterInfo['Items'][GetUniqueID()] = databaseCharacterGenerator[highestStat + 'Belongings'][Math.floor(Math.random() * Object.keys(databaseCharacterGenerator[highestStat + 'Belongings']).length)]
+            //Genetate an item from the highest stat table
+            const values = [randomSTR, randomDEX, randomWIL];
+            const max = Math.max(randomSTR, randomDEX, randomWIL);
+            const tiedIndices = values.map((v, i) => v === max ? i : -1).filter(i => i !== -1);
+            const randomIndex = tiedIndices[Math.floor(Math.random() * tiedIndices.length)];
+            var highestStat = "STR";
+            if (randomIndex == 1) highestStat = "DEX";
+            if (randomIndex == 2) highestStat = "WIL";
+            newCharacterInfo['Items'][GetUniqueID()] = databaseCharacterGenerator[highestStat + 'Belongings'][Math.floor(Math.random() * Object.keys(databaseCharacterGenerator[highestStat + 'Belongings']).length)]
 
-                var randomID = GetUniqueID();
-                set(ref(db, "Parties/" + partyID + "/Characters/" + randomID), newCharacterInfo);
-                set(ref(db, "Parties/" + partyID + "/CharactersBasic/" + randomID), newCharacterBasicInfo);
-                SelectCharacter(randomID);
-                AddToLog("Welcome " + newCharacterBasicInfo['CharacterName'] + " to the party!");
-            });
+            var randomID = GetUniqueID();
+            set(ref(db, "Parties/" + partyID + "/Characters/" + randomID), newCharacterInfo);
+            set(ref(db, "Parties/" + partyID + "/CharactersBasic/" + randomID), newCharacterBasicInfo);
+            SelectCharacter(randomID);
+            AddToLog("Welcome " + newCharacterBasicInfo['CharacterName'] + " to the party!");
         });
 
         function ArcaneBlockTicksChanged() {
@@ -1140,7 +1227,7 @@
                 var characterType = value['characterType'];
                 if (characterType == null || characterType === undefined)
                     characterType = "Player";
-                var characterName = value['CharacterName'] + ", " + characterType + " controlled by " + value['User'];
+                var characterName = value['CharacterName'] + ", " + characterType; //TODO: + " controlled by " + value['User'];
                 newDiv.innerHTML = '<input type="radio" id="' + characterID + '" name="playerSelect" value="' + characterName + '"><label for="' + characterID + '">' + characterName + '</label>';
                 newDiv.addEventListener('change', UpdateCurrentSelectedRadioPlayer);
                 parent.appendChild(newDiv);
@@ -1169,15 +1256,19 @@
         });
 
         function AddSpellToInspectItem(spellName, spellEffect, spellLevel, spellID) {
+            spellsOnItemAmount++;
             var spellListid = document.getElementById('SpellsOnItemList');
             var newDiv = document.createElement("div");
-            newDiv.className = "DoubleBox";
+            newDiv.className = "BoxFullWidth";
             newDiv.style = "border:none";
 
-            var spelTitle = document.createElement("div");
-            spelTitle.className = "ItemInspectLeftTitle";
-            spelTitle.textContent = "Spell: ";
-            newDiv.appendChild(spelTitle);
+            var spellTitleDiv = document.createElement("div");
+            spellTitleDiv.className = "ItemInspectLeftTitle";
+            newDiv.appendChild(spellTitleDiv);
+
+            var spellTitleText = document.createElement("h1");
+            spellTitleText.textContent = "Spell " + spellsOnItemAmount;
+            spellTitleDiv.appendChild(spellTitleText);
 
             var spelName = document.createElement("div");
             spelName.id = "editSpell" + spellID;
@@ -1191,6 +1282,7 @@
             spelName.innerHTML = "<b>" + spellName + spellLevelText + "</b>: " + spellEffect + "</p>";
             newDiv.appendChild(spelName);
             spellListid.appendChild(newDiv);
+
         }
 
 
@@ -1320,10 +1412,21 @@
             var traitEffect = document.getElementById("inspectTraitEffect").textContent;
             if (traitEffect == null || traitEffect == "")
                 return;
-            traitList[traitInspecting]['TraitName'] = traitName;
-            traitList[traitInspecting]['TraitEffect'] = traitEffect;
-            AddToLog(lastKnownVariables['CharacterName'] + " updated their " + traitList[traitInspecting]['TraitName'] + " trait.");
-            UpdateCharacterElement("Traits/" + traitInspecting, traitList[traitInspecting]);
+
+            var hasChanges = false;
+
+            if (traitName != traitList[traitInspecting]['TraitName']) {
+                traitList[traitInspecting]['TraitName'] = traitName;
+                hasChanges = true;
+            }
+            if (traitEffect != traitList[traitInspecting]['TraitEffect']) {
+                traitList[traitInspecting]['TraitEffect'] = traitEffect;
+                hasChanges = true;
+            }
+            if (hasChanges) {
+                AddToLog(lastKnownVariables['CharacterName'] + " updated their " + traitList[traitInspecting]['TraitName'] + " trait.");
+                UpdateCharacterElement("Traits/" + traitInspecting, traitList[traitInspecting]);
+            }
 
             traitInspecting = -1;
         }
@@ -1555,7 +1658,7 @@
         }
 
         // When the user clicks anywhere outside of the modal, close it
-        window.onclick = function (event) {
+        window.addEventListener('mousedown', function (ev) {
             if (event.target == inspectItemModal) {
                 SaveItem();
             }
@@ -1573,7 +1676,10 @@
             if (event.target == playerSelectModal) {
                 playerSelectModal.style.display = "none";
             }
-        }
+            if (event.target == createCharacterModal) {
+                createCharacterModal.style.display = "none";
+            }
+        });
 
         //Ask users if they want to destroy/sell selected item
         document.getElementById("DestroyInspectingItemButton").addEventListener("click", function (event) {
@@ -1745,8 +1851,10 @@
             }
         }
 
+        var spellsOnItemAmount = 0;
         function RebuildItemSpellList() {
             document.getElementById('SpellsOnItemList').innerHTML = "";
+            spellsOnItemAmount = 0;
             if (itemList[itemIDInspecting]['Spells'] != null)
                 for (const [key, value] of Object.entries(itemList[itemIDInspecting]['Spells'])) {
                     AddSpellToInspectItem(value['SpellName'], value['SpellEffect'], SafeParseInt(value['SpellLevel']), key);
@@ -1798,7 +1906,7 @@
 
             levelupModal.style.display = "none";
             UpdateCharacterElement("XP", newXP);
-            UpdateCharacterElement("HD", lastKnownVariables['HD'] + 1,true);
+            UpdateCharacterElement("HD", lastKnownVariables['HD'] + 1, true);
         });
 
         //Create an character button dynamically.  
@@ -1813,7 +1921,7 @@
             //Name
             var charNameElement = document.createElement("P");
             namePlateElement.appendChild(charNameElement);
-            
+
 
             let charType = characterInfo['characterType'];
             if (charType == null || charType == undefined || charType == "" || charType == "Player")
@@ -1834,7 +1942,7 @@
                     lightDiceTotal += characterLightDice;
                     if (characterLightDice > 0)
                         uniquePlayersWithTorches.push(characterInfo['CharacterName']);
-                    var hdText = '<i class="fa-solid fa-heart"></i> ' + SafeParseInt(characterInfo['HD']['CurrentHD'], 1, 11);
+                    var hdText = '<i class="fa-solid fa-heart"></i> ' + SafeParseInt(characterInfo['HD'], 1, 11);
                     var armorCurAmount = SafeParseInt(characterInfo['CurrentArmor']);
                     var armorText = armorCurAmount > 0 ? '&emsp;<i class="fa-solid fa-shield"></i> ' + armorCurAmount : "";
 
@@ -1858,14 +1966,14 @@
             characterButtons[id] = buttonElement;
             characterButtons[id].id = id;
             characterButtons[id].className = "CharacterButton ModuleButton DisableBackgroundImage";
-            
+
             var imgURL = characterInfo['CharacterImageLink'];
             if (imgURL != null && imgURL != undefined)
-            characterButtons[id].style.backgroundImage = "url('"+imgURL+"')";
-        else        
-        characterButtons[id].style.backgroundImage = "url('img/DefaultCharImg.png')";
+                characterButtons[id].style.backgroundImage = "url('" + imgURL + "')";
+            else
+                characterButtons[id].style.backgroundImage = "url('img/DefaultCharImg.png')";
             characterButtons[id].style.disabled = true;
-            
+
             buttonElement.onclick = function () {
                 SelectCharacter(id);
             };
@@ -1948,6 +2056,10 @@
                 off(characterNameChangesRef);
             characterNameChangesRef = ref(db, 'Parties/' + partyID + '/CharactersBasic/' + selectedCharacter + "/CharacterName");
             onValue(characterNameChangesRef, (snapshot) => {
+                if (snapshot.val() == null) {
+                    SelectCharacter(-1);
+                    return;
+                }
                 lastKnownVariables['CharacterName'] = snapshot?.val() || "Name";
                 document.getElementById('CharacterNameString').textContent = lastKnownVariables['CharacterName'];
             });
@@ -1958,37 +2070,37 @@
             characterTypeChangesRef = ref(db, 'Parties/' + partyID + '/CharactersBasic/' + selectedCharacter + "/characterType");
             onValue(characterTypeChangesRef, (snapshot) => {
 
-                lastKnownVariables['CharacterType'] = snapshot?.val() || "Player";
-                document.getElementById('DropdownPlayerTypeString').textContent = lastKnownVariables['CharacterType'];
+                if (snapshot.val() != null) {
+                    lastKnownVariables['CharacterType'] = snapshot?.val() || "Player";
+                    document.getElementById('DropdownPlayerTypeString').textContent = lastKnownVariables['CharacterType'];
 
-                //Hide or show specific elements on sheet
-                var showSkill = lastKnownVariables['CharacterType'] != "Player" && lastKnownVariables['CharacterType'] != "Vehicle" && lastKnownVariables['CharacterType'] != "Storage";
-                document.getElementById("SkillTitleBox").style.display = showSkill ? "block" : "none";
-                document.getElementById("SKILLString").style.display = showSkill ? "block" : "none";
+                    //Hide or show specific elements on sheet
+                    var showSkill = lastKnownVariables['CharacterType'] != "Player" && lastKnownVariables['CharacterType'] != "Vehicle" && lastKnownVariables['CharacterType'] != "Storage";
+                    document.getElementById("SkillTitleBox").style.display = showSkill ? "block" : "none";
+                    document.getElementById("SKILLString").style.display = showSkill ? "block" : "none";
 
-                var showSides = lastKnownVariables['CharacterType'] != "Vehicle" && lastKnownVariables['CharacterType'] != "Storage";
-                document.getElementById("LeftSide").style.display = showSides ? "flex" : "none";
-                document.getElementById("RightSide").style.display = showSides ? "flex" : "none";
+                    var showSides = lastKnownVariables['CharacterType'] != "Vehicle" && lastKnownVariables['CharacterType'] != "Storage";
+                    document.getElementById("LeftSide").style.display = showSides ? "flex" : "none";
+                    document.getElementById("RightSide").style.display = showSides ? "flex" : "none";
 
-                document.getElementById("STRTitleBox").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
-                document.getElementById("WILTitleBox").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
-                document.getElementById("DEXTitleBox").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
-                document.getElementById("STRString").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
-                document.getElementById("DEXString").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
-                document.getElementById("WILString").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
-                document.getElementById("XPBox").style.display = lastKnownVariables['CharacterType'] == "Player" ? "flex" : "none";
-                document.getElementById("XPToNextLevel").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
+                    document.getElementById("STRTitleBox").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
+                    document.getElementById("WILTitleBox").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
+                    document.getElementById("DEXTitleBox").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
+                    document.getElementById("STRString").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
+                    document.getElementById("DEXString").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
+                    document.getElementById("WILString").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
+                    document.getElementById("XPBox").style.display = lastKnownVariables['CharacterType'] == "Player" ? "flex" : "none";
+                    document.getElementById("XPToNextLevel").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
 
-                //Toolbar            
-                document.getElementById("toolkitTabButton0").style.display = showSides ? "block" : "none";
-                document.getElementById("toolkitTabButton1").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
-                document.getElementById("toolkitTabButton3").style.display = showSides ? "block" : "none";
-                document.getElementById("toolkitTabButton5").style.display = showSides ? "block" : "none";
-                document.getElementById("toolkitTabButton6").style.display = showSides ? "block" : "none";
-                document.getElementById("toolkitTabButton7").style.display = showSides ? "block" : "none";
-                document.getElementById("toolkitTabButton8").style.display = showSides ? "block" : "none";
-                document.getElementById("toolkitTabButton9").style.display = showSides ? "block" : "none";
-
+                    //Toolbar            
+                    document.getElementById("toolkitTabButtonHD").style.display = showSides ? "block" : "none";
+                    document.getElementById("toolkitTabButtonXP").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
+                    document.getElementById("toolkitTabButtonRestore").style.display = showSides ? "block" : "none";
+                    document.getElementById("toolkitTabButtonStress").style.display = showSides ? "block" : "none";
+                    document.getElementById("toolkitTabButtonSkillCheck").style.display = showSides ? "block" : "none";
+                    document.getElementById("toolkitTabButtonTraits").style.display = showSides ? "block" : "none";
+                    document.getElementById("toolkitTabButtonNotes").style.display = showSides ? "block" : "none";
+                }
             });
 
             //CharacterState
@@ -2003,7 +2115,7 @@
             //UserName
             if (userNameChangesRef)
                 off(userNameChangesRef);
-            userNameChangesRef = ref(db, 'Parties/' + partyID + '/CharactersBasic/' + selectedCharacter + "/User");
+            userNameChangesRef = ref(db, 'Parties/' + partyID + '/Characters/' + selectedCharacter + "/User");
             onValue(userNameChangesRef, (snapshot) => {
                 lastKnownVariables['PlayerName'] = snapshot?.val() || "Party";
                 document.getElementById('PlayerNameString').textContent = lastKnownVariables['PlayerName'];
@@ -2014,16 +2126,18 @@
                 off(statsChangesRef);
             statsChangesRef = ref(db, 'Parties/' + partyID + '/Characters/' + selectedCharacter + "/Stats");
             onValue(statsChangesRef, (snapshot) => {
-                if (lastKnownVariables['Stats'] == null)
-                    lastKnownVariables['Stats'] = [];
-                lastKnownVariables['Stats']['STR'] = SafeParseInt(snapshot?.val()['STR'] || 0, 1, 8);
-                document.getElementById('STRString').textContent = lastKnownVariables['Stats']['STR'];
-                lastKnownVariables['Stats']['DEX'] = SafeParseInt(snapshot?.val()['DEX'] || 0, 1, 8);
-                document.getElementById('DEXString').textContent = lastKnownVariables['Stats']['DEX'];
-                lastKnownVariables['Stats']['WIL'] = SafeParseInt(snapshot?.val()['WIL'] || 0, 1, 8);
-                document.getElementById('WILString').textContent = lastKnownVariables['Stats']['WIL'];
-                lastKnownVariables['Stats']['SKILL'] = lastKnownVariables['Stats']['STR'];
-                document.getElementById('SKILLString').textContent = lastKnownVariables['Stats']['SKILL'];
+                if (snapshot.val() != null) {
+                    if (lastKnownVariables['Stats'] == null)
+                        lastKnownVariables['Stats'] = [];
+                    lastKnownVariables['Stats']['STR'] = SafeParseInt(snapshot?.val()['STR'] || 0, 1, 8);
+                    document.getElementById('STRString').textContent = lastKnownVariables['Stats']['STR'];
+                    lastKnownVariables['Stats']['DEX'] = SafeParseInt(snapshot?.val()['DEX'] || 0, 1, 8);
+                    document.getElementById('DEXString').textContent = lastKnownVariables['Stats']['DEX'];
+                    lastKnownVariables['Stats']['WIL'] = SafeParseInt(snapshot?.val()['WIL'] || 0, 1, 8);
+                    document.getElementById('WILString').textContent = lastKnownVariables['Stats']['WIL'];
+                    lastKnownVariables['Stats']['SKILL'] = lastKnownVariables['Stats']['STR'];
+                    document.getElementById('SKILLString').textContent = lastKnownVariables['Stats']['SKILL'];
+                }
             });
 
             //HD
@@ -2040,7 +2154,7 @@
             //Wounds            
             if (WoundsChangesRef)
                 off(WoundsChangesRef);
-                WoundsChangesRef = ref(db, 'Parties/' + partyID + '/CharactersBasic/' + selectedCharacter + "/Wounds");
+            WoundsChangesRef = ref(db, 'Parties/' + partyID + '/CharactersBasic/' + selectedCharacter + "/Wounds");
             onValue(WoundsChangesRef, (snapshot) => {
                 lastKnownVariables['Wounds'] = snapshot.val();
                 if (lastKnownVariables['Wounds'] != null) {
@@ -2105,10 +2219,13 @@
                 off(ItemsChangesRef);
             ItemsChangesRef = ref(db, 'Parties/' + partyID + '/Characters/' + selectedCharacter + "/Items");
             onValue(ItemsChangesRef, (snapshot) => {
-                UpdateItemSlots(snapshot?.val() || []);
-                UpdateArcaneBoxes();
-                UpdateLightDiceInfo();
-                UpdateArmorInfo();
+                if (snapshot.val() != null)
+                {
+                    UpdateItemSlots(snapshot?.val() || []);
+                    UpdateArcaneBoxes();
+                    UpdateLightDiceInfo();
+                    UpdateArmorInfo();
+                }
             });
 
             //Armor
@@ -2116,10 +2233,13 @@
                 off(ArmorChangesRef);
             ArmorChangesRef = ref(db, 'Parties/' + partyID + '/CharactersBasic/' + selectedCharacter + "/CurrentArmor");
             onValue(ArmorChangesRef, (snapshot) => {
-                if (lastKnownVariables['Armor'] == null)
-                    lastKnownVariables['Armor'] = [];
-                lastKnownVariables['Armor']['Current'] = SafeParseInt(snapshot?.val() || 0);
-                UpdateArmorInfo();
+                if (snapshot.val() != null)
+                {
+                    if (lastKnownVariables['Armor'] == null)
+                        lastKnownVariables['Armor'] = [];
+                    lastKnownVariables['Armor']['Current'] = SafeParseInt(snapshot?.val() || 0);
+                    UpdateArmorInfo();
+                }
             });
 
             //ArcaneBlocks
@@ -2174,7 +2294,7 @@
                     combinedLightItemString += itemList[EquipedLightItems[index]]['ItemName'] + (index < (EquipedLightItems.length - 1) ? " and " : "");
                 }
             }
-            UpdateCharacterElement("ActiveLightDice",lightDiceActive,true);
+            UpdateCharacterElement("ActiveLightDice", lightDiceActive, true);
             if (combinedLightItemString == "") {
                 document.getElementById('ToolkitLightStateText').textContent = "You don't have any light! Equip an item with light dice in your inventory.";
                 document.getElementById('lightDiceCheck').style.display = "none";
@@ -2207,7 +2327,6 @@
             var playerArcaneStrikes = SafeParseInt(lastKnownVariables['Arcane']['StrikesRemaining']);
             document.getElementById('ArcaneStrikesTicks').innerHTML = "";
             for (let index = 0; index < lastKnownVariables['Arcane']['TotalStrikes']; index++) {
-
                 var newTick = document.createElement('input');
                 newTick.type = 'checkbox';
                 newTick.className = "CheckBox";
@@ -2271,7 +2390,7 @@
                     moneyDiv.className = "ItemBoxSpecial HoverEffect";
                     moneyDiv.id = "GoldBox";
                     moneyDiv.onclick = function (event) {
-                        ToggleTab(2);
+                        ToggleTab("Gold");
                     };
                     newRow.appendChild(moneyDiv);
 
@@ -2489,32 +2608,34 @@
         }
 
         function UpdateCharacterElement(keyToChange, valueToChange, isBasicElement = false) {
-            const REF = ref(db, "Parties/" + partyID + "/Characters"+(isBasicElement ? "Basic" : "")+"/" + selectedCharacter + "/" + keyToChange);
+            if (selectedCharacter == -1)
+                return;
+
+            const REF = ref(db, "Parties/" + partyID + "/Characters" + (isBasicElement ? "Basic" : "") + "/" + selectedCharacter + "/" + keyToChange);
             set(REF, valueToChange);
         }
 
-        function RemoveCharacterElement(keyToChange, valueToRemove) {
+        function RemoveCharacterElement(keyToChange) {
             console.log("Removed element from character in database");
-            const REF = ref(db, "Parties/" + partyID + "/Characters/" + selectedCharacter + "/" + keyToChange);
-            remove(REF, valueToRemove);
+            remove(ref(db, "Parties/" + partyID + "/Characters/" + selectedCharacter + "/" + keyToChange));
         }
 
         //Click events
         //TOOLKIT BUTTONS
         var activeTab = -1;
-        var tabButtonAmount = 11;
-        for (let i = 0; i < tabButtonAmount; i++) {
-            document.getElementById("toolkitTabButton" + i).addEventListener("click", function (event) {
-                ToggleTab(i);
+        var toolkitTabButtons = ["HD", "XP", "Gold", "Restore", "Items", "Stress", "LightDice", "SkillCheck", "Traits", "Notes"];
+        toolkitTabButtons.forEach(element => {
+            document.getElementById("toolkitTabButton" + element).addEventListener("click", function (event) {
+                ToggleTab(element);
             });
-        }
+        });
 
         document.getElementById("LightDieBox").addEventListener("click", function (event) {
-            ToggleTab(7);
+            ToggleTab("LightDice");
         });
 
         document.getElementById("traitsTitle").addEventListener("click", function (event) {
-            ToggleTab(9);
+            ToggleTab("Traits");
         });
 
 
@@ -2548,16 +2669,18 @@
             currentSelectedRadioDiceCheck = null;
             document.getElementById('RollDiceExplainText').innerHTML = "";
             document.getElementById('RollResults').style = 'display:none;';
+            document.getElementById("blunderButton").style.display = "none";
+            document.getElementById("pushForStressButton").style.display = "none";
             document.getElementById('toolkitDiceBuff').value = 0;
             document.getElementById('toolkitDiceBreaks').value = 0;
             diceRollChanged();
         }
 
         function CollapseAllToolTabs() {
-            for (let i = 0; i < tabButtonAmount; i++) {
-                document.getElementById('toolkitTabButton' + i).className = "ModuleButton";
-                document.getElementById('toolkitTab' + i).style = "display:none";
-            }
+            toolkitTabButtons.forEach(element => {
+                document.getElementById('toolkitTabButton' + element).className = "ModuleButton";
+                document.getElementById('toolkitTab' + element).style.display = "none";
+            });
         }
 
         //EDIT CONTENT BUTTONS
@@ -2567,8 +2690,8 @@
             if (person == null || person == "" || person == lastKnownVariables['CharacterName']) {
                 //text = "User cancelled the prompt.";
             } else {
-                AddToLog(lastKnownVariables['CharacterName'] + " (played by " + lastKnownVariables['PlayerName'] + ") is now called " + person);
-                UpdateCharacterElement("CharacterName", person,true);
+                AddToLog(lastKnownVariables['CharacterName'] + " is now called " + person);
+                UpdateCharacterElement("CharacterName", person, true);
             }
         });
 
@@ -2583,28 +2706,35 @@
             }
         });
 
-        //Character type
+        //Character type for new characters
         const dropdownsTypes = ["Player", "Pet", "Hireling", "Vehicle", "Storage"];
         dropdownsTypes.forEach(function (characterType) {
-            document.getElementById(`Dropdown${characterType}`).addEventListener("click", function () {
+            document.getElementById(`DropdownTypeNewCharacter${characterType}`).addEventListener("click", function () {
+                document.getElementById('DropdownTypeNewCharacterString').textContent = characterType;
+            });
+        });
+
+        //Character type
+        dropdownsTypes.forEach(function (characterType) {
+            document.getElementById(`DropdownType${characterType}`).addEventListener("click", function () {
                 ChangeCharacterType(characterType);
             });
         });
 
         function ChangeCharacterType(newCharacterType) {
-            UpdateCharacterElement('characterType', newCharacterType,true);
+            UpdateCharacterElement('characterType', newCharacterType, true);
         }
 
         //Character state
         const dropdownsStates = ["Active", "Away", "Dead"];
         dropdownsStates.forEach(function (characterState) {
-            document.getElementById(`Dropdown${characterState}`).addEventListener("click", function () {
+            document.getElementById(`DropdownState${characterState}`).addEventListener("click", function () {
                 ChangeCharacterState(characterState);
             });
         });
 
         function ChangeCharacterState(newCharacterState) {
-            UpdateCharacterElement('characterState', newCharacterState,true);
+            UpdateCharacterElement('characterState', newCharacterState, true);
         }
 
         document.getElementById("SKILLString").addEventListener("click", inputEvt => {
@@ -2659,7 +2789,7 @@
             if (person == null || person == "" || isNaN(person)) {
                 //text = "User cancelled the prompt.";
             } else {
-                UpdateCharacterElement("HD", SafeParseInt(person, 1, 10),true);
+                UpdateCharacterElement("HD", SafeParseInt(person, 1, 10), true);
             }
         });
 
@@ -2669,28 +2799,28 @@
             if (person == null || person == "" || isNaN(person)) {
                 //text = "User cancelled the prompt.";
             } else {
-                UpdateCharacterElement("Wounds", SafeParseInt(person),true);
+                UpdateCharacterElement("Wounds", SafeParseInt(person), true);
             }
         });
 
         document.getElementById("ArmorBox").addEventListener("click", inputEvt => {
-            ToggleTab(3);
+            ToggleTab("Restore");
         });
 
         document.getElementById("XPBox").addEventListener("click", inputEvt => {
-            ToggleTab(1);
+            ToggleTab("XP");
         });
 
         document.getElementById("ChangeImageButton").addEventListener("click", inputEvt => {
-            let resultString = prompt("Enter the URL of an image you wish to use. Square images work best. Tip: You can also upload your own image to something like google drive and use that link.");
-            console.log("resultString: "+resultString);
+            let resultString = prompt("Enter the URL of an image you wish to use. Square images work best. Tip: You can also upload your own image to an image hosting site and use that link.");
+            console.log("resultString: " + resultString);
             if (resultString == "" || resultString == null)
                 return;
             var image = new Image();
             image.onload = function () {
                 if (this.width > 0) {
                     console.log("image exists");
-                    UpdateCharacterElement("CharacterImageLink",resultString);
+                    UpdateCharacterElement("CharacterImageLink", resultString);
                 }
             }
             image.onerror = function () {
@@ -2786,9 +2916,9 @@
             var newWoundAmount = oldWoundAmount + woundDamage;
 
             if (armorDamage > 0)
-                UpdateCharacterElement("CurrentArmor", SafeParseInt(oldArmorAmount - armorDamage),true);
+                UpdateCharacterElement("CurrentArmor", SafeParseInt(oldArmorAmount - armorDamage), true);
             if (woundDamage > 0)
-                UpdateCharacterElement("Wounds", SafeParseInt(newWoundAmount),true);
+                UpdateCharacterElement("Wounds", SafeParseInt(newWoundAmount), true);
 
             var deathRoll = d20.roll(lastKnownVariables['HD'] + "d6");
             var resultstring = lastKnownVariables['CharacterName'];
@@ -3029,8 +3159,8 @@
         //===================================================================================================
         document.getElementById('restButton').addEventListener('click', (event) => {
             var hadABrokenItem = 0;
-            UpdateCharacterElement("Wounds", SafeParseInt(0),true);
-            UpdateCharacterElement("CurrentArmor", SafeParseInt(lastKnownVariables['Armor']['Max']),true);
+            UpdateCharacterElement("Wounds", SafeParseInt(0), true);
+            UpdateCharacterElement("CurrentArmor", SafeParseInt(lastKnownVariables['Armor']['Max']), true);
 
             var stressItemsToRemove = [];
             for (const [key, value] of Object.entries(itemList)) {
@@ -3061,7 +3191,7 @@
         });
 
         document.getElementById('nightRestButton').addEventListener('click', (event) => {
-            UpdateCharacterElement("Wounds", SafeParseInt(Wounds - 1, 0, 99),true);
+            UpdateCharacterElement("Wounds", SafeParseInt(Wounds - 1, 0, 99), true);
 
             var stressToHeal = d20.roll(6);
             var stressItemsToRemove = [];
@@ -3125,7 +3255,7 @@
                     UpdateCharacterElement("Items", itemList);
                 }
 
-                UpdateCharacterElement("CurrentArmor", lastKnownVariables['Armor']['Current'] + amountToRepair,true);
+                UpdateCharacterElement("CurrentArmor", lastKnownVariables['Armor']['Current'] + amountToRepair, true);
                 var repairResult = lastKnownVariables['CharacterName'] + ((supplyToRemove != null) ? " used a supply to repair " : " repaired ") + amountToRepair + " armor."
                 InformationAlert(repairResult, "Repaired armor");
             });
@@ -3135,6 +3265,11 @@
         //STRESS
         //===================================================================================================
         document.getElementById('stressButton').addEventListener('click', (event) => {
+            if (AddStress())
+                InformationAlert(lastKnownVariables['CharacterName'] + " got stressed!");
+        });
+
+        function AddStress() {
             var stressItem = {};
             stressItem['ItemName'] = "Stress";
             stressItem['ExtraInfo'] = "Rest to get rid of this";
@@ -3144,8 +3279,9 @@
             stressItem['WeaponValue'] = 0;
             stressItem['ArmorValue'] = 0;
             stressItem['LightDice'] = 0;
-            AddItem(stressItem, false, false, true);
-        });
+            return AddItem(stressItem, false, false, false);
+        }
+
         //===================================================================================================
 
 
@@ -3167,7 +3303,7 @@
                 blunder = blunder.substring(0, signIndex) + 'd' + blunder.substring(signIndex + 1);
             }
 
-            InformationAlert(lastKnownVariables['CharacterName'] + " Rolled for blunder: " + blunder, "Blunder!"); //TODO: Convert to text variant
+            InformationAlert(lastKnownVariables['CharacterName'] + " Rolled for a spell blunder: " + blunder, "Blunder!"); //TODO: Convert to text variant
         });
         //===================================================================================================
 
@@ -3204,42 +3340,67 @@
                 document.getElementById('dieButton').style = 'Display:none';
             }
             document.getElementById('RollResults').style = 'Display:none';
+            document.getElementById("blunderButton").style.display = "none";
+            document.getElementById("pushForStressButton").style.display = "none";
         }
 
         document.getElementById('dieButton').addEventListener('click', (event) => {
             console.log("buffBreakText: " + buffBreakText);
             var diceBuff = SafeParseInt(document.getElementById("toolkitDiceBuff").value);
             var diceBreak = SafeParseInt(document.getElementById("toolkitDiceBreaks").value);
-            var skillCheckString = document.getElementById('diceRollRadioLabel' + currentSelectedRadioDiceCheck).innerHTML;
-            var skillStringToAdd = "";
-            var BuffBreakTotal = diceBuff - diceBreak;
+            BuffBreakTotal = diceBuff - diceBreak;
             switch (currentSelectedRadioDiceCheck) {
                 case 0:
-                    skillStringToAdd = 'STRString';
+                    skillCheckSkillLevel = lastKnownVariables['Stats']['STR'];
                     break;
                 case 1:
-                    skillStringToAdd = 'DEXString';
+                    skillCheckSkillLevel = lastKnownVariables['Stats']['DEX'];
                     break;
                 case 2:
-                    skillStringToAdd = 'WILString';
-                    break;
-                default:
-                    skillStringToAdd = "";
+                    skillCheckSkillLevel = lastKnownVariables['Stats']['WIL'];
+                    document.getElementById("blunderButton").style.display = "Block";
                     break;
             }
 
-            var D20result = d20.roll(20);
-            var D6 = [];
+            skillCheckD20result = SafeParseInt(d20.roll('1d20'));
+            BuffBreakTotal = SafeParseInt(BuffBreakTotal);
+            if (BuffBreakTotal != 0)
+                skillCheckBuffs = d20.verboseRoll(Math.abs(BuffBreakTotal) + "d6");
+
+            SkillCheckActivate(false);
+        });
+
+        var BuffBreakTotal = 0;
+        var skillCheckD20result = 1;
+        var skillCheckSkillLevel = 1;
+        var skillCheckBuffs = [];
+
+        document.getElementById('pushForStressButton').addEventListener('click', (event) => {
+
+            if (BuffBreakTotal > 0 && skillCheckBuffs.includes(6)) {
+                NegativeAlert("You won't get any higher results by pushing yourself.", "Pushed to the limits!");
+                return;
+            }
+            if (!AddStress()) {
+                NegativeAlert("You don't have any space for the stress.", "Pushed to the limits!");
+                return;
+            }
+            BuffBreakTotal++;
+            skillCheckBuffs.push(d20.roll('1d6'));
+            SkillCheckActivate(true);
+        });
+
+        function SkillCheckActivate(isPushed) {
+            console.log("skillCheckD20result: " + skillCheckD20result);
             var BuffsExplain = "";
             var HighestBuffText = "";
-            if (BuffBreakTotal != 0)
-                D6 = d20.verboseRoll(Math.abs(BuffBreakTotal) + "d6");
             var D6Highest = 0;
+            var skillCheckString = document.getElementById('diceRollRadioLabel' + currentSelectedRadioDiceCheck).innerHTML;
 
-            for (var i = 0; i < D6.length; i++) {
-                if (D6[i] > D6Highest)
-                    D6Highest = D6[i];
-                BuffsExplain += ((BuffBreakTotal > 0) ? "Buff roll " : "Break roll ") + (i + 1) + ": " + D6[i] + "<br>";
+            for (var i = 0; i < skillCheckBuffs.length; i++) {
+                if (skillCheckBuffs[i] > D6Highest)
+                    D6Highest = skillCheckBuffs[i];
+                BuffsExplain += ((BuffBreakTotal > 0) ? "Buff roll " : "Break roll ") + (i + 1) + ": " + skillCheckBuffs[i] + "<br>";
             }
 
             if (D6Highest != 0)
@@ -3248,38 +3409,38 @@
                 else
                     HighestBuffText = "Highest break roll: " + D6Highest;
 
-            var skillLevel = SafeParseInt(document.getElementById(skillStringToAdd).innerHTML);
-
-            var totalValue = D20result + skillLevel + (BuffBreakTotal > 0 ? D6Highest : -D6Highest);
+            var totalValue = skillCheckD20result + SafeParseInt(skillCheckSkillLevel) + (BuffBreakTotal > 0 ? D6Highest : -D6Highest);
 
             var color = 'black';
             if (totalValue > 15)
                 color = 'green';
-            else
+            else {
+                document.getElementById("pushForStressButton").style.display = "Block";
                 color = 'red';
-
+            }
 
             document.getElementById('RollResults').style = 'Display:unset';
             if (buffBreakText != "")
-                document.getElementById('RollResult0').innerHTML = "<p id= 'RollResult0'>You've rolled a D20 with " + buffBreakText + " and added your " + skillCheckString + " level(" + skillLevel + "). The result is:<br><br></p>";
+                document.getElementById('RollResult0').innerHTML = "<p id= 'RollResult0'>You've rolled a D20 with " + buffBreakText + " and added your " + skillCheckString + " level(" + skillCheckSkillLevel + "). The result is:<br><br></p>";
             else
-                document.getElementById('RollResult0').innerHTML = "<p id= 'RollResult0'>You've rolled a D20 and added your " + skillCheckString + " level(" + skillLevel + "). The result is:<br><br></p>";
-            document.getElementById('RollResult1').innerHTML = "<h1 style = 'color:" + color + "' id= 'RollResult1'>" + D20result + ('<i class="fa-solid fa-dice-d20"></i>') + " + " + skillLevel + ((D6Highest != 0) ? (" + " + D6Highest) : "") + " = " + totalValue + "</h1>";
-            document.getElementById('RollResult2').innerHTML = "<p id= 'RollResult2'><p>D20 roll: " + D20result + "<br>" + skillCheckString + ": " + skillLevel + "<br>" + HighestBuffText + "<br><br>" + BuffsExplain + "</p>";
+                document.getElementById('RollResult0').innerHTML = "<p id= 'RollResult0'>You've rolled a D20 and added your " + skillCheckString + " level(" + skillCheckSkillLevel + "). The result is:<br><br></p>";
+            document.getElementById('RollResult1').innerHTML = "<h1 style = 'color:" + color + "' id= 'RollResult1'>" + skillCheckD20result + ('<i class="fa-solid fa-dice-d20"></i>') + " + " + skillCheckSkillLevel + '<i class="fa-solid fa-chart-simple"></i>' + ((D6Highest != 0) ? (" + " + D6Highest + '<i class="fa-solid fa-dice-d6"></i>') : "") + " = " + totalValue + "</h1>";
+            document.getElementById('RollResult2').innerHTML = "<p id= 'RollResult2'><p>D20 roll: " + skillCheckD20result + "<br>" + skillCheckString + ": " + skillCheckSkillLevel + "<br>" + HighestBuffText + "<br><br>" + BuffsExplain + "</p>";
             if (totalValue > 15)
                 document.getElementById('RollResult3').innerHTML = "<p style = 'color:green' id= 'RollResult3'><br>You've passed the skillcheck.</p>";
             else
                 document.getElementById('RollResult3').innerHTML = "<p style = 'color:red' id= 'RollResult3'><br>You've failed the skillcheck.</p>";
-            if (D20result == 20)
+            if (skillCheckD20result == 20)
                 document.getElementById('RollResult4').innerHTML = "<p style = 'color:green' id= 'RollResult4'>And rolled a 20! If this roll was for an attack, your attack deals double damage.</p>";
-            else if (D20result == 1)
+            else if (skillCheckD20result == 1)
                 document.getElementById('RollResult4').innerHTML = "<p style = 'color:red' id= 'RollResult4'>And rolled a 1! If this roll was for an attack, your weapon is now broken.</p>";
             else
                 document.getElementById('RollResult4').innerHTML = "<p id= 'RollResult4'></p>";
 
-            var logResult = lastKnownVariables['CharacterName'] + " made a " + skillCheckString + " check and " + (totalValue > 15 ? " succeeded " : "failed ") + " with a " + totalValue + "! (D20: " + D20result + ")";
+            var logResult = lastKnownVariables['CharacterName'] + (isPushed ? " pushed themself for their " : " made a ") + skillCheckString + " check and " + (totalValue > 15 ? " succeeded " : "failed ") + " with a " + totalValue + "! (D20: " + skillCheckD20result + ")";
             AddToLog(logResult);
-        });
+        }
+
         //===================================================================================================
 
         document.getElementById('diceRollType0').addEventListener('change', UpdateCurrentSelectedRadioDiceCheck);
