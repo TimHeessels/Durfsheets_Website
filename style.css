@@ -216,6 +216,10 @@ background-image: none !important;
     order:4;
 }
 
+#TypeRetiredParent{
+    order:98;
+}
+
 #TypeDeadParent{
     order:99;
 }

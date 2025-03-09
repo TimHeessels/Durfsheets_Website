@@ -150,7 +150,7 @@
             </fieldset>
             <p class="BoxFullWidth" id="XPToSpendText">Spend X xp to go from 6 HD to 7!</p>
             <div style="width:100%">
-                <button id="ConfirmLevelupButton" class="ModuleButton" >Confirm</button>
+                <button id="ConfirmLevelupButton" class="ModuleButton">Confirm</button>
             </div>
         </div>
     </div>
@@ -367,6 +367,7 @@
                             <button class="ModuleButton" id="DropdownStateActive">Active</button>
                             <button class="ModuleButton" id="DropdownStateAway">Away</button>
                             <button class="ModuleButton" id="DropdownStateDead">Dead</button>
+                            <button class="ModuleButton" id="DropdownStateRetired">Retired</button>
                         </div>
                     </div>
                 </div>
@@ -426,12 +427,12 @@
                         <div class="DoubleBox HoverEffect" id="XPBox" style="position: relative;">
                             <div class="BoxLeftTitle">XP</div>
                             <div class="BoxRightText WhiteBox leftAlign BlueFont" id="XPString"></div>
-                            <div id = "XPBar"></div>
-                            <div id = "XPBarBackground"></div>
+                            <div id="XPBar"></div>
+                            <div id="XPBarBackground"></div>
                         </div>
                         <div class="XPToNextLevel" id="XPToNextLevel">
                             <p id="XPToNextLevelText">XP</p>
-                            <button id="LevelupButton" class="ModuleButton" style = "width:100%">Level up!</button>
+                            <button id="LevelupButton" class="ModuleButton" style="width:100%">Level up!</button>
                         </div>
                     </div>
                     <div id="MiddleSide" class="Items">
@@ -459,20 +460,23 @@
                 <button class="ModuleButton" id="toolkitTabButtonHD"> <img src="SVG/heart-stake.svg" alt="">
                     <h3>Take<br>damage</h3>
                 </button>
+                <button class="ModuleButton" id="toolkitTabButtonStress"><img src="SVG/surprised.svg" alt="">
+                    <h3>Take<br>stress</h3>
+                </button>
+                <button class="ModuleButton" id="toolkitTabButtonRestore"><img src="SVG/campfire.svg" alt="">
+                    <h3>Camp<br>Rest</h3>
+                </button>
+                <button class="ModuleButton" id="toolkitTabButtonDownTime"><img src="SVG/village.svg" alt="">
+                    <h3>Down<br>Time</h3>
+                </button>
                 <button class="ModuleButton" id="toolkitTabButtonXP"> <img src="SVG/upgrade.svg" alt="">
                     <h3>Change<br>xp</h3>
                 </button>
                 <button class="ModuleButton" id="toolkitTabButtonGold"> <img src="SVG/receive-money.svg" alt="">
                     <h3>Change<br>Gold</h3>
                 </button>
-                <button class="ModuleButton" id="toolkitTabButtonRestore"><img src="SVG/night-sleep.svg" alt="">
-                    <h3>Rest<br>Restore</h3>
-                </button>
                 <button class="ModuleButton" id="toolkitTabButtonItems"><img src="SVG/battle-gear.svg" alt="">
                     <h3>Add<br>items</h3>
-                </button>
-                <button class="ModuleButton" id="toolkitTabButtonStress"><img src="SVG/surprised.svg" alt="">
-                    <h3>Take<br>stress</h3>
                 </button>
                 <button class="ModuleButton" id="toolkitTabButtonLightDice"><img src="SVG/torch.svg" alt="">
                     <h3>Light<br>Dice</h3>
@@ -492,7 +496,7 @@
                 <form>
                     <h2>Take damage</h2>
                     <button class="ModuleButton" onclick="dec('toolkitDamageAmount')">-</button>
-                    <input value=0 min="0" id="toolkitDamageAmount" name="toolkitDamageAmount"
+                    <input value=0 id="toolkitDamageAmount" name="toolkitDamageAmount"
                         class="NumberBox BlueFont single-line">
                     <button class="ModuleButton" onclick="inc('toolkitDamageAmount')">+</button> <br>
                     <p id="ToolkitTakeDamageInfo"></p>
@@ -507,6 +511,41 @@
                     <input class="ModuleButton" id="dexDrainButton" type="button" value="Drain 1 DEX">
                     <input class="ModuleButton" id="wilDrainButton" type="button" value="Drain 1 WIL">
                 </form>
+            </div>
+            <div style="display:none;" class="ToolkitPage" id="toolkitTabDownTime">
+                <form>
+                    <p>The following options are only available when you're in a safe haven.</p>
+                    <br><br>
+                    <h2>Full rest</h2>
+                    <p>Taking a full rest wil restore all wounds, hit dies, repairs broken items and
+                        release all stress. It also restores up to 1 level of drained stats.</p>
+                    <input class="ModuleButton" id="restButton" type="button" value="Full rest">
+                    <br>
+                    <br>
+                    <h2>Pay taxes</h2>
+                    <p>Every month characters have to pay 10% of their HD in taxes.</p>
+                    <input class="ModuleButton" id="payTaxesButton" type="button" value="Pay taxes">
+                    <br><br>
+                    <h2>Carousing</h2>
+                    <p>You can spend a week carousing, this costs d6 X your HD X 100 GP, for which you get 1xp for every
+                        2gp you spend!</p>
+                    <p>You also have a 1 in 6 chance to roll on the carousing table for a negative or positive effect.
+                    </p>
+                    <input class="ModuleButton" id="carouseButton" type="button" value="Pay for carousing">
+                    <br>
+                    <br>
+                    <h2>Research a spell</h2>
+                    <p>You may choose to spend gold and a week of time to research new spells. To do so, you must pay
+                        1000 gold for each level of the spell you would like to research.</p>
+                    <p>There is also a 1 in 6 chance a research event happens.</p>
+                    <br>
+                    <button class="ModuleButton" onclick="dec('toolkitSpellResearchLevel')">-</button>
+                    <input value=0 id="toolkitSpellResearchLevel" name="toolkitSpellResearchLevel"
+                        class="NumberBox BlueFont single-line">
+                    <button class="ModuleButton" onclick="inc('toolkitSpellResearchLevel')">+</button>
+                    <br><br>
+                    <input class="ModuleButton" id="researchSpellButton" type="button"
+                        value="Research level X spell for Y gold">
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabXP">
                 <form>
@@ -556,17 +595,6 @@
                         value="Spend gold">
                     <input class="ModuleButton" style="display:none" id="transferGoldButton" type="button"
                         value="Give to other character">
-                    <br><br>
-                    <h2>Pay taxes</h2>
-                    <p>Every month characters have to pay 10% of their HD in taxes.</p>
-                    <input class="ModuleButton" id="payTaxesButton" type="button" value="Pay taxes">
-                    <br><br>
-                    <h2>Carousing</h2>
-                    <p>You can spend a week carousing, this costs d6 X your HD X 100 GP, for which you get 1xp for every
-                        2gp you spend!</p>
-                    <p>You also have a 1 in 6 chance to roll on the carousing table for a negative or positive effect.
-                    </p>
-                    <input class="ModuleButton" id="carouseButton" type="button" value="Pay for carousing">
                 </form>
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabRestore">
@@ -579,13 +607,6 @@
                     weapons/armor)</p>
                 <br>
                 <input class="ModuleButton" id="nightRestButton" type="button" value="Nights rest">
-                <br>
-                <br>
-                <h2>Full rest</h2>
-                <p>Taking a full rest in a save haven wil restore all wounds and hit dies, repairs broken items and
-                    release all stress.</p>
-                <br>
-                <input class="ModuleButton" id="restButton" type="button" value="Full rest">
                 <br>
                 <br>
                 <h2>Restore armor</h2>
@@ -703,6 +724,7 @@
         let databasePresetItems = null;
         let databasePresetSpells = null;
         let databasePresetCarousing = null;
+        let databasePresetResearchEvents = null;
 
         let blunderTableList = null;
         let databaseCharacterGenerator = null;
@@ -883,6 +905,12 @@
                     UpdatePresetSpellList();
                 }
             });
+
+            //Build the list of research events
+            onValue(ref(db, 'PresetResearchEvents/'), (snapshot) => {
+                databasePresetResearchEvents = snapshot.val();
+            });
+
 
             //Build the preset carousing table
             onValue(ref(db, 'PresetCarousing/'), (snapshot) => {
@@ -1886,11 +1914,22 @@
         var levelupModal = document.getElementById("levelUpModal");
         document.getElementById("LevelupButton").addEventListener("click", function (event) {
 
-            if (lastKnownVariables['Stats']['STRDrain'] > 0 || lastKnownVariables['Stats']['DEXDrain'] > 0 || lastKnownVariables['Stats']['WILDrain'] > 0)
-        {
-            NegativeAlert("You've got stat drains, please take care of those before leveling up.","You're drained...");
-            return;
-        }
+            if (lastKnownVariables['HD'] >= 10) {
+                ConfirmWindowPopup("You're about to level up to your 11th hit die, this will make your character retire! You can still find your character under the 'retired' characters.", function () {
+
+                    var newXP = lastKnownVariables['XP'] - ((lastKnownVariables['HD'] + 1) * 1000);
+                    UpdateCharacterElement("XP", newXP);
+                    UpdateCharacterElement("HD", 11, true);
+                    UpdateCharacterElement("characterState", "Retired", true);
+                    AddToLog(lastKnownVariables['CharacterName'] + " leveled up to 11 HD and retired!");
+                });
+                return;
+            }
+
+            if (lastKnownVariables['Stats']['STRDrain'] > 0 || lastKnownVariables['Stats']['DEXDrain'] > 0 || lastKnownVariables['Stats']['WILDrain'] > 0) {
+                NegativeAlert("You've got stat drains, please take care of those before leveling up.", "You're drained...");
+                return;
+            }
 
             levelupModal.style.display = "block";
 
@@ -2005,6 +2044,9 @@
                 SelectCharacter(id);
             };
 
+            if (charState == "Retired")
+                charType = "Retired";
+
             if (charState == "Dead")
                 charType = "Dead";
 
@@ -2016,7 +2058,7 @@
                 newTypeDiv.id = "Type" + charType + "Parent";
                 partyList.appendChild(newTypeDiv);
                 var newTitle = document.createElement("H3");
-                newTitle.textContent = charType + (charType != "Dead" ? "s" : "");
+                newTitle.textContent = charType + ((charType != "Dead" && charType != "Retired") ? "s" : "");
                 newTypeDiv.appendChild(newTitle);
                 var newTypeListDiv = document.createElement("Div");
                 newTypeListDiv.id = "Type" + charType;
@@ -2204,15 +2246,16 @@
             onValue(XPChangesRef, (snapshot) => {
                 lastKnownVariables['XP'] = SafeParseInt(snapshot?.val() || 0);
                 document.getElementById('XPString').textContent = lastKnownVariables['XP'];
-                var NextLevelXPReq = ((lastKnownVariables['HD'] + 1) * 1000) ;
+                var NextLevelXPReq = ((lastKnownVariables['HD'] + 1) * 1000);
                 var XPLeft = NextLevelXPReq - lastKnownVariables['XP'];
                 var canLevelUp = XPLeft <= 0;
+                var isRetired = lastKnownVariables['HD'] >= 11;
                 var nextLevelPercent = Math.min(100, Math.max(0, (lastKnownVariables['XP'] / NextLevelXPReq) * 100));
 
-                document.getElementById('LevelupButton').style.display = canLevelUp ? "inline" : "none";
-                document.getElementById('XPToNextLevelText').style.display = canLevelUp ? "none" : "inline";
-                document.getElementById('XPBar').style.display = canLevelUp ? "none" : "inline";                
-                document.getElementById('XPBarBackground').style.display = canLevelUp ? "none" : "inline";                
+                document.getElementById('LevelupButton').style.display = canLevelUp && !isRetired ? "inline" : "none";
+                document.getElementById('XPToNextLevelText').style.display = canLevelUp || isRetired ? "none" : "inline";
+                document.getElementById('XPBar').style.display = canLevelUp || isRetired ? "none" : "inline";
+                document.getElementById('XPBarBackground').style.display = canLevelUp || isRetired ? "none" : "inline";
 
                 if (!canLevelUp) {
                     document.getElementById('XPToNextLevelText').className = "XPToNextLevel";
@@ -2220,7 +2263,7 @@
                 }
 
                 document.getElementById('XPBar').style.width = nextLevelPercent + "%";
-                
+
             });
 
             //Traits
@@ -2664,7 +2707,7 @@
         //Click events
         //TOOLKIT BUTTONS
         var activeTab = -1;
-        var toolkitTabButtons = ["HD", "XP", "Gold", "Restore", "Items", "Stress", "LightDice", "SkillCheck", "Traits", "Notes"];
+        var toolkitTabButtons = ["HD", "XP", "Gold", "DownTime", "Restore", "Items", "Stress", "LightDice", "SkillCheck", "Traits", "Notes"];
         toolkitTabButtons.forEach(element => {
             document.getElementById("toolkitTabButton" + element).addEventListener("click", function (event) {
                 ToggleTab(element);
@@ -2694,6 +2737,8 @@
             //Reset all content to stock
             //Wounds, xp and gold
             document.getElementById('toolkitDamageAmount').value = 0;
+            document.getElementById('toolkitSpellResearchLevel').value = 1;
+            toolkitSpellResearchLevelChanged();
             toolkitDamageAmountChanged();
             document.getElementById('toolkitXPGainAmount').value = 0;
             document.getElementById('toolkitXPLoseAmount').value = 0;
@@ -2767,7 +2812,7 @@
         }
 
         //Character state
-        const dropdownsStates = ["Active", "Away", "Dead"];
+        const dropdownsStates = ["Active", "Away", "Retired", "Dead"];
         dropdownsStates.forEach(function (characterState) {
             document.getElementById(`DropdownState${characterState}`).addEventListener("click", function () {
                 ChangeCharacterState(characterState);
@@ -3021,10 +3066,62 @@
             if (checkIfDead)
                 resultstring += " A death check was made and they... " + ((deathRoll >= newWoundAmount) ? "SURVIVED!" : "DIED!") + " (Rolled " + deathRoll + ", needed: " + newWoundAmount + ")", "Ouch!"
 
+            if ((deathRoll < newWoundAmount))
+                UpdateCharacterElement("characterState", "Dead", true);
+
             InformationAlert(resultstring, "Ouch!");
             document.getElementById('toolkitDamageAmount').value = 0;
             toolkitDamageAmountChanged();
         });
+        //===================================================================================================
+
+        //DOWNTIME
+        //===================================================================================================
+
+        document.getElementById('toolkitSpellResearchLevel').addEventListener('input', toolkitSpellResearchLevelChanged);
+        function toolkitSpellResearchLevelChanged() {
+            var spellLevelToResearch = SafeParseInt(document.getElementById('toolkitSpellResearchLevel').value);
+            if (spellLevelToResearch < 1)
+                spellLevelToResearch = 1;
+            if (spellLevelToResearch > 5)
+                spellLevelToResearch = 5;
+            document.getElementById('toolkitSpellResearchLevel').value = spellLevelToResearch;
+            document.getElementById('researchSpellButton').value = "Research a level " + spellLevelToResearch + " spell for " + (spellLevelToResearch * 1000) + " gold";
+        }
+
+        document.getElementById('researchSpellButton').addEventListener('click', (event) => {
+            var spellLevelToResearch = SafeParseInt(document.getElementById('toolkitSpellResearchLevel').value);
+
+            if (lastKnownVariables['Gold'] < spellLevelToResearch * 1000) {
+                NegativeAlert("You don't have enough gold to research this level " + spellLevelToResearch + " spell.");
+                return;
+            }
+
+            ConfirmWindowPopup("Are you sure you wish to spend " + (spellLevelToResearch * 1000) + " to research a level " + spellLevelToResearch + " spell?", function () {
+                var eventHappened = (d20.roll("1d6") == 6);
+                var randomResearchEvent = null;
+                if (databasePresetResearchEvents == null)
+                    eventHappened = false;
+                else if (databasePresetResearchEvents.length > 0)
+                    randomResearchEvent = databasePresetResearchEvents[Math.floor(Math.random() * Object.keys(databasePresetResearchEvents).length)];
+                else
+                    eventHappened = false;
+
+                var spellOptions = [];
+                var searchSpellList = Object.keys(databasePresetSpells);
+                for (let i = 0; i < searchSpellList.length; i++) {
+                    console.log("Checking "+ databasePresetSpells[i]['SpellLevel']);
+                    if (SafeParseInt(databasePresetSpells[i]['SpellLevel']) == spellLevelToResearch)
+                        spellOptions.push(databasePresetSpells[i])
+                }
+                var spellResult = spellOptions[Math.floor(Math.random() * spellOptions.length)];
+                UpdateCharacterElement("Gold",lastKnownVariables['Gold'] - (spellLevelToResearch * 1000));
+
+                InformationAlert(lastKnownVariables['CharacterName'] + " researched and discovered the " + spellResult['SpellName'] + " spell; " + spellResult['SpellEffect'] + " " + (eventHappened ? "Also, the research event " + randomResearchEvent['ResearchName'] + " happened; " + randomResearchEvent['ResearchEffect'] : ""), "Researched!");
+            });
+        });
+
+
         //===================================================================================================
 
 
@@ -3067,12 +3164,14 @@
 
             UpdateCharacterElement("XP", SafeParseInt(xpAmount + lastKnownVariables['XP']));
 
-
             if (xpAmount + lastKnownVariables['XP'] > (lastKnownVariables['HD'] + 1) * 1000) {
-                InformationAlert(lastKnownVariables['CharacterName'] + " gained " + xpAmount + " XP and can level up!", "Gained XP"); //TODO: Convert to text variant
+                if ((lastKnownVariables['HD'] + 1) >= 11)
+                    InformationAlert(lastKnownVariables['CharacterName'] + " gained " + xpAmount + " XP and can retire!", "Gained XP");
+                else
+                    InformationAlert(lastKnownVariables['CharacterName'] + " gained " + xpAmount + " XP and can level up!", "Gained XP");
             }
             else {
-                InformationAlert(lastKnownVariables['CharacterName'] + " gained " + xpAmount + " XP.", "Gained XP"); //TODO: Convert to text variant
+                InformationAlert(lastKnownVariables['CharacterName'] + " gained " + xpAmount + " XP.", "Gained XP");
             }
 
             document.getElementById('toolkitXPGainAmount').value = 0;
@@ -3132,8 +3231,11 @@
                 document.getElementById('gainGoldButton').style = "display:block";
 
                 if (document.getElementById('goldGainAlsoGainXP').checked) {
-                    if (goldGainedAmount + lastKnownVariables['XP'] > lastKnownVariables['HD'] * 1000) {
-                        document.getElementById('ToolkitTakeGoldGainInfo').innerHTML = "This will also give you " + goldGainedAmount + " XP, which will make you have enough xp to level up!";
+                    if (goldGainedAmount + lastKnownVariables['XP'] > (lastKnownVariables['HD'] + 1) * 1000) {
+                        if ((lastKnownVariables['HD'] + 1) >= 11)
+                            document.getElementById('ToolkitTakeGoldGainInfo').innerHTML = "This will also give you " + goldGainedAmount + " XP, which will make you have enough xp to retire!";
+                        else
+                            document.getElementById('ToolkitTakeGoldGainInfo').innerHTML = "This will also give you " + goldGainedAmount + " XP, which will make you have enough xp to level up!";
                     }
                     else {
                         document.getElementById('ToolkitTakeGoldGainInfo').innerHTML = "This will also give you " + goldGainedAmount + " XP.";
@@ -3164,7 +3266,10 @@
             if (document.getElementById('goldGainAlsoGainXP').checked) {
                 UpdateCharacterElement("XP", SafeParseInt(goldIncreaseAmount + lastKnownVariables['XP']));
                 if (goldIncreaseAmount + lastKnownVariables['XP'] > (lastKnownVariables['HD'] + 1) * 1000) {
-                    InformationAlert(lastKnownVariables['CharacterName'] + " gained " + goldIncreaseAmount + " gold and xp, and can level up!", "Gained gold");  //TODO: Convert to text variant   
+                    if ((lastKnownVariables['HD'] + 1) >= 11)
+                        InformationAlert(lastKnownVariables['CharacterName'] + " gained " + goldIncreaseAmount + " gold and xp, and can retire!", "Gained gold");
+                    else
+                        InformationAlert(lastKnownVariables['CharacterName'] + " gained " + goldIncreaseAmount + " gold and xp, and can level up!", "Gained gold");
                 }
                 else
                     InformationAlert(lastKnownVariables['CharacterName'] + " gained " + goldIncreaseAmount + " gold and xp.", "Gained gold");    //TODO: Convert to text variant      
