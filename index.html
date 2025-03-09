@@ -28,6 +28,51 @@
 <body>
     <!-- Page content -->
 
+    <!-- GM inspect modal -->
+    <div id="GMToolsModal" class="modal">
+        <!-- Modal content -->
+        <div class="modal-content" style="background: none; border:none;">
+            <div class="Toolkit">
+                <div id="ToolkitButtonRow">
+                    <button class="ModuleButton" id="gmKitButtonGiveRewards"> <img src="SVG/cash.svg" alt="">
+                        <h3>Give<br>rewards</h3>
+                    </button>
+                </div>
+                <div style="display:none;" class="ToolkitPage" id="gmKitGiveRewards">
+                    <p>Select the reward type</p>
+                    <fieldset>
+                        <div>
+                            <input type="radio" id="gmRewardTypeGold" name="gmRewardRadio" value="gmRewardTypeGold">
+                            <label id="gmRewardTypeGold" for="gmRewardTypeGold">Gold</label>
+                        </div>
+                        <div>
+                            <input type="radio" id="gmRewardTypeXP" name="gmRewardRadio" value="gmRewardTypeXP">
+                            <label id="gmRewardTypeXP" for="gmRewardTypeXP">XP</label>
+                        </div>
+                        <div>
+                            <input type="radio" id="gmRewardTypeBoth" name="gmRewardRadio" value="gmRewardTypeBoth">
+                            <label id="gmRewardTypeBoth" for="gmRewardTypeBoth">Both</label>
+                        </div>
+                    </fieldset>
+                    <br><br>
+                    <p>Enter the amount</p>
+                    <button class="ModuleButton" onclick="dec('gmToolRewardAmount')">-</button>
+                    <input value=0 type="text" id="gmToolRewardAmount" name="gmToolRewardAmount"
+                        class="NumberBox BlueFont single-line">
+                    <button class="ModuleButton" onclick="inc('gmToolRewardAmount')">+</button> <br>
+                    <br><br>
+                    <p>Who recieves the reward?</p>
+
+                    <form id="SelectCharacterList">
+
+                    </form>
+                    <br><br>
+                    <input class="ModuleButton" id="gmGiveRewardButton" type="button" value="Give to characters">
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Create characters modal -->
     <div id="createCharacterModal" class="modal">
         <!-- Modal content -->
@@ -315,6 +360,8 @@
                 character +</button>
             <button id="ClosePartyButton" class="ModuleButton" style="width: 200px; margin-bottom:5px">Switch
                 party</button>
+            <button id="GMToolsButton" class="ModuleButton" style="width: 200px; margin-bottom:5px">Game Master
+                Tools</button>
         </div>
         <div id="PartyList" class="FlexAlign">
         </div>
@@ -755,7 +802,7 @@
         // Import the functions you need from the SDKs you need
         import { initializeApp } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-app.js";
         import { getAnalytics } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-analytics.js";
-        import { getDatabase, update, set, remove, get, child, ref, push, onValue, onChildAdded, off } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-database.js";
+        import { getDatabase, update, set, remove, get, child, ref, push, onValue, onChildAdded, off,increment } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-database.js";
         import { getAuth, signInWithPopup, GoogleAuthProvider, signOut } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-auth.js";
 
 
@@ -1728,6 +1775,9 @@
             if (event.target == createCharacterModal) {
                 createCharacterModal.style.display = "none";
             }
+            if (event.target == GMToolsModal) {
+                GMToolsModal.style.display = "none";
+            }
         });
 
         //Ask users if they want to destroy/sell selected item
@@ -2102,7 +2152,6 @@
 
             CollapseAllToolTabs();
             activeTab = -1;
-
             TogglePartyOverview(selectedCharacter == -1);
             UpdateCharacterButtons();
 
@@ -2110,7 +2159,28 @@
             if (selectedCharacter == -1)
                 return;
 
-            //Note take reference
+            FirebaseUpdateNotes();
+            FirebaseUpdateCharacterName();
+            FirebaseUpdateCharacterType();
+            FirebaseUpdateCharacterState();
+            FirebaseUpdateUsername();
+            FirebaseUpdateStats();
+            FirebaseUpdateHD();
+            FirebaseUpdateWounds();
+            FirebaseUpdateXP();
+            FirebaseUpdateTraits();
+            FirebaseUpdateItems();
+            FirebaseUpdateArmor();
+            FirebaseUpdateArcaneBlocks();
+            FirebaseUpdateArcaneStrikes();
+            FirebaseUpdateGold();
+        }
+
+        //-------------------------------------------------------------------------------------
+        //Firebase listeners
+        //-------------------------------------------------------------------------------------
+
+        function FirebaseUpdateNotes() {
             if (notesChangesRef)
                 off(notesChangesRef);
             notesChangesRef = ref(db, 'Parties/' + partyID + '/TextEditor/' + selectedCharacter);
@@ -2118,8 +2188,9 @@
                 if (snapshot != null)
                     document.getElementById("editor").value = snapshot.val();
             });
+        }
 
-            //CharacterName
+        function FirebaseUpdateCharacterName() {
             if (characterNameChangesRef)
                 off(characterNameChangesRef);
             characterNameChangesRef = ref(db, 'Parties/' + partyID + '/CharactersBasic/' + selectedCharacter + "/CharacterName");
@@ -2131,8 +2202,9 @@
                 lastKnownVariables['CharacterName'] = snapshot?.val() || "Name";
                 document.getElementById('CharacterNameString').textContent = lastKnownVariables['CharacterName'];
             });
+        }
 
-            //CharacterType
+        function FirebaseUpdateCharacterType() {
             if (characterTypeChangesRef)
                 off(characterTypeChangesRef);
             characterTypeChangesRef = ref(db, 'Parties/' + partyID + '/CharactersBasic/' + selectedCharacter + "/characterType");
@@ -2170,8 +2242,9 @@
                     document.getElementById("toolkitTabButtonNotes").style.display = showSides ? "block" : "none";
                 }
             });
+        }
 
-            //CharacterState
+        function FirebaseUpdateCharacterState() {
             if (characterStateChangesRef)
                 off(characterStateChangesRef);
             characterStateChangesRef = ref(db, 'Parties/' + partyID + '/CharactersBasic/' + selectedCharacter + "/characterState");
@@ -2179,8 +2252,9 @@
                 lastKnownVariables['CharacterState'] = snapshot?.val() || "Active";
                 document.getElementById('DropdownPlayerStateString').textContent = lastKnownVariables['CharacterState'];
             });
+        }
 
-            //UserName
+        function FirebaseUpdateUsername() {
             if (userNameChangesRef)
                 off(userNameChangesRef);
             userNameChangesRef = ref(db, 'Parties/' + partyID + '/Characters/' + selectedCharacter + "/User");
@@ -2188,8 +2262,9 @@
                 lastKnownVariables['PlayerName'] = snapshot?.val() || "Party";
                 document.getElementById('PlayerNameString').textContent = lastKnownVariables['PlayerName'];
             });
+        }
 
-            //Stats
+        function FirebaseUpdateStats() {
             if (statsChangesRef)
                 off(statsChangesRef);
             statsChangesRef = ref(db, 'Parties/' + partyID + '/Characters/' + selectedCharacter + "/Stats");
@@ -2197,7 +2272,13 @@
                 if (snapshot.val() != null) {
                     if (lastKnownVariables['Stats'] == null)
                         lastKnownVariables['Stats'] = [];
-                    lastKnownVariables['Stats']['STR'] = SafeParseInt(snapshot?.val()['STR'] || 0, 1, 8);
+
+                    var newSTR = SafeParseInt(snapshot?.val()['STR'] || 0, 1, 8);
+                    if (newSTR != lastKnownVariables['Stats']['STR']) {
+                        //Force item refresh for new slots
+                        FirebaseUpdateItems();
+                    }
+                    lastKnownVariables['Stats']['STR'] = newSTR;
                     lastKnownVariables['Stats']['STRDrain'] = SafeParseInt(snapshot?.val()['STRDrain'] || 0, 0, 8);
                     var strDrained = lastKnownVariables['Stats']['STRDrain'] > 0;
                     document.getElementById('STRString').innerHTML = "<div " + (strDrained ? 'class="cantCastSpell"' : '') + ">" + lastKnownVariables['Stats']['STR'] + (strDrained ? "/" + (lastKnownVariables['Stats']['STR'] + lastKnownVariables['Stats']['STRDrain']) : "") + "</div>";
@@ -2216,8 +2297,9 @@
                     document.getElementById('SKILLString').textContent = lastKnownVariables['Stats']['SKILL'];
                 }
             });
+        }
 
-            //HD
+        function FirebaseUpdateHD() {
             if (HDChangesRef)
                 off(HDChangesRef);
             HDChangesRef = ref(db, 'Parties/' + partyID + '/CharactersBasic/' + selectedCharacter + "/HD");
@@ -2227,8 +2309,9 @@
                     document.getElementById('CurrentHDString').textContent = SafeParseInt(lastKnownVariables['HD'], 0, 999);
                 }
             });
+        }
 
-            //Wounds            
+        function FirebaseUpdateWounds() {
             if (WoundsChangesRef)
                 off(WoundsChangesRef);
             WoundsChangesRef = ref(db, 'Parties/' + partyID + '/CharactersBasic/' + selectedCharacter + "/Wounds");
@@ -2238,8 +2321,9 @@
                     document.getElementById('WoundsString').textContent = SafeParseInt(lastKnownVariables['Wounds'], 0, 999);
                 }
             });
+        }
 
-            //XP
+        function FirebaseUpdateXP() {
             if (XPChangesRef)
                 off(XPChangesRef);
             XPChangesRef = ref(db, 'Parties/' + partyID + '/Characters/' + selectedCharacter + "/XP");
@@ -2265,8 +2349,9 @@
                 document.getElementById('XPBar').style.width = nextLevelPercent + "%";
 
             });
+        }
 
-            //Traits
+        function FirebaseUpdateTraits() {
             if (TraitChangesRef)
                 off(TraitChangesRef);
             TraitChangesRef = ref(db, 'Parties/' + partyID + '/Characters/' + selectedCharacter + "/Traits");
@@ -2297,8 +2382,9 @@
                     }
                 }
             });
+        }
 
-            //Items
+        function FirebaseUpdateItems() {
             if (ItemsChangesRef)
                 off(ItemsChangesRef);
             ItemsChangesRef = ref(db, 'Parties/' + partyID + '/Characters/' + selectedCharacter + "/Items");
@@ -2310,8 +2396,9 @@
                     UpdateArmorInfo();
                 }
             });
+        }
 
-            //Armor
+        function FirebaseUpdateArmor() {
             if (ArmorChangesRef)
                 off(ArmorChangesRef);
             ArmorChangesRef = ref(db, 'Parties/' + partyID + '/CharactersBasic/' + selectedCharacter + "/CurrentArmor");
@@ -2323,8 +2410,9 @@
                     UpdateArmorInfo();
                 }
             });
+        }
 
-            //ArcaneBlocks
+        function FirebaseUpdateArcaneBlocks() {
             if (ArcaneBlocksChangesRef)
                 off(ArcaneBlocksChangesRef);
             ArcaneBlocksChangesRef = ref(db, 'Parties/' + partyID + '/Characters/' + selectedCharacter + "/ArcaneBlocksRemaining");
@@ -2333,8 +2421,9 @@
                 lastKnownVariables['Arcane']['BlocksRemaining'] = SafeParseInt(snapshot?.val() || 0);
                 UpdateArcaneBoxes();
             });
+        }
 
-            //ArcaneStrikes
+        function FirebaseUpdateArcaneStrikes() {
             if (ArcaneStrikesChangesRef)
                 off(ArcaneStrikesChangesRef);
             ArcaneStrikesChangesRef = ref(db, 'Parties/' + partyID + '/Characters/' + selectedCharacter + "/ArcaneStrikesRemaining");
@@ -2343,8 +2432,9 @@
                 lastKnownVariables['Arcane']['StrikesRemaining'] = SafeParseInt(snapshot?.val() || 0);
                 UpdateArcaneBoxes();
             });
+        }
 
-            //Gold
+        function FirebaseUpdateGold() {
             if (GoldChangesRef)
                 off(GoldChangesRef);
             GoldChangesRef = ref(db, 'Parties/' + partyID + '/Characters/' + selectedCharacter + "/Gold");
@@ -2355,6 +2445,9 @@
                     goldElement.textContent = lastKnownVariables['Gold'];
             });
         }
+
+        //-------------------------------------------------------------------------------------
+
 
         function UpdateArmorInfo() {
             if (lastKnownVariables['Armor']['Current'] == undefined)
@@ -2473,7 +2566,7 @@
                     moneyDiv.className = "ItemBoxSpecial HoverEffect";
                     moneyDiv.id = "GoldBox";
                     moneyDiv.onclick = function (event) {
-                        ToggleTab("Gold");
+                        ToggleTab("Gold", true);
                     };
                     newRow.appendChild(moneyDiv);
 
@@ -2715,15 +2808,15 @@
         });
 
         document.getElementById("LightDieBox").addEventListener("click", function (event) {
-            ToggleTab("LightDice");
+            ToggleTab("LightDice", true);
         });
 
         document.getElementById("traitsTitle").addEventListener("click", function (event) {
-            ToggleTab("Traits");
+            ToggleTab("Traits", true);
         });
 
 
-        function ToggleTab(tabToActivate) {
+        function ToggleTab(tabToActivate, scrollTo = false) {
             CollapseAllToolTabs();
             if (activeTab != tabToActivate) {
                 document.getElementById('toolkitTabButton' + tabToActivate).className = "ModuleButton selectedButton";
@@ -2733,6 +2826,8 @@
             else
                 activeTab = -1;
 
+            if (scrollTo)
+                document.getElementById('toolkitTab' + tabToActivate).scrollIntoView({ block: 'end', behavior: 'smooth' });
 
             //Reset all content to stock
             //Wounds, xp and gold
@@ -2935,11 +3030,11 @@
         });
 
         document.getElementById("ArmorBox").addEventListener("click", inputEvt => {
-            ToggleTab("Restore");
+            ToggleTab("Restore", true);
         });
 
         document.getElementById("XPBox").addEventListener("click", inputEvt => {
-            ToggleTab("XP");
+            ToggleTab("XP", true);
         });
 
         document.getElementById("ChangeImageButton").addEventListener("click", inputEvt => {
@@ -3110,12 +3205,12 @@
                 var spellOptions = [];
                 var searchSpellList = Object.keys(databasePresetSpells);
                 for (let i = 0; i < searchSpellList.length; i++) {
-                    console.log("Checking "+ databasePresetSpells[i]['SpellLevel']);
+                    console.log("Checking " + databasePresetSpells[i]['SpellLevel']);
                     if (SafeParseInt(databasePresetSpells[i]['SpellLevel']) == spellLevelToResearch)
                         spellOptions.push(databasePresetSpells[i])
                 }
                 var spellResult = spellOptions[Math.floor(Math.random() * spellOptions.length)];
-                UpdateCharacterElement("Gold",lastKnownVariables['Gold'] - (spellLevelToResearch * 1000));
+                UpdateCharacterElement("Gold", lastKnownVariables['Gold'] - (spellLevelToResearch * 1000));
 
                 InformationAlert(lastKnownVariables['CharacterName'] + " researched and discovered the " + spellResult['SpellName'] + " spell; " + spellResult['SpellEffect'] + " " + (eventHappened ? "Also, the research event " + randomResearchEvent['ResearchName'] + " happened; " + randomResearchEvent['ResearchEffect'] : ""), "Researched!");
             });
@@ -3566,9 +3661,10 @@
             }
 
             skillCheckD20result = SafeParseInt(d20.roll('1d20'));
-            BuffBreakTotal = SafeParseInt(BuffBreakTotal);
             if (BuffBreakTotal != 0)
                 skillCheckBuffs = d20.verboseRoll(Math.abs(BuffBreakTotal) + "d6");
+            else
+                skillCheckBuffs = [];
 
             SkillCheckActivate(false);
         });
@@ -3627,7 +3723,11 @@
                 document.getElementById('RollResult0').innerHTML = "<p id= 'RollResult0'>You've rolled a D20 with " + buffBreakText + " and added your " + skillCheckString + " level(" + skillCheckSkillLevel + "). The result is:<br><br></p>";
             else
                 document.getElementById('RollResult0').innerHTML = "<p id= 'RollResult0'>You've rolled a D20 and added your " + skillCheckString + " level(" + skillCheckSkillLevel + "). The result is:<br><br></p>";
-            document.getElementById('RollResult1').innerHTML = "<h1 style = 'color:" + color + "' id= 'RollResult1'>" + skillCheckD20result + ('<i class="fa-solid fa-dice-d20"></i>') + " + " + skillCheckSkillLevel + '<i class="fa-solid fa-chart-simple"></i>' + ((D6Highest != 0) ? (" + " + D6Highest + '<i class="fa-solid fa-dice-d6"></i>') : "") + " = " + totalValue + "</h1>";
+
+            var combineBuffBreakText = ((D6Highest != 0) ? ((BuffBreakTotal > 0 ? " + " : " - ") + D6Highest + '<i class="fa-solid fa-dice-d6"></i>') : "");
+            document.getElementById('RollResult1').innerHTML = "<h1 style = 'color:" + color + "' id= 'RollResult1'>" + skillCheckD20result + ('<i class="fa-solid fa-dice-d20"></i>') + " + " + skillCheckSkillLevel + '<i class="fa-solid fa-chart-simple"></i>' + combineBuffBreakText + " = " + totalValue + "</h1>";
+
+
             document.getElementById('RollResult2').innerHTML = "<p id= 'RollResult2'><p>D20 roll: " + skillCheckD20result + "<br>" + skillCheckString + ": " + skillCheckSkillLevel + "<br>" + HighestBuffText + "<br><br>" + BuffsExplain + "</p>";
             if (totalValue > 15)
                 document.getElementById('RollResult3').innerHTML = "<p style = 'color:green' id= 'RollResult3'><br>You've passed the skillcheck.</p>";
@@ -3733,10 +3833,162 @@
                 });
             });
         }
+
+        //GM TOOLS
+
+        var GMToolsModal = document.getElementById("GMToolsModal");
+        //Add new character
+        document.getElementById("GMToolsButton").addEventListener("click", function (event) {
+            if (!validParty) {
+                NegativeAlert("Please enter a party first.", "No active party...");
+                return;
+            }
+            document.getElementById("SelectCharacterList").innerHTML = "";
+            for (const [key, value] of Object.entries(lastKnownCharacterList)) {
+                var characterID = key;
+                var characterType = value['characterType'];
+                if (characterType == null || characterType === undefined)
+                    characterType = "Player";
+                var characterState = value['characterState'];
+                if (characterState == "Dead" || characterState === "Away")
+                    characterState = " (" + characterState + ")";
+                else
+                    characterState = "";
+
+                var characterName = value['CharacterName'] + ", " + characterType + characterState;
+                document.getElementById("SelectCharacterList").innerHTML += '<input type="checkbox" id="checkbox' + characterID + '" name="checkbox' + characterID + '" value="' + characterID + '" ' + (characterState == "" ? 'checked="true"' : '') + '> <label for="checkbox' + characterID + '">' + characterName + '</label><br>';
+            }
+            GMToolsModal.style.display = "block";
+        });
+
+        //Click events
+        //TOOLKIT BUTTONS
+        var activeTab = -1;
+        var gmTabButtons = ["GiveRewards"];
+        gmTabButtons.forEach(element => {
+            document.getElementById("gmKitButton" + element).addEventListener("click", function (event) {
+                ToggleGMTab(element);
+            });
+        });
+
+        document.getElementById('gmToolRewardAmount').addEventListener('input', gmToolRewardChanged);
+        function gmToolRewardChanged() {
+            var amount = SafeParseInt(document.getElementById('gmToolRewardAmount').value);
+            console.log("amount: " + amount);
+            document.getElementById('gmToolRewardAmount').value = amount;
+        }
+
+        document.getElementById("gmGiveRewardButton").addEventListener("click", function (event) {
+            var rewardTypeString = "";
+            var rewardTypeInt = 0;
+            if (document.getElementById('gmRewardTypeGold').checked) rewardTypeString = "gold";
+            if (document.getElementById('gmRewardTypeXP').checked) { rewardTypeString = "xp"; rewardTypeInt = 1; }
+            if (document.getElementById('gmRewardTypeBoth').checked) { rewardTypeString = "gold and xp"; rewardTypeInt = 2; }
+
+            var rewardAmount = SafeParseInt(document.getElementById('gmToolRewardAmount').value);
+            var allCharacters = "";
+
+            const checkboxes = document.querySelectorAll('#SelectCharacterList input[type="checkbox"]');
+            let selectedCheckboxes = [];
+
+            checkboxes.forEach((checkbox) => {
+                if (checkbox.checked) {
+                    selectedCheckboxes.push(checkbox.value);
+                }
+            });
+
+            if (selectedCheckboxes.length < 1) {
+                NegativeAlert("No characters selected.");
+                return;
+            }
+            if (rewardAmount < 1) {
+                NegativeAlert("You can't share nothing.");
+                return;
+            }
+
+            let result = distributeAmount(rewardAmount, selectedCheckboxes.length);
+            var currentShare = 0;
+            for (let index = 0; index < selectedCheckboxes.length; index++) {
+                allCharacters += lastKnownCharacterList[selectedCheckboxes[index]]['CharacterName'] + "("+result[currentShare]+")";
+                if (index < selectedCheckboxes.length - 2)
+                    allCharacters += ", ";
+                else if (index < selectedCheckboxes.length - 1)
+                    allCharacters += " and ";
+                    currentShare++;
+            }
+
+            ConfirmWindowPopup("Are you sure you want to split " + rewardAmount + " " + rewardTypeString + " between " + allCharacters + "?", function () {
+
+                var currentShare = 0;
+                for (let index = 0; index < selectedCheckboxes.length; index++) {
+                    if (rewardTypeInt != 0) {
+                        set(ref(db, "Parties/" + partyID + "/Characters/" + selectedCheckboxes[index] + "/Gold"), increment(result[currentShare]));
+                    }
+                    if (rewardTypeInt != 1) {
+                        set(ref(db, "Parties/" + partyID + "/Characters/" + selectedCheckboxes[index] + "/XP"), increment(result[currentShare]));
+                    }
+
+                    console.log(lastKnownCharacterList[selectedCheckboxes[index]]['CharacterName'] + " gets " + result[currentShare]);
+                    currentShare++;
+                }
+
+                SelectCharacter(-1);
+
+                AddToLog("The GM shared " + rewardAmount + " " + rewardTypeString + " between " + allCharacters + ".");
+            });
+        });
+
+        function ToggleGMTab(tabToActivate) {
+            CollapseAllGMTabs();
+            if (activeTab != tabToActivate) {
+                document.getElementById('gmKitButton' + tabToActivate).className = "ModuleButton selectedButton";
+                activeTab = tabToActivate;
+                document.getElementById('gmKit' + tabToActivate).style = "display:block";
+            }
+            else
+                activeTab = -1;
+        }
+
+        function CollapseAllGMTabs() {
+            gmTabButtons.forEach(element => {
+                document.getElementById('gmKitButton' + element).className = "ModuleButton";
+                document.getElementById('gmKit' + element).style.display = "none";
+            });
+        }
+
     </script>
 
 
     <script>
+
+        function distributeAmount(totalAmount, numPlayers) {
+            // Check if there are players to distribute to
+            if (numPlayers === 0) {
+                return [];
+            }
+
+            // Calculate the amount each player gets (integer part)
+            let baseAmount = Math.floor(totalAmount / numPlayers);
+
+            // Calculate the remainder (this will be the leftover part)
+            let remainder = totalAmount % numPlayers;
+
+            // Initialize an array to store the amount each player gets
+            let distribution = new Array(numPlayers).fill(baseAmount);
+
+            // Distribute the remainder fairly
+            for (let i = 0; i < remainder; i++) {
+                distribution[i] += 1;
+            }
+
+            // Shuffle the distribution array to randomize the order
+            for (let i = distribution.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1)); // Random index
+                [distribution[i], distribution[j]] = [distribution[j], distribution[i]]; // Swap elements
+            }
+
+            return distribution;
+        }
 
         //Search update
         function updateSearchList(input, list) {
