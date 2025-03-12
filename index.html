@@ -37,6 +37,9 @@
                     <button class="ModuleButton" id="gmKitButtonGiveRewards"> <img src="SVG/cash.svg" alt="">
                         <h3>Give<br>rewards</h3>
                     </button>
+                    <button class="ModuleButton" id="gmKitButtonEnemies"> <img src="SVG/goblin-head.svg" alt="">
+                        <h3>Manage<br>enemies</h3>
+                    </button>
                 </div>
                 <div style="display:none;" class="ToolkitPage" id="gmKitGiveRewards">
                     <p>Select the reward type</p>
@@ -68,6 +71,104 @@
                     </form>
                     <br><br>
                     <input class="ModuleButton" id="gmGiveRewardButton" type="button" value="Give to characters">
+                </div>
+                <div style="display:none;" class="ToolkitPage" id="gmKitEnemies">
+                    <h2>Active enemies</h2>
+                    <div id="GMEnemyList" style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 50px;">
+                        <!--Enemies get spawned here-->
+                    </div>
+                    <div id="InspectingEnemyPanel" style="display: none;">
+                        <div id="AddCustomEnemy" style="display: flex; flex-wrap: wrap;">
+                            <div class="BoxFullWidth" style="border:none">
+                                <div class="ItemInspectLeftTitle">
+                                    <h3>Enemy name</h3>
+                                </div>
+                                <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
+                                    id="spawnEnemyName" data-dashlane-rid="487a6070825767ec">Giant rat</div>
+                            </div>
+                            <div class="BoxMaxSize" style="border:none; width: 50px;">
+                                <div class="ItemInspectLeftTitle">
+                                    <h3>HD</h3>
+                                </div>
+                                <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
+                                    id="spawnEnemyHD" data-dashlane-rid="1c02399c533b0f75">1</div>
+                            </div>
+                            <div class="BoxMaxSize" style="border:none; width: 50px;">
+                                <div class="ItemInspectLeftTitle">
+                                    <h3>Armor</h3>
+                                </div>
+                                <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
+                                    id="spawnEnemyArmor" data-dashlane-rid="1c02399c533b0f75">0</div>
+                            </div>
+                            <div class="BoxMaxSize" style="border:none; width: 50px;">
+                                <div class="ItemInspectLeftTitle">
+                                    <h3>Skill</h3>
+                                </div>
+                                <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
+                                    id="spawnEnemySkill" data-dashlane-rid="1c02399c533b0f75">4</div>
+                            </div>
+                            <div class="BoxMaxSize" style="border:none; width: 50px;">
+                                <div class="ItemInspectLeftTitle">
+                                    <h3>Morale</h3>
+                                </div>
+                                <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
+                                    id="spawnEnemyMorale" data-dashlane-rid="1c02399c533b0f75">9</div>
+                            </div>
+                            <div class="BoxMaxSize" style="border:none; width: 50px;">
+                                <div class="ItemInspectLeftTitle">
+                                    <h3>Wounds</h3>
+                                </div>
+                                <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
+                                    id="spawnEnemyWounds" data-dashlane-rid="1c02399c533b0f75">9</div>
+                            </div>
+
+                            <div class="BoxFullWidth" style="border:none; margin-bottom: 20px;">
+                                <h3>Damage enemy</h3>
+                                <div>
+                                    <button class="ModuleButton" onclick="dec('gmDamageEnemyAmount')">-</button>
+                                    <input value=0 type="text" id="gmDamageEnemyAmount" name="gmDamageEnemyAmount"
+                                        class="NumberBox BlueFont single-line">
+                                    <button class="ModuleButton" onclick="inc('gmDamageEnemyAmount')">+</button> <br>
+                                    <p id="gmDamageEnemyAmountInfo"></p>
+                                    <input class="ModuleButton" style="display:none" id="loseXPButton" type="button"
+                                        value="Lose XP">
+                                </div>
+                            </div>
+                            <div class="BoxFullWidth" style="border:none; margin-bottom: 20px;">
+                                <div class="ItemInspectLeftTitle">
+                                    <h3>Attacks</h3>
+                                </div>
+                                <div style="display: flex;">
+                                    <div contenteditable="true"
+                                        class="editable ItemInspectRightText BlueFont multi-line"
+                                        id="spawnEnemyAttacks"></div>
+                                </div>
+                            </div>
+                            <div class="BoxFullWidth" style="border:none; margin-bottom: 20px;">
+                                <div class="ItemInspectLeftTitle">
+                                    <h3>Special abilities</h3>
+                                </div>
+                                <div style="display: flex;">
+                                    <div contenteditable="true"
+                                        class="editable ItemInspectRightText BlueFont multi-line"
+                                        id="spawnEnemiesSpecialAbilities"></div>
+                                </div>
+                            </div>
+                            <button id="moraleRollButton" class="ModuleButton" style="margin-right: 20px;">Morale
+                                check</button>
+                            <button id="removeMonsterButton" class="ModuleButton">Kill/remove enemy</button>
+                        </div>
+                    </div>
+
+                    <div id="AddEnemyPanel">
+                        <h2>Add enemies</h2>
+                        <button id="addCustomMonster" class="ModuleButton" style="width: 200px;">Add custom
+                            enemy</button>
+                            <input class=BarSearchInput type="text" id="searchEnemyInput"
+                onkeyup="updateSearchList('searchEnemyInput','searchEnemyList')" placeholder="Search for enemies..">
+            <ul id="searchEnemyList" class=BarSearchList>
+            </ul>
+                    </div>
                 </div>
             </div>
         </div>
@@ -376,10 +477,16 @@
 
     <div id="CenterPageContent">
         <button id="PartyOverviewButtonMobile" class="ModuleButton">Party overview</button>
+        <div class="WhitePage" id="PlayerEnemyPanel">
+            <h2>Enemies</h2>
+            <div id="PlayerEnemyList" style="display: flex; gap: 10px;">
+                <!--Enemies get spawned here-->
+            </div>
+        </div>
         <div class="WhitePage">
             <div id="Character">
+                <img class="DurfLogo" src="./img/DurfLogo.png" alt="">
                 <div class="TopBar">
-                    <img class="DurfLogo" src="./img/DurfLogo.png" alt="">
                     <button class="HoverEffect TopBarImage" id="RemoveCharacterButton"><i
                             class="fa-solid fa-skull-crossbones"></i></button>
                     <button class="HoverEffect TopBarImage" id="ChangeImageButton"><i
@@ -769,9 +876,12 @@
         let partyOverviewOpen = false;
         let selectedCharacter = -1;
         let databasePresetItems = null;
+        let databasePresetEnemies = null;
         let databasePresetSpells = null;
         let databasePresetCarousing = null;
         let databasePresetResearchEvents = null;
+
+        let activeEnemies = [];
 
         let blunderTableList = null;
         let databaseCharacterGenerator = null;
@@ -802,7 +912,7 @@
         // Import the functions you need from the SDKs you need
         import { initializeApp } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-app.js";
         import { getAnalytics } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-analytics.js";
-        import { getDatabase, update, set, remove, get, child, ref, push, onValue, onChildAdded, off,increment } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-database.js";
+        import { getDatabase, update, set, remove, get, child, ref, push, onValue, onChildAdded, off, increment } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-database.js";
         import { getAuth, signInWithPopup, GoogleAuthProvider, signOut } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-auth.js";
 
 
@@ -936,6 +1046,15 @@
                 initialLogBuild = false;
             });
 
+            //Update active monsters
+            onValue(ref(db, 'Parties/' + partyID + '/ActiveEnemies'), (snapshot) => {
+                activeEnemies = snapshot.val();
+
+                if (activeEnemies != null) {
+                    UpdateActiveEnemylist();
+                }
+            });
+
             //Build the list of preset items
             onValue(ref(db, 'PresetItems/'), (snapshot) => {
                 databasePresetItems = snapshot.val();
@@ -944,6 +1063,17 @@
                     UpdatePresetItemList();
                 }
             });
+
+            //Build the list of preset enemies
+            onValue(ref(db, 'PresetEnemyList/'), (snapshot) => {
+                console.log("snapshot.val(): "+ snapshot.val());
+                databasePresetEnemies = snapshot.val();
+
+                if (databasePresetEnemies != null) {
+                    UpdatePresetEnemyList();
+                }
+            });
+            
 
             //Build the list of preset spells
             onValue(ref(db, 'PresetSpells/'), (snapshot) => {
@@ -1016,6 +1146,7 @@
         }
 
         function SetActiveClasses() {
+            document.getElementById('GMToolsButton').style.display = (partyOverviewOpen && validParty) ? "inline" : "none";
             document.getElementById('ClosePartyButton').style.display = (partyOverviewOpen && validParty) ? "inline" : "none";
             document.getElementById('AddNewCharacterButton').style.display = (partyOverviewOpen && validParty) ? "inline" : "none";
             document.getElementById('PartyOverviewButton').className = partyOverviewOpen ? "ModuleButton selectedButton" : "ModuleButton";
@@ -1706,6 +1837,47 @@
 
             //Update the list for the first time
             updateSearchList("searchItemInput", "searchItemList");
+        }        
+
+        //This rebuilds the list of preset spells
+        function UpdatePresetEnemyList() {
+            //Add all preset items to the search list
+            var searchEnemyList = Object.keys(databasePresetEnemies);
+
+            console.log("searchEnemyList: "+searchEnemyList);
+
+            var ul = document.getElementById("searchEnemyList");
+            while (ul.firstChild) {
+                ul.removeChild(ul.firstChild);
+            }
+
+            for (let i = 0; i < searchEnemyList.length; i++) {
+                var li = document.createElement("li");
+                li.appendChild(document.createTextNode(''));
+                var completeEnemyName = "";
+                var enemyName = databasePresetEnemies[i]['EnemyName'];
+                var hd = SafeParseInt(databasePresetEnemies[i]['HD']);
+                var armor = SafeParseInt(databasePresetEnemies[i]['Armor']);
+                var skillLevel = SafeParseInt(databasePresetEnemies[i]['Skill']);
+                var morale = SafeParseInt(databasePresetEnemies[i]['Morale']);
+                
+                completeEnemyName = '<a nohref><div class = "SearchRowWide">'+enemyName +'</div>';
+                completeEnemyName += '<div class= "SearchRowNarrow">' + hd + ' HD</div>';
+                completeEnemyName += '<div class= "SearchRowNarrow">' + armor + ' Armor</div>';
+                completeEnemyName += '<div class= "SearchRowNarrow">' + skillLevel + ' Skill</div>';
+                completeEnemyName += '<div class= "SearchRowNarrow">' + morale + ' Morale</div>';
+
+                li.innerHTML = completeEnemyName;
+
+                li.addEventListener("click", function () {
+                    AddEnemyFromDatabase(i);
+                });
+
+                ul.appendChild(li);
+            }
+
+            //Update the list for the first time
+            updateSearchList("searchEnemyInput", "searchEnemyList");
         }
 
         //This rebuilds the list of preset spells
@@ -3110,12 +3282,12 @@
             //Calculate chance of death
             var totalDamage = lastKnownVariables['Wounds'] + woundDamage;
             var percentChanceOfDying = calculateProbability(totalDamage, lastKnownVariables['HD'], lastKnownVariables['HD'] * 6);
-            if (totalDamage < lastKnownVariables['HD'])
+            if (percentChanceOfDying <= 0)
                 completeString += "<br>You will not die to this damage.";
-            else if (totalDamage < lastKnownVariables['HD'] * 6)
+            else if (percentChanceOfDying < 100)
                 completeString += "<br>If you take this damage you wil have a " + percentChanceOfDying + "% chance of dying from your wounds.";
             else
-                completeString += "<p style = 'color:red' ><br>If you take this damage YOU WIL DIE!</p>";
+                completeString += "<p style = 'color:red' >If you take this damage YOU WIL DIE!</p>";
 
             //Output info to html
             document.getElementById('ToolkitTakeDamageInfo').innerHTML = completeString;
@@ -3159,7 +3331,7 @@
                 resultstring += " gained " + woundDamage + " wound" + (woundDamage > 1 ? "s" : "") + "."
 
             if (checkIfDead)
-                resultstring += " A death check was made and they... " + ((deathRoll >= newWoundAmount) ? "SURVIVED!" : "DIED!") + " (Rolled " + deathRoll + ", needed: " + newWoundAmount + ")", "Ouch!"
+                resultstring += " A death check was made and they... " + ((deathRoll >= newWoundAmount) ? "SURVIVED!" : "DIED!") + " (Rolled " + deathRoll + ", needed: " + newWoundAmount + ")";
 
             if ((deathRoll < newWoundAmount))
                 UpdateCharacterElement("characterState", "Dead", true);
@@ -3243,7 +3415,9 @@
             else
                 document.getElementById('gainXPButton').style = "display:none";
 
-            if (xpGainAmount + lastKnownVariables['XP'] >= (lastKnownVariables['HD'] + 1) * 1000)
+            if (lastKnownVariables['XP'] >= (lastKnownVariables['HD'] + 1) * 1000)
+                document.getElementById('ToolkitXPGainInfo').innerHTML = "You can already level up!";
+            else if (xpGainAmount + lastKnownVariables['XP'] >= (lastKnownVariables['HD'] + 1) * 1000)
                 document.getElementById('ToolkitXPGainInfo').innerHTML = "This will give you enough xp to level up!";
             else
                 document.getElementById('ToolkitXPGainInfo').innerHTML = "";
@@ -3326,7 +3500,9 @@
                 document.getElementById('gainGoldButton').style = "display:block";
 
                 if (document.getElementById('goldGainAlsoGainXP').checked) {
-                    if (goldGainedAmount + lastKnownVariables['XP'] > (lastKnownVariables['HD'] + 1) * 1000) {
+                    if (lastKnownVariables['XP'] > (lastKnownVariables['HD'] + 1) * 1000)
+                        document.getElementById('ToolkitTakeGoldGainInfo').innerHTML = "This will also give you " + goldGainedAmount + " XP, but you can already level up!";
+                    else if (goldGainedAmount + lastKnownVariables['XP'] > (lastKnownVariables['HD'] + 1) * 1000) {
                         if ((lastKnownVariables['HD'] + 1) >= 11)
                             document.getElementById('ToolkitTakeGoldGainInfo').innerHTML = "This will also give you " + goldGainedAmount + " XP, which will make you have enough xp to retire!";
                         else
@@ -3489,7 +3665,7 @@
         });
 
         document.getElementById('nightRestButton').addEventListener('click', (event) => {
-            UpdateCharacterElement("Wounds", SafeParseInt(Wounds - 1, 0, 99), true);
+            UpdateCharacterElement("Wounds", SafeParseInt(lastKnownVariables['Wounds'] - 1, 0, 99), true);
 
             var stressToHeal = d20.roll(6);
             var stressItemsToRemove = [];
@@ -3512,8 +3688,6 @@
 
             InformationAlert(lastKnownVariables['CharacterName'] + " took a night's rest. " + restedResult, "You've rested..."); //TODO: Convert to text variant
         });
-
-
 
         document.getElementById('fullyRepairArmorButton').addEventListener('click', (event) => {
             RepairArmor(999);
@@ -3836,6 +4010,209 @@
 
         //GM TOOLS
 
+        //Monsters
+        function UpdateActiveEnemylist() {
+            document.getElementById('GMEnemyList').innerHTML = "";
+            document.getElementById('PlayerEnemyList').innerHTML = "";
+            var hasEnemys = false;
+            if (activeEnemies != null)
+                for (const [key, value] of Object.entries(activeEnemies)) {
+                    var buttonElClickable = CreateEnemyButton(value, true);
+                    buttonElClickable.id = "enemyInspect" + key;
+
+                    if (selectedEnemy == key)
+                        buttonElClickable.className = "ModuleButton selectedButton";
+
+                    buttonElClickable.onclick = function () { InspectEnemy(key); }
+                    document.getElementById('GMEnemyList').appendChild(buttonElClickable);
+
+                    var buttonEl = CreateEnemyButton(value, false);
+                    document.getElementById('PlayerEnemyList').appendChild(buttonEl);
+                    hasEnemys = true;
+                }
+
+            console.log("hasEnemys: " + hasEnemys);
+            document.getElementById('PlayerEnemyPanel').style.display = hasEnemys ? "block" : "none";
+        }
+
+        var selectedEnemy = -1;
+        function InspectEnemy(enemyID) {
+
+            if (selectedEnemy == enemyID)
+                selectedEnemy = -1;
+            else
+                selectedEnemy = enemyID;
+
+            document.getElementById("InspectingEnemyPanel").style.display = (selectedEnemy != -1 ? "inline" : "none");
+            document.getElementById("AddEnemyPanel").style.display = (selectedEnemy != -1 ? "none" : "inline");
+
+            if (activeEnemies != null)
+                for (const [key, value] of Object.entries(activeEnemies)) {
+                    var enemyButton = document.getElementById("enemyInspect" + key);
+                    var isSelected = selectedEnemy == key;
+                    if (enemyButton != null)
+                        enemyButton.className = "ModuleButton" + (isSelected ? " selectedButton" : "");
+                    if (isSelected) {
+                        document.getElementById('spawnEnemyName').textContent = value['EnemyName'];
+                        document.getElementById('spawnEnemyHD').textContent = value['HD'];
+                        document.getElementById('spawnEnemyArmor').textContent = value['Armor'];
+                        document.getElementById('spawnEnemySkill').textContent = value['Skill'];
+                        document.getElementById('spawnEnemyMorale').textContent = value['Morale'];
+                        document.getElementById('spawnEnemyWounds').textContent = value['Wounds'];
+                        document.getElementById('spawnEnemyAttacks').textContent = value['Attacks'];
+                        document.getElementById('spawnEnemiesSpecialAbilities').textContent = value['Abilities'];
+                    }
+                }
+        }
+
+        document.getElementById('spawnEnemyName').addEventListener('input', inspectEnemyChanged);
+        document.getElementById('spawnEnemyHD').addEventListener('input', inspectEnemyChanged);
+        document.getElementById('spawnEnemyArmor').addEventListener('input', inspectEnemyChanged);
+        document.getElementById('spawnEnemySkill').addEventListener('input', inspectEnemyChanged);
+        document.getElementById('spawnEnemyMorale').addEventListener('input', inspectEnemyChanged);
+        document.getElementById('spawnEnemyWounds').addEventListener('input', inspectEnemyChanged);
+        document.getElementById('spawnEnemyAttacks').addEventListener('input', inspectEnemyChanged);
+        document.getElementById('spawnEnemiesSpecialAbilities').addEventListener('input', inspectEnemyChanged);
+
+        function inspectEnemyChanged() {
+
+            if (selectedEnemy == -1)
+                return;
+
+            if (activeEnemies[selectedEnemy] == null)
+                return;
+            console.log("Inspect changed");
+
+            var newEnemyState = activeEnemies[selectedEnemy];
+            newEnemyState['EnemyName'] = document.getElementById('spawnEnemyName').textContent;
+            newEnemyState['HD'] = SafeParseInt(document.getElementById('spawnEnemyHD').textContent);
+            newEnemyState['Armor'] = SafeParseInt(document.getElementById('spawnEnemyArmor').textContent);
+            newEnemyState['Skill'] = SafeParseInt(document.getElementById('spawnEnemySkill').textContent);
+            newEnemyState['Morale'] = SafeParseInt(document.getElementById('spawnEnemyMorale').textContent);
+            newEnemyState['Wounds'] = SafeParseInt(document.getElementById('spawnEnemyWounds').textContent);
+            newEnemyState['Attacks'] = document.getElementById('spawnEnemyAttacks').textContent;
+            newEnemyState['Abilities'] = document.getElementById('spawnEnemiesSpecialAbilities').textContent;
+
+            UpdateEnemy(selectedEnemy, newEnemyState);
+        }
+
+        function CreateEnemyButton(value, showHD) {
+            var returnButton = document.createElement("button");
+            returnButton.style = "display: flex;";
+            returnButton.className = "ModuleButton";
+
+            var numberDiv = document.createElement("div");
+            numberDiv.style = "align-content: center; width: 30px;";
+            returnButton.appendChild(numberDiv);
+
+            var numberH1 = document.createElement("H1");
+            numberH1.textContent = value['EnemyNumber'];
+            if (numberH1.textContent == "") numberH1.textContent = "?";
+            numberDiv.appendChild(numberH1);
+
+            var namePanelDiv = document.createElement("div");
+            namePanelDiv.className = "NamePanel";
+            returnButton.appendChild(namePanelDiv);
+
+            var enemyNameP = document.createElement("p");
+            enemyNameP.textContent = value['EnemyName']
+            namePanelDiv.appendChild(enemyNameP);
+
+            var enemyStateP = document.createElement("p");
+            enemyStateP.className = "ShortStats";
+            if (showHD) {
+                var hdText = '<i class="fa-solid fa-heart"></i> ' + SafeParseInt(value['HD']);
+                var armorCurAmount = SafeParseInt(value['Armor']);
+                var armorText = armorCurAmount > 0 ? '&emsp;<i class="fa-solid fa-shield"></i> ' + armorCurAmount : "";
+
+                var woundCurAmount = SafeParseInt(value['Wounds'], 0, 999);
+                var woundsText = woundCurAmount > 0 ? '&emsp;<i class="fa-solid fa-droplet"></i> ' + woundCurAmount : "";
+
+                enemyStateP.innerHTML = hdText + woundsText + armorText;
+            }
+            else
+                enemyStateP.textContent = GetEnemyState(SafeParseInt(value['HD']), SafeParseInt(value['Wounds']));
+            namePanelDiv.appendChild(enemyStateP);
+
+            return returnButton;
+        }
+
+        function GetEnemyState(hd, wounds) {
+            if (wounds <= 0)
+                return "Uninjured";
+
+            var currentState = wounds / (hd * 6);
+            if (currentState < 0.2) return "Scratched";
+            if (currentState >= 0.2 && currentState < 0.4) return "Barely Injured";
+            if (currentState >= 0.4 && currentState < 0.6) return "Injured";
+            if (currentState >= 0.6 && currentState < 0.8) return "Badly Injured";
+            if (currentState >= 0.8) return "Near Death";
+            return "??";
+        }
+
+        document.getElementById("addCustomMonster").addEventListener("click", function (event) {
+            var newEnemy = [];
+            newEnemy['EnemyName'] = "Custom enemy";
+            newEnemy['HD'] = 1;
+            newEnemy['Armor'] = 0;
+            newEnemy['Skill'] = 1;
+            newEnemy['Morale'] = 10;
+            newEnemy['Wounds'] = 0;
+            newEnemy['Attacks'] = "";
+            newEnemy['Abilities'] = "";
+            UpdateEnemy(GetUniqueID(), newEnemy);
+        });
+
+        function AddEnemyFromDatabase(presetListID){
+            console.log("Ad enemy " + presetListID);
+            if (databasePresetEnemies[presetListID] != null)
+            UpdateEnemy(GetUniqueID(),databasePresetEnemies[presetListID]);
+        }
+
+        function UpdateEnemy(id, enemyToAdd) {
+            if (enemyToAdd['EnemyNumber'] == null || enemyToAdd['EnemyNumber'] == undefined) {
+                var numberExludeArray = [];
+                if (activeEnemies != null)
+                    for (const [key, value] of Object.entries(activeEnemies)) {
+                        numberExludeArray.push(SafeParseInt(value['EnemyNumber']));
+                    }
+                var numberArray = [];
+                for (let index = 1; index < 100; index++) {
+                    if (!numberExludeArray.includes(index)) {
+                        enemyToAdd['EnemyNumber'] = index;
+                        break;
+                    }
+                }
+            }
+            set(ref(db, "Parties/" + partyID + "/ActiveEnemies/" + id), enemyToAdd);
+        }
+
+        document.getElementById("moraleRollButton").addEventListener("click", function (event) {
+            if (selectedEnemy != -1) {
+                if (activeEnemies[selectedEnemy] != null) {
+                    var roll = d20.roll("2d6");
+                    var morale = SafeParseInt(activeEnemies[selectedEnemy]['Morale']);
+                    if (roll > morale)
+                        AddToLog("The GM rolled morale for " + activeEnemies[selectedEnemy]['EnemyName'] + " and it FAILED! (Morale: " + morale + ", rolled: " + roll + ")");
+                    else
+                        AddToLog("The GM rolled morale for " + activeEnemies[selectedEnemy]['EnemyName'] + " and it SUCCEEDED! (Morale: " + morale + ", rolled: " + roll + ")");
+                }
+            }
+        });
+
+        document.getElementById("removeMonsterButton").addEventListener("click", function (event) {
+            if (selectedEnemy != -1)
+                RemoveEnemy(selectedEnemy);
+        });
+
+        function RemoveEnemy(id) {
+            if (selectedEnemy == id)
+                selectedEnemy = -1;
+            remove(ref(db, "Parties/" + partyID + "/ActiveEnemies/" + id));
+            UpdateActiveEnemylist();
+            InspectEnemy(selectedEnemy);
+        }
+
         var GMToolsModal = document.getElementById("GMToolsModal");
         //Add new character
         document.getElementById("GMToolsButton").addEventListener("click", function (event) {
@@ -3849,13 +4226,17 @@
                 var characterType = value['characterType'];
                 if (characterType == null || characterType === undefined)
                     characterType = "Player";
+
+                if (characterType != "Player")
+                    continue;
+
                 var characterState = value['characterState'];
                 if (characterState == "Dead" || characterState === "Away")
                     characterState = " (" + characterState + ")";
                 else
                     characterState = "";
 
-                var characterName = value['CharacterName'] + ", " + characterType + characterState;
+                var characterName = value['CharacterName'] + characterState;
                 document.getElementById("SelectCharacterList").innerHTML += '<input type="checkbox" id="checkbox' + characterID + '" name="checkbox' + characterID + '" value="' + characterID + '" ' + (characterState == "" ? 'checked="true"' : '') + '> <label for="checkbox' + characterID + '">' + characterName + '</label><br>';
             }
             GMToolsModal.style.display = "block";
@@ -3864,7 +4245,7 @@
         //Click events
         //TOOLKIT BUTTONS
         var activeTab = -1;
-        var gmTabButtons = ["GiveRewards"];
+        var gmTabButtons = ["GiveRewards", "Enemies"];
         gmTabButtons.forEach(element => {
             document.getElementById("gmKitButton" + element).addEventListener("click", function (event) {
                 ToggleGMTab(element);
@@ -3884,6 +4265,11 @@
             if (document.getElementById('gmRewardTypeGold').checked) rewardTypeString = "gold";
             if (document.getElementById('gmRewardTypeXP').checked) { rewardTypeString = "xp"; rewardTypeInt = 1; }
             if (document.getElementById('gmRewardTypeBoth').checked) { rewardTypeString = "gold and xp"; rewardTypeInt = 2; }
+
+            if (rewardTypeString == "") {
+                NegativeAlert("Select a reward type.");
+                return;
+            }
 
             var rewardAmount = SafeParseInt(document.getElementById('gmToolRewardAmount').value);
             var allCharacters = "";
@@ -3909,31 +4295,27 @@
             let result = distributeAmount(rewardAmount, selectedCheckboxes.length);
             var currentShare = 0;
             for (let index = 0; index < selectedCheckboxes.length; index++) {
-                allCharacters += lastKnownCharacterList[selectedCheckboxes[index]]['CharacterName'] + "("+result[currentShare]+")";
+                allCharacters += lastKnownCharacterList[selectedCheckboxes[index]]['CharacterName'] + "(" + result[currentShare] + ")";
                 if (index < selectedCheckboxes.length - 2)
                     allCharacters += ", ";
                 else if (index < selectedCheckboxes.length - 1)
                     allCharacters += " and ";
-                    currentShare++;
+                currentShare++;
             }
 
             ConfirmWindowPopup("Are you sure you want to split " + rewardAmount + " " + rewardTypeString + " between " + allCharacters + "?", function () {
 
                 var currentShare = 0;
                 for (let index = 0; index < selectedCheckboxes.length; index++) {
-                    if (rewardTypeInt != 0) {
+                    if (rewardTypeInt != 0 && result[currentShare] > 0) {
                         set(ref(db, "Parties/" + partyID + "/Characters/" + selectedCheckboxes[index] + "/Gold"), increment(result[currentShare]));
                     }
-                    if (rewardTypeInt != 1) {
+                    if (rewardTypeInt != 1 && result[currentShare] > 0) {
                         set(ref(db, "Parties/" + partyID + "/Characters/" + selectedCheckboxes[index] + "/XP"), increment(result[currentShare]));
                     }
-
-                    console.log(lastKnownCharacterList[selectedCheckboxes[index]]['CharacterName'] + " gets " + result[currentShare]);
                     currentShare++;
                 }
-
                 SelectCharacter(-1);
-
                 AddToLog("The GM shared " + rewardAmount + " " + rewardTypeString + " between " + allCharacters + ".");
             });
         });

@@ -240,7 +240,7 @@ background-image: none !important;
 }
 
 .selectedButton {
-    background: #ffffffba !important;
+    background: #e5e5e5ba !important;
     color: black !important;
 }
 
@@ -390,7 +390,7 @@ div.OverflowScroll {
 }
 
 .DurfLogo {
-    position: fixed;
+    position: absolute;
     width: 130px;
     right: 10px;
     top: 10px;
@@ -498,6 +498,7 @@ div.OverflowScroll {
 }
 
 .ItemInspectRightText {
+    width: 100%;
     margin-left: 15px;
     margin-bottom: 20px;
     overflow: visible;
