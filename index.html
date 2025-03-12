@@ -32,7 +32,7 @@
     <div id="GMToolsModal" class="modal">
         <!-- Modal content -->
         <div class="modal-content" style="background: none; border:none;">
-            <div class="Toolkit">
+            <div class="gmToolkit">
                 <div id="ToolkitButtonRow">
                     <button class="ModuleButton" id="gmKitButtonGiveRewards"> <img src="SVG/cash.svg" alt="">
                         <h3>Give<br>rewards</h3>
@@ -121,19 +121,6 @@
                                 <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
                                     id="spawnEnemyWounds" data-dashlane-rid="1c02399c533b0f75">9</div>
                             </div>
-
-                            <div class="BoxFullWidth" style="border:none; margin-bottom: 20px;">
-                                <h3>Damage enemy</h3>
-                                <div>
-                                    <button class="ModuleButton" onclick="dec('gmDamageEnemyAmount')">-</button>
-                                    <input value=0 type="text" id="gmDamageEnemyAmount" name="gmDamageEnemyAmount"
-                                        class="NumberBox BlueFont single-line">
-                                    <button class="ModuleButton" onclick="inc('gmDamageEnemyAmount')">+</button> <br>
-                                    <p id="gmDamageEnemyAmountInfo"></p>
-                                    <input class="ModuleButton" style="display:none" id="loseXPButton" type="button"
-                                        value="Lose XP">
-                                </div>
-                            </div>
                             <div class="BoxFullWidth" style="border:none; margin-bottom: 20px;">
                                 <div class="ItemInspectLeftTitle">
                                     <h3>Attacks</h3>
@@ -164,10 +151,11 @@
                         <h2>Add enemies</h2>
                         <button id="addCustomMonster" class="ModuleButton" style="width: 200px;">Add custom
                             enemy</button>
-                            <input class=BarSearchInput type="text" id="searchEnemyInput"
-                onkeyup="updateSearchList('searchEnemyInput','searchEnemyList')" placeholder="Search for enemies..">
-            <ul id="searchEnemyList" class=BarSearchList>
-            </ul>
+                        <input class=BarSearchInput type="text" id="searchEnemyInput"
+                            onkeyup="updateSearchList('searchEnemyInput','searchEnemyList')"
+                            placeholder="Search for enemies..">
+                        <ul id="searchEnemyList" class=BarSearchList>
+                        </ul>
                     </div>
                 </div>
             </div>
@@ -479,8 +467,20 @@
         <button id="PartyOverviewButtonMobile" class="ModuleButton">Party overview</button>
         <div class="WhitePage" id="PlayerEnemyPanel">
             <h2>Enemies</h2>
-            <div id="PlayerEnemyList" style="display: flex; gap: 10px;">
+            <div id="PlayerEnemyList" style="display: flex; gap: 10px; margin-bottom: 30px;">
                 <!--Enemies get spawned here-->
+            </div>
+            <div id="PlayerDamageEnemyPanel" class="BoxFullWidth" style="border:none; display: none;">
+                <h3>Damage enemy</h3>
+                <div>
+                    <button class="ModuleButton" onclick="dec('playerDamangeEnemyAmount')">-</button>
+                    <input value=0 type="text" id="playerDamangeEnemyAmount" name="playerDamangeEnemyAmount"
+                        class="NumberBox BlueFont single-line">
+                    <button class="ModuleButton" onclick="inc('playerDamangeEnemyAmount')">+</button> <br>
+                    <p id="playerDamangeEnemyAmount"></p>
+                    <br><br>
+                    <input class="ModuleButton" id="playerDamangeEnemyButton" type="button" value="Damage enemy">
+                </div>
             </div>
         </div>
         <div class="WhitePage">
@@ -1049,10 +1049,7 @@
             //Update active monsters
             onValue(ref(db, 'Parties/' + partyID + '/ActiveEnemies'), (snapshot) => {
                 activeEnemies = snapshot.val();
-
-                if (activeEnemies != null) {
-                    UpdateActiveEnemylist();
-                }
+                UpdateActiveEnemylist();
             });
 
             //Build the list of preset items
@@ -1066,14 +1063,14 @@
 
             //Build the list of preset enemies
             onValue(ref(db, 'PresetEnemyList/'), (snapshot) => {
-                console.log("snapshot.val(): "+ snapshot.val());
+                console.log("snapshot.val(): " + snapshot.val());
                 databasePresetEnemies = snapshot.val();
 
                 if (databasePresetEnemies != null) {
                     UpdatePresetEnemyList();
                 }
             });
-            
+
 
             //Build the list of preset spells
             onValue(ref(db, 'PresetSpells/'), (snapshot) => {
@@ -1837,14 +1834,14 @@
 
             //Update the list for the first time
             updateSearchList("searchItemInput", "searchItemList");
-        }        
+        }
 
         //This rebuilds the list of preset spells
         function UpdatePresetEnemyList() {
             //Add all preset items to the search list
             var searchEnemyList = Object.keys(databasePresetEnemies);
 
-            console.log("searchEnemyList: "+searchEnemyList);
+            console.log("searchEnemyList: " + searchEnemyList);
 
             var ul = document.getElementById("searchEnemyList");
             while (ul.firstChild) {
@@ -1860,8 +1857,8 @@
                 var armor = SafeParseInt(databasePresetEnemies[i]['Armor']);
                 var skillLevel = SafeParseInt(databasePresetEnemies[i]['Skill']);
                 var morale = SafeParseInt(databasePresetEnemies[i]['Morale']);
-                
-                completeEnemyName = '<a nohref><div class = "SearchRowWide">'+enemyName +'</div>';
+
+                completeEnemyName = '<a nohref><div class = "SearchRowWide">' + enemyName + '</div>';
                 completeEnemyName += '<div class= "SearchRowNarrow">' + hd + ' HD</div>';
                 completeEnemyName += '<div class= "SearchRowNarrow">' + armor + ' Armor</div>';
                 completeEnemyName += '<div class= "SearchRowNarrow">' + skillLevel + ' Skill</div>';
@@ -4009,30 +4006,95 @@
         }
 
         //GM TOOLS
+        document.getElementById('playerDamangeEnemyAmount').addEventListener('input', playerDamangeEnemyAmountChanged);
+
+        function playerDamangeEnemyAmountChanged() {
+            var damageString = document.getElementById('playerDamangeEnemyAmount').value;
+            var damageAmount = SafeParseInt(document.getElementById('playerDamangeEnemyAmount').value);
+
+            if (isNaN(damageString) || damageString == "" || damageString < 0) {
+                document.getElementById('playerDamangeEnemyAmount').value = 0;
+                document.getElementById('playerDamangeEnemyAmount').textContent = 0;
+                document.getElementById('playerDamangeEnemyAmount').dispatchEvent(new Event('input', { bubbles: true }))
+                return;
+            }
+        }
+
+        document.getElementById('playerDamangeEnemyButton').addEventListener("click", function (event) {
+            if (selectedEnemy == -1)
+                return;
+
+            if (activeEnemies[selectedEnemy] == null)
+                return;
+
+            var playerDamageAmount = SafeParseInt(document.getElementById('playerDamangeEnemyAmount').value);
+            if (playerDamageAmount < 1)
+                return;
+
+            var enemyCurrentArmor = SafeParseInt(activeEnemies[selectedEnemy]['Armor']);
+            var armorDamage = 0;
+            var woundDamage = playerDamageAmount - enemyCurrentArmor;
+            if (woundDamage < 0)
+                woundDamage = 0;
+            if (playerDamageAmount >= enemyCurrentArmor)
+                armorDamage = enemyCurrentArmor;
+            else
+                armorDamage = playerDamageAmount;
+
+            if (armorDamage < 0)
+                armorDamage = 0;
+
+            activeEnemies[selectedEnemy]['Armor'] = enemyCurrentArmor - armorDamage;
+            activeEnemies[selectedEnemy]['Wounds'] = SafeParseInt(activeEnemies[selectedEnemy]['Wounds']) + woundDamage;
+            var enemyIsDead = d20.roll(SafeParseInt(activeEnemies[selectedEnemy]['HD']) + "d6") < activeEnemies[selectedEnemy]['Wounds'];
+
+            var logText = lastKnownVariables['CharacterName'] + " dealt " + playerDamageAmount + " damage to " + activeEnemies[selectedEnemy]['EnemyName'];
+            if (enemyIsDead) {
+                logText += " and killed it!";
+                RemoveEnemy(selectedEnemy);
+            }
+            else {
+                logText += ", but it survived the blow!";
+                UpdateEnemy(selectedEnemy, activeEnemies[selectedEnemy]);
+            }
+
+            AddToLog(logText);
+        });
 
         //Monsters
         function UpdateActiveEnemylist() {
             document.getElementById('GMEnemyList').innerHTML = "";
             document.getElementById('PlayerEnemyList').innerHTML = "";
             var hasEnemys = false;
+            var enemyExists = false;
             if (activeEnemies != null)
                 for (const [key, value] of Object.entries(activeEnemies)) {
                     var buttonElClickable = CreateEnemyButton(value, true);
-                    buttonElClickable.id = "enemyInspect" + key;
-
+                    buttonElClickable.id = "gmEnemyInspect" + key;
                     if (selectedEnemy == key)
+                {
                         buttonElClickable.className = "ModuleButton selectedButton";
-
+                        enemyExists = true;
+                }
                     buttonElClickable.onclick = function () { InspectEnemy(key); }
                     document.getElementById('GMEnemyList').appendChild(buttonElClickable);
 
                     var buttonEl = CreateEnemyButton(value, false);
+                    buttonEl.id = "playerEnemyInspect" + key;
+                    if (selectedEnemy == key)
+                        buttonEl.className = "ModuleButton selectedButton";
+                    buttonEl.onclick = function () { InspectEnemy(key); }
+
                     document.getElementById('PlayerEnemyList').appendChild(buttonEl);
                     hasEnemys = true;
                 }
+                if (!enemyExists)
+                selectedEnemy = -1;
 
             console.log("hasEnemys: " + hasEnemys);
             document.getElementById('PlayerEnemyPanel').style.display = hasEnemys ? "block" : "none";
+            console.log("selectedEnemy: "+selectedEnemy);
+            UpdateInspectEnemyPanel();
         }
 
         var selectedEnemy = -1;
@@ -4042,16 +4104,24 @@
                 selectedEnemy = -1;
             else
                 selectedEnemy = enemyID;
+            UpdateInspectEnemyPanel();
+        }
 
+        function UpdateInspectEnemyPanel(){
             document.getElementById("InspectingEnemyPanel").style.display = (selectedEnemy != -1 ? "inline" : "none");
             document.getElementById("AddEnemyPanel").style.display = (selectedEnemy != -1 ? "none" : "inline");
+            document.getElementById("PlayerDamageEnemyPanel").style.display = (selectedEnemy != -1 ? "inline" : "none");
 
             if (activeEnemies != null)
                 for (const [key, value] of Object.entries(activeEnemies)) {
-                    var enemyButton = document.getElementById("enemyInspect" + key);
                     var isSelected = selectedEnemy == key;
-                    if (enemyButton != null)
-                        enemyButton.className = "ModuleButton" + (isSelected ? " selectedButton" : "");
+                    var enemyButtonGM = document.getElementById("gmEnemyInspect" + key);
+                    if (enemyButtonGM != null)
+                        enemyButtonGM.className = "ModuleButton" + (isSelected ? " selectedButton" : "");
+
+                    var enemyButtonPlayer = document.getElementById("playerEnemyInspect" + key);
+                    if (enemyButtonPlayer != null)
+                        enemyButtonPlayer.className = "ModuleButton" + (isSelected ? " selectedButton" : "");
                     if (isSelected) {
                         document.getElementById('spawnEnemyName').textContent = value['EnemyName'];
                         document.getElementById('spawnEnemyHD').textContent = value['HD'];
@@ -4163,17 +4233,20 @@
             UpdateEnemy(GetUniqueID(), newEnemy);
         });
 
-        function AddEnemyFromDatabase(presetListID){
-            console.log("Ad enemy " + presetListID);
-            if (databasePresetEnemies[presetListID] != null)
-            UpdateEnemy(GetUniqueID(),databasePresetEnemies[presetListID]);
+        function AddEnemyFromDatabase(presetListID) {
+            if (databasePresetEnemies[presetListID] != null) {
+                var copiedEnemy = { ...databasePresetEnemies[presetListID] }
+                UpdateEnemy(GetUniqueID(), copiedEnemy);
+            }
         }
 
         function UpdateEnemy(id, enemyToAdd) {
+            console.log("Update enemy number " + enemyToAdd['EnemyNumber']);
             if (enemyToAdd['EnemyNumber'] == null || enemyToAdd['EnemyNumber'] == undefined) {
                 var numberExludeArray = [];
                 if (activeEnemies != null)
                     for (const [key, value] of Object.entries(activeEnemies)) {
+                        console.log("existing: " + SafeParseInt(value['EnemyNumber']));
                         numberExludeArray.push(SafeParseInt(value['EnemyNumber']));
                     }
                 var numberArray = [];
@@ -4210,7 +4283,6 @@
                 selectedEnemy = -1;
             remove(ref(db, "Parties/" + partyID + "/ActiveEnemies/" + id));
             UpdateActiveEnemylist();
-            InspectEnemy(selectedEnemy);
         }
 
         var GMToolsModal = document.getElementById("GMToolsModal");

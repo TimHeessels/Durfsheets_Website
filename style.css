@@ -607,6 +607,14 @@ div.OverflowScroll {
     height: 340px;
 }
 
+.gmToolkit{
+    box-shadow: #1156cc;
+    background-color: white;
+    padding: 15px 40px;
+    width: 1340px;
+    filter: drop-shadow(5px 5px 4px black);
+}
+
 .Toolkit {
     box-shadow: #1156cc;
     background-color: white;
