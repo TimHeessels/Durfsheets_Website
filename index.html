@@ -478,8 +478,8 @@
                         class="NumberBox BlueFont single-line">
                     <button class="ModuleButton" onclick="inc('playerDamangeEnemyAmount')">+</button> <br>
                     <p id="playerDamangeEnemyAmount"></p>
-                    <br><br>
-                    <input class="ModuleButton" id="playerDamangeEnemyButton" type="button" value="Damage enemy">
+                    <br>
+                    <input class="ModuleButton" id="playerDamageEnemyButton" type="button" value="Damage enemy">
                 </div>
             </div>
         </div>
@@ -4020,7 +4020,7 @@
             }
         }
 
-        document.getElementById('playerDamangeEnemyButton').addEventListener("click", function (event) {
+        document.getElementById('playerDamageEnemyButton').addEventListener("click", function (event) {
             if (selectedEnemy == -1)
                 return;
 
@@ -4046,19 +4046,39 @@
 
             activeEnemies[selectedEnemy]['Armor'] = enemyCurrentArmor - armorDamage;
             activeEnemies[selectedEnemy]['Wounds'] = SafeParseInt(activeEnemies[selectedEnemy]['Wounds']) + woundDamage;
-            var enemyIsDead = d20.roll(SafeParseInt(activeEnemies[selectedEnemy]['HD']) + "d6") < activeEnemies[selectedEnemy]['Wounds'];
+            var diceResult = d20.roll(SafeParseInt(activeEnemies[selectedEnemy]['HD']) + "d6");
+            var enemyIsDead = diceResult < activeEnemies[selectedEnemy]['Wounds'];
+
+            //Only check for enemy death receives new wounds
+            if (woundDamage <= 0)
+                enemyIsDead = false;
 
             var logText = lastKnownVariables['CharacterName'] + " dealt " + playerDamageAmount + " damage to " + activeEnemies[selectedEnemy]['EnemyName'];
+            
+                if (activeEnemies[selectedEnemy]['Armor'] == 0 && woundDamage == 0 && armorDamage > 0)
+                    logText += " and depleted their armor.";
+                else if (woundDamage > 0 && armorDamage)
+                    logText += ", depleted their armor and inflicted " + woundDamage + " wounds.";
+                else if (armorDamage > 0)
+                    logText += ", and removed some armor.";
+                else
+                    logText += ".";
+
             if (enemyIsDead) {
-                logText += " and killed it!";
+                logText += " It died! (Rolled " + diceResult + ", wounds: "+activeEnemies[selectedEnemy]['Wounds']+")";
                 RemoveEnemy(selectedEnemy);
             }
-            else {
-                logText += ", but it survived the blow!";
+            else
+            {
+                if (woundDamage>0)                
+                    logText += " It survived.";
                 UpdateEnemy(selectedEnemy, activeEnemies[selectedEnemy]);
             }
+            
 
             AddToLog(logText);
+
+            InspectEnemy(-1);
         });
 
         //Monsters
@@ -4071,11 +4091,10 @@
                 for (const [key, value] of Object.entries(activeEnemies)) {
                     var buttonElClickable = CreateEnemyButton(value, true);
                     buttonElClickable.id = "gmEnemyInspect" + key;
-                    if (selectedEnemy == key)
-                {
+                    if (selectedEnemy == key) {
                         buttonElClickable.className = "ModuleButton selectedButton";
                         enemyExists = true;
-                }
+                    }
                     buttonElClickable.onclick = function () { InspectEnemy(key); }
                     document.getElementById('GMEnemyList').appendChild(buttonElClickable);
 
@@ -4088,12 +4107,12 @@
                     document.getElementById('PlayerEnemyList').appendChild(buttonEl);
                     hasEnemys = true;
                 }
-                if (!enemyExists)
+            if (!enemyExists)
                 selectedEnemy = -1;
 
             console.log("hasEnemys: " + hasEnemys);
             document.getElementById('PlayerEnemyPanel').style.display = hasEnemys ? "block" : "none";
-            console.log("selectedEnemy: "+selectedEnemy);
+            console.log("selectedEnemy: " + selectedEnemy);
             UpdateInspectEnemyPanel();
         }
 
@@ -4107,7 +4126,7 @@
             UpdateInspectEnemyPanel();
         }
 
-        function UpdateInspectEnemyPanel(){
+        function UpdateInspectEnemyPanel() {
             document.getElementById("InspectingEnemyPanel").style.display = (selectedEnemy != -1 ? "inline" : "none");
             document.getElementById("AddEnemyPanel").style.display = (selectedEnemy != -1 ? "none" : "inline");
             document.getElementById("PlayerDamageEnemyPanel").style.display = (selectedEnemy != -1 ? "inline" : "none");
@@ -4131,6 +4150,8 @@
                         document.getElementById('spawnEnemyWounds').textContent = value['Wounds'];
                         document.getElementById('spawnEnemyAttacks').textContent = value['Attacks'];
                         document.getElementById('spawnEnemiesSpecialAbilities').textContent = value['Abilities'];
+                        document.getElementById('playerDamageEnemyButton').value = "Damage " + value['EnemyName'] + "("+value['EnemyNumber']+")";
+                        
                     }
                 }
         }
@@ -4168,7 +4189,7 @@
 
         function CreateEnemyButton(value, showHD) {
             var returnButton = document.createElement("button");
-            returnButton.style = "display: flex;";
+            returnButton.style = "display: flex; background-color:" + GetEnemyWellness(SafeParseInt(value['Armor']),SafeParseInt(value['HD']), SafeParseInt(value['Wounds']), true) + ";";
             returnButton.className = "ModuleButton";
 
             var numberDiv = document.createElement("div");
@@ -4185,7 +4206,7 @@
             returnButton.appendChild(namePanelDiv);
 
             var enemyNameP = document.createElement("p");
-            enemyNameP.textContent = value['EnemyName']
+            enemyNameP.textContent = value['EnemyName'];
             namePanelDiv.appendChild(enemyNameP);
 
             var enemyStateP = document.createElement("p");
@@ -4195,29 +4216,35 @@
                 var armorCurAmount = SafeParseInt(value['Armor']);
                 var armorText = armorCurAmount > 0 ? '&emsp;<i class="fa-solid fa-shield"></i> ' + armorCurAmount : "";
 
-                var woundCurAmount = SafeParseInt(value['Wounds'], 0, 999);
+                var woundCurAmount = SafeParseInt(value['Wounds']);
                 var woundsText = woundCurAmount > 0 ? '&emsp;<i class="fa-solid fa-droplet"></i> ' + woundCurAmount : "";
 
                 enemyStateP.innerHTML = hdText + woundsText + armorText;
             }
             else
-                enemyStateP.textContent = GetEnemyState(SafeParseInt(value['HD']), SafeParseInt(value['Wounds']));
+                enemyStateP.textContent = GetEnemyWellness(SafeParseInt(value['Armor']),SafeParseInt(value['HD']), SafeParseInt(value['Wounds']), false);
             namePanelDiv.appendChild(enemyStateP);
+
+            console.log("Enemy " + value['EnemyName'] + " HD:" + SafeParseInt(value['HD']) + " Wounds: " + SafeParseInt(value['Wounds']));
 
             return returnButton;
         }
 
-        function GetEnemyState(hd, wounds) {
+        function GetEnemyWellness(armor, hd, wounds, getColor) {
+
+            if (armor > 0)
+            return getColor ? "#546d77" : "Armored";
+
             if (wounds <= 0)
-                return "Uninjured";
+                return getColor ? "#3D803B" : "Uninjured";
 
             var currentState = wounds / (hd * 6);
-            if (currentState < 0.2) return "Scratched";
-            if (currentState >= 0.2 && currentState < 0.4) return "Barely Injured";
-            if (currentState >= 0.4 && currentState < 0.6) return "Injured";
-            if (currentState >= 0.6 && currentState < 0.8) return "Badly Injured";
-            if (currentState >= 0.8) return "Near Death";
-            return "??";
+            if (currentState < 0.2) return getColor ? "#67803B" : "Scratched";
+            if (currentState >= 0.2 && currentState < 0.4) return getColor ? "#80723B" : "Barely Injured";
+            if (currentState >= 0.4 && currentState < 0.6) return getColor ? "#805F3B" : "Injured";
+            if (currentState >= 0.6 && currentState < 0.8) return getColor ? "#80523B" : "Badly Injured";
+            if (currentState >= 0.8) return getColor ? "#80453B" : "Near Death";
+            return getColor ? "#A41C1C" : "??";
         }
 
         document.getElementById("addCustomMonster").addEventListener("click", function (event) {
@@ -4236,6 +4263,7 @@
         function AddEnemyFromDatabase(presetListID) {
             if (databasePresetEnemies[presetListID] != null) {
                 var copiedEnemy = { ...databasePresetEnemies[presetListID] }
+                copiedEnemy['Wounds'] = 0;
                 UpdateEnemy(GetUniqueID(), copiedEnemy);
             }
         }
