@@ -21,9 +21,9 @@
 <meta name="theme-color" content="#ffffff">
 <link type="text/css" rel="stylesheet" href="https://www.gstatic.com/firebasejs/ui/6.0.1/firebase-ui-auth.css" />
 <link type="text/css" rel="stylesheet" href="fireworkCSS.css" />
-<script src="https://unpkg.com/@popperjs/core@2"></script>
-<script src="https://unpkg.com/tippy.js@6"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="js/popper.min.js"></script>
+<script src="js/tippy-bundle.umd.min.js"></script>
+<script src="js/sweetalert2.js"></script>
 
 <body>
     <!-- Page content -->
@@ -53,7 +53,8 @@
                             <label id="gmRewardTypeXP" for="gmRewardTypeXP">XP</label>
                         </div>
                         <div>
-                            <input type="radio" id="gmRewardTypeBoth" name="gmRewardRadio" value="gmRewardTypeBoth">
+                            <input type="radio" id="gmRewardTypeBoth" name="gmRewardRadio" value="gmRewardTypeBoth"
+                                checked>
                             <label id="gmRewardTypeBoth" for="gmRewardTypeBoth">Both</label>
                         </div>
                     </fieldset>
@@ -73,6 +74,9 @@
                     <input class="ModuleButton" id="gmGiveRewardButton" type="button" value="Give to characters">
                 </div>
                 <div style="display:none;" class="ToolkitPage" id="gmKitEnemies">
+
+                    <button id="rollCombatOrder" class="ModuleButton">Roll combat order</button>
+                    <br><br>
                     <h2>Active enemies</h2>
                     <div id="GMEnemyList" style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 50px;">
                         <!--Enemies get spawned here-->
@@ -467,17 +471,19 @@
         <button id="PartyOverviewButtonMobile" class="ModuleButton">Party overview</button>
         <div class="WhitePage" id="PlayerEnemyPanel">
             <h2>Enemies</h2>
-            <div id="PlayerEnemyList" style="display: flex; gap: 10px; margin-bottom: 30px;">
+            <div id="PlayerEnemyList" style="display: flex; gap: 10px; margin-bottom: 30px; flex-wrap: wrap;">
                 <!--Enemies get spawned here-->
             </div>
             <div id="PlayerDamageEnemyPanel" class="BoxFullWidth" style="border:none; display: none;">
                 <h3>Damage enemy</h3>
                 <div>
                     <button class="ModuleButton" onclick="dec('playerDamangeEnemyAmount')">-</button>
-                    <input value=0 type="text" id="playerDamangeEnemyAmount" name="playerDamangeEnemyAmount"
+                    <input value=1 type="text" id="playerDamangeEnemyAmount" name="playerDamangeEnemyAmount"
                         class="NumberBox BlueFont single-line">
                     <button class="ModuleButton" onclick="inc('playerDamangeEnemyAmount')">+</button> <br>
                     <p id="playerDamangeEnemyAmount"></p>
+                    <br>
+                    <p>You can make skill checks to see if you hit using the 'Roll Dice' tool.</p>
                     <br>
                     <input class="ModuleButton" id="playerDamageEnemyButton" type="button" value="Damage enemy">
                 </div>
@@ -540,9 +546,9 @@
                         <div class="DoubleBox">
                             <div class="DoubleBoxLeftSize">
                                 <div class="BlackBox" id="SkillTitleBox">SKILL</div>
-                                <div class="BlackBox" id="STRTitleBox">STR</div>
-                                <div class="BlackBox" id="DEXTitleBox">DEX</div>
-                                <div class="BlackBox" id="WILTitleBox">WIL</div>
+                                <div class="BlackBox" id="STRTitleBox">STR</i></div>
+                                <div class="BlackBox" id="DEXTitleBox">DEX</i></div>
+                                <div class="BlackBox" id="WILTitleBox">WIL</i></div>
                             </div>
                             <div class="DoubleBoxRightSize">
                                 <div class="HoverEffect WhiteBox BlueFont" id="SKILLString"></div>
@@ -553,11 +559,11 @@
                         </div>
                         <div id="HDBox" class="DoubleBox">
                             <div class="DoubleBoxLeftSize">
-                                <div class="BlackBox">HD</div>
+                                <div id="HDTitleBox" class="BlackBox"><i class="fa-solid fa-heart" aria-hidden="true"></i></div>
                                 <div class="HoverEffect WhiteBox BlueFont" id="CurrentHDString"></div>
                             </div>
                             <div class="DoubleBoxRightSize">
-                                <div class="BlackBox" style="font-size:  1.3em;">Wounds</div>
+                                <div id="WoundsTitleBox" class="BlackBox"><i class="fa-solid fa-droplet"></i></div>
                                 <div class="HoverEffect WhiteBox BlueFont" id="WoundsString"></div>
                             </div>
                         </div>
@@ -803,44 +809,47 @@
                 <input class="ModuleButton" id="lightDiceCheck" type="button" value="Roll light dice">
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabSkillCheck">
-                <p>What skill check do you want to make?</p>
-                <br>
+                <h2>Skill check</h2>
                 <div>
                     <div>
                         <input type="radio" id="diceRollType0" name="skillcheck" value="diceRollType0">
-                        <label id="diceRollRadioLabel0" for="diceRollType0">STR</label>
+                        <label id="diceRollRadioLabel0" for="diceRollType0"><i class="fa-solid fa-hand-fist"></i> STR</label>
                     </div>
                     <div>
                         <input type="radio" id="diceRollType1" name="skillcheck" value="diceRollType1">
-                        <label id="diceRollRadioLabel1" for="diceRollType1">DEX</label>
+                        <label id="diceRollRadioLabel1" for="diceRollType1"><i class="fa-solid fa-person-running"> </i>DEX</i></label>
                     </div>
                     <div>
                         <input type="radio" id="diceRollType2" name="skillcheck" value="diceRollType2">
-                        <label id="diceRollRadioLabel2" for="diceRollType2">WIL</label>
+                        <label id="diceRollRadioLabel2" for="diceRollType2"><i class="fa-solid fa-hat-wizard"> </i>WIL</i></label>
                     </div>
                 </div>
                 <br>
-                <div id="BuffAndBreakValues">
-                    <h4>Buffs</h4>
-                    <button class="ModuleButton" onclick="dec('toolkitDiceBuff')">-</button>
-                    <input value=0 type="text" id="toolkitDiceBuff" name="toolkitDiceBuff"
-                        class="NumberBox BlueFont single-line">
-                    <button class="ModuleButton" onclick="inc('toolkitDiceBuff')">+</button> <br>
-                    <h4>Breaks</h4>
-                    <button class="ModuleButton" onclick="dec('toolkitDiceBreaks')">-</button>
-                    <input value=0 type="text" id="toolkitDiceBreaks" name="toolkitDiceBreaks"
-                        class="NumberBox BlueFont single-line">
-                    <button class="ModuleButton" onclick="inc('toolkitDiceBreaks')">+</button> <br>
-                    <br>
+                <div id="BuffAndBreakValues" style="gap: 30px;">
+                    <div>
+                        <h4>Buffs</h4>
+                        <button class="ModuleButton" onclick="dec('toolkitDiceBuff')">-</button>
+                        <input value=0 type="text" id="toolkitDiceBuff" name="toolkitDiceBuff"
+                            class="NumberBox BlueFont single-line">
+                        <button class="ModuleButton" onclick="inc('toolkitDiceBuff')">+</button>
+                    </div>
+                    <div>
+                        <h4>Breaks</h4>
+                        <button class="ModuleButton" onclick="dec('toolkitDiceBreaks')">-</button>
+                        <input value=0 type="text" id="toolkitDiceBreaks" name="toolkitDiceBreaks"
+                            class="NumberBox BlueFont single-line">
+                        <button class="ModuleButton" onclick="inc('toolkitDiceBreaks')">+</button>
+                    </div>
                 </div>
-                <p id="RollDiceExplainText"></p>
                 <br>
-                <input class="ModuleButton" id="dieButton" type="button" value="Roll die">
+                <br>
+                <button class="ModuleButton" id="dieButton" type="button" >yee</button>
+                <br>
+                <br>
                 <br>
                 <br>
                 <div id="RollResults">
                     <h3>Results</h3>
-                    <p id="RollResult0">You've rolled a D20 with 2 buffs, the result is:<br><br></p>
                     <h1 id="RollResult1">6</h1>
                     <p id="RollResult3"><br><br>You've passed the skillcheck.</p>
                     <p id="RollResult4">You've rolled a 1! If this roll was for an attack, your weapon is now broken.
@@ -848,10 +857,12 @@
                     <br>
                     <p id="RollResult2">Explain</p>
                 </div>
-                <input style="display: none;" class="ModuleButton" id="blunderButton" type="button"
-                    value="Roll on the spell blunder table">
                 <input style="display: none;" class="ModuleButton" id="pushForStressButton" type="button"
                     value="Push yourself (1 stress)">
+                    <br><br>                    
+                <input style="display: none;" class="ModuleButton" id="blunderButton" type="button"
+                value="Roll on the spell blunder table">
+
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabTraits">
                 <h2>Create a new trait</h2>
@@ -893,6 +904,13 @@
 
         //TOOLTIPS
         const characterNameToolTipInstance = tippy('#CharacterNameButton', { content: 'Click to edit the character name', });
+        const strTextInstance = tippy('#STRTitleBox', { content: 'Physical strength and endurance.', });
+        const dexTextInstance = tippy('#DEXTitleBox', { content: 'Finesse and agility.', });
+        const wilTextInstance = tippy('#WILTitleBox', { content: 'Charisma and mental endurance.', });
+        const hdTextInstance = tippy('#HDTitleBox', { content: 'Your Hit Dies.', });
+        const woundsTextInstance = tippy('#WoundsTitleBox', { content: 'Your wounds.', });
+        
+
         const playerNameToolTipInstance = tippy('#UserNameButton', { content: 'Click to edit the controlling player name', });
         const strToolTipInstance = tippy('#STRString', { content: 'Click to directly edit your strength', });
         const dexToolTipInstance = tippy('#DEXString', { content: 'Click to directly edit your dexterity', });
@@ -3017,7 +3035,6 @@
                 rbs[i].checked = false;
             }
             currentSelectedRadioDiceCheck = null;
-            document.getElementById('RollDiceExplainText').innerHTML = "";
             document.getElementById('RollResults').style = 'display:none;';
             document.getElementById("blunderButton").style.display = "none";
             document.getElementById("pushForStressButton").style.display = "none";
@@ -3307,7 +3324,7 @@
             var oldArmorAmount = lastKnownVariables['Armor']['Current'];
 
             console.log("currentHD: " + lastKnownVariables['HD'] + " woundDamage: " + woundDamage + " ");
-            checkIfDead = oldWoundAmount >= lastKnownVariables['HD'] && woundDamage > 0;
+            checkIfDead = woundDamage > 0;
             var newWoundAmount = oldWoundAmount + woundDamage;
 
             if (armorDamage > 0)
@@ -3328,7 +3345,7 @@
                 resultstring += " gained " + woundDamage + " wound" + (woundDamage > 1 ? "s" : "") + "."
 
             if (checkIfDead)
-                resultstring += " A death check was made and they... " + ((deathRoll >= newWoundAmount) ? "SURVIVED!" : "DIED!") + " (Rolled " + deathRoll + ", needed: " + newWoundAmount + ")";
+                resultstring += " A death check was made and they... " + ((deathRoll >= newWoundAmount) ? "SURVIVED!" : 'DIED! <i class="fa-solid fa-skull-crossbones" aria-hidden="true"></i>') + " (Rolled " + deathRoll + ", needed: " + newWoundAmount + ")";
 
             if ((deathRoll < newWoundAmount))
                 UpdateCharacterElement("characterState", "Dead", true);
@@ -3789,7 +3806,9 @@
         function diceRollChanged() {
             if (currentSelectedRadioDiceCheck != null) {
                 var diceBuff = SafeParseInt(document.getElementById("toolkitDiceBuff").value);
+                document.getElementById("toolkitDiceBuff").value = diceBuff;
                 var diceBreak = SafeParseInt(document.getElementById("toolkitDiceBreaks").value);
+                document.getElementById("toolkitDiceBreaks").value = diceBreak;
                 var buffbreaktotal = diceBuff - diceBreak;
                 buffBreakText = "";
                 if (buffbreaktotal < 0)
@@ -3797,15 +3816,15 @@
                 if (buffbreaktotal > 0)
                     buffBreakText = Math.abs(buffbreaktotal) + " buff" + ((buffbreaktotal > 1) ? "s" : "");
                 if (buffBreakText != "")
-                    document.getElementById('RollDiceExplainText').innerHTML = "Press 'Roll die' to make a " + document.getElementById('diceRollRadioLabel' + currentSelectedRadioDiceCheck).innerHTML + " check with " + buffBreakText + ".";
+                    document.getElementById('dieButton').innerHTML = "Make " + document.getElementById('diceRollRadioLabel' + currentSelectedRadioDiceCheck).innerHTML + " check with " + buffBreakText;
                 else
-                    document.getElementById('RollDiceExplainText').innerHTML = "Press 'Roll die' to make a " + document.getElementById('diceRollRadioLabel' + currentSelectedRadioDiceCheck).innerHTML + " check.";
+                    document.getElementById('dieButton').innerHTML = "Make " + document.getElementById('diceRollRadioLabel' + currentSelectedRadioDiceCheck).innerHTML + " check";
 
                 document.getElementById('dieButton').style = 'Display:unset';
-                document.getElementById('BuffAndBreakValues').style = 'Display:unset';
+                document.getElementById('BuffAndBreakValues').style.display = 'flex';
             }
             else {
-                document.getElementById('BuffAndBreakValues').style = 'Display:none';
+                document.getElementById('BuffAndBreakValues').style.display = 'none';
                 document.getElementById('dieButton').style = 'Display:none';
             }
             document.getElementById('RollResults').style = 'Display:none';
@@ -3840,12 +3859,19 @@
             SkillCheckActivate(false);
         });
 
+        var currentSkillCheckGoal = 15;
+        var lastSkillCheckTotalValue;
         var BuffBreakTotal = 0;
         var skillCheckD20result = 1;
         var skillCheckSkillLevel = 1;
         var skillCheckBuffs = [];
 
         document.getElementById('pushForStressButton').addEventListener('click', (event) => {
+
+            if (lastSkillCheckTotalValue < 10) {
+                NegativeAlert("Even if you were to push yourself, you still wouldn't make the skill check :(", "Pushed to the limits!");
+                return;
+            }
 
             if (BuffBreakTotal > 0 && skillCheckBuffs.includes(6)) {
                 NegativeAlert("You won't get any higher results by pushing yourself.", "Pushed to the limits!");
@@ -3855,8 +3881,11 @@
                 NegativeAlert("You don't have any space for the stress.", "Pushed to the limits!");
                 return;
             }
+            if (BuffBreakTotal >= 0)
+                skillCheckBuffs.push(d20.roll('1d6'));
+            else if (skillCheckBuffs.length>0)
+                skillCheckBuffs.pop();
             BuffBreakTotal++;
-            skillCheckBuffs.push(d20.roll('1d6'));
             SkillCheckActivate(true);
         });
 
@@ -3879,31 +3908,31 @@
                 else
                     HighestBuffText = "Highest break roll: " + D6Highest;
 
-            var totalValue = skillCheckD20result + SafeParseInt(skillCheckSkillLevel) + (BuffBreakTotal > 0 ? D6Highest : -D6Highest);
+            lastSkillCheckTotalValue = skillCheckD20result + SafeParseInt(skillCheckSkillLevel) + (BuffBreakTotal > 0 ? D6Highest : -D6Highest);
 
             var color = 'black';
-            if (totalValue > 15)
+            if (lastSkillCheckTotalValue > currentSkillCheckGoal)
                 color = 'green';
             else {
                 document.getElementById("pushForStressButton").style.display = "Block";
                 color = 'red';
             }
 
+            var statIcon = '<i class="fa-solid fa-chart-simple"></i>';
+            if (skillCheckString.includes("STR")) statIcon = '<i class="fa-solid fa-hand-fist"></i>';
+            if (skillCheckString.includes("DEX")) statIcon = '<i class="fa-solid fa-person-running"></i>';
+            if (skillCheckString.includes("WIL")) statIcon = '<i class="fa-solid fa-hat-wizard"></i>';
+
             document.getElementById('RollResults').style = 'Display:unset';
-            if (buffBreakText != "")
-                document.getElementById('RollResult0').innerHTML = "<p id= 'RollResult0'>You've rolled a D20 with " + buffBreakText + " and added your " + skillCheckString + " level(" + skillCheckSkillLevel + "). The result is:<br><br></p>";
-            else
-                document.getElementById('RollResult0').innerHTML = "<p id= 'RollResult0'>You've rolled a D20 and added your " + skillCheckString + " level(" + skillCheckSkillLevel + "). The result is:<br><br></p>";
-
             var combineBuffBreakText = ((D6Highest != 0) ? ((BuffBreakTotal > 0 ? " + " : " - ") + D6Highest + '<i class="fa-solid fa-dice-d6"></i>') : "");
-            document.getElementById('RollResult1').innerHTML = "<h1 style = 'color:" + color + "' id= 'RollResult1'>" + skillCheckD20result + ('<i class="fa-solid fa-dice-d20"></i>') + " + " + skillCheckSkillLevel + '<i class="fa-solid fa-chart-simple"></i>' + combineBuffBreakText + " = " + totalValue + "</h1>";
+            document.getElementById('RollResult1').innerHTML = "<h1 style = 'color:" + color + "' id= 'RollResult1'>" + skillCheckD20result + ('<i class="fa-solid fa-dice-d20"></i>') + " + " + skillCheckSkillLevel + statIcon + combineBuffBreakText + " = " + lastSkillCheckTotalValue + "</h1>";
 
 
-            document.getElementById('RollResult2').innerHTML = "<p id= 'RollResult2'><p>D20 roll: " + skillCheckD20result + "<br>" + skillCheckString + ": " + skillCheckSkillLevel + "<br>" + HighestBuffText + "<br><br>" + BuffsExplain + "</p>";
-            if (totalValue > 15)
-                document.getElementById('RollResult3').innerHTML = "<p style = 'color:green' id= 'RollResult3'><br>You've passed the skillcheck.</p>";
+            document.getElementById('RollResult2').innerHTML = "<p id= 'RollResult2'><p>" + BuffsExplain + "</p>";
+            if (lastSkillCheckTotalValue > currentSkillCheckGoal)
+                document.getElementById('RollResult3').innerHTML = "<p style = 'color:green' id= 'RollResult3'><br>You've passed the skillcheck. (Needed "+currentSkillCheckGoal+"+)</p>";
             else
-                document.getElementById('RollResult3').innerHTML = "<p style = 'color:red' id= 'RollResult3'><br>You've failed the skillcheck.</p>";
+                document.getElementById('RollResult3').innerHTML = "<p style = 'color:red' id= 'RollResult3'><br>You've failed the skillcheck, needed " + ((currentSkillCheckGoal+1) - lastSkillCheckTotalValue) + " more</p>";
             if (skillCheckD20result == 20)
                 document.getElementById('RollResult4').innerHTML = "<p style = 'color:green' id= 'RollResult4'>And rolled a 20! If this roll was for an attack, your attack deals double damage.</p>";
             else if (skillCheckD20result == 1)
@@ -3911,7 +3940,7 @@
             else
                 document.getElementById('RollResult4').innerHTML = "<p id= 'RollResult4'></p>";
 
-            var logResult = lastKnownVariables['CharacterName'] + (isPushed ? " pushed themself for their " : " made a ") + skillCheckString + " check and " + (totalValue > 15 ? " succeeded " : "failed ") + " with a " + totalValue + "! (D20: " + skillCheckD20result + ")";
+            var logResult = lastKnownVariables['CharacterName'] + (isPushed ? " pushed themself for their " : " made a ") + skillCheckString + " check and " + (lastSkillCheckTotalValue > currentSkillCheckGoal ? " succeeded " : "failed ") + " with a " + lastSkillCheckTotalValue + "! (D20: " + skillCheckD20result + ")";
             AddToLog(logResult);
         }
 
@@ -4012,9 +4041,9 @@
             var damageString = document.getElementById('playerDamangeEnemyAmount').value;
             var damageAmount = SafeParseInt(document.getElementById('playerDamangeEnemyAmount').value);
 
-            if (isNaN(damageString) || damageString == "" || damageString < 0) {
-                document.getElementById('playerDamangeEnemyAmount').value = 0;
-                document.getElementById('playerDamangeEnemyAmount').textContent = 0;
+            if (isNaN(damageString) || damageString == "" || damageString < 1) {
+                document.getElementById('playerDamangeEnemyAmount').value = 1;
+                document.getElementById('playerDamangeEnemyAmount').textContent = 1;
                 document.getElementById('playerDamangeEnemyAmount').dispatchEvent(new Event('input', { bubbles: true }))
                 return;
             }
@@ -4054,27 +4083,26 @@
                 enemyIsDead = false;
 
             var logText = lastKnownVariables['CharacterName'] + " dealt " + playerDamageAmount + " damage to " + activeEnemies[selectedEnemy]['EnemyName'];
-            
-                if (activeEnemies[selectedEnemy]['Armor'] == 0 && woundDamage == 0 && armorDamage > 0)
-                    logText += " and depleted their armor.";
-                else if (woundDamage > 0 && armorDamage)
-                    logText += ", depleted their armor and inflicted " + woundDamage + " wounds.";
-                else if (armorDamage > 0)
-                    logText += ", and removed some armor.";
-                else
-                    logText += ".";
+
+            if (activeEnemies[selectedEnemy]['Armor'] == 0 && woundDamage == 0 && armorDamage > 0)
+                logText += " and depleted their armor.";
+            else if (woundDamage > 0 && armorDamage)
+                logText += ", depleted their armor and inflicted " + woundDamage + " wounds.";
+            else if (armorDamage > 0)
+                logText += ", and removed some armor.";
+            else
+                logText += ".";
 
             if (enemyIsDead) {
-                logText += " It died! (Rolled " + diceResult + ", wounds: "+activeEnemies[selectedEnemy]['Wounds']+")";
+                logText += " It died! (Rolled " + diceResult + ", wounds: " + activeEnemies[selectedEnemy]['Wounds'] + ")";
                 RemoveEnemy(selectedEnemy);
             }
-            else
-            {
-                if (woundDamage>0)                
+            else {
+                if (woundDamage > 0)
                     logText += " It survived.";
                 UpdateEnemy(selectedEnemy, activeEnemies[selectedEnemy]);
             }
-            
+
 
             AddToLog(logText);
 
@@ -4110,9 +4138,7 @@
             if (!enemyExists)
                 selectedEnemy = -1;
 
-            console.log("hasEnemys: " + hasEnemys);
             document.getElementById('PlayerEnemyPanel').style.display = hasEnemys ? "block" : "none";
-            console.log("selectedEnemy: " + selectedEnemy);
             UpdateInspectEnemyPanel();
         }
 
@@ -4150,8 +4176,7 @@
                         document.getElementById('spawnEnemyWounds').textContent = value['Wounds'];
                         document.getElementById('spawnEnemyAttacks').textContent = value['Attacks'];
                         document.getElementById('spawnEnemiesSpecialAbilities').textContent = value['Abilities'];
-                        document.getElementById('playerDamageEnemyButton').value = "Damage " + value['EnemyName'] + "("+value['EnemyNumber']+")";
-                        
+                        document.getElementById('playerDamageEnemyButton').value = "Damage " + value['EnemyName'] + "(" + value['EnemyNumber'] + ")";
                     }
                 }
         }
@@ -4189,7 +4214,7 @@
 
         function CreateEnemyButton(value, showHD) {
             var returnButton = document.createElement("button");
-            returnButton.style = "display: flex; background-color:" + GetEnemyWellness(SafeParseInt(value['Armor']),SafeParseInt(value['HD']), SafeParseInt(value['Wounds']), true) + ";";
+            returnButton.style = "display: flex; background-color:" + GetEnemyWellness(SafeParseInt(value['Armor']), SafeParseInt(value['HD']), SafeParseInt(value['Wounds']), true) + ";";
             returnButton.className = "ModuleButton";
 
             var numberDiv = document.createElement("div");
@@ -4222,7 +4247,7 @@
                 enemyStateP.innerHTML = hdText + woundsText + armorText;
             }
             else
-                enemyStateP.textContent = GetEnemyWellness(SafeParseInt(value['Armor']),SafeParseInt(value['HD']), SafeParseInt(value['Wounds']), false);
+                enemyStateP.textContent = GetEnemyWellness(SafeParseInt(value['Armor']), SafeParseInt(value['HD']), SafeParseInt(value['Wounds']), false);
             namePanelDiv.appendChild(enemyStateP);
 
             console.log("Enemy " + value['EnemyName'] + " HD:" + SafeParseInt(value['HD']) + " Wounds: " + SafeParseInt(value['Wounds']));
@@ -4233,7 +4258,7 @@
         function GetEnemyWellness(armor, hd, wounds, getColor) {
 
             if (armor > 0)
-            return getColor ? "#546d77" : "Armored";
+                return getColor ? "#546d77" : "Armored";
 
             if (wounds <= 0)
                 return getColor ? "#3D803B" : "Uninjured";
@@ -4246,6 +4271,19 @@
             if (currentState >= 0.8) return getColor ? "#80453B" : "Near Death";
             return getColor ? "#A41C1C" : "??";
         }
+
+        document.getElementById("rollCombatOrder").addEventListener("click", function (event) {
+            var result = "The GM rolled for combat order: ";
+            var pcRoll = d20.roll("1d6");
+            var enemyRoll = d20.roll("1d6");
+            if (enemyRoll > pcRoll)
+                result += " The enemies go first!";
+            else
+                result += " The players go first!";
+
+            result += " (Players: " + pcRoll + ", enemy: " + enemyRoll + ")";
+            AddToLog(result);
+        });
 
         document.getElementById("addCustomMonster").addEventListener("click", function (event) {
             var newEnemy = [];

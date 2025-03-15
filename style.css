@@ -521,6 +521,7 @@ div.OverflowScroll {
 }
 
 .BlackBox {
+    cursor: help;
     background-color: black;
     color: white;
     font-weight: normal;
