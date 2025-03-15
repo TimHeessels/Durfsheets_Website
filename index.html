@@ -412,22 +412,26 @@
     <div id="SideBar">
         <div id="SideBarPartyInfo" class="FlexAlign">
             <img id="DurfSheetLogo" src="img/DurfSheetsLogo.png" alt="">
-            <div id="LoggedIn" class="FlexAlign">
-                <div id="BasicPartyInfo" class="FlexAlign">
+            <div id="LoggedIn" class="FlexAlign" style ="display: none;">
+                <div id="BasicPartyInfo" class="FlexAlign" style="Display:none;">
                     <div>
                         <h2>Party name</h2>
-                        <p id="PartyNameString">Party</p>
+                        <p id="PartyNameString">-</p>
                     </div>
                     <div>
                         <h2>Party-ID</h2>
-                        <p id="PartyIDString">ddd</p>
+                        <p id="PartyIDString">-</p>
+                    </div>
+                    <div>
+                        <h2>User name</h2>
+                        <p id="UserNameString">-</p>
                     </div>
                     <div>
                         <h2>Light dice</h2>
-                        <p id="TotalLightDice"></p>
+                        <p id="TotalLightDice">-</p>
                     </div>
                 </div>
-                <div id="PartyButtons" style="width: 205px;">
+                <div id="PartyButtons" style="width: 205px;" style="Display:none;">
                     <h2>Party settings</h2>
                     <div id="PartyOptionButtons" class="FlexAlign" style="flex-direction: column;">
                         <button id="LogoutButton" class="ModuleButton">Log out</button>
@@ -435,20 +439,19 @@
                         <button id="JoinExistingParty" class="ModuleButton">Join existing party</button>
                     </div>
                 </div>
-                <div id="PartySelectMenu">
+                <div id="PartySelectMenu"  style="Display:none;">
                     <h2>Previous parties</h2>
                     <div id="PartySelectMenuButtons" class="FlexAlign" style="flex-direction: column;">
 
                     </div>
                 </div>
             </div>
-            <div id="LoggedOut">
+            <div id="LoggedOut" style="display: none;">
                 <button id="LoginButton" class="ModuleButton">Login using google</button>
             </div>
         </div>
-        <div id="ActivePartyButtons" style="margin-bottom: 40px;">
-            <button id="PartyOverviewButton" class="ModuleButton" style="width: 200px; margin-bottom:5px">Party
-                overview</button>
+        <div id="ActivePartyButtons" style="margin-bottom: 40px; display:none;" >
+            
             <button id="AddNewCharacterButton" class="ModuleButton" style="width: 200px; margin-bottom:5px">Add
                 character +</button>
             <button id="ClosePartyButton" class="ModuleButton" style="width: 200px; margin-bottom:5px">Switch
@@ -456,9 +459,13 @@
             <button id="GMToolsButton" class="ModuleButton" style="width: 200px; margin-bottom:5px">Game Master
                 Tools</button>
         </div>
+        <div id = "PartyOverviewBox" style="margin-bottom: 40px;">
+        <button id="PartyOverviewButton" class="ModuleButton" style="width: 200px; margin-bottom:5px">Party
+            overview</button>
+        </div>
         <div id="PartyList" class="FlexAlign">
         </div>
-        <div id="LogPanel">
+        <div id="LogPanel" style="Display: none;">
             <h3>Log</h3>
             <div id="FullLogWindow"></div>
         </div>
@@ -969,6 +976,7 @@
             try {
                 const result = await signInWithPopup(auth, provider);
                 user = result.user;
+                document.getElementById('UserNameString').innerHTML = user.displayName;
 
                 console.log("User signed in:", user);
             } catch (error) {
@@ -990,6 +998,7 @@
         auth.onAuthStateChanged((changedUser) => {
             user = changedUser;
             if (user) {
+                document.getElementById('UserNameString').innerHTML = user.displayName;
                 document.getElementById('LogoutButton').innerText = "Log out (" + user.displayName + ")"
                 document.getElementById('LoggedOut').style.display = "none";
                 document.getElementById('LoggedIn').style.display = "flex";
@@ -1035,7 +1044,7 @@
             });
 
             document.getElementById('PartyIDString').innerHTML = partyID;
-
+            
             //Check entire party list
             onValue(ref(db, 'Parties/' + partyID + '/CharactersBasic'), (snapshot) => {
                 lastKnownCharacterList = snapshot.val();
@@ -1143,7 +1152,6 @@
             document.getElementById('LogPanel').style.display = "none";
             document.getElementById('ActivePartyButtons').style.display = "none";
 
-
             validParty = false;
             TogglePartyOverview(true);
         }
@@ -1173,9 +1181,10 @@
             document.getElementById('GMToolsButton').style.display = (partyOverviewOpen && validParty) ? "inline" : "none";
             document.getElementById('ClosePartyButton').style.display = (partyOverviewOpen && validParty) ? "inline" : "none";
             document.getElementById('AddNewCharacterButton').style.display = (partyOverviewOpen && validParty) ? "inline" : "none";
-            document.getElementById('PartyOverviewButton').className = partyOverviewOpen ? "ModuleButton selectedButton" : "ModuleButton";
+            document.getElementById('PartyOverviewBox').style.display = partyOverviewOpen ? "none" : "block";
             document.getElementById('CenterPageContent').style.display = partyOverviewOpen ? "none" : "inline";
             document.getElementById('BasicPartyInfo').style.display = (partyOverviewOpen && validParty) ? "flex" : "none";
+            document.getElementById('ActivePartyButtons').style.display = (partyOverviewOpen && validParty) ? "block" : "none";
             document.getElementById('LogPanel').style.display = (partyOverviewOpen && validParty) ? "inline" : "none";
             document.getElementById('PartyButtons').style.display = (partyOverviewOpen && !validParty) ? "block" : "none";
             document.getElementById('PartySelectMenu').style.display = (partyOverviewOpen && !validParty) ? "block" : "none";
