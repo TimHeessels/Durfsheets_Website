@@ -513,11 +513,6 @@ div.OverflowScroll {
 
 .DoubleBoxLeftSize {
     flex-grow: 1;
-    flex: 0 0 100px;
-}
-
-.DoubleBoxRightSize {
-    flex-grow: 1;
 }
 
 .BlackBox {
@@ -759,6 +754,21 @@ div.OverflowScroll {
 
 @media only screen and (max-width: 1490px){    
 
+    #LeftSide{
+        flex-direction: row;
+        flex-wrap: wrap;
+        max-width: 100%;
+        margin-bottom: 10px;
+    }
+
+    #LightDieBox{
+        width: 200px;
+    }
+
+    .DoubleBox{
+        width: 200px;
+    }
+
     #CenterPageContent{
         margin: 0px;
     }
@@ -778,7 +788,8 @@ div.OverflowScroll {
     }
 
     .TopBar{
-        display: block;
+        display: flex;
+        flex-wrap: wrap;
     }
 
     .DurfLogo{

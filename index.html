@@ -483,8 +483,6 @@
                     <button class="ModuleButton" onclick="inc('playerDamangeEnemyAmount')">+</button> <br>
                     <p id="playerDamangeEnemyAmount"></p>
                     <br>
-                    <p>You can make skill checks to see if you hit using the 'Roll Dice' tool.</p>
-                    <br>
                     <input class="ModuleButton" id="playerDamageEnemyButton" type="button" value="Damage enemy">
                 </div>
             </div>
@@ -544,25 +542,30 @@
                 <div class="Grid">
                     <div id="LeftSide">
                         <div class="DoubleBox">
-                            <div class="DoubleBoxLeftSize">
+                            <div id = "skillStatBox" class="DoubleBoxLeftSize">
                                 <div class="BlackBox" id="SkillTitleBox">SKILL</div>
-                                <div class="BlackBox" id="STRTitleBox">STR</i></div>
-                                <div class="BlackBox" id="DEXTitleBox">DEX</i></div>
-                                <div class="BlackBox" id="WILTitleBox">WIL</i></div>
-                            </div>
-                            <div class="DoubleBoxRightSize">
                                 <div class="HoverEffect WhiteBox BlueFont" id="SKILLString"></div>
+                            </div>
+                            <div id = "strStatBox" class="DoubleBoxLeftSize">
+                                <div class="BlackBox" id="STRTitleBox"><i class="fa-solid fa-hand-fist"></i></i></div>
                                 <div class="HoverEffect WhiteBox BlueFont" id="STRString"></div>
+                            </div>
+                            <div id = "dexStatBox" class="DoubleBoxLeftSize">
+                                <div class="BlackBox" id="DEXTitleBox"><i class="fa-solid fa-person-running"></i></i></div>
                                 <div class="HoverEffect WhiteBox BlueFont" id="DEXString"></div>
+                            </div>
+                            <div id = "wilStatBox" class="DoubleBoxLeftSize">
+                                <div class="BlackBox" id="WILTitleBox"><i class="fa-solid fa-hat-wizard"></i></i></div>
                                 <div class="HoverEffect WhiteBox BlueFont" id="WILString"></div>
                             </div>
                         </div>
                         <div id="HDBox" class="DoubleBox">
                             <div class="DoubleBoxLeftSize">
-                                <div id="HDTitleBox" class="BlackBox"><i class="fa-solid fa-heart" aria-hidden="true"></i></div>
+                                <div id="HDTitleBox" class="BlackBox"><i class="fa-solid fa-heart"
+                                        aria-hidden="true"></i></div>
                                 <div class="HoverEffect WhiteBox BlueFont" id="CurrentHDString"></div>
                             </div>
-                            <div class="DoubleBoxRightSize">
+                            <div class="DoubleBoxLeftSize">
                                 <div id="WoundsTitleBox" class="BlackBox"><i class="fa-solid fa-droplet"></i></div>
                                 <div class="HoverEffect WhiteBox BlueFont" id="WoundsString"></div>
                             </div>
@@ -573,7 +576,7 @@
                                     <div class="BoxTitle">Current</div>
                                     <div class="WhiteBox BlueFont" id="CurrentArmorString"></div>
                                 </div>
-                                <div class="DoubleBoxRightSize">
+                                <div class="DoubleBoxLeftSize">
                                     <div class="BoxTitle">Max</div>
                                     <div class="WhiteBox BlueFont" id="MaxArmorString"></div>
                                 </div>
@@ -813,15 +816,18 @@
                 <div>
                     <div>
                         <input type="radio" id="diceRollType0" name="skillcheck" value="diceRollType0">
-                        <label id="diceRollRadioLabel0" for="diceRollType0"><i class="fa-solid fa-hand-fist"></i> STR</label>
+                        <label id="diceRollRadioLabel0" for="diceRollType0"><i class="fa-solid fa-hand-fist"></i>
+                            STR</label>
                     </div>
                     <div>
                         <input type="radio" id="diceRollType1" name="skillcheck" value="diceRollType1">
-                        <label id="diceRollRadioLabel1" for="diceRollType1"><i class="fa-solid fa-person-running"> </i>DEX</i></label>
+                        <label id="diceRollRadioLabel1" for="diceRollType1"><i class="fa-solid fa-person-running">
+                            </i>DEX</i></label>
                     </div>
                     <div>
                         <input type="radio" id="diceRollType2" name="skillcheck" value="diceRollType2">
-                        <label id="diceRollRadioLabel2" for="diceRollType2"><i class="fa-solid fa-hat-wizard"> </i>WIL</i></label>
+                        <label id="diceRollRadioLabel2" for="diceRollType2"><i class="fa-solid fa-hat-wizard">
+                            </i>WIL</i></label>
                     </div>
                 </div>
                 <br>
@@ -843,7 +849,7 @@
                 </div>
                 <br>
                 <br>
-                <button class="ModuleButton" id="dieButton" type="button" >yee</button>
+                <button class="ModuleButton" id="dieButton" type="button">yee</button>
                 <br>
                 <br>
                 <br>
@@ -859,9 +865,9 @@
                 </div>
                 <input style="display: none;" class="ModuleButton" id="pushForStressButton" type="button"
                     value="Push yourself (1 stress)">
-                    <br><br>                    
+                <br><br>
                 <input style="display: none;" class="ModuleButton" id="blunderButton" type="button"
-                value="Roll on the spell blunder table">
+                    value="Roll on the spell blunder table">
 
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabTraits">
@@ -904,21 +910,24 @@
 
         //TOOLTIPS
         const characterNameToolTipInstance = tippy('#CharacterNameButton', { content: 'Click to edit the character name', });
-        const strTextInstance = tippy('#STRTitleBox', { content: 'Physical strength and endurance.', });
-        const dexTextInstance = tippy('#DEXTitleBox', { content: 'Finesse and agility.', });
-        const wilTextInstance = tippy('#WILTitleBox', { content: 'Charisma and mental endurance.', });
+        const skillTextInstance = tippy('#SkillTitleBox', { content: 'Skill: combined representation of Strength, Dexterity and Willpower.', });
+        const strTextInstance = tippy('#STRTitleBox', { content: 'Strength: Physical strength and endurance.', });
+        const dexTextInstance = tippy('#DEXTitleBox', { content: 'Dexterity: Finesse and agility.', });
+        const wilTextInstance = tippy('#WILTitleBox', { content: 'Willpower: Charisma and mental endurance.', });
         const hdTextInstance = tippy('#HDTitleBox', { content: 'Your Hit Dies.', });
         const woundsTextInstance = tippy('#WoundsTitleBox', { content: 'Your wounds.', });
-        
+
 
         const playerNameToolTipInstance = tippy('#UserNameButton', { content: 'Click to edit the controlling player name', });
-        const strToolTipInstance = tippy('#STRString', { content: 'Click to directly edit your strength', });
-        const dexToolTipInstance = tippy('#DEXString', { content: 'Click to directly edit your dexterity', });
-        const wilToolTipInstance = tippy('#WILString', { content: 'Click to directly edit your willpower', });
-        const woundsTipInstance = tippy('#WoundsString', { content: 'Click to directly edit your wounds', });
-        const hdTipInstance = tippy('#CurrentHDString', { content: 'Click to directly edit your hit dice', });
-        const armourTipInstance = tippy('#ArmorBox', { content: 'Your max armor value is based on all equiped items with armor.', });
-        const lightDiceTipInstance = tippy('#LightDieBox', { content: 'Your light dice are based on all equiped items with light dice', });
+        
+        const skillToolTipInstance = tippy('#SKILLString', { content: 'Click to directly edit skill', });
+        const strToolTipInstance = tippy('#STRString', { content: 'Click to directly edit strength', });
+        const dexToolTipInstance = tippy('#DEXString', { content: 'Click to directly edit dexterity', });
+        const wilToolTipInstance = tippy('#WILString', { content: 'Click to directly edit willpower', });
+        const woundsTipInstance = tippy('#WoundsString', { content: 'Click to directly edit wounds', });
+        const hdTipInstance = tippy('#CurrentHDString', { content: 'Click to directly edit hit dice', });
+        const armourTipInstance = tippy('#ArmorBox', { content: 'Max armor value is based on all equiped items with armor.', });
+        const lightDiceTipInstance = tippy('#LightDieBox', { content: 'Light dice are based on all equiped items with light dice', });
         const xpTipInstance = tippy('#XPBox', { content: 'Click to change your experience', });
         const traitsTitleTipInstance = tippy('#traitsTitle', { content: 'Characters can have traits that add small gameplay changes. Click to view or add traits.', });
         const spellsTitleTipInstance = tippy('#spellsTitle', { content: 'You can add spells to items. All spells from all items can then be viewed here, grouped per item.', });
@@ -2403,19 +2412,15 @@
 
                     //Hide or show specific elements on sheet
                     var showSkill = lastKnownVariables['CharacterType'] != "Player" && lastKnownVariables['CharacterType'] != "Vehicle" && lastKnownVariables['CharacterType'] != "Storage";
-                    document.getElementById("SkillTitleBox").style.display = showSkill ? "block" : "none";
-                    document.getElementById("SKILLString").style.display = showSkill ? "block" : "none";
+                    document.getElementById("skillStatBox").style.display = showSkill ? "block" : "none";
 
                     var showSides = lastKnownVariables['CharacterType'] != "Vehicle" && lastKnownVariables['CharacterType'] != "Storage";
                     document.getElementById("LeftSide").style.display = showSides ? "flex" : "none";
                     document.getElementById("RightSide").style.display = showSides ? "flex" : "none";
 
-                    document.getElementById("STRTitleBox").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
-                    document.getElementById("WILTitleBox").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
-                    document.getElementById("DEXTitleBox").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
-                    document.getElementById("STRString").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
-                    document.getElementById("DEXString").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
-                    document.getElementById("WILString").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
+                    document.getElementById("strStatBox").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
+                    document.getElementById("dexStatBox").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
+                    document.getElementById("wilStatBox").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
                     document.getElementById("XPBox").style.display = lastKnownVariables['CharacterType'] == "Player" ? "flex" : "none";
                     document.getElementById("XPToNextLevel").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
 
@@ -3883,7 +3888,7 @@
             }
             if (BuffBreakTotal >= 0)
                 skillCheckBuffs.push(d20.roll('1d6'));
-            else if (skillCheckBuffs.length>0)
+            else if (skillCheckBuffs.length > 0)
                 skillCheckBuffs.pop();
             BuffBreakTotal++;
             SkillCheckActivate(true);
@@ -3930,9 +3935,9 @@
 
             document.getElementById('RollResult2').innerHTML = "<p id= 'RollResult2'><p>" + BuffsExplain + "</p>";
             if (lastSkillCheckTotalValue > currentSkillCheckGoal)
-                document.getElementById('RollResult3').innerHTML = "<p style = 'color:green' id= 'RollResult3'><br>You've passed the skillcheck. (Needed "+currentSkillCheckGoal+"+)</p>";
+                document.getElementById('RollResult3').innerHTML = "<p style = 'color:green' id= 'RollResult3'><br>You've passed the skillcheck. (Needed " + currentSkillCheckGoal + "+)</p>";
             else
-                document.getElementById('RollResult3').innerHTML = "<p style = 'color:red' id= 'RollResult3'><br>You've failed the skillcheck, needed " + ((currentSkillCheckGoal+1) - lastSkillCheckTotalValue) + " more</p>";
+                document.getElementById('RollResult3').innerHTML = "<p style = 'color:red' id= 'RollResult3'><br>You've failed the skillcheck, needed " + ((currentSkillCheckGoal + 1) - lastSkillCheckTotalValue) + " more</p>";
             if (skillCheckD20result == 20)
                 document.getElementById('RollResult4').innerHTML = "<p style = 'color:green' id= 'RollResult4'>And rolled a 20! If this roll was for an attack, your attack deals double damage.</p>";
             else if (skillCheckD20result == 1)
