@@ -7,9 +7,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Kalam&family=Roboto:wght@100;400;500&display=swap"
     rel="stylesheet">
-<link href="style.css" rel="stylesheet">
+<link href="cssReset.css" rel="stylesheet">
+<link href="style.css?v=1.1" rel="stylesheet">
 <link href="searchSystem.css" rel="stylesheet">
-<!--Fav icon stuff-->
 <link rel="apple-touch-icon" sizes="76x76" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png">
@@ -615,7 +615,7 @@
                             </div>
                         </div>
                         <div class="Spells OverflowScroll">
-                            <div class="BoxBottomTitle" id="spellsTitle">Spells</div>
+                            <div class="BoxBottomTitle" id="spellsTitle" style="cursor: help;">Spells</div>
                             <div id="SpellListID">
                             </div>
                         </div>
@@ -1539,7 +1539,7 @@
             });
 
             var spellLevelText = spellLevel > 0 ? " (lvl " + spellLevel + ")" : "";
-            spelName.innerHTML = "<b>" + spellName + spellLevelText + "</b>: " + spellEffect + "</p>";
+            spelName.innerHTML = "<b class='BoldTitle'>" + spellName + spellLevelText + "</b>: " + spellEffect + "</p>";
             newDiv.appendChild(spelName);
             spellListid.appendChild(newDiv);
 
@@ -1696,6 +1696,7 @@
             var dynamicFontSize = 2.2 - (itemName.length * .013);
             dynamicFontSize = Math.min(Math.max(dynamicFontSize, .5), 3);
             document.getElementById('ItemSlot' + (slotIndex + 1)).style.fontSize = dynamicFontSize + 'em';
+            document.getElementById('ItemSlot' + (slotIndex + 1)).style.lineHeight = 1;
             document.getElementById('ItemSlot' + (slotIndex + 1)).innerHTML = itemName + extraNameContent;
             document.getElementById('ItemSlot' + (slotIndex + 1)).parentElement.style = "height:" + (60 * (SlotsFilled + 1)) + "px";
             if (SlotsFilled < 0) SlotsFilled = 0;
@@ -1726,7 +1727,7 @@
                 var completeTraitName = "";
                 var traitEffect = databaseCharacterGenerator['GeneratedTraits'][i]['TraitEffect'];
                 //Spell name
-                completeTraitName = '<a nohref><div class = "SearchRowWide"> <b>' + databaseCharacterGenerator['GeneratedTraits'][i]['TraitName'] + '</b></div>';
+                completeTraitName = '<a nohref><div class = "SearchRowWide"> <b class="BoldTitle">' + databaseCharacterGenerator['GeneratedTraits'][i]['TraitName'] + '</b></div>';
 
                 //Spell effect
                 if (traitEffect == null)
@@ -1834,7 +1835,7 @@
                 var completeItemName = "";
                 var extraInfo = databasePresetItems[i]['ExtraInfo'];
                 //Item name
-                completeItemName = '<a nohref><div class = "SearchRowWide"> <b>' + databasePresetItems[i]['ItemName'] + '</b></div>';
+                completeItemName = '<a nohref><div class = "SearchRowWide"> <b class="BoldTitle">' + databasePresetItems[i]['ItemName'] + '</b></div>';
 
                 //Extra info
                 if (extraInfo == null)
@@ -1930,7 +1931,7 @@
                 var spellEffect = databasePresetSpells[i]['SpellEffect'];
                 var spellLevel = SafeParseInt(databasePresetSpells[i]['SpellLevel']);
                 //Spell name
-                completeSpellName = '<a nohref><div class = "SearchRowWide"> <b>' + spellName + ' (lvl ' + spellLevel + ')</b></div>';
+                completeSpellName = '<a nohref><div class = "SearchRowWide"> <b class="BoldTitle">' + spellName + ' (lvl ' + spellLevel + ')</b></div>';
 
                 //Spell effect
                 if (spellEffect == null)
@@ -2574,7 +2575,7 @@
                             div.className = "HoverEffect SpellSlot smallMargin";
                             div.id = "SpellSlot" + key;
 
-                            div.innerHTML = "<p><b>" + spellName + "</b>: " + traitEffect + "</p>";
+                            div.innerHTML = "<p><b class='BoldTitle'>" + spellName + "</b>: " + traitEffect + "</p>";
                             document.getElementById('TraitListID').appendChild(div);
                             div.addEventListener("click", function (event) {
                                 EditTraitButton(key);
@@ -2895,7 +2896,7 @@
                                 div.id = "SpellSlot" + key;
 
 
-                                div.innerHTML = "<b>" + spellName + spellLevelText + "</b>: " + GetSpellEffectWithX(traitEffect, lastKnownVariables['Stats']['WIL']) + "</p>";
+                                div.innerHTML = "<b class='BoldTitle'>" + spellName + spellLevelText + "</b>: " + GetSpellEffectWithX(traitEffect, lastKnownVariables['Stats']['WIL']) + "</p>";
                                 clickDiv.appendChild(div);
                             }
                         }

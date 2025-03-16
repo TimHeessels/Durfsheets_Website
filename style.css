@@ -1,11 +1,3 @@
-* {
-    box-sizing: border-box;
-    -moz-box-sizing: border-box;
-    -webkit-box-sizing: border-box;
-    margin: 0px;
-    padding: 0px;
-}
-
 [contenteditable] {
     -webkit-user-modify: read-write-plaintext-only;
   }
@@ -278,6 +270,7 @@ background-image: none !important;
     margin: 0px;
     white-space: pre-wrap;
     position: relative;
+    line-height: 1.5;
 }
 
 div.OverflowScroll {
@@ -469,7 +462,7 @@ div.OverflowScroll {
 }
 
 .BorderBox {
-    border-style: solid;
+    border: 3px solid black;
 }
 
 .NoBorder {
@@ -529,7 +522,6 @@ div.OverflowScroll {
 .WhiteBox {
     text-align: center;
     padding: 5px;
-    height: 50px;
 }
 
 .leftAlign {
@@ -548,6 +540,10 @@ div.OverflowScroll {
     margin: 0px auto;
 }
 
+.BoldTitle{
+    font-weight: bold;
+}
+
 .Items {
     flex-grow: 2;
     display: flex;
@@ -556,17 +552,17 @@ div.OverflowScroll {
 
 .ItemRow {
     flex-grow: 1;
-    flex: 0 0 270px;
+    flex: 0 0 310px;
 }
 
 .ItemBox {
-    border: solid;
+    box-sizing: border-box;
+    border: 3px solid black;
     height: 60px;
     text-align: center;
     word-break: normal;
     word-wrap: break-word;
     font-size: .7em;
-    line-height: 1;
 }
 
 .ItemBoxBlocked {
@@ -579,6 +575,7 @@ div.OverflowScroll {
 }
 
 .ItemBoxSpecial {
+    box-sizing: border-box;
     border: solid;
     height: 120px;
     margin: auto;
@@ -759,6 +756,7 @@ div.OverflowScroll {
         flex-wrap: wrap;
         max-width: 100%;
         margin-bottom: 10px;
+        justify-content: center;
     }
 
     #LightDieBox{
@@ -771,6 +769,10 @@ div.OverflowScroll {
 
     #CenterPageContent{
         margin: 0px;
+    }
+
+    #XPToNextLevel{
+        width: 200px;
     }
 
     .WhitePage{
@@ -824,6 +826,21 @@ div.OverflowScroll {
 /*Mobile and very tiny screens*/
 @media only screen and (max-width: 911px){ 
     
+.DoubleBox{
+    width: 100%;
+}
+
+#LightDieBox{
+    width: 100%;
+}
+
+#ArmorBox{
+    width: 100%;
+}
+#XPToNextLevel{
+    width: 100%;
+}
+
     .modal-content{
         width: 90%;
     }
