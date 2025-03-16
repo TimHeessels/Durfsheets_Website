@@ -76,6 +76,7 @@
                 <div style="display:none;" class="ToolkitPage" id="gmKitEnemies">
 
                     <button id="rollCombatOrder" class="ModuleButton">Roll combat order</button>
+                    <button id="removeAllEnemies" class="ModuleButton">Remove all enemies</button>
                     <br><br>
                     <h2>Active enemies</h2>
                     <div id="GMEnemyList" style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 50px;">
@@ -147,7 +148,7 @@
                             </div>
                             <button id="moraleRollButton" class="ModuleButton" style="margin-right: 20px;">Morale
                                 check</button>
-                            <button id="removeMonsterButton" class="ModuleButton">Kill/remove enemy</button>
+                            <button id="removeMonsterButton" class="ModuleButton">Remove enemy</button>
                         </div>
                     </div>
 
@@ -862,9 +863,8 @@
                 <br>
                 <br>
                 <div id="RollResults">
-                    <h3>Results</h3>
-                    <h1 id="RollResult1">6</h1>
-                    <p id="RollResult3"><br><br>You've passed the skillcheck.</p>
+                    <h3 style="margin-bottom: 10px;">Results</h3>
+                    <h1 id="RollResult1" >6</h1>
                     <p id="RollResult4">You've rolled a 1! If this roll was for an attack, your weapon is now broken.
                     </p>
                     <br>
@@ -3925,13 +3925,7 @@
 
             lastSkillCheckTotalValue = skillCheckD20result + SafeParseInt(skillCheckSkillLevel) + (BuffBreakTotal > 0 ? D6Highest : -D6Highest);
 
-            var color = 'black';
-            if (lastSkillCheckTotalValue > currentSkillCheckGoal)
-                color = 'green';
-            else {
-                document.getElementById("pushForStressButton").style.display = "Block";
-                color = 'red';
-            }
+            document.getElementById("pushForStressButton").style.display = "Block";
 
             var statIcon = '<i class="fa-solid fa-chart-simple"></i>';
             if (skillCheckString.includes("STR")) statIcon = '<i class="fa-solid fa-hand-fist"></i>';
@@ -3940,22 +3934,18 @@
 
             document.getElementById('RollResults').style = 'Display:unset';
             var combineBuffBreakText = ((D6Highest != 0) ? ((BuffBreakTotal > 0 ? " + " : " - ") + D6Highest + '<i class="fa-solid fa-dice-d6"></i>') : "");
-            document.getElementById('RollResult1').innerHTML = "<h1 style = 'color:" + color + "' id= 'RollResult1'>" + skillCheckD20result + ('<i class="fa-solid fa-dice-d20"></i>') + " + " + skillCheckSkillLevel + statIcon + combineBuffBreakText + " = " + lastSkillCheckTotalValue + "</h1>";
+            document.getElementById('RollResult1').innerHTML = "<h1 id= 'RollResult1'>" + skillCheckD20result + ('<i class="fa-solid fa-dice-d20"></i>') + " + " + skillCheckSkillLevel + statIcon + combineBuffBreakText + " = " + lastSkillCheckTotalValue + "</h1>";
 
 
             document.getElementById('RollResult2').innerHTML = "<p id= 'RollResult2'><p>" + BuffsExplain + "</p>";
-            if (lastSkillCheckTotalValue > currentSkillCheckGoal)
-                document.getElementById('RollResult3').innerHTML = "<p style = 'color:green' id= 'RollResult3'><br>You've passed the skillcheck. (Needed " + currentSkillCheckGoal + "+)</p>";
-            else
-                document.getElementById('RollResult3').innerHTML = "<p style = 'color:red' id= 'RollResult3'><br>You've failed the skillcheck, needed " + ((currentSkillCheckGoal + 1) - lastSkillCheckTotalValue) + " more</p>";
             if (skillCheckD20result == 20)
-                document.getElementById('RollResult4').innerHTML = "<p style = 'color:green' id= 'RollResult4'>And rolled a 20! If this roll was for an attack, your attack deals double damage.</p>";
+                document.getElementById('RollResult4').innerHTML = "<p style = 'color:green' id= 'RollResult4'>Rolled a 20 on the D20! If this roll was for an attack, your attack deals double damage.</p>";
             else if (skillCheckD20result == 1)
-                document.getElementById('RollResult4').innerHTML = "<p style = 'color:red' id= 'RollResult4'>And rolled a 1! If this roll was for an attack, your weapon is now broken.</p>";
+                document.getElementById('RollResult4').innerHTML = "<p style = 'color:red' id= 'RollResult4'>Rolled a 1 on the D20! If this roll was for an attack, your weapon is now broken.</p>";
             else
                 document.getElementById('RollResult4').innerHTML = "<p id= 'RollResult4'></p>";
 
-            var logResult = lastKnownVariables['CharacterName'] + (isPushed ? " pushed themself for their " : " made a ") + skillCheckString + " check and " + (lastSkillCheckTotalValue > currentSkillCheckGoal ? " succeeded " : "failed ") + " with a " + lastSkillCheckTotalValue + "! (D20: " + skillCheckD20result + ")";
+            var logResult = lastKnownVariables['CharacterName'] + (isPushed ? " pushed themself for their " : " made a ") + skillCheckString + " check with a result of " +lastSkillCheckTotalValue + "! (D20: " + skillCheckD20result + ")";
             AddToLog(logResult);
         }
 
@@ -4075,6 +4065,12 @@
             if (playerDamageAmount < 1)
                 return;
 
+            if (SafeParseBool(activeEnemies[selectedEnemy]['IsDead']))
+        {
+            NegativeAlert("Stop it, it's already dead!","You monster");
+                return;
+        }
+
             var enemyCurrentArmor = SafeParseInt(activeEnemies[selectedEnemy]['Armor']);
             var armorDamage = 0;
             var woundDamage = playerDamageAmount - enemyCurrentArmor;
@@ -4110,13 +4106,13 @@
 
             if (enemyIsDead) {
                 logText += " It died! (Rolled " + diceResult + ", wounds: " + activeEnemies[selectedEnemy]['Wounds'] + ")";
-                RemoveEnemy(selectedEnemy);
+                activeEnemies[selectedEnemy]['IsDead'] = true;
             }
             else {
                 if (woundDamage > 0)
                     logText += " It survived.";
-                UpdateEnemy(selectedEnemy, activeEnemies[selectedEnemy]);
             }
+            UpdateEnemy(selectedEnemy, activeEnemies[selectedEnemy]);
 
 
             AddToLog(logText);
@@ -4152,6 +4148,9 @@
                 }
             if (!enemyExists)
                 selectedEnemy = -1;
+
+                if (!hasEnemys)
+                document.getElementById('GMEnemyList').innerHTML = "<p>No active enemies.</p>";
 
             document.getElementById('PlayerEnemyPanel').style.display = hasEnemys ? "block" : "none";
             UpdateInspectEnemyPanel();
@@ -4251,7 +4250,12 @@
 
             var enemyStateP = document.createElement("p");
             enemyStateP.className = "ShortStats";
-            if (showHD) {
+            if (SafeParseBool(value['IsDead']))
+        {
+            enemyStateP.innerHTML = "dead";
+            returnButton.style = "display: flex; background-color: black; color: white;";
+        }
+            else if (showHD) {
                 var hdText = '<i class="fa-solid fa-heart"></i> ' + SafeParseInt(value['HD']);
                 var armorCurAmount = SafeParseInt(value['Armor']);
                 var armorText = armorCurAmount > 0 ? '&emsp;<i class="fa-solid fa-shield"></i> ' + armorCurAmount : "";
@@ -4264,9 +4268,6 @@
             else
                 enemyStateP.textContent = GetEnemyWellness(SafeParseInt(value['Armor']), SafeParseInt(value['HD']), SafeParseInt(value['Wounds']), false);
             namePanelDiv.appendChild(enemyStateP);
-
-            console.log("Enemy " + value['EnemyName'] + " HD:" + SafeParseInt(value['HD']) + " Wounds: " + SafeParseInt(value['Wounds']));
-
             return returnButton;
         }
 
@@ -4300,6 +4301,15 @@
             AddToLog(result);
         });
 
+        document.getElementById("removeAllEnemies").addEventListener("click", function (event) {
+            
+            ConfirmWindowPopup("Are you sure you wish to remove all enemies at once?", function() {
+                set(ref(db, "Parties/" + partyID + "/ActiveEnemies"), []);
+            });
+        });
+
+        
+
         document.getElementById("addCustomMonster").addEventListener("click", function (event) {
             var newEnemy = [];
             newEnemy['EnemyName'] = "Custom enemy";
@@ -4310,6 +4320,7 @@
             newEnemy['Wounds'] = 0;
             newEnemy['Attacks'] = "";
             newEnemy['Abilities'] = "";
+            newEnemy['IsDead'] = false;
             UpdateEnemy(GetUniqueID(), newEnemy);
         });
 
@@ -4595,6 +4606,4 @@
         }    
     </script>
 </body>
-
-
 </html>
