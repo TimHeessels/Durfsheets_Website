@@ -317,10 +317,10 @@ div.OverflowScroll {
 }
 
 .ItemNumber {
+    position: absolute;
     color: #a7a7a7;
     opacity: 50%;
     font-size: bold;
-    position: fixed;
     font-size: 2em;
     margin-left: 6px;
     margin-top: 17px;
@@ -398,7 +398,7 @@ div.OverflowScroll {
     position: absolute;
     width: 130px;
     right: 10px;
-    top: 10px;
+    top: 0px;
 }
 
 #ExtraElementsBar{
