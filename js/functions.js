@@ -1,0 +1,109 @@
+
+
+function distributeAmount(totalAmount, numPlayers) {
+    // Check if there are players to distribute to
+    if (numPlayers === 0) {
+        return [];
+    }
+
+    // Calculate the amount each player gets (integer part)
+    let baseAmount = Math.floor(totalAmount / numPlayers);
+
+    // Calculate the remainder (this will be the leftover part)
+    let remainder = totalAmount % numPlayers;
+
+    // Initialize an array to store the amount each player gets
+    let distribution = new Array(numPlayers).fill(baseAmount);
+
+    // Distribute the remainder fairly
+    for (let i = 0; i < remainder; i++) {
+        distribution[i] += 1;
+    }
+
+    // Shuffle the distribution array to randomize the order
+    for (let i = distribution.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1)); // Random index
+        [distribution[i], distribution[j]] = [distribution[j], distribution[i]]; // Swap elements
+    }
+
+    return distribution;
+}
+
+//Search update
+function updateSearchList(input, list) {
+    // Declare variables
+    var input, filter, ul, li, a, i, txtValue;
+    input = document.getElementById(input);
+    filter = input.value.toUpperCase();
+    ul = document.getElementById(list);
+    li = ul.getElementsByTagName('li');
+
+    // Loop through all list items, and hide those who don't match the search query
+    for (i = 0; i < li.length; i++) {
+        a = li[i].getElementsByTagName("a")[0];
+        txtValue = a.textContent || a.innerText;
+        if (txtValue.toUpperCase().indexOf(filter) > -1) {
+            li[i].style.display = "";
+        } else {
+            li[i].style.display = "none";
+        }
+    }
+}
+
+function inc(element) {
+    event.preventDefault();
+    let el = document.querySelector(`[id="${element}"]`);
+    el.value = SafeParseInt(el.value, -999999, 999999) + 1;
+    el.dispatchEvent(new Event('input', { bubbles: true }))
+}
+function dec(element) {
+    event.preventDefault();
+    let el = document.querySelector(`[id="${element}"]`);
+    el.value = SafeParseInt(el.value, -999999, 999999) - 1;
+    el.dispatchEvent(new Event('input', { bubbles: true }))
+}
+
+function GetUniqueID() {
+    return Date.now().toString(36) + Math.random().toString(36).substring(2, 12).padStart(12, 0);
+}
+
+function SafeParseInt(value, minClamp = 0, maxClamp = 99999999) {
+    if (value === null || value === '') {
+        return minClamp;
+    }
+
+    const parsed = parseInt(value, 10);
+    var returnValue = isNaN(parsed) ? minClamp : parsed;
+    returnValue = Math.min(Math.max(returnValue, minClamp), maxClamp);
+    return returnValue;
+}
+
+function SafeParseBool(value, defaultValue = false) {
+    if (value === null || value === '') {
+        return defaultValue;
+    }
+
+    if (typeof value === 'boolean') {
+        return value;
+    }
+
+    if (typeof value === 'string') {
+        const lower = value.trim().toLowerCase();
+        if (lower === 'true') return true;
+        if (lower === 'false') return false;
+    }
+
+    return defaultValue;
+}   
+
+function downloadJSON(data, filename) {
+    const blob = new Blob([data], { type: "application/json" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link); // Clean up
+    URL.revokeObjectURL(link.href); // Free memory
+  }
+
