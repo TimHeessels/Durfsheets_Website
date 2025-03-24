@@ -1557,6 +1557,7 @@ function SelectCharacter(idToSelect) {
     if (selectedCharacter == -1)
         return;
 
+    lastKnownVariables['Armor'] = [];
     FirebaseUpdatePlayerNotes();
     FirebaseUpdateCharacterName();
     FirebaseUpdateCharacterType();
@@ -1783,12 +1784,11 @@ function FirebaseUpdateItems() {
         off(ItemsChangesRef);
     ItemsChangesRef = ref(db, 'Parties/' + partyID + '/Characters/' + selectedCharacter + "/Items");
     onValue(ItemsChangesRef, (snapshot) => {
-        if (snapshot.val() != null) {
             UpdateItemSlots(snapshot?.val() || []);
             UpdateArcaneBoxes();
             UpdateLightDiceInfo();
             UpdateArmorInfo();
-        }
+            console.log("FirebaseUpdateItems: " + lastKnownVariables['Armor']['Current']);
     });
 }
 
@@ -1797,12 +1797,9 @@ function FirebaseUpdateArmor() {
         off(ArmorChangesRef);
     ArmorChangesRef = ref(db, 'Parties/' + partyID + '/CharactersBasic/' + selectedCharacter + "/CurrentArmor");
     onValue(ArmorChangesRef, (snapshot) => {
-        if (snapshot.val() != null) {
-            if (lastKnownVariables['Armor'] == null)
-                lastKnownVariables['Armor'] = [];
             lastKnownVariables['Armor']['Current'] = SafeParseInt(snapshot?.val() || 0);
-            UpdateArmorInfo();
-        }
+            UpdateArmorInfo();   
+            console.log("FirebaseUpdateArmor: " + lastKnownVariables['Armor']['Current']);     
     });
 }
 
@@ -1844,12 +1841,16 @@ function FirebaseUpdateGold() {
 
 
 function UpdateArmorInfo() {
+    console.log("Current armor: "+lastKnownVariables['Armor']['Current']);
     if (lastKnownVariables['Armor']['Current'] == undefined)
         return;
     if (lastKnownVariables['Armor']['Max'] != undefined)
         if (lastKnownVariables['Armor']['Current'] > lastKnownVariables['Armor']['Max'])
-            lastKnownVariables['Armor']['Current'] = lastKnownVariables['Armor']['Max']
-    //document.getElementById('MaxArmorString').textContent = 
+        {
+            lastKnownVariables['Armor']['Current'] = lastKnownVariables['Armor']['Max'];
+            UpdateCharacterElement("CurrentArmor",lastKnownVariables['Armor']['Current'],true);
+        }
+        
     if (lastKnownVariables['Armor']['Current'] == 0 && lastKnownVariables['Armor']['Max'] == 0)
         document.getElementById('CurrentArmorString').textContent = "X";
     else
@@ -2468,8 +2469,10 @@ document.getElementById("ChangeImageButton").addEventListener("click", inputEvt 
     var image = new Image();
     image.onload = function () {
         if (this.width > 0) {
-            UpdateCharacterElement("CharacterImageLink", resultString);
+            UpdateCharacterElement("CharacterImageLink", resultString,true);
         }
+        else
+        NegativeAlert("I don't think that's an image. Try something else.");
     }
     image.onerror = function () {
         NegativeAlert("I don't think that's an image. Try something else.");
@@ -3682,6 +3685,7 @@ document.getElementById("GMToolsButton").addEventListener("click", function (eve
             else {
                 ConfirmWindowPopup("You are not the game master of this party. Do you want to replace the active game master?", function () {
                     set(ref(db, "Parties/" + partyID + "/GameMaster/GMID"), user.uid);
+                    AddToLog(user.displayName + " is now the new game master.");
                     OpenGMTools();
                 });
             }
@@ -3689,6 +3693,7 @@ document.getElementById("GMToolsButton").addEventListener("click", function (eve
         } else {
             ConfirmWindowPopup("This party doesn't have a game master, are you the game master of this party?", function () {
                 set(ref(db, "Parties/" + partyID + "/GameMaster/GMID"), user.uid);
+                AddToLog(user.displayName + " is the game master.");
                 OpenGMTools();
             });
         }
@@ -3776,16 +3781,16 @@ document.getElementById("gmGiveRewardButton").addEventListener("click", function
 
         var currentShare = 0;
         for (let index = 0; index < selectedCheckboxes.length; index++) {
-            if (rewardTypeInt != 0 && goldResult[currentShare] > 0) {
+            if (goldResult[currentShare] > 0) {
                 set(ref(db, "Parties/" + partyID + "/Characters/" + selectedCheckboxes[index] + "/Gold"), increment(goldResult[currentShare]));
             }
-            if (rewardTypeInt != 1 && goldResult[currentShare] > 0) {
+            if (xpResult[currentShare] > 0) {
                 set(ref(db, "Parties/" + partyID + "/Characters/" + selectedCheckboxes[index] + "/XP"), increment(xpResult[currentShare]));
             }
             currentShare++;
         }
         SelectCharacter(-1);
-        AddToLog("The GM shared " + goldRewardAmount + " gold and " + xpResult + " xp between " + allCharacters + ".");
+        AddToLog("The GM shared " + goldRewardAmount + " gold and " + xpRewardAmount + " xp between " + allCharacters + ".");
     });
 });
 
