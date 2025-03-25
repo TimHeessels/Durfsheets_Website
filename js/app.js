@@ -1784,11 +1784,11 @@ function FirebaseUpdateItems() {
         off(ItemsChangesRef);
     ItemsChangesRef = ref(db, 'Parties/' + partyID + '/Characters/' + selectedCharacter + "/Items");
     onValue(ItemsChangesRef, (snapshot) => {
-            UpdateItemSlots(snapshot?.val() || []);
-            UpdateArcaneBoxes();
-            UpdateLightDiceInfo();
-            UpdateArmorInfo();
-            console.log("FirebaseUpdateItems: " + lastKnownVariables['Armor']['Current']);
+        UpdateItemSlots(snapshot?.val() || []);
+        UpdateArcaneBoxes();
+        UpdateLightDiceInfo();
+        UpdateArmorInfo();
+        console.log("FirebaseUpdateItems: " + lastKnownVariables['Armor']['Current']);
     });
 }
 
@@ -1797,9 +1797,9 @@ function FirebaseUpdateArmor() {
         off(ArmorChangesRef);
     ArmorChangesRef = ref(db, 'Parties/' + partyID + '/CharactersBasic/' + selectedCharacter + "/CurrentArmor");
     onValue(ArmorChangesRef, (snapshot) => {
-            lastKnownVariables['Armor']['Current'] = SafeParseInt(snapshot?.val() || 0);
-            UpdateArmorInfo();   
-            console.log("FirebaseUpdateArmor: " + lastKnownVariables['Armor']['Current']);     
+        lastKnownVariables['Armor']['Current'] = SafeParseInt(snapshot?.val() || 0);
+        UpdateArmorInfo();
+        console.log("FirebaseUpdateArmor: " + lastKnownVariables['Armor']['Current']);
     });
 }
 
@@ -1841,16 +1841,15 @@ function FirebaseUpdateGold() {
 
 
 function UpdateArmorInfo() {
-    console.log("Current armor: "+lastKnownVariables['Armor']['Current']);
+    console.log("Current armor: " + lastKnownVariables['Armor']['Current']);
     if (lastKnownVariables['Armor']['Current'] == undefined)
         return;
     if (lastKnownVariables['Armor']['Max'] != undefined)
-        if (lastKnownVariables['Armor']['Current'] > lastKnownVariables['Armor']['Max'])
-        {
+        if (lastKnownVariables['Armor']['Current'] > lastKnownVariables['Armor']['Max']) {
             lastKnownVariables['Armor']['Current'] = lastKnownVariables['Armor']['Max'];
-            UpdateCharacterElement("CurrentArmor",lastKnownVariables['Armor']['Current'],true);
+            UpdateCharacterElement("CurrentArmor", lastKnownVariables['Armor']['Current'], true);
         }
-        
+
     if (lastKnownVariables['Armor']['Current'] == 0 && lastKnownVariables['Armor']['Max'] == 0)
         document.getElementById('CurrentArmorString').textContent = "X";
     else
@@ -2469,10 +2468,10 @@ document.getElementById("ChangeImageButton").addEventListener("click", inputEvt 
     var image = new Image();
     image.onload = function () {
         if (this.width > 0) {
-            UpdateCharacterElement("CharacterImageLink", resultString,true);
+            UpdateCharacterElement("CharacterImageLink", resultString, true);
         }
         else
-        NegativeAlert("I don't think that's an image. Try something else.");
+            NegativeAlert("I don't think that's an image. Try something else.");
     }
     image.onerror = function () {
         NegativeAlert("I don't think that's an image. Try something else.");
@@ -3413,7 +3412,8 @@ function UpdateInspectEnemyPanel() {
     document.getElementById("InspectingEnemyPanel").style.display = (selectedEnemy != -1 ? "inline" : "none");
     document.getElementById("AddEnemyPanel").style.display = (selectedEnemy != -1 ? "none" : "inline");
     document.getElementById("PlayerDamageEnemyPanel").style.display = (selectedEnemy != -1 ? "inline" : "none");
-
+    document.getElementById("PlayerNoEnemySelected").style.display = (selectedEnemy == -1 ? "inline" : "none");
+    
     var hasEnemy = false;
     if (activeEnemies != null)
         for (const [key, value] of Object.entries(activeEnemies)) {
@@ -3426,14 +3426,15 @@ function UpdateInspectEnemyPanel() {
             if (enemyButtonPlayer != null)
                 enemyButtonPlayer.className = "ModuleButton" + (isSelected ? " selectedButton" : "");
             if (isSelected) {
-                document.getElementById('spawnEnemyName').textContent = value['EnemyName'];
-                document.getElementById('spawnEnemyHD').textContent = value['HD'];
-                document.getElementById('spawnEnemyArmor').textContent = value['Armor'];
-                document.getElementById('spawnEnemySkill').textContent = value['Skill'];
-                document.getElementById('spawnEnemyMorale').textContent = value['Morale'];
-                document.getElementById('spawnEnemyWounds').textContent = value['Wounds'];
-                document.getElementById('spawnEnemyAttacks').textContent = value['Attacks'];
+                SetTextContentIfDifferent('spawnEnemyName',value['EnemyName']);
+                SetTextContentIfDifferent('spawnEnemyHD',value['HD']);
+                SetTextContentIfDifferent('spawnEnemyArmor',value['Armor']);
+                SetTextContentIfDifferent('spawnEnemySkill',value['Skill']);
+                SetTextContentIfDifferent('spawnEnemyMorale',value['Morale']);
+                SetTextContentIfDifferent('spawnEnemyWounds',value['Wounds']);
+                SetTextContentIfDifferent('spawnEnemyAttacks',value['Attacks']);
                 var listContent = [];
+                if (value['Abilities'] != null)
                 for (const [keyResult, abilityResult] of Object.entries(value['Abilities'])) {
                     listContent.push(abilityResult);
                 }
@@ -3454,6 +3455,11 @@ function UpdateInspectEnemyPanel() {
         }
 
     document.getElementById('ActiveEnemiesButtons').style.display = hasEnemy && (selectedEnemy == -1) ? "block" : "none";
+}
+
+function SetTextContentIfDifferent(elementID,newText){
+    if (newText != document.getElementById(elementID).textContent)
+    document.getElementById(elementID).textContent = newText;
 }
 
 document.getElementById('spawnEnemyName').addEventListener('input', inspectEnemyChanged);
@@ -3490,6 +3496,7 @@ function inspectEnemyChanged() {
         if (entree.length > 0)
             newAbilityList.push(entree);
     }
+    if (newEnemyState['Abilities'] != null)
     if (Object.entries(newEnemyState['Abilities']).length > newAbilityList.length)
         window.getSelection().removeAllRanges();
 
@@ -3559,17 +3566,19 @@ function GetEnemyWellness(armor, hd, wounds, getColor) {
     return getColor ? "#A41C1C" : "??";
 }
 
-document.getElementById("rollCombatOrder").addEventListener("click", function (event) {
-    var result = "The GM rolled for combat order: ";
-    var pcRoll = d20.roll("1d6");
-    var enemyRoll = d20.roll("1d6");
-    if (enemyRoll > pcRoll)
-        result += " The enemies go first!";
-    else
-        result += " The players go first!";
+document.querySelectorAll('.rollCombatOrder').forEach(button => {
+    button.addEventListener('click', function () {
+        var result = "Rolled for combat order: ";
+        var pcRoll = d20.roll("1d6");
+        var enemyRoll = d20.roll("1d6");
+        if (enemyRoll > pcRoll)
+            result += " The enemies go first!";
+        else
+            result += " The players go first!";
 
-    result += " (Players: " + pcRoll + ", enemy: " + enemyRoll + ")";
-    AddToLog(result);
+        result += " (Players: " + pcRoll + ", enemy: " + enemyRoll + ")";
+        AddToLog(result);
+    });
 });
 
 document.getElementById("removeAllEnemies").addEventListener("click", function (event) {
@@ -3579,7 +3588,13 @@ document.getElementById("removeAllEnemies").addEventListener("click", function (
     });
 });
 
+document.getElementById("OpenEnemyMenu").addEventListener("click", function (event) {
 
+    SelectCharacter(-1);
+    OpenGMTools();
+    activeTab = -1;
+    ToggleGMTab("Enemies");
+});
 
 document.getElementById("addCustomMonster").addEventListener("click", function (event) {
     var newEnemy = [];
@@ -3609,10 +3624,8 @@ function UpdateEnemy(id, enemyToAdd) {
         var numberExludeArray = [];
         if (activeEnemies != null)
             for (const [key, value] of Object.entries(activeEnemies)) {
-                console.log("existing: " + SafeParseInt(value['EnemyNumber']));
                 numberExludeArray.push(SafeParseInt(value['EnemyNumber']));
             }
-        var numberArray = [];
         for (let index = 1; index < 100; index++) {
             if (!numberExludeArray.includes(index)) {
                 enemyToAdd['EnemyNumber'] = index;
@@ -3636,17 +3649,29 @@ document.getElementById("moraleRollButton").addEventListener("click", function (
     }
 });
 
-document.getElementById("enemyAttackCheck").addEventListener("click", function (event) {
+document.querySelectorAll('.enemyAttackCheck').forEach(button => {
+    button.addEventListener('click', function () {
+        if (selectedEnemy != -1) {
+            if (activeEnemies[selectedEnemy] != null) {
+                var roll = d20.roll("1d20");
+                var skillValue = SafeParseInt(activeEnemies[selectedEnemy]['Skill']);
+                var resultText = "The GM made an attack roll for " + activeEnemies[selectedEnemy]['EnemyName'] + " (" + activeEnemies[selectedEnemy]['EnemyNumber'] + ") with a result of " + (roll + skillValue) + ".";
+                if (roll == 20)
+                    resultText += " The D20 roll was a natural 20!";
+                if (roll == 1)
+                    resultText += " The D20 roll was a natural 1!";
+                AddToLog(resultText);
+            }
+        }
+    });
+});
+
+document.getElementById("enemyCopy").addEventListener("click", function (event) {
     if (selectedEnemy != -1) {
         if (activeEnemies[selectedEnemy] != null) {
-            var roll = d20.roll("1d20");
-            var skillValue = SafeParseInt(activeEnemies[selectedEnemy]['Skill']);
-            var resultText = "The GM made an attack roll for " + activeEnemies[selectedEnemy]['EnemyName'] + " (" + activeEnemies[selectedEnemy]['EnemyNumber'] + ") with a result of " + (roll + skillValue) + ".";
-            if (roll == 20)
-                resultText += " The D20 roll was a natural 20!";
-            if (roll == 1)
-                resultText += " The D20 roll was a natural 1!";
-            AddToLog(resultText);
+            var copiedEnemy = { ...activeEnemies[selectedEnemy] }
+            copiedEnemy['EnemyNumber'] = null;
+            UpdateEnemy(GetUniqueID(), copiedEnemy);
         }
     }
 });
@@ -3672,6 +3697,10 @@ function RemoveEnemy(id) {
 var GMToolsModal = document.getElementById("GMToolsModal");
 //Add new character
 document.getElementById("GMToolsButton").addEventListener("click", function (event) {
+    TryOpenGMTools();
+});
+
+function TryOpenGMTools() {
     if (!validParty) {
         NegativeAlert("Please enter a party first.", "No active party...");
         return;
@@ -3684,23 +3713,23 @@ document.getElementById("GMToolsButton").addEventListener("click", function (eve
                 OpenGMTools();
             else {
                 ConfirmWindowPopup("You are not the game master of this party. Do you want to replace the active game master?", function () {
-                    set(ref(db, "Parties/" + partyID + "/GameMaster/GMID"), user.uid);
                     AddToLog(user.displayName + " is now the new game master.");
+                    set(ref(db, "Parties/" + partyID + "/GameMaster/GMID"), user.uid);
                     OpenGMTools();
                 });
             }
 
         } else {
             ConfirmWindowPopup("This party doesn't have a game master, are you the game master of this party?", function () {
-                set(ref(db, "Parties/" + partyID + "/GameMaster/GMID"), user.uid);
                 AddToLog(user.displayName + " is the game master.");
+                set(ref(db, "Parties/" + partyID + "/GameMaster/GMID"), user.uid);
                 OpenGMTools();
             });
         }
     }).catch((error) => {
         console.error(error);
     });
-});
+}
 
 function OpenGMTools() {
     document.getElementById("SelectCharacterList").innerHTML = "";

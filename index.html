@@ -2,7 +2,8 @@
 <html lang="en">
 <title>Durf Sheets</title>
 <meta charset="UTF-8">
-<meta name="viewport" content="user-scalable=no, initial-scale=1, maximum-scale=1, minimum-scale=1, width=device-width, height=device-height, target-densitydpi=device-dpi" />
+<meta name="viewport"
+    content="user-scalable=no, initial-scale=1, maximum-scale=1, minimum-scale=1, width=device-width, height=device-height, target-densitydpi=device-dpi" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Kalam&family=Roboto:wght@100;400;500&display=swap"
@@ -69,7 +70,7 @@
                         <!--Enemies get spawned here-->
                     </div>
                     <div id="ActiveEnemiesButtons" style="margin-bottom: 80px;">
-                        <button id="rollCombatOrder" class="ModuleButton">
+                        <button class="rollCombatOrder ModuleButton">
                             <img src="SVG/rolling-dices.svg" alt="">
                             <h3>Combat<br>Order</h3>
                         </button>
@@ -132,7 +133,8 @@
                                         id="spawnEnemyAttacks"></div>
                                 </div>
                             </div>
-                            <div class="BoxFullWidth" style="border:none; margin-bottom: 20px; font-size: .7em; width: 95%;">
+                            <div class="BoxFullWidth"
+                                style="border:none; margin-bottom: 20px; font-size: .7em; width: 95%;">
                                 <div class="ItemInspectLeftTitle">
                                     <h3>Special abilities</h3>
                                 </div>
@@ -164,18 +166,26 @@
                                     <div contenteditable="true" spellcheck="false"
                                         class="editable ItemInspectRightText BlueFont multi-line"
                                         id="spawnEnemiesSpecialAbilities8"></div>
-                                        <div contenteditable="true" spellcheck="false"
-                                            class="editable ItemInspectRightText BlueFont multi-line"
-                                            id="spawnEnemiesSpecialAbilities9"></div>
+                                    <div contenteditable="true" spellcheck="false"
+                                        class="editable ItemInspectRightText BlueFont multi-line"
+                                        id="spawnEnemiesSpecialAbilities9"></div>
                                 </div>
                             </div>
-                            <button id="enemyAttackCheck" class="ModuleButton">
+                            <button class="rollCombatOrder ModuleButton">
+                                <img src="SVG/rolling-dices.svg" alt="">
+                                <h3>Combat<br>Order</h3>
+                            </button>
+                            <button class="enemyAttackCheck ModuleButton">
                                 <img src="SVG/monster-grasp.svg" alt="">
                                 <h3>Attack<br>Roll</h3>
                             </button>
                             <button id="moraleRollButton" class="ModuleButton">
                                 <img src="SVG/worried-eyes.svg" alt="">
                                 <h3>Morale<br>Check</h3>
+                            </button>
+                            <button id="enemyCopy" class="ModuleButton">
+                                <img src="SVG/duality.svg" alt="">
+                                <h3>Duplicate<br>Enemy</h3>
                             </button>
                             <button id="removeMonsterButton" class="ModuleButton">
                                 <img src="SVG/coffin.svg" alt="">
@@ -188,7 +198,7 @@
                         <h2>Add enemies</h2>
                         <button id="addCustomMonster" class="ModuleButton" style="width: 200px;">Add custom
                             enemy</button>
-                            <br><br>
+                        <br><br>
                         <input class=BarSearchInput type="text" id="searchEnemyInput"
                             onkeyup="updateSearchList('searchEnemyInput','searchEnemyList')"
                             placeholder="Search for enemies..">
@@ -196,11 +206,11 @@
                         </ul>
                     </div>
                 </div>
-                
+
                 <div style="display:none;" class="ToolkitPage" id="gmKitNotes">
                     <textarea id="gmNoteEditor" rows="30" cols="130"></textarea>
 
-                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -491,18 +501,21 @@
         </div>
         <div id="ActivePartyButtons" style="margin-bottom: 40px; display:none;">
 
-            <button style="width:140px" class="ModuleButton" id="AddNewCharacterButton"> <img src="SVG/character.svg" alt="">
+            <button style="width:140px" class="ModuleButton" id="AddNewCharacterButton"> <img src="SVG/character.svg"
+                    alt="">
                 <h3>Add<br>character</h3>
-            </button>            
+            </button>
             <button style="width:140px" class="ModuleButton" id="ClosePartyButton"> <img src="SVG/exit-door.svg" alt="">
                 <h3>Switch<br>party</h3>
-            </button>            
-            <button style="width:140px" class="ModuleButton" id="DeletePartyButton"> <img src="SVG/william-tell-skull.svg" alt="">
+            </button>
+            <button style="width:140px" class="ModuleButton" id="DeletePartyButton"> <img
+                    src="SVG/william-tell-skull.svg" alt="">
                 <h3>Delete<br>party</h3>
-            </button>            
-            <button style="width:140px" class="ModuleButton" id="BackupButton"> <img src="SVG/cloud-download.svg" alt="">
+            </button>
+            <button style="width:140px" class="ModuleButton" id="BackupButton"> <img src="SVG/cloud-download.svg"
+                    alt="">
                 <h3>Download<br>backup</h3>
-            </button>            
+            </button>
             <button style="width:140px" class="ModuleButton" id="ImportButton"> <img src="SVG/cloud-upload.svg" alt="">
                 <h3>Import<br>backup</h3>
             </button>
@@ -522,7 +535,8 @@
         </div>
         <p id="CreditsPanel">Durf is made by <a href="https://emielboven.itch.io/" target="blank">Emiel Boven</a>. This
             site is made by <a href="https://timheessels.com/" target="blank">Tim Heessels</a>. Icons from <a
-                href="https://game-icons.net/" target="blank">game-icons.net</a>. Durf sheets version 0.8. Using rules from DURF Expanded manual V0.14</p>
+                href="https://game-icons.net/" target="blank">game-icons.net</a>. Durf sheets version 0.8. Using rules
+            from DURF Expanded manual V0.14</p>
     </div>
 
     <div id="CenterPageContent">
@@ -533,16 +547,28 @@
                 <!--Enemies get spawned here-->
             </div>
             <div id="PlayerDamageEnemyPanel" class="BoxFullWidth" style="border:none; display: none;">
-                <h3>Damage enemy</h3>
-                <div>
-                    <button class="ModuleButton" onclick="dec('playerDamangeEnemyAmount')">-</button>
-                    <input value=1 type="text" id="playerDamangeEnemyAmount" name="playerDamangeEnemyAmount"
-                        class="NumberBox BlueFont single-line">
-                    <button class="ModuleButton" onclick="inc('playerDamangeEnemyAmount')">+</button> <br>
-                    <p id="playerDamangeEnemyAmount"></p>
-                    <br>
-                    <input class="ModuleButton" id="playerDamageEnemyButton" type="button" value="Damage enemy">
-                </div>
+                <div style="display:flex; gap: 30px;">
+                    <div>
+                        <h3>Damage enemy</h3>
+                        <button class="ModuleButton" onclick="dec('playerDamangeEnemyAmount')">-</button>
+                        <input value=1 type="text" id="playerDamangeEnemyAmount" name="playerDamangeEnemyAmount"
+                            class="NumberBox BlueFont single-line">
+                        <button class="ModuleButton" onclick="inc('playerDamangeEnemyAmount')">+</button> <br>
+                        <p id="playerDamangeEnemyAmount"></p>
+                        <br>
+                        <input class="ModuleButton" id="playerDamageEnemyButton" type="button" value="Damage enemy">
+                    </div>
+                </div>                
+            </div>
+            <div id="PlayerNoEnemySelected" style="margin-bottom: 40px;">
+                <button class="rollCombatOrder ModuleButton">
+                    <img src="SVG/rolling-dices.svg" alt="">
+                    <h3>Combat<br>Order</h3>
+                </button>
+                <button id="OpenEnemyMenu" class="ModuleButton">
+                    <img src="SVG/goblin-head.svg" alt="">
+                    <h3>Edit<br>Enemies</h3>
+                </button>
             </div>
         </div>
         <div class="WhitePage">
