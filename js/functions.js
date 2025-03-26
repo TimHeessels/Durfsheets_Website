@@ -94,7 +94,17 @@ function SafeParseBool(value, defaultValue = false) {
     }
 
     return defaultValue;
-}   
+}
+
+function LimitStringLength(stringText, stringLength = 45){
+    if(stringText.length > stringLength) 
+        {
+            console.log("Too long: "+stringText);
+            NegativeAlert("The text you entered was too long and has been shortened.");
+            return stringText.substring(0,stringLength);
+        }
+    return stringText;
+}
 
 function downloadJSON(data, filename) {
     const blob = new Blob([data], { type: "application/json" });
@@ -107,3 +117,47 @@ function downloadJSON(data, filename) {
     URL.revokeObjectURL(link.href); // Free memory
   }
 
+
+
+function ConfirmWindowPopup(textToDisplay, confirmedFunction) {
+    Swal.fire({
+        title: "Are you sure?",
+        text: textToDisplay,
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Yes"
+    }).then((result) => {
+
+        if (result.isConfirmed)
+            confirmedFunction();
+    });
+}
+
+function NegativeAlert(alertText, title) {
+    Swal.fire({
+        title: title,
+        text: alertText,
+        icon: 'error',
+        confirmButtonText: 'Got it'
+    })
+}
+
+function LogUpdateToast(toastText) {
+    console.log("Toast: "+toastText);
+    Toastify({
+        text: toastText,
+        duration: 10000,
+        //destination: "https://github.com/apvarun/toastify-js",
+        //newWindow: true,
+        //close: true,
+        gravity: "top", // `top` or `bottom`
+        position: "right", // `left`, `center` or `right`
+        stopOnFocus: true, // Prevents dismissing of toast on hover
+        style: {
+          background: "linear-gradient(to right, #00b09b, #96c93d)",
+        }//,
+        //onClick: function(){} // Callback after click
+      }).showToast();
+}

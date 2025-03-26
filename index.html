@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Kalam&family=Roboto:wght@100;400;500&display=swap"
     rel="stylesheet">
-<link href="cssReset.css?v=1.1" rel="stylesheet">
-<link href="style.css?v=1.5" rel="stylesheet">
+<link href="cssReset.css?v=1.2" rel="stylesheet">
+<link href="style.css?v=1.6" rel="stylesheet">
 <link href="searchSystem.css?v=1" rel="stylesheet">
 <link rel="apple-touch-icon" sizes="76x76" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
@@ -25,9 +25,19 @@
 <script src="js/popper.min.js"></script>
 <script src="js/tippy-bundle.umd.min.js"></script>
 <script src="js/sweetalert2.js"></script>
+<script src="js/toastify-js"></script>
+<link rel="stylesheet" type="text/css" href="css/toastify.min.css">
 
 <body>
     <!-- Page content -->
+
+    <!-- Dice rolling window -->
+    <div id="DiceBoxBackground">
+        <div id="DiceRollPanel">
+            <div id="dice-box"></div>
+        </div>
+    </div>
+
     <!-- GM inspect modal -->
     <div id="GMToolsModal" class="modal">
         <!-- Modal content -->
@@ -39,6 +49,9 @@
                     </button>
                     <button class="ModuleButton" id="gmKitButtonEnemies"> <img src="SVG/goblin-head.svg" alt="">
                         <h3>Manage<br>enemies</h3>
+                    </button>
+                    <button class="ModuleButton" id="gmKitButtonDowntime"> <img src="SVG/village.svg" alt="">
+                        <h3>Down<br>time</h3>
                     </button>
                     <button class="ModuleButton" id="gmKitButtonNotes"> <img src="SVG/notebook.svg" alt="">
                         <h3>Take<br>notes</h3>
@@ -206,6 +219,25 @@
                         </ul>
                     </div>
                 </div>
+
+                <div style="display:none;" class="ToolkitPage" id="gmKitDowntime">
+                    <h2>Generate supplies for settlement</h2>
+                    <p>A settlement’s size determines how many Supplies are available. These Supplies are replenished
+                        each time the PCs return from their expeditions.</p>
+                    <button id="SuppliesVillageButton" class="ModuleButton">
+                        <img src="SVG/huts-village.svg" alt="">
+                        <h3>Village<br>1d6</h3>
+                    </button>
+                    <button id="SuppliesTownButton" class="ModuleButton">
+                        <img src="SVG/medieval-village-01.svg" alt="">
+                        <h3>Town<br>2d6</h3>
+                    </button>
+                    <button id="SuppliesCityButton" class="ModuleButton">
+                        <img src="SVG/elven-castle.svg" alt="">
+                        <h3>City<br>4d6</h3>
+                    </button>
+                </div>
+
 
                 <div style="display:none;" class="ToolkitPage" id="gmKitNotes">
                     <textarea id="gmNoteEditor" rows="30" cols="130"></textarea>
@@ -535,7 +567,7 @@
         </div>
         <p id="CreditsPanel">Durf is made by <a href="https://emielboven.itch.io/" target="blank">Emiel Boven</a>. This
             site is made by <a href="https://timheessels.com/" target="blank">Tim Heessels</a>. Icons from <a
-                href="https://game-icons.net/" target="blank">game-icons.net</a>. Durf sheets version 0.8. Using rules
+                href="https://game-icons.net/" target="blank">game-icons.net</a>. Durf sheets version 0.85. Using rules
             from DURF Expanded manual V0.14</p>
     </div>
 
@@ -558,7 +590,7 @@
                         <br>
                         <input class="ModuleButton" id="playerDamageEnemyButton" type="button" value="Damage enemy">
                     </div>
-                </div>                
+                </div>
             </div>
             <div id="PlayerNoEnemySelected" style="margin-bottom: 40px;">
                 <button class="rollCombatOrder ModuleButton">
@@ -762,7 +794,7 @@
                     <br>
                     <br>
                     <h2>Pay taxes</h2>
-                    <p>Every month characters have to pay 50 GP times their HD in taxes.</p>
+                    <p>When the GM asks you to pay taxes, which is 50 GP X your HD.</p>
                     <input class="ModuleButton" id="payTaxesButton" type="button" value="Pay taxes">
                     <br><br>
                     <h2>Carousing</h2>
@@ -893,18 +925,15 @@
                 <div>
                     <div>
                         <input type="radio" id="diceRollType0" name="skillcheck" value="diceRollType0">
-                        <label id="diceRollRadioLabel0" for="diceRollType0"><i class="fa-solid fa-hand-fist"></i>
-                            STR</label>
+                        <label id="diceRollRadioLabel0" for="diceRollType0">STR</label>
                     </div>
                     <div>
                         <input type="radio" id="diceRollType1" name="skillcheck" value="diceRollType1">
-                        <label id="diceRollRadioLabel1" for="diceRollType1"><i class="fa-solid fa-person-running">
-                            </i>DEX</i></label>
+                        <label id="diceRollRadioLabel1" for="diceRollType1">DEX</i></label>
                     </div>
                     <div>
                         <input type="radio" id="diceRollType2" name="skillcheck" value="diceRollType2">
-                        <label id="diceRollRadioLabel2" for="diceRollType2"><i class="fa-solid fa-hat-wizard">
-                            </i>WIL</i></label>
+                        <label id="diceRollRadioLabel2" for="diceRollType2">WIL</label>
                     </div>
                 </div>
                 <br>
@@ -929,7 +958,7 @@
                 <button class="ModuleButton" id="dieButton" type="button">yee</button>
                 <br><br>
 
-                <div id="dice-box"></div>
+
                 <br>
                 <br>
                 <br>

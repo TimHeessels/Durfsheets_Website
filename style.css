@@ -30,6 +30,35 @@ h3{
     justify-content: center;
 }
 
+#DiceBoxBackground{
+    position: fixed;
+    z-index: 99;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.72);
+    transition: .5s;
+    opacity: 0;
+    pointer-events: none;
+}
+
+#DiceRollPanel{
+    position: absolute;
+    height: 50%;
+    width: 50%;
+    background-color: wheat;
+    transform: translate(50%,50%);
+}
+
+#dice-box{
+    width: 100%;
+    height: 100%;
+}
+
+#dice-box canvas {
+  width: 100%;
+  height: 100%;
+}
+
 #PartyOverviewButtonMobile{
     display: none;
 }
@@ -61,6 +90,7 @@ h3{
     border-radius: 15px;
     padding: 5px;
     margin: 5px auto;
+    overflow-wrap: break-word;
 }
 
 .firstLogEntry{
@@ -189,6 +219,7 @@ background-image: none !important;
     align-self: flex-end;
     width: 100%;
     padding: 10px;
+    overflow-wrap: break-word;
 }
 
 .ShortStats{
