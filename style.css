@@ -382,6 +382,7 @@ div.OverflowScroll {
     margin-bottom: 20px;
     width: 1340px;
     filter: drop-shadow(5px 5px 4px black);
+    margin-right: 20px;
 }
 
 .TopBar {
@@ -788,14 +789,32 @@ div.OverflowScroll {
    }
 }
 
-@media only screen and (max-width: 1550px){
-    
-    .CenterPageContent{
-        margin: 20px 250px auto;
+@media only screen and (max-width: 1600px){
+
+    .TopBar{
+        width: 80%;
+        flex-wrap: wrap;
     }
+
+    #RightSide{
+        flex-direction: row;
+        flex: auto;
+        height: auto;
+    }
+    .Grid{
+        flex-wrap: wrap;
+    }
+    
+    .WhitePage{
+        width: 830px;
+    }
+    
+   .Toolkit{
+    width: 830px;
+   }
 }
 
-@media only screen and (max-width: 1490px){    
+@media only screen and (max-width: 1200px){    
 
     #LeftSide{
         flex-direction: row;
@@ -824,7 +843,6 @@ div.OverflowScroll {
     .WhitePage{
         width: auto;
         margin-left: 260px;
-        margin-right: 20px;
     }
 
     .CenterPage{
@@ -862,15 +880,8 @@ div.OverflowScroll {
     }
 
     .Toolkit{
-        width: auto;
         margin-left: 260px;
-        margin-right: 20px;
     }
-
-}
-
-/*Mobile and very tiny screens*/
-@media only screen and (max-width: 911px){ 
     
 .DoubleBox{
     width: 100%;
