@@ -12,9 +12,10 @@ window.onload = function () {
     diceBox.init();
 }
 
-function RollDice(diceToRoll, callback, add = false) {
+function RollDice(diceToRoll,reason, callback, add = false) {
     document.getElementById('DiceBoxBackground').style.opacity = "1";
     document.getElementById('DiceBoxBackground').style.pointerEvents = "unset";
+    document.getElementById('RollReason').textContent = reason;
 
     if (add) {
         diceBox.add(diceToRoll).then(rollResult => {
@@ -84,7 +85,7 @@ let goldBarTipInstance;
 // Import the functions you need from the SDKs you need
 import { initializeApp } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-app.js";
 import { getAnalytics } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-analytics.js";
-import { getDatabase, update, set, remove, get, child, ref, push, onValue, onChildAdded, off, increment } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-database.js";
+import { getDatabase, update, set, remove, get, child, ref, push, onValue, onChildAdded,onChildRemoved , off, increment,serverTimestamp,onDisconnect } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-database.js";
 import { getAuth, signInWithPopup, GoogleAuthProvider, signOut } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-auth.js";
 
 
@@ -164,7 +165,7 @@ auth.onAuthStateChanged((changedUser) => {
     }
 });
 
-var logUpdates;
+
 var lastKnownCharacterList = [];
 var captured = /partyID=([^&]+)/.exec(window.location.href);
 if (captured != null)
@@ -189,6 +190,11 @@ if (partyID != '') {
             if (user != null) {
                 const REF = ref(db, "Users/" + user.uid + "/" + partyID);
                 set(REF, partyName);
+
+                //Set user as active
+                var userStatusRef = ref(db, 'Parties/' + partyID + '/activeUsers/' + user.displayName);
+                set(userStatusRef, { uid: user.uid ,online: true, lastActive: serverTimestamp() });
+                onDisconnect(userStatusRef).remove();
             }
             UpdateCharacterList(snapshot);
             SetActiveClasses();
@@ -222,6 +228,36 @@ if (partyID != '') {
                 BuildLog();
             }
         });
+    });
+    
+    //Update active users
+    onValue(ref(db, 'Parties/' + partyID + '/activeUsers'), (snapshot) => {
+        if (!snapshot.exists())
+            return;
+        document.getElementById('ActiveUsers').innerHTML =""; 
+        for (const [key, value] of Object.entries(snapshot.val())) {
+            console.log("value: "+key);
+            document.getElementById('ActiveUsers').innerHTML += key + "<br>"; 
+        }
+    });
+
+    onChildAdded(ref(db, 'Parties/' + partyID + '/activeUsers'), (snapshot) => {
+        if (!snapshot.exists())
+            return;
+        LogUpdateToast(snapshot.key + " joined!");
+    });
+
+    onChildRemoved(ref(db, 'Parties/' + partyID + '/activeUsers'), (snapshot) => {
+        if (!snapshot.exists())
+            return;
+        if (snapshot.val()['uid'] == user.uid)
+        {
+            //Tab closed add user again            
+            var userStatusRef = ref(db, 'Parties/' + partyID + '/activeUsers/' + user.displayName);
+            set(userStatusRef, { uid: user.uid ,online: true, lastActive: serverTimestamp() });
+            onDisconnect(userStatusRef).remove();
+        }
+        LogUpdateToast(snapshot.key + " left!");
     });
 
     //Update active monsters
@@ -661,7 +697,6 @@ var TotalAmountOfSlotsFilled = 0;
 var itemsInInventory = 0;
 var slotsInUse = 0;
 var itemList = [];
-var spellList = [];
 var traitList = [];
 
 document.getElementById("ConfirmPlayerButton").addEventListener("click", function (event) {
@@ -1021,7 +1056,7 @@ document.getElementById("lightDiceCheck").addEventListener("click", function (ev
             d6ToRoll += SafeParseInt(itemToCheck['LightDice']);
         }
 
-        RollDice([d6ToRoll + "d6"], function (rollResult) {
+        RollDice([d6ToRoll + "d6"],"Light dice check", function (rollResult) {
             var resultString = resultString = lastKnownVariables['CharacterName'] + " made a light dice check.";
 
             var lightDiesThatDie = 0; //TODO: Combine all ones from the roll
@@ -2622,7 +2657,7 @@ document.getElementById('takeDamageButton').addEventListener('click', (event) =>
     var checkIfDead = lastKnownVariables['Wounds'] + woundDamage > SafeParseInt(lastKnownVariables['HD']);
     if (checkIfDead)
     {
-        RollDice([lastKnownVariables['HD'] + "d6"],function(rollResult){            
+        RollDice([lastKnownVariables['HD'] + "d6"],"Death check",function(rollResult){            
             var total = 0;
             rollResult.forEach(element => {
                 element['rolls'].forEach(val => {
@@ -2690,7 +2725,7 @@ document.getElementById('researchSpellButton').addEventListener('click', (event)
 
     ConfirmWindowPopup("Are you sure you wish to spend " + (spellLevelToResearch * 1000) + " to research a level " + spellLevelToResearch + " spell? (A d6 will be rolled, on a 6 you will encounter a random event)", function () {
         var eventHappened = false;
-        RollDice(["1d6"],function(rollResult){            
+        RollDice(["1d6"],"Spell research event",function(rollResult){            
             rollResult.forEach(element => {
                 element['rolls'].forEach(val => {
                     eventHappened = val['value'] == 6;
@@ -3167,9 +3202,9 @@ document.getElementById('dieButton').addEventListener('click', (event) => {
     }
     stressRoll = false;
     if (BuffBreakTotal == 0)
-        RollDice(['1d20'], SkillCheckComplete);
+        RollDice(['1d20'],"Skill check", SkillCheckComplete);
     else
-        RollDice(['1d20', Math.abs(BuffBreakTotal) + 'd6'], SkillCheckComplete);
+        RollDice(['1d20', Math.abs(BuffBreakTotal) + 'd6'],"Skill check", SkillCheckComplete);
 });
 
 function SkillCheckComplete(rollResult) {
@@ -3207,7 +3242,7 @@ document.getElementById('pushForStressButton').addEventListener('click', (event)
     }
     stressRoll = true;
     if (BuffBreakTotal >= 0)
-        RollDice(["1d6"], StressRollComplete, true);
+        RollDice(["1d6"],"Pushed skill check", StressRollComplete, true);
     else if (skillCheckBuffs.length > 0)
     {
         skillCheckBuffs.pop();
@@ -3681,7 +3716,7 @@ function UpdateEnemy(id, enemyToAdd) {
 document.getElementById("moraleRollButton").addEventListener("click", function (event) {
     if (selectedEnemy != -1) {
         if (activeEnemies[selectedEnemy] != null) {
-            RollDice(["2d6"], function (rollResult) {
+            RollDice(["2d6"],"Morale check", function (rollResult) {
 
                 var total = 0;
                 rollResult.forEach(element => {
@@ -3875,7 +3910,7 @@ document.getElementById("gmGiveRewardButton").addEventListener("click", function
 });
 
 document.getElementById("SuppliesVillageButton").addEventListener("click", function () {
-    RollDice(["1d6"],function(rollResult){        
+    RollDice(["1d6"],"Rolling for village supplies",function(rollResult){        
         var total = 0;
         rollResult.forEach(element => {
             element['rolls'].forEach(val => {
@@ -3887,7 +3922,7 @@ document.getElementById("SuppliesVillageButton").addEventListener("click", funct
 });
 
 document.getElementById("SuppliesTownButton").addEventListener("click", function () {
-    RollDice(["2d6"],function(rollResult){        
+    RollDice(["2d6"],"Rolling for town supplies",function(rollResult){        
         var total = 0;
         rollResult.forEach(element => {
             element['rolls'].forEach(val => {
@@ -3899,7 +3934,7 @@ document.getElementById("SuppliesTownButton").addEventListener("click", function
 });
 
 document.getElementById("SuppliesCityButton").addEventListener("click", function () {
-    RollDice(["4d6"],function(rollResult){        
+    RollDice(["4d6"],"Rolling for city supplies",function(rollResult){        
         var total = 0;
         rollResult.forEach(element => {
             element['rolls'].forEach(val => {

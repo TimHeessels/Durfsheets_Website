@@ -4,7 +4,7 @@
 
 @font-face {
     font-family: DURFont;
-    src: url('fonts/DURFont.otf')  format('truetype');
+    src: url('../fonts/DURFont.otf')  format('truetype');
   }
 
 h1, h2, h3, h4, h5{
@@ -64,8 +64,8 @@ h3{
 }
 
 #CreditsPanel{
-    margin-top: 50px;
-    width: 100%;
+    width: auto;
+    margin: 50px;
     text-align: center;
     color: #a7a7a7;
 }
@@ -776,6 +776,10 @@ div.OverflowScroll {
 
 @media only screen and (max-width: 1730px){
 
+    #CenterPageContent{
+        margin: 20px 290px 1000px;
+    }
+
     .WhitePage{
         width: 1200px;
     }
@@ -789,7 +793,10 @@ div.OverflowScroll {
    }
 }
 
-@media only screen and (max-width: 1600px){
+@media only screen and (max-width: 1550px){
+
+
+
 
     .TopBar{
         width: 80%;
