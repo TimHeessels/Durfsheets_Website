@@ -501,7 +501,7 @@
                         <h2>Party name</h2>
                         <p id="PartyNameString">-</p>
                     </div>
-                    <div>
+                    <div id = "CopyPartyID" class = "HoverEffect">
                         <h2>Party-ID</h2>
                         <p id="PartyIDString">-</p>
                     </div>
@@ -539,25 +539,25 @@
         </div>
         <div id="ActivePartyButtons" style="margin-bottom: 40px; display:none;">
 
-            <button style="width:140px" class="ModuleButton" id="AddNewCharacterButton"> <img src="SVG/character.svg"
+            <button class="ModuleButton activePartyButtons" id="AddNewCharacterButton"> <img src="SVG/icicles-aura.svg"
                     alt="">
                 <h3>Add<br>character</h3>
             </button>
-            <button style="width:140px" class="ModuleButton" id="ClosePartyButton"> <img src="SVG/exit-door.svg" alt="">
+            <button  class="ModuleButton activePartyButtons"  id="ClosePartyButton"> <img src="SVG/exit-door.svg" alt="">
                 <h3>Switch<br>party</h3>
             </button>
-            <button style="width:140px" class="ModuleButton" id="DeletePartyButton"> <img
+            <button  class="ModuleButton activePartyButtons"  id="DeletePartyButton"> <img
                     src="SVG/william-tell-skull.svg" alt="">
                 <h3>Delete<br>party</h3>
             </button>
-            <button style="width:140px" class="ModuleButton" id="BackupButton"> <img src="SVG/cloud-download.svg"
+            <button  class="ModuleButton activePartyButtons"  id="BackupButton"> <img src="SVG/cloud-download.svg"
                     alt="">
                 <h3>Download<br>backup</h3>
             </button>
-            <button style="width:140px" class="ModuleButton" id="ImportButton"> <img src="SVG/cloud-upload.svg" alt="">
+            <button  class="ModuleButton activePartyButtons"  id="ImportButton"> <img src="SVG/cloud-upload.svg" alt="">
                 <h3>Import<br>backup</h3>
             </button>
-            <button style="width:140px" class="ModuleButton" id="GMToolsButton"> <img src="SVG/ringmaster.svg" alt="">
+            <button  class="ModuleButton activePartyButtons"  id="GMToolsButton"> <img src="SVG/ringmaster.svg" alt="">
                 <h3>Gamemaster<br>tools</h3>
             </button>
         </div>
@@ -612,11 +612,7 @@
         <div id="FullCharacterPanel" class="WhitePage">
             <div id="Character" style="position: relative;">
                 <img class="DurfLogo" src="./img/DurfLogo.png" alt="">
-                <div class="TopBar">
-                    <button class="HoverEffect TopBarImage" id="RemoveCharacterButton"><i
-                            class="fa-solid fa-skull-crossbones"></i></button>
-                    <button class="HoverEffect TopBarImage" id="ChangeImageButton"><i
-                            class="fa-regular fa-image"></i></button>
+                <div class="TopBar">                    
                     <div class="HoverEffect CharacterName" id="CharacterNameButton">
                         <h2 class="CharacterNameText">Name:</h2>
                         <p class="CharacterNameText BlueFont" id="CharacterNameString">?</p>
@@ -764,6 +760,9 @@
                 <button class="ModuleButton" id="toolkitTabButtonTraits"><img src="SVG/drama-masks.svg" alt="">
                     <h3>Add<br>Trait</h3>
                 </button>
+                <button class="ModuleButton" id="toolkitTabButtonCharacterSettings"><img src="SVG/character.svg" alt="">
+                    <h3>Character<br>Settings</h3>
+                </button>
                 <button class="ModuleButton" id="toolkitTabButtonNotes"><img src="SVG/notebook.svg" alt="">
                     <h3>Take<br>Notes</h3>
                 </button>
@@ -787,6 +786,7 @@
                     <input class="ModuleButton" id="strDrainButton" type="button" value="Drain 1 STR">
                     <input class="ModuleButton" id="dexDrainButton" type="button" value="Drain 1 DEX">
                     <input class="ModuleButton" id="wilDrainButton" type="button" value="Drain 1 WIL">
+                    <input class="ModuleButton" id="hdDrainButton" type="button" value="Drain 1 HD">
                 </form>
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabDownTime">
@@ -880,8 +880,8 @@
                 </p>
                 <br>
                 <h2>Nights rest</h2>
-                <p>Spend a watch sleeping to heal 1 wound and release 1d6 stress. (You may also spend supplies to repair
-                    weapons/armor)</p>
+                <p>Spend a watch sleeping to heal 1 wound and release 1d6 stress. (You may also spend a supply to repair
+                    3 armor or one worm weapon)</p>
                 <br>
                 <input class="ModuleButton" id="nightRestButton" type="button" value="Nights rest">
                 <br>
@@ -893,10 +893,13 @@
                     <label for="useSupplyForRepair">Use supply to repair</label>
                 </div>
                 <br>
-                <input class="ModuleButton" id="repairArmorButton" type="button" value="Repair 3 armor">
+                <button class="ModuleButton" onclick="dec('toolkitRepairArmorAmount')">-</button>
+                <input value=0 type="text" id="toolkitRepairArmorAmount" name="toolkitRepairArmorAmount"
+                    class="NumberBox BlueFont single-line">
+                <button class="ModuleButton" onclick="inc('toolkitRepairArmorAmount')">+</button>
                 <br>
                 <br>
-                <input class="ModuleButton" id="fullyRepairArmorButton" type="button" value="Fully repair armor">
+                <input class="ModuleButton" id="repairArmorButton" type="button" value="Repair armor">
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabItems">
                 <h2>Create a new item</h2>
@@ -975,7 +978,8 @@
                 <br><br>
                 <input style="display: none;" class="ModuleButton" id="blunderButton" type="button"
                     value="Roll on the spell blunder table">
-            </div>
+            </div>            
+
             <div style="display:none;" class="ToolkitPage" id="toolkitTabTraits">
                 <h2>Create a new trait</h2>
                 <br>
@@ -986,6 +990,13 @@
                     onkeyup="updateSearchList('searchTraitInput','searchTraitList')" placeholder="Search for traits..">
                 <ul class=BarSearchList id="searchTraitList">
                 </ul>
+            </div>
+            <div style="display:none;" class="ToolkitPage" id="toolkitTabCharacterSettings">
+
+                <input class="ModuleButton" id="RemoveCharacterButton" type="button" value="Remove character (forever!)">
+                <br><br>
+                <input class="ModuleButton" id="ChangeImageButton" type="button" value="Change the character's image">
+                
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabNotes">
                 <textarea id="editor" rows="10" cols="50"></textarea>
