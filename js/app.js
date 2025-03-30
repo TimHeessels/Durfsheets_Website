@@ -254,9 +254,17 @@ if (partyID != '') {
     onChildAdded(ref(db, 'Parties/' + partyID + '/activeUsers'), (snapshot) => {
         if (!snapshot.exists())
             return;
+
+        //System to not show left/joined messages too soon
+        if (logoutNotificationTimer[snapshot.val()['uid']] != null) {
+            clearTimeout(logoutNotificationTimer[snapshot.val()['uid']]);
+            logoutNotificationTimer[snapshot.val()['uid']] = null;
+            return;
+        }
         LogUpdateToast(snapshot.key + " is online.");
     });
 
+    var logoutNotificationTimer = [];
     onChildRemoved(ref(db, 'Parties/' + partyID + '/activeUsers'), (snapshot) => {
         if (!snapshot.exists())
             return;
@@ -266,7 +274,17 @@ if (partyID != '') {
             set(userStatusRef, { uid: user.uid, online: true, lastActive: serverTimestamp() });
             onDisconnect(userStatusRef).remove();
         }
-        LogUpdateToast(snapshot.key + " is no longer online.");
+
+        //System to not show left/joined messages too soon
+        if (logoutNotificationTimer[snapshot.val()['uid']] != null) {
+            clearTimeout(logoutNotificationTimer[snapshot.val()['uid']]);
+            logoutNotificationTimer[snapshot.val()['uid']] = null;
+        }
+        console.log("Disconnect");
+        logoutNotificationTimer[snapshot.val()['uid']] = setTimeout(function(){
+            LogUpdateToast(snapshot.key + " is no longer online.");
+            logoutNotificationTimer[snapshot.val()['uid']] = null;
+        }, 3000);
     });
 
     //Update active monsters
@@ -345,6 +363,7 @@ function UpdateActiveUserList() {
     document.getElementById('ActiveUsers').innerHTML = "";
     for (const [key, value] of Object.entries(activeUserList)) {
 
+        console.log("key:"+key);
         if (activeGMIDID == null)
             activeGMIDID = "";
 
@@ -723,25 +742,25 @@ document.getElementById("ConfirmPlayerButton").addEventListener("click", functio
                 var tempItem = itemList[itemIDInspecting];
                 var tradingCharStr = 1;
 
-                get(ref(db,'Parties/' + partyID + '/Characters/' + currentSelectedRadioPlayer + "/Stats")).then((snapshot) => {
+                get(ref(db, 'Parties/' + partyID + '/Characters/' + currentSelectedRadioPlayer + "/Stats")).then((snapshot) => {
                     if (!snapshot.exists()) {
                         NegativeAlert("Can't trade with this character");
                         return;
                     }
                     tradingCharStr = SafeParseInt(snapshot.val()['STR']);
-                    
-                    get(ref(db,'Parties/' + partyID + '/Characters/' + currentSelectedRadioPlayer + "/Items")).then((snapshot) => {
+
+                    get(ref(db, 'Parties/' + partyID + '/Characters/' + currentSelectedRadioPlayer + "/Items")).then((snapshot) => {
 
                         var itemList = [];
                         if (snapshot.exists)
                             itemList = snapshot.val();
 
                         var tradingPlayerSlotsFilled = 0;
-                        var tradingPlayerCarryCapacity = GetCarryingCapacity(tradingCharStr,newOwnerCharacterType);
+                        var tradingPlayerCarryCapacity = GetCarryingCapacity(tradingCharStr, newOwnerCharacterType);
 
                         for (const [key, value] of Object.entries(itemList)) {
-                            console.log('box size: '+value['BoxSize']);
-                            tradingPlayerSlotsFilled+= SafeParseInt(value['BoxSize']);
+                            console.log('box size: ' + value['BoxSize']);
+                            tradingPlayerSlotsFilled += SafeParseInt(value['BoxSize']);
                         }
 
                         if ((tradingPlayerSlotsFilled) + SafeParseInt(tempItem['BoxSize']) <= tradingPlayerCarryCapacity) {
@@ -1719,6 +1738,7 @@ function setFirebaseData() {
     console.log("setFirebaseData");
     lastKnownVariables['HDDrain'] = 0;
     lastKnownVariables['Armor'] = [];
+
     FirebaseUpdatePlayerNotes();
     FirebaseUpdateCharacterName();
     FirebaseUpdateCharacterType();
@@ -1802,7 +1822,6 @@ function FirebaseUpdateCharacterType() {
             document.getElementById("toolkitTabButtonStress").style.display = showSides ? "block" : "none";
             document.getElementById("toolkitTabButtonSkillCheck").style.display = showSides ? "block" : "none";
             document.getElementById("toolkitTabButtonTraits").style.display = showSides ? "block" : "none";
-            document.getElementById("toolkitTabButtonNotes").style.display = showSides ? "block" : "none";
             document.getElementById("toolkitTabButtonLightDice").style.display = showSides ? "block" : "none";
         }
     });
@@ -2026,10 +2045,11 @@ function FirebaseUpdateGold() {
         off(GoldChangesRef);
     GoldChangesRef = ref(db, 'Parties/' + partyID + '/Characters/' + selectedCharacter + "/Gold");
     onValue(GoldChangesRef, (snapshot) => {
+        console.log("Update gold");
         lastKnownVariables['Gold'] = SafeParseInt(snapshot?.val() || 0);
-        var goldElement = document.getElementById("GoldString");
-        if (goldElement != null)
-            goldElement.textContent = lastKnownVariables['Gold'];
+        var goldDiv = document.getElementById("GoldString");
+        if (goldDiv != null)
+            goldDiv.textContent = lastKnownVariables['Gold'];
     });
 }
 
@@ -2104,8 +2124,7 @@ function UpdateArcaneBoxes() {
     }
 }
 
-function GetCarryingCapacity(str,playertype)
-{
+function GetCarryingCapacity(str, playertype) {
     var returnval = 10 + str;
     if (CarryingCapacity > 18) returnval = 18;
     if (playertype != "Player") returnval = 10;
@@ -2123,7 +2142,7 @@ function UpdateItemSlots(itemToFill) {
     itemsInInventory = 0;
     slotsInUse = 0;
 
-    CarryingCapacity = GetCarryingCapacity(lastKnownVariables['Stats']['STR'],lastKnownVariables['CharacterType']);
+    CarryingCapacity = GetCarryingCapacity(lastKnownVariables['Stats']['STR'], lastKnownVariables['CharacterType']);
     var nextItemIsOverflow = 0;
 
     //Clear existing buttons
@@ -2179,7 +2198,8 @@ function UpdateItemSlots(itemToFill) {
             moneyDivContent.className = "BoxRightText WhiteBox BlueFont";
             moneyDivContent.title = "Click to edit your coins";
             moneyDivContent.id = "GoldString";
-            moneyDivContent.textContent = lastKnownVariables['Gold'] || "?";
+            console.log("Updated money div: " + lastKnownVariables['Gold']);
+            moneyDivContent.textContent = lastKnownVariables['Gold'];
             moneyDiv.appendChild(moneyDivContent);
         }
     }
@@ -2704,13 +2724,14 @@ function toolkitDamageAmountChanged() {
         return;
     }
     var damageAmount = SafeParseInt(document.getElementById('toolkitDamageAmount').value, 1, 999);
+    var currentArmor = SafeParseInt(lastKnownVariables['Armor']['Current']);
 
     //Calculate damage
-    woundDamage = damageAmount - lastKnownVariables['Armor']['Current'];
+    woundDamage = damageAmount - currentArmor;
     if (woundDamage < 0)
         woundDamage = 0;
-    if (damageAmount >= lastKnownVariables['Armor']['Current'])
-        armorDamage = lastKnownVariables['Armor']['Current'];
+    if (damageAmount >= currentArmor)
+        armorDamage = currentArmor;
     else
         armorDamage = damageAmount;
 
@@ -2725,11 +2746,11 @@ function toolkitDamageAmountChanged() {
 
     //Set the info string
     var completeString = "";
-    if (lastKnownVariables['Armor']['Current'] == 0 && damageAmount > 0)
+    if (currentArmor == 0 && damageAmount > 0)
         completeString = "As you've got no armor, you take " + woundDamage + " wound" + (woundDamage > 1 ? "s" : "") + "."
-    if (lastKnownVariables['Armor']['Current'] > 0 && woundDamage < 1)
+    if (currentArmor > 0 && woundDamage < 1)
         completeString = "You lose " + armorDamage + " armor, but take no wound" + (woundDamage > 1 ? "s" : "") + "";
-    if (lastKnownVariables['Armor']['Current'] > 0 && woundDamage > 0)
+    if (currentArmor > 0 && woundDamage > 0)
         completeString = "You lose " + armorDamage + " armor and take " + woundDamage + " wound" + (woundDamage > 1 ? "s" : "") + "."
     if (damageAmount < 1)
         completeString = "This attack does no damage";
@@ -3709,7 +3730,7 @@ function inspectEnemyChanged() {
 
 function CreateEnemyButton(value, showHD) {
     var returnButton = document.createElement("button");
-    returnButton.style = "display: flex; background-color:" + GetEnemyWellness(SafeParseInt(value['Armor']), SafeParseInt(value['HD']), SafeParseInt(value['Wounds']),SafeParseInt(value['Damage']), true) + ";";
+    returnButton.style = "display: flex; background-color:" + GetEnemyWellness(SafeParseInt(value['Armor']), SafeParseInt(value['HD']), SafeParseInt(value['Wounds']), SafeParseInt(value['Damage']), true) + ";";
     returnButton.className = "ModuleButton";
 
     var numberDiv = document.createElement("div");
@@ -3746,25 +3767,25 @@ function CreateEnemyButton(value, showHD) {
         enemyStateP.innerHTML = hdText + woundsText + armorText;
     }
     else
-        enemyStateP.innerHTML = GetEnemyWellness(SafeParseInt(value['Armor']), SafeParseInt(value['HD']), SafeParseInt(value['Wounds']),SafeParseInt(value['Damage']), false);
+        enemyStateP.innerHTML = GetEnemyWellness(SafeParseInt(value['Armor']), SafeParseInt(value['HD']), SafeParseInt(value['Wounds']), SafeParseInt(value['Damage']), false);
     namePanelDiv.appendChild(enemyStateP);
     return returnButton;
 }
 
-function GetEnemyWellness(armor, hd, wounds,damage, getColor) {
+function GetEnemyWellness(armor, hd, wounds, damage, getColor) {
 
     if (armor > 0)
-        return getColor ? "#546d77" : "Armored" + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">'+damage+'</i>' : "");
+        return getColor ? "#546d77" : "Armored" + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
 
     if (wounds <= 0)
-        return getColor ? "#3D803B" : "Uninjured" + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">'+damage+'</i>' : "");
+        return getColor ? "#3D803B" : "Uninjured" + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
 
     var currentState = wounds / (hd * 6);
-    if (currentState < 0.2) return getColor ? "#67803B" : "Scratched" + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">'+damage+'</i>' : "");
-    if (currentState >= 0.2 && currentState < 0.4) return getColor ? "#80723B" : "Barely Injured" + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">'+damage+'</i>' : "");
-    if (currentState >= 0.4 && currentState < 0.6) return getColor ? "#805F3B" : "Injured" + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">'+damage+'</i>' : "");
-    if (currentState >= 0.6 && currentState < 0.8) return getColor ? "#80523B" : "Badly Injured" + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">'+damage+'</i>' : "");
-    if (currentState >= 0.8) return getColor ? "#80453B" : "Near Death" + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">'+damage+'</i>' : "");
+    if (currentState < 0.2) return getColor ? "#67803B" : "Scratched" + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
+    if (currentState >= 0.2 && currentState < 0.4) return getColor ? "#80723B" : "Barely Injured" + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
+    if (currentState >= 0.4 && currentState < 0.6) return getColor ? "#805F3B" : "Injured" + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
+    if (currentState >= 0.6 && currentState < 0.8) return getColor ? "#80523B" : "Badly Injured" + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
+    if (currentState >= 0.8) return getColor ? "#80453B" : "Near Death" + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
     return getColor ? "#A41C1C" : "??";
 }
 
