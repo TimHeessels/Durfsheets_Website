@@ -401,15 +401,19 @@ document.getElementById("PartyOverviewButton").addEventListener("click", functio
 });
 
 function TogglePartyOverview(open) {
+    partyOverviewOpen = open;
+    SetPanelScale();
+    SetActiveClasses();
+}
+
+function SetPanelScale(){
     var width = (window.innerWidth > 0) ? window.innerWidth : screen.width;
-    if (width < 1200 && !open) {
+    if (width < 1200 && !partyOverviewOpen) {
         document.getElementById('SideBar').style.width = "0px";
     }
     else {
-        document.getElementById('SideBar').style.width = open ? "100%" : "240px";
+        document.getElementById('SideBar').style.width = partyOverviewOpen ? "100%" : "240px";
     }
-    partyOverviewOpen = open;
-    SetActiveClasses();
 }
 
 function SetActiveClasses() {
@@ -752,7 +756,7 @@ document.getElementById("ConfirmPlayerButton").addEventListener("click", functio
                     get(ref(db, 'Parties/' + partyID + '/Characters/' + currentSelectedRadioPlayer + "/Items")).then((snapshot) => {
 
                         var itemList = [];
-                        if (snapshot.exists)
+                        if (snapshot.exists())
                             itemList = snapshot.val();
 
                         var tradingPlayerSlotsFilled = 0;
@@ -4108,3 +4112,16 @@ function CollapseAllGMTabs() {
         document.getElementById('gmKit' + element).style.display = "none";
     });
 }
+
+var isMobile = null;
+function reportWindowSize() {
+    var mobileVersion = window.innerWidth < 1200;
+
+    if (mobileVersion != isMobile)
+    {
+        isMobile = mobileVersion;
+        SetPanelScale();
+    }
+  }
+  
+  window.onresize = reportWindowSize;

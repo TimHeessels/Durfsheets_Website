@@ -1,36 +1,40 @@
 [contenteditable] {
     -webkit-user-modify: read-write-plaintext-only;
-  }
+}
 
 @font-face {
     font-family: DURFont;
-    src: url('../fonts/DURFont.otf')  format('truetype');
-  }
+    src: url('../fonts/DURFont.otf') format('truetype');
+}
 
-h1, h2, h3, h4, h5{
+h1,
+h2,
+h3,
+h4,
+h5 {
     font-family: DURFont;
 }
 
-h1{
+h1 {
     font-size: 1.7em;
 }
 
-h2{
+h2 {
     font-size: 1.4em;
 }
 
-h3{
+h3 {
     font-size: 1.2em;
 }
 
-.FlexAlign{
+.FlexAlign {
     display: flex;
     flex-wrap: wrap;
     gap: 10px 50px;
     justify-content: center;
 }
 
-#DiceBoxBackground{
+#DiceBoxBackground {
     position: fixed;
     z-index: 99;
     width: 100%;
@@ -41,48 +45,48 @@ h3{
     pointer-events: none;
 }
 
-#DiceRollPanel{
+#DiceRollPanel {
     position: absolute;
     height: 50%;
     width: 50%;
     background-color: wheat;
-    transform: translate(50%,50%);
+    transform: translate(50%, 50%);
 }
 
-#dice-box{
+#dice-box {
     width: 100%;
     height: 100%;
 }
 
 #dice-box canvas {
-  width: 100%;
-  height: 100%;
+    width: 100%;
+    height: 100%;
 }
 
-#PartyOverviewButtonMobile{
+#PartyOverviewButtonMobile {
     display: none;
 }
 
-#CreditsPanel{
+#CreditsPanel {
     width: auto;
     margin: 50px;
     text-align: center;
     color: #a7a7a7;
 }
 
-#CreditsPanel a{
+#CreditsPanel a {
     color: #6f80aa;
 }
 
-#PartyNameString{
+#PartyNameString {
     margin-bottom: 20px;
 }
 
-#PartyIDString{
+#PartyIDString {
     margin-bottom: 20px;
 }
 
-.logEntry{
+.logEntry {
     cursor: help;
     max-width: 500px;
     text-align: left;
@@ -93,22 +97,22 @@ h3{
     overflow-wrap: break-word;
 }
 
-.firstLogEntry{
+.firstLogEntry {
     font-size: 1.3em;
-    max-width: 750px;    
+    max-width: 750px;
 }
 
 .tooltip {
     position: relative;
 }
 
-.NumberBox{
+.NumberBox {
     width: 100px;
     text-align: center;
     top: 4.5px;
 }
 
-.CheckBox{
+.CheckBox {
     width: 24px;
     height: 38px;
 }
@@ -160,7 +164,7 @@ h3{
     white-space: nowrap;
 }
 
-.multi-line{
+.multi-line {
     word-wrap: auto;
     border: solid 1px black;
     min-height: 30px;
@@ -175,7 +179,7 @@ body {
     font-family: "Roboto";
 }
 
-.TopBarImage{
+.TopBarImage {
     width: 50px;
     border: none;
     background: none;
@@ -196,27 +200,27 @@ body {
     width: 100%;
 }
 
-#Character{
+#Character {
     transition: .1s;
 }
 
-.activePartyButtons{
+.activePartyButtons {
     width: 130px;
     height: 130px;
     margin: 2px 0px;
 }
 
-.ExpandedCharacterButton{
+.ExpandedCharacterButton {
     min-height: 200px !important;
 }
 
-.DisableBackgroundImage{
-background-image: none !important;
+.DisableBackgroundImage {
+    background-image: none !important;
 }
 
 .CharacterButton {
     background-repeat: round;
-    margin: 0px 5px 5px 0px;	
+    margin: 0px 5px 5px 0px;
     flex-grow: 1;
     width: 200px;
     display: flex;
@@ -224,7 +228,7 @@ background-image: none !important;
     padding: 0px !important;
 }
 
-.NamePanel{
+.NamePanel {
     display: inline-block;
     align-self: flex-end;
     width: 100%;
@@ -232,44 +236,44 @@ background-image: none !important;
     overflow-wrap: break-word;
 }
 
-.ShortStats{
+.ShortStats {
     font-family: "Roboto";
 }
 
-#PartyList {    
+#PartyList {
     text-align: center;
     margin-bottom: 40px;
 }
 
-#TypePlayerParent{
-    order:0;
+#TypePlayerParent {
+    order: 0;
 }
 
-#TypeHirelingParent{
-    order:1;
+#TypeHirelingParent {
+    order: 1;
 }
 
-#TypePetParent{
-    order:2;
+#TypePetParent {
+    order: 2;
 }
 
-#TypeVehicleParent{
-    order:3;
+#TypeVehicleParent {
+    order: 3;
 }
 
-#TypeStorageParent{
-    order:4;
+#TypeStorageParent {
+    order: 4;
 }
 
-#TypeRetiredParent{
-    order:98;
+#TypeRetiredParent {
+    order: 98;
 }
 
-#TypeDeadParent{
-    order:99;
+#TypeDeadParent {
+    order: 99;
 }
 
-#SideBarPartyInfo{
+#SideBarPartyInfo {
     margin-bottom: 40px;
     display: block;
 }
@@ -291,7 +295,7 @@ background-image: none !important;
     box-shadow: 0px 0px 0px 2px gray inset;
 }
 
-.selectedButton img{
+.selectedButton img {
     filter: invert(100%);
 }
 
@@ -304,16 +308,16 @@ background-image: none !important;
     border: none;
 }
 
-.ModuleButton img{
+.ModuleButton img {
     height: 40px;
     margin-top: 10px;
 }
 
-.toolkitButtonText{
+.toolkitButtonText {
     vertical-align: bottom;
 }
 
-.ModuleButton:hover{
+.ModuleButton:hover {
     background-color: rgba(1, 1, 1, 0.8);
     cursor: pointer;
 }
@@ -351,11 +355,11 @@ div.OverflowScroll {
     margin: 0px;
 }
 
-.cantCastSpell{
+.cantCastSpell {
     color: #ca494d !important;
 }
 
-#editSpellModal{
+#editSpellModal {
     z-index: 55;
 }
 
@@ -373,15 +377,15 @@ div.OverflowScroll {
 .CenterBlueText {
     text-wrap: balance;
     font-weight: bold;
-    width: 87%; 
+    width: 87%;
     margin-left: 10%;
     top: 50%;
     transform: translateY(-50%);
 }
 
-#CenterPageContent{
+#CenterPageContent {
     float: left;
-    margin: 20px 350px 1000px;    
+    margin: 20px 350px 1000px;
 }
 
 .WhitePage {
@@ -406,23 +410,23 @@ div.OverflowScroll {
     cursor: pointer;
 }
 
-.CharacterName{
+.CharacterName {
     min-width: 240px;
 }
 
-.flippedColor{    
+.flippedColor {
     background-color: rgb(229, 229, 229)
 }
 
-.ItemBoxStressed{
+.ItemBoxStressed {
     background-color: rgba(255, 95, 95, 0.53);
 }
 
-.ItemBoxEquiped{
+.ItemBoxEquiped {
     background-color: rgba(117, 135, 255, 0.54);
 }
 
-.ItemBoxBroken{
+.ItemBoxBroken {
     background-color: rgba(0, 0, 0, 0.46)
 }
 
@@ -434,7 +438,7 @@ div.OverflowScroll {
     vertical-align: middle;
 }
 
-#DurfSheetLogo{
+#DurfSheetLogo {
     width: 150px;
 }
 
@@ -445,7 +449,7 @@ div.OverflowScroll {
     top: 0px;
 }
 
-#ExtraElementsBar{
+#ExtraElementsBar {
     display: flex;
     flex-wrap: wrap;
     margin: 10px 0px;
@@ -473,19 +477,19 @@ div.OverflowScroll {
     display: flex;
 }
 
-.BoxFullWidth{
+.BoxFullWidth {
     width: 100%;
     display: flex;
     flex-direction: column;
 }
 
-.BoxMaxSize{
+.BoxMaxSize {
     margin-right: 30px;
     display: flex;
     flex-direction: column;
 }
 
-#XPBar{
+#XPBar {
     position: absolute;
     width: 100%;
     height: 10px;
@@ -494,7 +498,7 @@ div.OverflowScroll {
     bottom: 0px;
 }
 
-#XPBarBackground{
+#XPBarBackground {
     position: absolute;
     width: 100%;
     height: 10px;
@@ -586,30 +590,30 @@ div.OverflowScroll {
     margin: 0px 0px !important;
 }
 
-.leftAlignCheckBoxes{
+.leftAlignCheckBoxes {
     text-align: left !important;
     margin: auto !important;
     display: flex;
     gap: 10px;
 }
 
-.CheckboxDiv{
+.CheckboxDiv {
     margin: 0px auto;
 }
 
-.BoldTitle{
+.BoldTitle {
     font-weight: bold;
 }
 
 .Items {
     flex-grow: 2;
     display: flex;
+    flex-wrap: wrap;
     /* or inline-flex */
 }
 
 .ItemRow {
-    flex-grow: 1;
-    flex: 0 0 310px;
+    flex: 0 0 300px;
 }
 
 .ItemBox {
@@ -623,10 +627,10 @@ div.OverflowScroll {
 }
 
 .ItemBoxBlocked {
-    background: repeating-linear-gradient( 45deg, #B0BEC5, #B0BEC5 10px, #78909C 10px, #78909C 20px);
+    background: repeating-linear-gradient(45deg, #B0BEC5, #B0BEC5 10px, #78909C 10px, #78909C 20px);
 }
 
-#LightDieBox{
+#LightDieBox {
     border: solid;
     text-align: center;
 }
@@ -646,7 +650,7 @@ div.OverflowScroll {
 #RightSide {
     height: 600px;
     flex-grow: 1.3;
-    flex: 0 0 500px;
+    flex: 0 0 520px;
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -657,7 +661,7 @@ div.OverflowScroll {
     height: 340px;
 }
 
-.gmToolkit{
+.gmToolkit {
     box-shadow: #1156cc;
     background-color: white;
     padding: 15px 40px;
@@ -673,7 +677,7 @@ div.OverflowScroll {
     filter: drop-shadow(5px 5px 4px black);
 }
 
-#ToolkitButtonRow{
+#ToolkitButtonRow {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
@@ -741,99 +745,104 @@ div.OverflowScroll {
     font-size: 16px;
     border: none;
     cursor: pointer;
-  }
-  
-  /* The container <div> - needed to position the dropdown content */
-  .dropdown {
+}
+
+/* The container <div> - needed to position the dropdown content */
+.dropdown {
     margin: auto 10px;
     position: relative;
     display: inline-block;
-  }
-  
-  /* Dropdown Content (Hidden by Default) */
-  .dropdown-content {
+}
+
+/* Dropdown Content (Hidden by Default) */
+.dropdown-content {
     display: none;
     position: absolute;
     background-color: #f9f9f9;
     min-width: 160px;
-    box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+    box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
     z-index: 1;
-  }
-  
-  /* Links inside the dropdown */
-  .dropdown-content button {
+}
+
+/* Links inside the dropdown */
+.dropdown-content button {
     color: black;
     padding: 12px 16px;
     text-decoration: none;
     display: block;
     width: 100%;
-  }
-  
-  /* Change color of dropdown links on hover */
-  .dropdown-content button:hover {background-color: #f1f1f1}
-  
-  /* Show the dropdown menu on hover */
-  .dropdown:hover .dropdown-content {
+}
+
+/* Change color of dropdown links on hover */
+.dropdown-content button:hover {
+    background-color: #f1f1f1
+}
+
+/* Show the dropdown menu on hover */
+.dropdown:hover .dropdown-content {
     display: block;
-  }
-  
-  /* Change the background color of the dropdown button when the dropdown content is shown */
-  .dropdown:hover .dropbtn {
+}
+
+/* Change the background color of the dropdown button when the dropdown content is shown */
+.dropdown:hover .dropbtn {
     background-color: #3e8e41;
-  }
+}
 
 /* Media query */
 
-@media only screen and (max-width: 1730px){
+@media only screen and (max-width: 1730px) {
 
-    #CenterPageContent{
+    #CenterPageContent {
         margin: 20px 290px 1000px;
     }
 
-    .WhitePage{
+    .WhitePage {
         width: 1200px;
     }
-    
-   .Toolkit{
-    width: 1200px;
-   }
-    
-   #RightSide{
-    flex: 0 0 360px;
-   }
+
+    .Toolkit {
+        width: 1200px;
+    }
+
+    #RightSide {
+        flex: 0 0 380px;
+    }
 }
 
-@media only screen and (max-width: 1550px){
+@media only screen and (max-width: 1550px) {
 
 
+    .Items {
+        width: 600px;
+    }
 
-
-    .TopBar{
+    .TopBar {
         width: 80%;
         flex-wrap: wrap;
     }
 
-    #RightSide{
+    #RightSide {
         flex-direction: row;
         flex: auto;
         height: auto;
     }
-    .Grid{
+
+    .Grid {
         flex-wrap: wrap;
     }
-    
-    .WhitePage{
-        width: 830px;
+
+    .WhitePage {
+        width: 810px;
     }
-    
-   .Toolkit{
-    width: 830px;
-   }
+
+    .Toolkit {
+        width: 810px;
+    }
 }
 
-@media only screen and (max-width: 1200px){    
+@media only screen and (max-width: 1200px) {
 
-    #LeftSide{
+    #LeftSide {
         flex-direction: row;
         flex-wrap: wrap;
         max-width: 100%;
@@ -841,109 +850,111 @@ div.OverflowScroll {
         justify-content: center;
     }
 
-    #LightDieBox{
+    #LightDieBox {
         width: 200px;
     }
 
-    .DoubleBox{
+    .DoubleBox {
         width: 200px;
     }
 
-    #CenterPageContent{
+    #CenterPageContent {
         margin: 0px;
     }
 
-    #XPToNextLevel{
+    #XPToNextLevel {
         width: 200px;
     }
 
-    .WhitePage{
+    .WhitePage {
         width: auto;
         margin-left: 260px;
     }
 
-    .CenterPage{
+    .CenterPage {
         width: auto;
     }
 
-    .Character{
+    .Character {
         width: 20px;
     }
 
-    .TopBar{
+    .TopBar {
         display: flex;
         flex-wrap: wrap;
     }
 
-    .DurfLogo{
+    .DurfLogo {
         position: unset;
     }
 
-    .Grid{
+    .Grid {
         display: unset;
     }
 
-    .Items{
+    .Items {
         display: flex;
+        width: unset;
     }
 
-    .ItemRow{
+    .ItemRow {
         flex: 1 1 0px;
         margin-bottom: 10px;
     }
-    
-    #RightSide{
+
+    #RightSide {
         display: block;
     }
 
-    .Toolkit{
+    .Toolkit {
         margin-left: 260px;
     }
-    
-.DoubleBox{
-    width: 100%;
-}
 
-#LightDieBox{
-    width: 100%;
-}
+    .DoubleBox {
+        width: 100%;
+    }
 
-#ArmorBox{
-    width: 100%;
-}
-#XPToNextLevel{
-    width: 100%;
-}
+    #LightDieBox {
+        width: 100%;
+    }
 
-    .modal-content{
+    #ArmorBox {
+        width: 100%;
+    }
+
+    #XPToNextLevel {
+        width: 100%;
+    }
+
+    .modal-content {
         width: 90%;
     }
 
-    #CenterPageContent{
+    #CenterPageContent {
         width: auto;
-        float:unset;
+        float: unset;
     }
 
-    .WhitePage{
+    .WhitePage {
         margin-left: 10px;
         margin-right: 10px;
     }
 
-    .Toolkit{
+    .Toolkit {
         margin-left: 10px;
         margin-right: 10px;
     }
 
-    #PartyOverviewButtonMobile{
+    #PartyOverviewButtonMobile {
         display: block;
         margin: 20px auto;
     }
 
-    .Items{
+    .Items {
         display: block;
     }
 
-    .ItemRow{
+    .ItemRow {
         flex: unset;
         margin-bottom: 10px;
     }
