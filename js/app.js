@@ -12,7 +12,8 @@ window.onload = function () {
     diceBox.init();
 }
 
-function RollDice(diceToRoll, reason, callback, add = false) {
+function RollDice(diceToRoll, reason,logReason, callback, add = false) {
+    AddToLog(logReason);
     document.getElementById('DiceBoxBackground').style.opacity = "1";
     document.getElementById('DiceBoxBackground').style.pointerEvents = "unset";
     document.getElementById('RollReason').textContent = reason;
@@ -261,7 +262,7 @@ if (partyID != '') {
             logoutNotificationTimer[snapshot.val()['uid']] = null;
             return;
         }
-        LogUpdateToast(snapshot.key + " is online.");
+        LogUpdateToast(snapshot.key + " is now active.");
     });
 
     var logoutNotificationTimer = [];
@@ -282,7 +283,7 @@ if (partyID != '') {
         }
         console.log("Disconnect");
         logoutNotificationTimer[snapshot.val()['uid']] = setTimeout(function () {
-            LogUpdateToast(snapshot.key + " is no longer online.");
+            LogUpdateToast(snapshot.key + " is no longer active.");
             logoutNotificationTimer[snapshot.val()['uid']] = null;
         }, 3000);
     });
@@ -1109,7 +1110,7 @@ document.getElementById("lightDiceCheck").addEventListener("click", function (ev
             d6ToRoll += SafeParseInt(itemToCheck['LightDice']);
         }
 
-        RollDice([d6ToRoll + "d6"], "Light dice check", function (rollResult) {
+        RollDice([d6ToRoll + "d6"], "light dice check",lastKnownVariables['CharacterName'] + " is rolling light dice...", function (rollResult) {
             var resultString = resultString = lastKnownVariables['CharacterName'] + " made a light dice check.";
 
             var lightDiesThatDie = 0;
@@ -1174,7 +1175,7 @@ document.getElementById("createNewItemButton").addEventListener("click", functio
     emptyItem['ArcaneBlocks'] = 0;
     emptyItem['ArcaneStrikes'] = 0;
     emptyItem['IsEquiped'] = false;
-    AddItem(emptyItem, false, true, true);
+    AddItem(emptyItem, false, true, false);
 });
 
 
@@ -1442,7 +1443,12 @@ function SaveItem() {
             itemList[itemIDInspecting]['IsEquiped'] = itemIsEquiped;
 
             if (oldItemName != itemList[itemIDInspecting]['ItemName'])
+            {
+                if (oldItemName == "Custom item")
+                AddToLog(lastKnownVariables['CharacterName'] + " added " + itemList[itemIDInspecting]['ItemName'] + " to their inventory.");
+            else
                 AddToLog(lastKnownVariables['CharacterName'] + " changed " + oldItemName + " into " + itemList[itemIDInspecting]['ItemName'] + ".");
+            }
 
             UpdateCharacterElement("Items/" + itemIDInspecting, itemList[itemIDInspecting]);
         }
@@ -1526,7 +1532,7 @@ document.getElementById("LevelupButton").addEventListener("click", function (eve
     if (lastKnownVariables['HD'] >= 10) {
         ConfirmWindowPopup("You're about to level up to your 11th hit die, this will make your character retire! You can still find your character under the 'retired' characters.", function () {
 
-            var newXP = lastKnownVariables['XP'] - ((lastKnownVariables['HD'] + 1) * 1000);
+            var newXP = lastKnownVariables['XP'] - GetNextLevelXP(lastKnownVariables['HD']);
             UpdateCharacterElement("XP", newXP);
             UpdateCharacterElement("HD", 11, true);
             UpdateCharacterElement("characterState", "Retired", true);
@@ -1546,13 +1552,13 @@ document.getElementById("LevelupButton").addEventListener("click", function (eve
     document.getElementById("IncreaseDEXButtonLabel").textContent = (lastKnownVariables['Stats']['DEX'] >= 8) ? "DEX MAX" : "DEX " + lastKnownVariables['Stats']['DEX'] + " > " + (lastKnownVariables['Stats']['DEX'] + 1);
     document.getElementById("IncreaseWILButtonLabel").textContent = (lastKnownVariables['Stats']['WIL'] >= 8) ? "WIL MAX" : "WIL " + lastKnownVariables['Stats']['WIL'] + " > " + (lastKnownVariables['Stats']['WIL'] + 1);
 
-    var xpToSpend = ((lastKnownVariables['HD'] + 1) * 1000);
+    var xpToSpend = GetNextLevelXP(lastKnownVariables['HD']);
     document.getElementById("XPToSpendText").textContent = "Spend " + xpToSpend + " xp to go from " + lastKnownVariables['HD'] + " HD to " + (lastKnownVariables['HD'] + 1) + "!";
 });
 
 //Confirm levelup    
 document.getElementById("ConfirmLevelupButton").addEventListener("click", function (event) {
-    var newXP = lastKnownVariables['XP'] - ((lastKnownVariables['HD'] + 1) * 1000);
+    var newXP = lastKnownVariables['XP'] -GetNextLevelXP(lastKnownVariables['HD']);
     var newHD = lastKnownVariables['HD'] + 1;
 
     if (document.getElementById('IncreaseSTRButton').checked) {
@@ -1980,7 +1986,7 @@ function FirebaseUpdateXP() {
         onValue(XPChangesRef, (snapshot) => {
             lastKnownVariables['XP'] = SafeParseInt(snapshot?.val() || 0);
             document.getElementById('XPString').textContent = lastKnownVariables['XP'];
-            var NextLevelXPReq = ((lastKnownVariables['HD'] + 1) * 1000);
+            var NextLevelXPReq = GetNextLevelXP(lastKnownVariables['HD']);
             var XPLeft = NextLevelXPReq - lastKnownVariables['XP'];
             var canLevelUp = XPLeft <= 0;
             var isRetired = lastKnownVariables['HD'] >= 11;
@@ -2824,9 +2830,15 @@ function toolkitDamageAmountChanged() {
 
 
     if (damageAmount > 0)
+    {
         document.getElementById('takeDamageButton').style = "display:block";
-    else
+        document.getElementById('takeDirectDamageButton').style = "display:block";
+        
+    }
+    else{
         document.getElementById('takeDamageButton').style = "display:none";
+        document.getElementById('takeDirectDamageButton').style = "display:none";
+    }
 
     //Set the info string
     var completeString = "";
@@ -2864,23 +2876,41 @@ function calculateProbability(A, B_min, B_max) {
 }
 
 document.getElementById('takeDamageButton').addEventListener('click', (event) => {
-    var checkIfDead = lastKnownVariables['Wounds'] + woundDamage > SafeParseInt(lastKnownVariables['HD']);
+    TakePlayerDamage(false);
+});
+
+document.getElementById('takeDirectDamageButton').addEventListener('click', (event) => {
+    TakePlayerDamage(true);
+});
+
+function TakePlayerDamage(directDamage){
+
+    var woundDamageToCheck = directDamage ? SafeParseInt(document.getElementById('toolkitDamageAmount').value, 1, 999) : woundDamage;
+
+    var checkIfDead = lastKnownVariables['Wounds'] + woundDamageToCheck > SafeParseInt(lastKnownVariables['HD']);
     if (checkIfDead) {
-        RollDice([lastKnownVariables['HD'] + "d6"], "Death check", function (rollResult) {
+        RollDice([lastKnownVariables['HD'] + "d6"], "death check",lastKnownVariables['CharacterName'] + " took damage and is rolling to see if they die from their wounds...", function (rollResult) {
             var total = 0;
             rollResult.forEach(element => {
                 element['rolls'].forEach(val => {
                     total += val['value'];
                 })
             });
-            DamageResult(true, total);
+            PlayerDamageResult(directDamage,true, total);
         });
     }
     else
-        DamageResult(false, 999);
-});
+        PlayerDamageResult(directDamage,false, 999);
+}
 
-function DamageResult(checkIfDead, deathRoll) {
+function PlayerDamageResult(directDamage, checkIfDead, deathRoll) {
+
+    if (directDamage)
+    {
+        armorDamage = 0;
+        woundDamage = SafeParseInt(document.getElementById('toolkitDamageAmount').value, 1, 999);
+    }
+
     var resultstring = lastKnownVariables['CharacterName'];
     var characterDied = checkIfDead && (deathRoll <= (lastKnownVariables['Wounds'] + woundDamage));
 
@@ -2933,7 +2963,7 @@ document.getElementById('researchSpellButton').addEventListener('click', (event)
 
     ConfirmWindowPopup("Are you sure you wish to spend " + (spellLevelToResearch * 1000) + " to research a level " + spellLevelToResearch + " spell? (A d6 will be rolled, on a 6 you will encounter a random event)", function () {
         var eventHappened = false;
-        RollDice(["1d6"], "Spell research event", function (rollResult) {
+        RollDice(["1d6"], "Spell research event",lastKnownVariables['CharacterName'] + " is rolling to see if they have a spell research event...", function (rollResult) {
             rollResult.forEach(element => {
                 element['rolls'].forEach(val => {
                     eventHappened = val['value'] == 6;
@@ -2990,7 +3020,7 @@ function toolkitXPAmountChanged() {
     else
         document.getElementById('gainXPButton').style = "display:none";
 
-    if (lastKnownVariables['XP'] >= (lastKnownVariables['HD'] + 1) * 1000)
+    if (lastKnownVariables['XP'] >= GetNextLevelXP(lastKnownVariables['HD']))
         document.getElementById('ToolkitXPGainInfo').innerHTML = "You can already level up!";
     else if (xpGainAmount + lastKnownVariables['XP'] >= (lastKnownVariables['HD'] + 1) * 1000)
         document.getElementById('ToolkitXPGainInfo').innerHTML = "This will give you enough xp to level up!";
@@ -3008,7 +3038,7 @@ document.getElementById('gainXPButton').addEventListener('click', (event) => {
 
     UpdateCharacterElement("XP", SafeParseInt(xpAmount + lastKnownVariables['XP']));
 
-    if (xpAmount + lastKnownVariables['XP'] > (lastKnownVariables['HD'] + 1) * 1000) {
+    if (xpAmount + lastKnownVariables['XP'] > GetNextLevelXP(lastKnownVariables['HD'])) {
         if ((lastKnownVariables['HD'] + 1) >= 11)
             InformationAlert(lastKnownVariables['CharacterName'] + " gained " + xpAmount + " XP and can retire!", "Gained XP");
         else
@@ -3075,9 +3105,9 @@ function toolkitGoldAmountChanged() {
         document.getElementById('gainGoldButton').style = "display:block";
 
         if (document.getElementById('goldGainAlsoGainXP').checked) {
-            if (lastKnownVariables['XP'] > (lastKnownVariables['HD'] + 1) * 1000)
+            if (lastKnownVariables['XP'] > GetNextLevelXP(lastKnownVariables['HD']))
                 document.getElementById('ToolkitTakeGoldGainInfo').innerHTML = "This will also give you " + goldGainedAmount + " XP, but you can already level up!";
-            else if (goldGainedAmount + lastKnownVariables['XP'] > (lastKnownVariables['HD'] + 1) * 1000) {
+            else if (goldGainedAmount + lastKnownVariables['XP'] > GetNextLevelXP(lastKnownVariables['HD'])) {
                 if ((lastKnownVariables['HD'] + 1) >= 11)
                     document.getElementById('ToolkitTakeGoldGainInfo').innerHTML = "This will also give you " + goldGainedAmount + " XP, which will make you have enough xp to retire!";
                 else
@@ -3111,7 +3141,7 @@ document.getElementById('gainGoldButton').addEventListener('click', (event) => {
 
     if (document.getElementById('goldGainAlsoGainXP').checked) {
         UpdateCharacterElement("XP", SafeParseInt(goldIncreaseAmount + lastKnownVariables['XP']));
-        if (goldIncreaseAmount + lastKnownVariables['XP'] > (lastKnownVariables['HD'] + 1) * 1000) {
+        if (goldIncreaseAmount + lastKnownVariables['XP'] > GetNextLevelXP(lastKnownVariables['HD'])) {
             if ((lastKnownVariables['HD'] + 1) >= 11)
                 InformationAlert(lastKnownVariables['CharacterName'] + " gained " + goldIncreaseAmount + " gold and xp, and can retire!", "Gained gold");
             else
@@ -3425,9 +3455,9 @@ document.getElementById('dieButton').addEventListener('click', (event) => {
     }
     stressRoll = false;
     if (BuffBreakTotal == 0)
-        RollDice(['1d20'], "Skill check", SkillCheckComplete);
+        RollDice(['1d20'], "Skill check",lastKnownVariables['CharacterName'] + " is rolling for a skill check...", SkillCheckComplete);
     else
-        RollDice(['1d20', Math.abs(BuffBreakTotal) + 'd6'], "Skill check", SkillCheckComplete);
+        RollDice(['1d20', Math.abs(BuffBreakTotal) + 'd6'], "Skill check",lastKnownVariables['CharacterName'] + " is rolling for a skill check...", SkillCheckComplete);
 });
 
 function SkillCheckComplete(rollResult) {
@@ -3465,7 +3495,7 @@ document.getElementById('pushForStressButton').addEventListener('click', (event)
     }
     stressRoll = true;
     if (BuffBreakTotal >= 0)
-        RollDice(["1d6"], "Pushed skill check", StressRollComplete, true);
+        RollDice(["1d6"], "Pushed skill check",lastKnownVariables['CharacterName'] + " is rolling for a pushed skill check...", StressRollComplete, true);
     else if (skillCheckBuffs.length > 0) {
         skillCheckBuffs.pop();
         BuffBreakTotal++;
@@ -3945,7 +3975,7 @@ function UpdateEnemy(id, enemyToAdd) {
 document.getElementById("moraleRollButton").addEventListener("click", function (event) {
     if (selectedEnemy != -1) {
         if (activeEnemies[selectedEnemy] != null) {
-            RollDice(["2d6"], "Morale check", function (rollResult) {
+            RollDice(["2d6"], "Morale check","The GM is rolling for a morale...", function (rollResult) {
 
                 var total = 0;
                 rollResult.forEach(element => {
@@ -4139,7 +4169,7 @@ document.getElementById("gmGiveRewardButton").addEventListener("click", function
 });
 
 document.getElementById("SuppliesVillageButton").addEventListener("click", function () {
-    RollDice(["1d6"], "Rolling for village supplies", function (rollResult) {
+    RollDice(["1d6"], "Rolling for village supplies","The gm is rolling to see how many supplies there are in this village...", function (rollResult) {
         var total = 0;
         rollResult.forEach(element => {
             element['rolls'].forEach(val => {
@@ -4151,7 +4181,7 @@ document.getElementById("SuppliesVillageButton").addEventListener("click", funct
 });
 
 document.getElementById("SuppliesTownButton").addEventListener("click", function () {
-    RollDice(["2d6"], "Rolling for town supplies", function (rollResult) {
+    RollDice(["2d6"], "Rolling for town supplies","The gm is rolling to see how many supplies there are in this town...", function (rollResult) {
         var total = 0;
         rollResult.forEach(element => {
             element['rolls'].forEach(val => {
@@ -4163,7 +4193,7 @@ document.getElementById("SuppliesTownButton").addEventListener("click", function
 });
 
 document.getElementById("SuppliesCityButton").addEventListener("click", function () {
-    RollDice(["4d6"], "Rolling for city supplies", function (rollResult) {
+    RollDice(["4d6"], "Rolling for city supplies","The gm is rolling to see how many supplies there are in this city...", function (rollResult) {
         var total = 0;
         rollResult.forEach(element => {
             element['rolls'].forEach(val => {

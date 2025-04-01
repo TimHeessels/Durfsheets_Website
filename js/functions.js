@@ -96,6 +96,10 @@ function SafeParseBool(value, defaultValue = false) {
     return defaultValue;
 }
 
+function GetNextLevelXP(currentLevel){
+    return currentLevel * 1000;
+}
+
 function LimitStringLength(stringText, stringLength = 45){
     if(stringText.length > stringLength) 
         {

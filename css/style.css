@@ -908,6 +908,7 @@ div.OverflowScroll {
 
     .Toolkit {
         margin-left: 260px;
+        width: auto;
     }
 
     .DoubleBox {

@@ -11,9 +11,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Kalam&family=Roboto:wght@100;400;500&display=swap"
     rel="stylesheet">
-<link type="text/css" rel="stylesheet" href="css/cssReset.css?v=1.2">
-<link type="text/css" rel="stylesheet" href="css/style.css?v=1.6">
-<link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=1">
+<link type="text/css" rel="stylesheet" href="css/cssReset.css?v=2">
+<link type="text/css" rel="stylesheet" href="css/style.css?v=2">
+<link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=2">
 <link type="text/css" rel="stylesheet" href="css/toastify.min.css">
 <link type="text/css" rel="stylesheet" href="https://www.gstatic.com/firebasejs/ui/6.0.1/firebase-ui-auth.css" />
 <link type="text/css" rel="stylesheet" href="css/fireworkCSS.css" />
@@ -777,7 +777,11 @@
                     <button class="ModuleButton" onclick="inc('toolkitDamageAmount')">+</button> <br><br>
                     <p id="ToolkitTakeDamageInfo"></p>
                     <input class="ModuleButton" style="display:none" id="takeDamageButton" type="button"
-                        value="Deal damage">
+                        value="Take damage">
+                        <br><br>
+                        <p>Some attacks deal damage to you directly. Use this button to ignore armor and gain wounds directly.</p>
+                        <input class="ModuleButton" style="display:none" id="takeDirectDamageButton" type="button"
+                        value="Take direct damage">
                     <br>
                     <br>
                     <h2>Drain stats</h2>
