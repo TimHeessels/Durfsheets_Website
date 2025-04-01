@@ -281,7 +281,7 @@ if (partyID != '') {
             logoutNotificationTimer[snapshot.val()['uid']] = null;
         }
         console.log("Disconnect");
-        logoutNotificationTimer[snapshot.val()['uid']] = setTimeout(function(){
+        logoutNotificationTimer[snapshot.val()['uid']] = setTimeout(function () {
             LogUpdateToast(snapshot.key + " is no longer online.");
             logoutNotificationTimer[snapshot.val()['uid']] = null;
         }, 3000);
@@ -363,7 +363,7 @@ function UpdateActiveUserList() {
     document.getElementById('ActiveUsers').innerHTML = "";
     for (const [key, value] of Object.entries(activeUserList)) {
 
-        console.log("key:"+key);
+        console.log("key:" + key);
         if (activeGMIDID == null)
             activeGMIDID = "";
 
@@ -406,7 +406,7 @@ function TogglePartyOverview(open) {
     SetActiveClasses();
 }
 
-function SetPanelScale(){
+function SetPanelScale() {
     var width = (window.innerWidth > 0) ? window.innerWidth : screen.width;
     if (width < 1200 && !partyOverviewOpen) {
         document.getElementById('SideBar').style.width = "0px";
@@ -1702,15 +1702,13 @@ let ArcaneStrikesChangesRef = null;
 
 //Current values
 let lastKnownVariables = [];
-let fadeoutTimout;
-let fadeinTimout;
+let switchingCharacter = false;
 
 //Select a specific character
 function SelectCharacter(idToSelect) {
 
-    clearTimeout(fadeoutTimout);
-    clearTimeout(fadeinTimout);
-    var useFade = selectedCharacter != -1;
+    if (idToSelect != -1 && switchingCharacter)
+        return;
 
     selectedCharacter = idToSelect;
 
@@ -1730,40 +1728,51 @@ function SelectCharacter(idToSelect) {
     if (selectedCharacter == -1)
         return;
 
-    if (useFade) {
-        document.getElementById('Character').style.opacity = 0;
-        fadeoutTimout = setTimeout(setFirebaseData, 200);
-    }
-    else
-        setFirebaseData();
+    switchingCharacter = true;
+    document.getElementById('Character').style.opacity = 0;
+    setTimeout(setFirebaseData, 200);
 }
 
-function setFirebaseData() {
+async function setFirebaseData() {
     console.log("setFirebaseData");
     lastKnownVariables['HDDrain'] = 0;
     lastKnownVariables['Armor'] = [];
 
-    FirebaseUpdatePlayerNotes();
-    FirebaseUpdateCharacterName();
-    FirebaseUpdateCharacterType();
-    FirebaseUpdateCharacterState();
-    FirebaseUpdateUsername();
-    FirebaseUpdateStats();
-    FirebaseUpdateHDDrain();
-    FirebaseUpdateHD();
-    FirebaseUpdateWounds();
-    FirebaseUpdateXP();
-    FirebaseUpdateTraits();
-    FirebaseUpdateItems();
-    FirebaseUpdateArmor();
-    FirebaseUpdateArcaneBlocks();
-    FirebaseUpdateArcaneStrikes();
-    FirebaseUpdateGold();
+    console.log("Start");
+    await FirebaseUpdatePlayerNotes();
+    console.log("A");
+    await FirebaseUpdatePlayerNotes();
+    console.log("B");
+    await FirebaseUpdateCharacterName();
+    console.log("C");
+    await FirebaseUpdateCharacterType();
+    console.log("D");
+    await FirebaseUpdateCharacterState();
+    console.log("E");
+    await FirebaseUpdateUsername();
+    console.log("F");
+    await FirebaseUpdateStats();
+    console.log("G");
+    await FirebaseUpdateHDDrain();
+    console.log("H");
+    await FirebaseUpdateHD();
+    console.log("I");
+    await FirebaseUpdateWounds();
+    console.log("J");
+    await FirebaseUpdateXP();
+    console.log("K");
 
-    fadeinTimout = setTimeout(function () {
-        document.getElementById('Character').style.opacity = 1;
-    }, 100);
+    await FirebaseUpdateTraits();
+    await FirebaseUpdateItems();
+    await FirebaseUpdateArmor();
+    await FirebaseUpdateArcaneBlocks();
+    await FirebaseUpdateArcaneStrikes();
+    await FirebaseUpdateGold();
 
+    //TODO: Wait to activate this until all firebase stuff had finished loading (or failed).
+
+    document.getElementById('Character').style.opacity = 1;
+    switchingCharacter = false;
 }
 
 //-------------------------------------------------------------------------------------
@@ -1771,289 +1780,342 @@ function setFirebaseData() {
 //-------------------------------------------------------------------------------------
 
 function FirebaseUpdatePlayerNotes() {
-    if (notesChangesRef)
-        off(notesChangesRef);
-    notesChangesRef = ref(db, 'Parties/' + partyID + '/TextEditor/' + selectedCharacter);
-    onValue(notesChangesRef, (snapshot) => {
-        if (snapshot != null)
-            document.getElementById("editor").value = snapshot.val();
+    return new Promise((resolve, reject) => {
+        if (notesChangesRef)
+            off(notesChangesRef);
+        notesChangesRef = ref(db, 'Parties/' + partyID + '/TextEditor/' + selectedCharacter);
+        onValue(notesChangesRef, (snapshot) => {
+            if (snapshot != null)
+                document.getElementById("editor").value = snapshot.val();
+            resolve();
+        });
     });
 }
 
 function FirebaseUpdateCharacterName() {
-    if (characterNameChangesRef)
-        off(characterNameChangesRef);
-    characterNameChangesRef = ref(db, 'Parties/' + partyID + '/CharactersBasic/' + selectedCharacter + "/CharacterName");
-    onValue(characterNameChangesRef, (snapshot) => {
-        if (snapshot.val() == null) {
-            SelectCharacter(-1);
-            return;
-        }
-        lastKnownVariables['CharacterName'] = snapshot?.val() || "Name";
-        document.getElementById('CharacterNameString').textContent = lastKnownVariables['CharacterName'];
+    return new Promise((resolve, reject) => {
+        if (characterNameChangesRef)
+            off(characterNameChangesRef);
+        characterNameChangesRef = ref(db, 'Parties/' + partyID + '/CharactersBasic/' + selectedCharacter + "/CharacterName");
+        onValue(characterNameChangesRef, (snapshot) => {
+            lastKnownVariables['CharacterName'] = snapshot?.val() || "Name";
+            document.getElementById('CharacterNameString').textContent = lastKnownVariables['CharacterName'];
+            resolve();
+        });
     });
 }
 
 function FirebaseUpdateCharacterType() {
-    if (characterTypeChangesRef)
-        off(characterTypeChangesRef);
-    characterTypeChangesRef = ref(db, 'Parties/' + partyID + '/CharactersBasic/' + selectedCharacter + "/characterType");
-    onValue(characterTypeChangesRef, (snapshot) => {
+    return new Promise((resolve, reject) => {
+        if (characterTypeChangesRef)
+            off(characterTypeChangesRef);
+        characterTypeChangesRef = ref(db, 'Parties/' + partyID + '/CharactersBasic/' + selectedCharacter + "/characterType");
+        onValue(characterTypeChangesRef, (snapshot) => {
 
-        if (snapshot.val() != null) {
-            lastKnownVariables['CharacterType'] = snapshot?.val() || "Player";
-            document.getElementById('DropdownPlayerTypeString').textContent = lastKnownVariables['CharacterType'];
+            if (snapshot.val() != null) {
+                lastKnownVariables['CharacterType'] = snapshot?.val() || "Player";
+                document.getElementById('DropdownPlayerTypeString').textContent = lastKnownVariables['CharacterType'];
 
-            //Hide or show specific elements on sheet
-            var showSkill = lastKnownVariables['CharacterType'] != "Player" && lastKnownVariables['CharacterType'] != "Vehicle" && lastKnownVariables['CharacterType'] != "Storage";
-            document.getElementById("skillStatBox").style.display = showSkill ? "block" : "none";
+                //Hide or show specific elements on sheet
+                var showSkill = lastKnownVariables['CharacterType'] != "Player" && lastKnownVariables['CharacterType'] != "Vehicle" && lastKnownVariables['CharacterType'] != "Storage";
+                document.getElementById("skillStatBox").style.display = showSkill ? "block" : "none";
 
-            var showSides = lastKnownVariables['CharacterType'] != "Vehicle" && lastKnownVariables['CharacterType'] != "Storage";
-            document.getElementById("LeftSide").style.display = showSides ? "flex" : "none";
-            document.getElementById("RightSide").style.display = showSides ? "flex" : "none";
+                var showSides = lastKnownVariables['CharacterType'] != "Vehicle" && lastKnownVariables['CharacterType'] != "Storage";
+                document.getElementById("LeftSide").style.display = showSides ? "flex" : "none";
+                document.getElementById("RightSide").style.display = showSides ? "flex" : "none";
 
-            document.getElementById("strStatBox").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
-            document.getElementById("dexStatBox").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
-            document.getElementById("wilStatBox").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
-            document.getElementById("XPBox").style.display = lastKnownVariables['CharacterType'] == "Player" ? "flex" : "none";
-            document.getElementById("XPToNextLevel").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
+                document.getElementById("strStatBox").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
+                document.getElementById("dexStatBox").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
+                document.getElementById("wilStatBox").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
+                document.getElementById("XPBox").style.display = lastKnownVariables['CharacterType'] == "Player" ? "flex" : "none";
+                document.getElementById("XPToNextLevel").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
 
-            //Toolbar            
-            document.getElementById("toolkitTabButtonHD").style.display = showSides ? "block" : "none";
-            document.getElementById("toolkitTabButtonXP").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
-            document.getElementById("toolkitTabButtonRestore").style.display = showSides ? "block" : "none";
-            document.getElementById("toolkitTabButtonDownTime").style.display = showSides ? "block" : "none";
-            document.getElementById("toolkitTabButtonStress").style.display = showSides ? "block" : "none";
-            document.getElementById("toolkitTabButtonSkillCheck").style.display = showSides ? "block" : "none";
-            document.getElementById("toolkitTabButtonTraits").style.display = showSides ? "block" : "none";
-            document.getElementById("toolkitTabButtonLightDice").style.display = showSides ? "block" : "none";
-        }
+                //Toolbar            
+                document.getElementById("toolkitTabButtonHD").style.display = showSides ? "block" : "none";
+                document.getElementById("toolkitTabButtonXP").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
+                document.getElementById("toolkitTabButtonRestore").style.display = showSides ? "block" : "none";
+                document.getElementById("toolkitTabButtonDownTime").style.display = showSides ? "block" : "none";
+                document.getElementById("toolkitTabButtonStress").style.display = showSides ? "block" : "none";
+                document.getElementById("toolkitTabButtonSkillCheck").style.display = showSides ? "block" : "none";
+                document.getElementById("toolkitTabButtonTraits").style.display = showSides ? "block" : "none";
+                document.getElementById("toolkitTabButtonLightDice").style.display = showSides ? "block" : "none";
+            }
+            resolve();
+        });
     });
 }
 
 function FirebaseUpdateCharacterState() {
-    if (characterStateChangesRef)
-        off(characterStateChangesRef);
-    characterStateChangesRef = ref(db, 'Parties/' + partyID + '/CharactersBasic/' + selectedCharacter + "/characterState");
-    onValue(characterStateChangesRef, (snapshot) => {
-        lastKnownVariables['CharacterState'] = snapshot?.val() || "Active";
-        document.getElementById('DropdownPlayerStateString').textContent = lastKnownVariables['CharacterState'];
+    return new Promise((resolve, reject) => {
+        if (characterStateChangesRef)
+            off(characterStateChangesRef);
+        characterStateChangesRef = ref(db, 'Parties/' + partyID + '/CharactersBasic/' + selectedCharacter + "/characterState");
+        onValue(characterStateChangesRef, (snapshot) => {
+            lastKnownVariables['CharacterState'] = snapshot?.val() || "Active";
+            document.getElementById('DropdownPlayerStateString').textContent = lastKnownVariables['CharacterState'];
+            resolve();
+        });
     });
 }
 
 function FirebaseUpdateUsername() {
-    if (userNameChangesRef)
-        off(userNameChangesRef);
-    userNameChangesRef = ref(db, 'Parties/' + partyID + '/Characters/' + selectedCharacter + "/User");
-    onValue(userNameChangesRef, (snapshot) => {
-        lastKnownVariables['PlayerName'] = snapshot?.val() || "Party";
-        document.getElementById('PlayerNameString').textContent = lastKnownVariables['PlayerName'];
+    return new Promise((resolve, reject) => {
+        if (userNameChangesRef)
+            off(userNameChangesRef);
+        userNameChangesRef = ref(db, 'Parties/' + partyID + '/Characters/' + selectedCharacter + "/User");
+        onValue(userNameChangesRef, (snapshot) => {
+            lastKnownVariables['PlayerName'] = snapshot?.val() || "Party";
+            document.getElementById('PlayerNameString').textContent = lastKnownVariables['PlayerName'];
+            resolve();
+        });
     });
 }
 
 function FirebaseUpdateStats() {
-    if (statsChangesRef)
-        off(statsChangesRef);
-    statsChangesRef = ref(db, 'Parties/' + partyID + '/Characters/' + selectedCharacter + "/Stats");
-    onValue(statsChangesRef, (snapshot) => {
-        if (snapshot.val() != null) {
-            if (lastKnownVariables['Stats'] == null)
-                lastKnownVariables['Stats'] = [];
+    return new Promise((resolve, reject) => {
+        if (statsChangesRef)
+            off(statsChangesRef);
+        statsChangesRef = ref(db, 'Parties/' + partyID + '/Characters/' + selectedCharacter + "/Stats");
+        onValue(statsChangesRef, (snapshot) => {
+            if (snapshot.val() != null) {
+                if (lastKnownVariables['Stats'] == null)
+                    lastKnownVariables['Stats'] = [];
 
-            var newSTR = SafeParseInt(snapshot?.val()['STR'] || 0, 0, 8);
-            if (newSTR != lastKnownVariables['Stats']['STR']) {
-                //Force item refresh for new slots
-                FirebaseUpdateItems();
+                var newSTR = SafeParseInt(snapshot?.val()['STR'] || 0, 0, 8);
+                var newDEX = SafeParseInt(snapshot?.val()['DEX'] || 0, 0, 8);
+                var newWIL = SafeParseInt(snapshot?.val()['WIL'] || 0, 0, 8);
+                if (newSTR != lastKnownVariables['Stats']['STR'] || newWIL != lastKnownVariables['Stats']['WIL']) {
+                    //Force item refresh for new slots
+                    FirebaseUpdateItems();
+                }
+                lastKnownVariables['Stats']['STR'] = newSTR;
+                lastKnownVariables['Stats']['STRDrain'] = SafeParseInt(snapshot?.val()['STRDrain'] || 0, 0, 8);
+                var strDrained = lastKnownVariables['Stats']['STRDrain'] > 0;
+                document.getElementById('STRString').innerHTML = "<div " + (strDrained ? 'class="cantCastSpell"' : '') + ">" + lastKnownVariables['Stats']['STR'] + (strDrained ? "/" + (lastKnownVariables['Stats']['STR'] + lastKnownVariables['Stats']['STRDrain']) : "") + "</div>";
+
+                lastKnownVariables['Stats']['DEX'] = newDEX;
+                lastKnownVariables['Stats']['DEXDrain'] = SafeParseInt(snapshot?.val()['DEXDrain'] || 0, 0, 8);
+                var dexDrained = lastKnownVariables['Stats']['DEXDrain'] > 0;
+                document.getElementById('DEXString').innerHTML = "<div " + (dexDrained ? 'class="cantCastSpell"' : '') + ">" + lastKnownVariables['Stats']['DEX'] + (dexDrained ? "/" + (lastKnownVariables['Stats']['DEX'] + lastKnownVariables['Stats']['DEXDrain']) : "") + "</div>";
+
+                lastKnownVariables['Stats']['WIL'] = newWIL;
+                lastKnownVariables['Stats']['WILDrain'] = SafeParseInt(snapshot?.val()['WILDrain'] || 0, 0, 8);
+                var wilDrained = lastKnownVariables['Stats']['WILDrain'] > 0;
+                document.getElementById('WILString').innerHTML = "<div " + (wilDrained ? 'class="cantCastSpell"' : '') + ">" + lastKnownVariables['Stats']['WIL'] + (wilDrained ? "/" + (lastKnownVariables['Stats']['WIL'] + lastKnownVariables['Stats']['WILDrain']) : "") + "</div>";
+
+                //Since stats for characters other than players are synced, just take the STR val
+                lastKnownVariables['Stats']['SKILL'] = lastKnownVariables['Stats']['STR'];
+                document.getElementById('SKILLString').innerHTML = "<div " + (strDrained ? 'class="cantCastSpell"' : '') + ">" + lastKnownVariables['Stats']['STR'] + (strDrained ? "/" + (lastKnownVariables['Stats']['STR'] + lastKnownVariables['Stats']['STRDrain']) : "") + "</div>";
             }
-            lastKnownVariables['Stats']['STR'] = newSTR;
-            lastKnownVariables['Stats']['STRDrain'] = SafeParseInt(snapshot?.val()['STRDrain'] || 0, 0, 8);
-            var strDrained = lastKnownVariables['Stats']['STRDrain'] > 0;
-            document.getElementById('STRString').innerHTML = "<div " + (strDrained ? 'class="cantCastSpell"' : '') + ">" + lastKnownVariables['Stats']['STR'] + (strDrained ? "/" + (lastKnownVariables['Stats']['STR'] + lastKnownVariables['Stats']['STRDrain']) : "") + "</div>";
-
-            lastKnownVariables['Stats']['DEX'] = SafeParseInt(snapshot?.val()['DEX'] || 0, 0, 8);
-            lastKnownVariables['Stats']['DEXDrain'] = SafeParseInt(snapshot?.val()['DEXDrain'] || 0, 0, 8);
-            var dexDrained = lastKnownVariables['Stats']['DEXDrain'] > 0;
-            document.getElementById('DEXString').innerHTML = "<div " + (dexDrained ? 'class="cantCastSpell"' : '') + ">" + lastKnownVariables['Stats']['DEX'] + (dexDrained ? "/" + (lastKnownVariables['Stats']['DEX'] + lastKnownVariables['Stats']['DEXDrain']) : "") + "</div>";
-
-            lastKnownVariables['Stats']['WIL'] = SafeParseInt(snapshot?.val()['WIL'] || 0, 0, 8);
-            lastKnownVariables['Stats']['WILDrain'] = SafeParseInt(snapshot?.val()['WILDrain'] || 0, 0, 8);
-            var wilDrained = lastKnownVariables['Stats']['WILDrain'] > 0;
-            document.getElementById('WILString').innerHTML = "<div " + (wilDrained ? 'class="cantCastSpell"' : '') + ">" + lastKnownVariables['Stats']['WIL'] + (wilDrained ? "/" + (lastKnownVariables['Stats']['WIL'] + lastKnownVariables['Stats']['WILDrain']) : "") + "</div>";
-
-            lastKnownVariables['Stats']['SKILL'] = lastKnownVariables['Stats']['STR'];
-            document.getElementById('SKILLString').textContent = lastKnownVariables['Stats']['SKILL'];
-        }
+            resolve();
+        });
     });
 }
 
 function FirebaseUpdateHDDrain() {
-    if (HDDrainChangesRef)
-        off(HDDrainChangesRef);
-    HDDrainChangesRef = ref(db, 'Parties/' + partyID + '/Characters/' + selectedCharacter + "/HDDrain");
-    onValue(HDDrainChangesRef, (snapshot) => {
-        if (!snapshot.exists())
-            return;
-        lastKnownVariables['HDDrain'] = SafeParseInt(snapshot.val());
-        UpdateHDText();
+    return new Promise((resolve, reject) => {
+        if (HDDrainChangesRef)
+            off(HDDrainChangesRef);
+        HDDrainChangesRef = ref(db, 'Parties/' + partyID + '/Characters/' + selectedCharacter + "/HDDrain");
+        onValue(HDDrainChangesRef, (snapshot) => {
+            if (snapshot.exists()) {
+                lastKnownVariables['HDDrain'] = SafeParseInt(snapshot.val());
+                UpdateHDText();
+            }
+            else
+                lastKnownVariables['HDDrain'] = 0;
+            resolve();
+        });
     });
 }
 
 function FirebaseUpdateHD() {
-    if (HDChangesRef)
-        off(HDChangesRef);
-    HDChangesRef = ref(db, 'Parties/' + partyID + '/CharactersBasic/' + selectedCharacter + "/HD");
-    onValue(HDChangesRef, (snapshot) => {
-        if (!snapshot.exists())
-            return;
-        lastKnownVariables['HD'] = SafeParseInt(snapshot.val());
-        UpdateHDText();
+    return new Promise((resolve, reject) => {
+        if (HDChangesRef)
+            off(HDChangesRef);
+        HDChangesRef = ref(db, 'Parties/' + partyID + '/CharactersBasic/' + selectedCharacter + "/HD");
+        onValue(HDChangesRef, (snapshot) => {
+            if (snapshot.exists()) {
+                lastKnownVariables['HD'] = SafeParseInt(snapshot.val());
+            }
+            else
+                lastKnownVariables['HD'] = 0;
+            UpdateHDText();
+            resolve();
+        });
     });
 }
 
 function UpdateHDText() {
-    var hdDrained = false;
-    if (lastKnownVariables['HDDrain'] != null)
-        hdDrained = lastKnownVariables['HDDrain'] > 0;
-    document.getElementById('CurrentHDString').innerHTML = "<div " + (hdDrained ? 'class="cantCastSpell"' : '') + ">" + lastKnownVariables['HD'] + (hdDrained ? "/" + (lastKnownVariables['HD'] + lastKnownVariables['HDDrain']) : "") + "</div>";
-    FirebaseUpdateXP(); //Update xp counters to new value for HD
+    return new Promise((resolve, reject) => {
+        var hdDrained = false;
+        if (lastKnownVariables['HDDrain'] != null)
+            hdDrained = lastKnownVariables['HDDrain'] > 0;
+        document.getElementById('CurrentHDString').innerHTML = "<div " + (hdDrained ? 'class="cantCastSpell"' : '') + ">" + lastKnownVariables['HD'] + (hdDrained ? "/" + (lastKnownVariables['HD'] + lastKnownVariables['HDDrain']) : "") + "</div>";
+        FirebaseUpdateXP(); //Update xp counters to new value for HD
+        resolve();
+    });
 }
 
 function FirebaseUpdateWounds() {
-    if (WoundsChangesRef)
-        off(WoundsChangesRef);
-    WoundsChangesRef = ref(db, 'Parties/' + partyID + '/CharactersBasic/' + selectedCharacter + "/Wounds");
-    onValue(WoundsChangesRef, (snapshot) => {
-        lastKnownVariables['Wounds'] = snapshot.val();
-        if (lastKnownVariables['Wounds'] != null) {
-            document.getElementById('WoundsString').textContent = SafeParseInt(lastKnownVariables['Wounds'], 0, 999);
-        }
+    return new Promise((resolve, reject) => {
+        if (WoundsChangesRef)
+            off(WoundsChangesRef);
+        WoundsChangesRef = ref(db, 'Parties/' + partyID + '/CharactersBasic/' + selectedCharacter + "/Wounds");
+        onValue(WoundsChangesRef, (snapshot) => {
+            lastKnownVariables['Wounds'] = snapshot.val();
+            if (lastKnownVariables['Wounds'] != null) {
+                document.getElementById('WoundsString').textContent = SafeParseInt(lastKnownVariables['Wounds'], 0, 999);
+            }
+            resolve();
+        });
     });
 }
 
 function FirebaseUpdateXP() {
-    if (XPChangesRef)
-        off(XPChangesRef);
-    XPChangesRef = ref(db, 'Parties/' + partyID + '/Characters/' + selectedCharacter + "/XP");
-    onValue(XPChangesRef, (snapshot) => {
-        lastKnownVariables['XP'] = SafeParseInt(snapshot?.val() || 0);
-        document.getElementById('XPString').textContent = lastKnownVariables['XP'];
-        var NextLevelXPReq = ((lastKnownVariables['HD'] + 1) * 1000);
-        var XPLeft = NextLevelXPReq - lastKnownVariables['XP'];
-        var canLevelUp = XPLeft <= 0;
-        var isRetired = lastKnownVariables['HD'] >= 11;
-        var nextLevelPercent = Math.min(100, Math.max(0, (lastKnownVariables['XP'] / NextLevelXPReq) * 100));
+    return new Promise((resolve, reject) => {
+        if (XPChangesRef)
+            off(XPChangesRef);
+        XPChangesRef = ref(db, 'Parties/' + partyID + '/Characters/' + selectedCharacter + "/XP");
+        onValue(XPChangesRef, (snapshot) => {
+            lastKnownVariables['XP'] = SafeParseInt(snapshot?.val() || 0);
+            document.getElementById('XPString').textContent = lastKnownVariables['XP'];
+            var NextLevelXPReq = ((lastKnownVariables['HD'] + 1) * 1000);
+            var XPLeft = NextLevelXPReq - lastKnownVariables['XP'];
+            var canLevelUp = XPLeft <= 0;
+            var isRetired = lastKnownVariables['HD'] >= 11;
+            var nextLevelPercent = Math.min(100, Math.max(0, (lastKnownVariables['XP'] / NextLevelXPReq) * 100));
 
-        if (lastKnownVariables['HDDrain'] > 0)
-            canLevelUp = false;
+            if (lastKnownVariables['HDDrain'] > 0)
+                canLevelUp = false;
 
-        document.getElementById('LevelupButton').style.display = canLevelUp && !isRetired ? "inline" : "none";
-        document.getElementById('XPToNextLevelText').style.display = canLevelUp || isRetired ? "none" : "inline";
-        document.getElementById('XPBar').style.display = canLevelUp || isRetired ? "none" : "inline";
-        document.getElementById('XPBarBackground').style.display = canLevelUp || isRetired ? "none" : "inline";
+            document.getElementById('LevelupButton').style.display = canLevelUp && !isRetired ? "inline" : "none";
+            document.getElementById('XPToNextLevelText').style.display = canLevelUp || isRetired ? "none" : "inline";
+            document.getElementById('XPBar').style.display = canLevelUp || isRetired ? "none" : "inline";
+            document.getElementById('XPBarBackground').style.display = canLevelUp || isRetired ? "none" : "inline";
 
-        if (!canLevelUp) {
-            document.getElementById('XPToNextLevelText').className = "XPToNextLevel";
-            if (lastKnownVariables['HDDrain'] > 0) {
-                document.getElementById('XPBar').style.display = "none";
-                document.getElementById('XPBarBackground').style.display = "none";
-                document.getElementById('XPToNextLevelText').textContent = "Your HD are drained!";
+            if (!canLevelUp) {
+                document.getElementById('XPToNextLevelText').className = "XPToNextLevel";
+                if (lastKnownVariables['HDDrain'] > 0) {
+                    document.getElementById('XPBar').style.display = "none";
+                    document.getElementById('XPBarBackground').style.display = "none";
+                    document.getElementById('XPToNextLevelText').textContent = "Your HD are drained!";
+                }
+                else
+                    document.getElementById('XPToNextLevelText').textContent = lastKnownVariables['CharacterName'] + " needs " + XPLeft + " more XP to gain a new hit die.";
             }
-            else
-                document.getElementById('XPToNextLevelText').textContent = lastKnownVariables['CharacterName'] + " needs " + XPLeft + " more XP to gain a new hit die.";
-        }
 
-        document.getElementById('XPBar').style.width = nextLevelPercent + "%";
-
+            document.getElementById('XPBar').style.width = nextLevelPercent + "%";
+            resolve();
+        });
     });
 }
 
 function FirebaseUpdateTraits() {
-    if (TraitChangesRef)
-        off(TraitChangesRef);
-    TraitChangesRef = ref(db, 'Parties/' + partyID + '/Characters/' + selectedCharacter + "/Traits");
-    onValue(TraitChangesRef, (snapshot) => {
-        traitList = [];
-        if (snapshot.val() == null)
-            document.getElementById('TraitListID').innerHTML = "<p class = 'BlueFont smallMargin'>No traits</p>";
-        else {
-            document.getElementById("TraitListID").innerHTML = "";
+    return new Promise((resolve, reject) => {
+        if (TraitChangesRef)
+            off(TraitChangesRef);
+        TraitChangesRef = ref(db, 'Parties/' + partyID + '/Characters/' + selectedCharacter + "/Traits");
+        onValue(TraitChangesRef, (snapshot) => {
+            traitList = [];
+            if (snapshot.val() == null)
+                document.getElementById('TraitListID').innerHTML = "<p class = 'BlueFont smallMargin'>No traits</p>";
+            else {
+                document.getElementById("TraitListID").innerHTML = "";
 
-            for (const [key, value] of Object.entries(snapshot.val())) {
-                if (value == null) return;
-                if (value != null) {
-                    var spellName = value['TraitName'];
-                    var traitEffect = value['TraitEffect'];
-                    traitList[key] = value;
+                for (const [key, value] of Object.entries(snapshot.val())) {
+                    if (value == null) return;
+                    if (value != null) {
+                        var spellName = value['TraitName'];
+                        var traitEffect = value['TraitEffect'];
+                        traitList[key] = value;
 
-                    const div = document.createElement('div');
-                    div.className = "HoverEffect SpellSlot smallMargin";
-                    div.id = "SpellSlot" + key;
+                        const div = document.createElement('div');
+                        div.className = "HoverEffect SpellSlot smallMargin";
+                        div.id = "SpellSlot" + key;
 
-                    div.innerHTML = "<p><b class='BoldTitle'>" + spellName + "</b>: " + traitEffect + "</p>";
-                    document.getElementById('TraitListID').appendChild(div);
-                    div.addEventListener("click", function (event) {
-                        EditTraitButton(key);
-                    });
+                        div.innerHTML = "<p><b class='BoldTitle'>" + spellName + "</b>: " + traitEffect + "</p>";
+                        document.getElementById('TraitListID').appendChild(div);
+                        div.addEventListener("click", function (event) {
+                            EditTraitButton(key);
+                        });
+                    }
                 }
             }
-        }
+            resolve();
+        });
     });
 }
 
 function FirebaseUpdateItems() {
-    if (ItemsChangesRef)
-        off(ItemsChangesRef);
-    ItemsChangesRef = ref(db, 'Parties/' + partyID + '/Characters/' + selectedCharacter + "/Items");
-    onValue(ItemsChangesRef, (snapshot) => {
-        UpdateItemSlots(snapshot?.val() || []);
-        UpdateArcaneBoxes();
-        UpdateLightDiceInfo();
-        UpdateArmorInfo();
+    return new Promise((resolve, reject) => {
+        if (ItemsChangesRef)
+            off(ItemsChangesRef);
+        ItemsChangesRef = ref(db, 'Parties/' + partyID + '/Characters/' + selectedCharacter + "/Items");
+        onValue(ItemsChangesRef, (snapshot) => {
+            UpdateItemSlots(snapshot?.val() || []);
+            UpdateArcaneBoxes();
+            UpdateLightDiceInfo();
+            UpdateArmorInfo();
+            resolve();
+        });
     });
 }
 
 function FirebaseUpdateArmor() {
-    if (ArmorChangesRef)
-        off(ArmorChangesRef);
-    ArmorChangesRef = ref(db, 'Parties/' + partyID + '/CharactersBasic/' + selectedCharacter + "/CurrentArmor");
-    onValue(ArmorChangesRef, (snapshot) => {
-        lastKnownVariables['Armor']['Current'] = SafeParseInt(snapshot?.val() || 0);
-        UpdateArmorInfo();
+    return new Promise((resolve, reject) => {
+        if (ArmorChangesRef)
+            off(ArmorChangesRef);
+        ArmorChangesRef = ref(db, 'Parties/' + partyID + '/CharactersBasic/' + selectedCharacter + "/CurrentArmor");
+        onValue(ArmorChangesRef, (snapshot) => {
+            lastKnownVariables['Armor']['Current'] = SafeParseInt(snapshot?.val() || 0);
+            UpdateArmorInfo();
+            resolve();
+        });
     });
 }
 
 function FirebaseUpdateArcaneBlocks() {
-    if (ArcaneBlocksChangesRef)
-        off(ArcaneBlocksChangesRef);
-    ArcaneBlocksChangesRef = ref(db, 'Parties/' + partyID + '/Characters/' + selectedCharacter + "/ArcaneBlocksRemaining");
-    onValue(ArcaneBlocksChangesRef, (snapshot) => {
-        if (lastKnownVariables['Arcane'] == null) lastKnownVariables['Arcane'] = [];
-        lastKnownVariables['Arcane']['BlocksRemaining'] = SafeParseInt(snapshot?.val() || 0);
-        UpdateArcaneBoxes();
+    return new Promise((resolve, reject) => {
+        if (ArcaneBlocksChangesRef)
+            off(ArcaneBlocksChangesRef);
+        ArcaneBlocksChangesRef = ref(db, 'Parties/' + partyID + '/Characters/' + selectedCharacter + "/ArcaneBlocksRemaining");
+        onValue(ArcaneBlocksChangesRef, (snapshot) => {
+            if (lastKnownVariables['Arcane'] == null) lastKnownVariables['Arcane'] = [];
+            lastKnownVariables['Arcane']['BlocksRemaining'] = SafeParseInt(snapshot?.val() || 0);
+            UpdateArcaneBoxes();
+            resolve();
+        });
     });
 }
 
 function FirebaseUpdateArcaneStrikes() {
-    if (ArcaneStrikesChangesRef)
-        off(ArcaneStrikesChangesRef);
-    ArcaneStrikesChangesRef = ref(db, 'Parties/' + partyID + '/Characters/' + selectedCharacter + "/ArcaneStrikesRemaining");
-    onValue(ArcaneStrikesChangesRef, (snapshot) => {
-        if (lastKnownVariables['Arcane'] == null) lastKnownVariables['Arcane'] = [];
-        lastKnownVariables['Arcane']['StrikesRemaining'] = SafeParseInt(snapshot?.val() || 0);
-        UpdateArcaneBoxes();
+    return new Promise((resolve, reject) => {
+        if (ArcaneStrikesChangesRef)
+            off(ArcaneStrikesChangesRef);
+        ArcaneStrikesChangesRef = ref(db, 'Parties/' + partyID + '/Characters/' + selectedCharacter + "/ArcaneStrikesRemaining");
+        onValue(ArcaneStrikesChangesRef, (snapshot) => {
+            if (lastKnownVariables['Arcane'] == null) lastKnownVariables['Arcane'] = [];
+            lastKnownVariables['Arcane']['StrikesRemaining'] = SafeParseInt(snapshot?.val() || 0);
+            UpdateArcaneBoxes();
+            resolve();
+        });
     });
 }
 
 function FirebaseUpdateGold() {
-    if (GoldChangesRef)
-        off(GoldChangesRef);
-    GoldChangesRef = ref(db, 'Parties/' + partyID + '/Characters/' + selectedCharacter + "/Gold");
-    onValue(GoldChangesRef, (snapshot) => {
-        console.log("Update gold");
-        lastKnownVariables['Gold'] = SafeParseInt(snapshot?.val() || 0);
-        var goldDiv = document.getElementById("GoldString");
-        if (goldDiv != null)
-            goldDiv.textContent = lastKnownVariables['Gold'];
+    return new Promise((resolve, reject) => {
+        if (GoldChangesRef)
+            off(GoldChangesRef);
+        GoldChangesRef = ref(db, 'Parties/' + partyID + '/Characters/' + selectedCharacter + "/Gold");
+        onValue(GoldChangesRef, (snapshot) => {
+            console.log("Update gold");
+            lastKnownVariables['Gold'] = SafeParseInt(snapshot?.val() || 0);
+            var goldDiv = document.getElementById("GoldString");
+            if (goldDiv != null)
+                goldDiv.textContent = lastKnownVariables['Gold'];
+            resolve();
+        });
     });
 }
 
@@ -2562,7 +2624,6 @@ document.getElementById("SKILLString").addEventListener("click", inputEvt => {
     if (person == null || person == "") {
         //text = "User cancelled the prompt.";
     } else {
-
         var skillValue = SafeParseInt(person, 1, 8);
         var Stats = [];
         Stats['STR'] = skillValue;
@@ -2582,6 +2643,12 @@ document.getElementById("strDrainButton").addEventListener("click", inputEvt => 
         lastKnownVariables['Stats']['STRDrain']++;
         AddToLog(lastKnownVariables['CharacterName'] + " had their STR drained to " + lastKnownVariables['Stats']['STR']);
     }
+    if (lastKnownVariables['CharacterType'] != "Player") {
+        lastKnownVariables['Stats']['WIL'] = lastKnownVariables['Stats']['STR'];
+        lastKnownVariables['Stats']['DEX'] = lastKnownVariables['Stats']['STR'];
+        lastKnownVariables['Stats']['WILDrain'] = lastKnownVariables['Stats']['STRDrain'];
+        lastKnownVariables['Stats']['DEXDrain'] = lastKnownVariables['Stats']['STRDrain'];
+    }
     UpdateCharacterElement("Stats", lastKnownVariables['Stats']);
 });
 
@@ -2595,6 +2662,12 @@ document.getElementById("dexDrainButton").addEventListener("click", inputEvt => 
         lastKnownVariables['Stats']['DEXDrain']++;
         AddToLog(lastKnownVariables['CharacterName'] + " had their DEX drained to " + lastKnownVariables['Stats']['DEX']);
     }
+    if (lastKnownVariables['CharacterType'] != "Player") {
+        lastKnownVariables['Stats']['WIL'] = lastKnownVariables['Stats']['DEX'];
+        lastKnownVariables['Stats']['STR'] = lastKnownVariables['Stats']['DEX'];
+        lastKnownVariables['Stats']['WILDrain'] = lastKnownVariables['Stats']['DEXDrain'];
+        lastKnownVariables['Stats']['STRDrain'] = lastKnownVariables['Stats']['DEXDrain'];
+    }
     UpdateCharacterElement("Stats", lastKnownVariables['Stats']);
 });
 
@@ -2607,6 +2680,13 @@ document.getElementById("wilDrainButton").addEventListener("click", inputEvt => 
     else {
         lastKnownVariables['Stats']['WILDrain']++;
         AddToLog(lastKnownVariables['CharacterName'] + " had their WIL drained to " + lastKnownVariables['Stats']['WIL']);
+    }
+
+    if (lastKnownVariables['CharacterType'] != "Player") {
+        lastKnownVariables['Stats']['STR'] = lastKnownVariables['Stats']['WIL'];
+        lastKnownVariables['Stats']['DEX'] = lastKnownVariables['Stats']['WIL'];
+        lastKnownVariables['Stats']['STRDrain'] = lastKnownVariables['Stats']['WILDrain'];
+        lastKnownVariables['Stats']['DEXDrain'] = lastKnownVariables['Stats']['WILDrain'];
     }
     UpdateCharacterElement("Stats", lastKnownVariables['Stats']);
 });
@@ -4117,11 +4197,10 @@ var isMobile = null;
 function reportWindowSize() {
     var mobileVersion = window.innerWidth < 1200;
 
-    if (mobileVersion != isMobile)
-    {
+    if (mobileVersion != isMobile) {
         isMobile = mobileVersion;
         SetPanelScale();
     }
-  }
-  
-  window.onresize = reportWindowSize;
+}
+
+window.onresize = reportWindowSize;
