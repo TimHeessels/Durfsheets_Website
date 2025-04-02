@@ -27,6 +27,18 @@ h3 {
     font-size: 1.2em;
 }
 
+.StatBorder{
+    Display:flex;
+    margin: 5px 0px;
+    border: 1px solid;
+    padding: 5px;
+    width: 170px;
+}
+
+.StatBorderText{
+    width: 135px;
+}
+
 .FlexAlign {
     display: flex;
     flex-wrap: wrap;

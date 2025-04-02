@@ -35,7 +35,9 @@
     <!-- Dice rolling window -->
     <div id="DiceBoxBackground">
         <div id="DiceRollPanel">
-            <h2 id="RollReason" style="position: absolute; left: 50%; transform: translate(-50%,50%); text-align: center;">Rolling for joy</h2>
+            <h2 id="RollReason"
+                style="position: absolute; left: 50%; transform: translate(-50%,50%); text-align: center;">Rolling for
+                joy</h2>
             <div id="dice-box"></div>
         </div>
     </div>
@@ -396,68 +398,41 @@
                 <div contenteditable="true" class="editable ItemInspectRightText BlueFont multi-line"
                     id="inspectItemExtraInfo"></div>
             </div>
-            <div class="BoxMaxSize" style="border:none">
+            <div class="BoxFullWidth" style="border:none">
                 <div class="ItemInspectLeftTitle">
-                    <h1>Armor</h1>
+                    <h1>Stats</h1>
                 </div>
-                <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
-                    id="inspectItemArmor">5</div>
-            </div>
-            <div class="BoxMaxSize" style="border:none">
-                <div class="ItemInspectLeftTitle">
-                    <h1>Damage</h1>
+                <div style="margin-bottom: 40px">
+                <div class = "StatBorder HoverEffect">
+                    <h4 class = "StatBorderText">Armor: </h4><p id="inspectItemArmorValue">?</p>
                 </div>
-                <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
-                    id="inspectItemWeaponDamage">5</div>
-            </div>
-            <div class="BoxMaxSize" style="border:none">
-                <div class="ItemInspectLeftTitle">
-                    <h1>Item size</h1>
+                <div class = "StatBorder HoverEffect">
+                    <h4 class = "StatBorderText">Damage: </h4><p id="inspectItemWeaponValue">?</p>
                 </div>
-                <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
-                    id="inspectItemSize">5</div>
-            </div>
-            <div class="BoxMaxSize" style="border:none">
-                <div class="ItemInspectLeftTitle">
-                    <h1>Item value</h1>
+                <div class = "StatBorder HoverEffect">
+                    <h4 class = "StatBorderText">Item size: </h4><p id="inspectItemBoxSize">?</p>
                 </div>
-                <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
-                    id="inspectItemValue">0</div>
-            </div>
-            <div class="BoxMaxSize" style="border:none">
-                <div class="ItemInspectLeftTitle">
-                    <h1>Light Dice</h1>
+                <div class = "StatBorder HoverEffect" >
+                    <h4 class = "StatBorderText">Item value: </h4><p id="inspectItemItemValue">?</p>
                 </div>
-                <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
-                    id="inspectLightDice">0</div>
-            </div>
-            <div class="BoxMaxSize" style="border:none">
-                <div class="ItemInspectLeftTitle">
-                    <h1>Arcane blocks</h1>
+                <div class = "StatBorder HoverEffect" >
+                    <h4 class = "StatBorderText">Light Dice: </h4><p id="inspectItemLightDice">?</p>
                 </div>
-                <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
-                    id="inspectArcaneBlocks">0</div>
-            </div>
-            <div class="BoxMaxSize" style="border:none">
-                <div class="ItemInspectLeftTitle">
-                    <h1>Arcane strikes</h1>
+                <div class = "StatBorder HoverEffect" >
+                    <h4 class = "StatBorderText">Arcane blocks: </h4><p id="inspectItemArcaneBlocks">?</p>
                 </div>
-                <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
-                    id="inspectArcaneStrikes">0</div>
-            </div>
-            <div class="BoxMaxSize" style="border:none">
-                <div class="ItemInspectLeftTitle">
-                    <h1>Item broken</h1>
+                <div class = "StatBorder HoverEffect" >
+                    <h4 class = "StatBorderText">Arcane strikes: </h4><p id="inspectItemArcaneStrikes">?</p>
                 </div>
-                <div class="CheckboxDiv"><input class="CheckBox" type="checkbox" id="itemIsBroken" name="itemIsBroken">
+                <div class = "StatBorder">
+                    <h4 class = "StatBorderText">Item broken: </h4> 
+                    <input  type="checkbox"  id="itemIsBroken" name="itemIsBroken">
+                </div>
+                <div class = "StatBorder">
+                    <h4 class = "StatBorderText">Item equiped: </h4> 
+                    <input  type="checkbox"  id="itemIsEquiped" name="itemIsEquiped">
                 </div>
             </div>
-            <div class="BoxMaxSize" style="border:none">
-                <div class="ItemInspectLeftTitle">
-                    <h1>Item equiped</h1>
-                </div>
-                <div class="CheckboxDiv"><input class="CheckBox" type="checkbox" id="itemIsEquiped"
-                        name="itemIsEquiped"></div>
             </div>
             <div id="SpellsOnItemList" class="BoxFullWidth">
             </div>
@@ -501,7 +476,7 @@
                         <h2>Party name</h2>
                         <p id="PartyNameString">-</p>
                     </div>
-                    <div id = "CopyPartyID" class = "HoverEffect">
+                    <div id="CopyPartyID" class="HoverEffect">
                         <h2>Party-ID</h2>
                         <p id="PartyIDString">-</p>
                     </div>
@@ -518,10 +493,20 @@
                         <p id="ActiveUsers">-</p>
                     </div>
                 </div>
+                <div id="UserAccountButtons" style="width: 205px;" style="Display:none;">
+                    <h2>Account settings</h2>
+                    <div class="FlexAlign" style="flex-direction: column;">
+                        <button id="LogoutButton" class="ModuleButton">Log out</button>
+                        <button id="ChangeUsername" class="ModuleButton">Change username</button>
+                        <button
+                            onclick="location.href='https://www.freeprivacypolicy.com/live/b26a4a2a-4206-4e3d-817c-efada216f9b0';"
+                            class="ModuleButton">Privacy statement</button>
+                        <button id="DeleteAccount" class="ModuleButton">Delete my account</button>
+                    </div>
+                </div>
                 <div id="PartyButtons" style="width: 205px;" style="Display:none;">
                     <h2>Party settings</h2>
-                    <div id="PartyOptionButtons" class="FlexAlign" style="flex-direction: column;">
-                        <button id="LogoutButton" class="ModuleButton">Log out</button>
+                    <div class="FlexAlign" style="flex-direction: column;">
                         <button id="CreateNewParty" class="ModuleButton">Create a new party</button>
                         <button id="JoinExistingParty" class="ModuleButton">Join existing party</button>
                     </div>
@@ -535,6 +520,9 @@
             </div>
             <div id="LoggedOut" style="display: none;">
                 <button id="LoginButton" class="ModuleButton">Login using google</button>
+                <button
+                    onclick="location.href='https://www.freeprivacypolicy.com/live/b26a4a2a-4206-4e3d-817c-efada216f9b0';"
+                    class="ModuleButton">Privacy statement</button>
             </div>
         </div>
         <div id="ActivePartyButtons" style="margin-bottom: 40px; display:none;">
@@ -543,21 +531,20 @@
                     alt="">
                 <h3>Add<br>character</h3>
             </button>
-            <button  class="ModuleButton activePartyButtons"  id="ClosePartyButton"> <img src="SVG/exit-door.svg" alt="">
+            <button class="ModuleButton activePartyButtons" id="ClosePartyButton"> <img src="SVG/exit-door.svg" alt="">
                 <h3>Switch<br>party</h3>
             </button>
-            <button  class="ModuleButton activePartyButtons"  id="DeletePartyButton"> <img
+            <button class="ModuleButton activePartyButtons" id="DeletePartyButton"> <img
                     src="SVG/william-tell-skull.svg" alt="">
                 <h3>Delete<br>party</h3>
             </button>
-            <button  class="ModuleButton activePartyButtons"  id="BackupButton"> <img src="SVG/cloud-download.svg"
-                    alt="">
+            <button class="ModuleButton activePartyButtons" id="BackupButton"> <img src="SVG/cloud-download.svg" alt="">
                 <h3>Download<br>backup</h3>
             </button>
-            <button  class="ModuleButton activePartyButtons"  id="ImportButton"> <img src="SVG/cloud-upload.svg" alt="">
+            <button class="ModuleButton activePartyButtons" id="ImportButton"> <img src="SVG/cloud-upload.svg" alt="">
                 <h3>Import<br>backup</h3>
             </button>
-            <button  class="ModuleButton activePartyButtons"  id="GMToolsButton"> <img src="SVG/ringmaster.svg" alt="">
+            <button class="ModuleButton activePartyButtons" id="GMToolsButton"> <img src="SVG/ringmaster.svg" alt="">
                 <h3>Gamemaster<br>tools</h3>
             </button>
         </div>
@@ -571,9 +558,11 @@
             <h3>Log</h3>
             <div id="FullLogWindow"></div>
         </div>
-        <p id="CreditsPanel">Durf is made by <a href="https://emielboven.itch.io/" target="blank">Emiel Boven</a>. This
-            site is made by <a href="https://timheessels.com/" target="blank">Tim Heessels</a>. Icons from <a
-                href="https://game-icons.net/" target="blank">game-icons.net</a>. Durf sheets version 0.85. Using rules
+        <p id="CreditsPanel">Durf is made by <a href="https://emielboven.itch.io/" target="blank">Emiel
+                Boven</a><br>This
+            site is made by <a href="https://timheessels.com/" target="blank">Tim Heessels</a><br>Icons from <a
+                href="https://game-icons.net/" target="blank">game-icons.net</a><br>Durf sheets version 0.86.<br>Using
+            rules
             from DURF Expanded manual V0.14</p>
     </div>
 
@@ -612,7 +601,7 @@
         <div id="FullCharacterPanel" class="WhitePage">
             <div id="Character" style="position: relative;">
                 <img class="DurfLogo" src="./img/DurfLogo.png" alt="">
-                <div class="TopBar">                    
+                <div class="TopBar">
                     <div class="HoverEffect CharacterName" id="CharacterNameButton">
                         <h2 class="CharacterNameText">Name:</h2>
                         <p class="CharacterNameText BlueFont" id="CharacterNameString">?</p>
@@ -778,9 +767,10 @@
                     <p id="ToolkitTakeDamageInfo"></p>
                     <input class="ModuleButton" style="display:none" id="takeDamageButton" type="button"
                         value="Take damage">
-                        <br><br>
-                        <p>Some attacks deal damage to you directly. Use this button to ignore armor and gain wounds directly.</p>
-                        <input class="ModuleButton" style="display:none" id="takeDirectDamageButton" type="button"
+                    <br><br>
+                    <p>Some attacks deal damage to you directly. Use this button to ignore armor and gain wounds
+                        directly.</p>
+                    <input class="ModuleButton" style="display:none" id="takeDirectDamageButton" type="button"
                         value="Take direct damage">
                     <br>
                     <br>
@@ -982,7 +972,7 @@
                 <br><br>
                 <input style="display: none;" class="ModuleButton" id="blunderButton" type="button"
                     value="Roll on the spell blunder table">
-            </div>            
+            </div>
 
             <div style="display:none;" class="ToolkitPage" id="toolkitTabTraits">
                 <h2>Create a new trait</h2>
@@ -997,10 +987,11 @@
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabCharacterSettings">
 
-                <input class="ModuleButton" id="RemoveCharacterButton" type="button" value="Remove character (forever!)">
+                <input class="ModuleButton" id="RemoveCharacterButton" type="button"
+                    value="Remove character (forever!)">
                 <br><br>
                 <input class="ModuleButton" id="ChangeImageButton" type="button" value="Change the character's image">
-                
+
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabNotes">
                 <textarea id="editor" rows="10" cols="50"></textarea>
