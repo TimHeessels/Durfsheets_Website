@@ -165,7 +165,7 @@ document.getElementById("ChangeUsername").addEventListener("click", async functi
             updateProfile(auth.currentUser, {
                 displayName: url
             }).then(() => {
-                Swal.fire("Name updated");
+                InformationAlert("Your username name is now " + displayName, "Name updated", false);
                 UserUpdated();
             }).catch((error) => {
                 NegativeAlert("Couldn't update username");
@@ -1485,11 +1485,23 @@ function SaveItem() {
         return;
     }
     inspectItemModal.style.display = "none";
+    var armorChange = 0;
     if (itemIDInspecting != null) {
         var oldItemName = itemList[itemIDInspecting]['ItemName'];
         itemList[itemIDInspecting]['ItemName'] = itemName;
         itemList[itemIDInspecting]['ExtraInfo'] = itemExtraInfo;
         itemList[itemIDInspecting]['IsBroken'] = itemIsBroken;
+
+        //If a new piece of armor is equiped
+        if (!itemList[itemIDInspecting]['IsEquiped'] && itemIsEquiped) {
+            armorChange = SafeParseInt(itemList[itemIDInspecting]['ArmorValue']);
+        }
+
+        //If an equiped piece of armor has its armor value changed
+        if (itemList[itemIDInspecting]['IsEquiped'] && itemIsEquiped) {
+            armorChange = SafeParseInt(itemList[itemIDInspecting]['ArmorValue']) - oldInspectItemArmorValue;
+        }
+
         itemList[itemIDInspecting]['IsEquiped'] = itemIsEquiped;
 
         if (oldItemName != itemList[itemIDInspecting]['ItemName']) {
@@ -1498,10 +1510,23 @@ function SaveItem() {
             else
                 AddToLog(lastKnownVariables['CharacterName'] + " changed " + oldItemName + " into " + itemList[itemIDInspecting]['ItemName'] + ".");
         }
-
         UpdateCharacterElement("Items/" + itemIDInspecting, itemList[itemIDInspecting]);
     }
     itemIDInspecting = -1;
+
+    if (armorChange != 0)
+    {
+        if (lastKnownVariables['Armor']['Current'] >= lastKnownVariables['Armor']['Max'] && armorChange < 0)
+        {
+            //Dont ask to lower, it has to lower
+            return;
+        }
+        ConfirmWindowPopup("You've equiped or changed some armor, do you wish to" + (armorChange > 0 ? (" add " + armorChange + " to your current armor?") : (" remove " + (Math.abs(armorChange)) + " from your current armor?")), function () {
+
+            InformationAlert("Your new current armor is " + (lastKnownVariables['Armor']['Current'] + armorChange) + ".", "Current armor updated", false);
+            UpdateCharacterElement("CurrentArmor", SafeParseInt(lastKnownVariables['Armor']['Current']) + armorChange, true);
+        });
+    }
 }
 
 const editableElements = document.querySelectorAll('.editable');
@@ -1537,6 +1562,7 @@ editableElements.forEach(editableDiv => {
 
 //Item inspect modal
 var itemIDInspecting = -1;
+var oldInspectItemArmorValue = 0;
 var inspectItemModal = document.getElementById("inspectItemModal");
 function InspectItem(itemToInspect) {
     itemIDInspecting = itemToInspect;
@@ -1544,6 +1570,7 @@ function InspectItem(itemToInspect) {
         document.getElementById("inspectItemName").textContent = itemList[itemIDInspecting]['ItemName'] != null ? itemList[itemIDInspecting]['ItemName'] : "Item name";
         document.getElementById("inspectItemExtraInfo").textContent = itemList[itemIDInspecting]['ExtraInfo'] != null ? itemList[itemIDInspecting]['ExtraInfo'] : "";
 
+        oldInspectItemArmorValue = SafeParseInt(itemList[itemIDInspecting]['ArmorValue']);
         SetStatBlock('ArmorValue');
         SetStatBlock('WeaponValue');
         SetStatBlock('BoxSize');
@@ -2184,6 +2211,7 @@ function UpdateArmorInfo() {
         return;
     if (lastKnownVariables['Armor']['Max'] != undefined)
         if (lastKnownVariables['Armor']['Current'] > lastKnownVariables['Armor']['Max']) {
+            InformationAlert("The new total armor value (" + lastKnownVariables['Armor']['Max'] + ") is lower than your current armor (" + lastKnownVariables['Armor']['Current'] + "), it has been adjusted.");
             lastKnownVariables['Armor']['Current'] = lastKnownVariables['Armor']['Max'];
             UpdateCharacterElement("CurrentArmor", lastKnownVariables['Armor']['Current'], true);
         }
@@ -2710,8 +2738,8 @@ document.getElementById("wilDrainButton").addEventListener("click", inputEvt => 
     DrainStat('WIL');
 });
 
-function DrainStat(statToDrain){
-    var possibleStats = ['STR','DEX','WIL'];
+function DrainStat(statToDrain) {
+    var possibleStats = ['STR', 'DEX', 'WIL'];
     var newStats = []; newStats['Stats'] = [];
     newStats['Stats'][statToDrain] = (lastKnownVariables['Stats'][statToDrain] - 1);
     newStats['Stats'][statToDrain + 'Drain'] = SafeParseInt(lastKnownVariables['Stats'][statToDrain + 'Drain']);
@@ -2726,14 +2754,13 @@ function DrainStat(statToDrain){
 
     var isPlayer = lastKnownVariables['CharacterType'] == "Player";
     possibleStats.forEach(element => {
-        if (element != statToDrain)
-        {
-        newStats['Stats'][element] = isPlayer ? lastKnownVariables['Stats'][element] : lastKnownVariables['Stats'][statToDrain];
-        newStats['Stats'][element+'Drain'] = isPlayer ? lastKnownVariables['Stats'][element+'Drain'] : lastKnownVariables['Stats'][statToDrain+'Drain'];      
-        }  
+        if (element != statToDrain) {
+            newStats['Stats'][element] = isPlayer ? lastKnownVariables['Stats'][element] : lastKnownVariables['Stats'][statToDrain];
+            newStats['Stats'][element + 'Drain'] = isPlayer ? lastKnownVariables['Stats'][element + 'Drain'] : lastKnownVariables['Stats'][statToDrain + 'Drain'];
+        }
     });
 
-    console.log("Drain "+newStats['Stats'][statToDrain + 'Drain'] + ", Stat "+newStats['Stats'][statToDrain]);
+    console.log("Drain " + newStats['Stats'][statToDrain + 'Drain'] + ", Stat " + newStats['Stats'][statToDrain]);
 
     UpdateCharacterElement("Stats", newStats['Stats']);
 }
@@ -3644,14 +3671,15 @@ function AddToLog(change) {
     });
 }
 
-function InformationAlert(alertText, title) {
+function InformationAlert(alertText, title, addToLog = true) {
     Swal.fire({
         title: title,
         text: alertText,
         icon: 'info',
         confirmButtonText: 'Got it'
     })
-    AddToLog(alertText);
+    if (addToLog)
+        AddToLog(alertText);
 }
 
 document.getElementById('CopyPartyID').addEventListener("click", function (event) {
