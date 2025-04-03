@@ -764,6 +764,7 @@ function ArcaneStrikesTicksChanged() {
 }
 
 var CarryingCapacity = 0;
+var OpenInventorySlots = 0;
 var EquipedLightItems = [];
 var TotalAmountOfSlotsFilled = 0;
 var itemsInInventory = 0;
@@ -1466,7 +1467,7 @@ function SaveItem() {
     var itemIsBroken = SafeParseBool(document.getElementById("itemIsBroken").checked);
     var itemIsEquiped = SafeParseBool(document.getElementById("itemIsEquiped").checked) && !itemIsBroken;
 
-    if ( itemList[itemIDInspecting]['BoxSize'] < 1) {
+    if (itemList[itemIDInspecting]['BoxSize'] < 1) {
         NegativeAlert("Item must have at least a size of 1.", "Item too small");
         return;
     }
@@ -2265,6 +2266,7 @@ function UpdateItemSlots(itemToFill) {
     slotsInUse = 0;
 
     CarryingCapacity = GetCarryingCapacity(lastKnownVariables['Stats']['STR'], lastKnownVariables['CharacterType']);
+    OpenInventorySlots = CarryingCapacity;
     var nextItemIsOverflow = 0;
 
     //Clear existing buttons
@@ -2362,6 +2364,8 @@ function UpdateItemSlots(itemToFill) {
             console.log("Value null");
             return;
         }
+
+
         colorFlip = !colorFlip;
 
         var extraIndex = 1;
@@ -2446,7 +2450,8 @@ function UpdateItemSlots(itemToFill) {
                     }
                 }
             }
-            var SlotsFilled = SafeParseInt(element['BoxSize'], 1, 10) - 1;
+            var SlotsFilled = SafeParseInt(element['BoxSize'], 1, 9) - 1;
+            OpenInventorySlots -= (SlotsFilled + 1);
 
             //Check if this item will overlap the page
             row = (Math.floor(slotsInUse / 10) + 1) * 10;
@@ -2690,62 +2695,48 @@ document.getElementById("SKILLString").addEventListener("click", inputEvt => {
 });
 
 document.getElementById("strDrainButton").addEventListener("click", inputEvt => {
-    lastKnownVariables['Stats']['STR']--;
-    if (lastKnownVariables['Stats']['STR'] < 0) {
-        lastKnownVariables['Stats']['STR'] = 0;
-        AddToLog(lastKnownVariables['CharacterName'] + " had their STR drained so much their muscles fail and they collapse... " + lastKnownVariables['CharacterName'] + " DIED!");
+    if (OpenInventorySlots < 1) {
+        NegativeAlert("Draining your strength will limit your inventory, please drop an item to make some room.", "STR not drained!");
+        return;
     }
-    else {
-        lastKnownVariables['Stats']['STRDrain']++;
-        AddToLog(lastKnownVariables['CharacterName'] + " had their STR drained to " + lastKnownVariables['Stats']['STR']);
-    }
-    if (lastKnownVariables['CharacterType'] != "Player") {
-        lastKnownVariables['Stats']['WIL'] = lastKnownVariables['Stats']['STR'];
-        lastKnownVariables['Stats']['DEX'] = lastKnownVariables['Stats']['STR'];
-        lastKnownVariables['Stats']['WILDrain'] = lastKnownVariables['Stats']['STRDrain'];
-        lastKnownVariables['Stats']['DEXDrain'] = lastKnownVariables['Stats']['STRDrain'];
-    }
-    UpdateCharacterElement("Stats", lastKnownVariables['Stats']);
+    DrainStat('STR');
 });
 
 document.getElementById("dexDrainButton").addEventListener("click", inputEvt => {
-    lastKnownVariables['Stats']['DEX']--;
-    if (lastKnownVariables['Stats']['DEX'] < 0) {
-        lastKnownVariables['Stats']['DEX'] = 0;
-        AddToLog(lastKnownVariables['CharacterName'] + " had their DEX drained so much they stumble and hit their head on the floor... " + lastKnownVariables['CharacterName'] + " DIED!");
-    }
-    else {
-        lastKnownVariables['Stats']['DEXDrain']++;
-        AddToLog(lastKnownVariables['CharacterName'] + " had their DEX drained to " + lastKnownVariables['Stats']['DEX']);
-    }
-    if (lastKnownVariables['CharacterType'] != "Player") {
-        lastKnownVariables['Stats']['WIL'] = lastKnownVariables['Stats']['DEX'];
-        lastKnownVariables['Stats']['STR'] = lastKnownVariables['Stats']['DEX'];
-        lastKnownVariables['Stats']['WILDrain'] = lastKnownVariables['Stats']['DEXDrain'];
-        lastKnownVariables['Stats']['STRDrain'] = lastKnownVariables['Stats']['DEXDrain'];
-    }
-    UpdateCharacterElement("Stats", lastKnownVariables['Stats']);
+    DrainStat('DEX');
 });
 
 document.getElementById("wilDrainButton").addEventListener("click", inputEvt => {
-    lastKnownVariables['Stats']['WIL']--;
-    if (lastKnownVariables['Stats']['WIL'] < 0) {
-        lastKnownVariables['Stats']['WIL'] = 0;
-        AddToLog(lastKnownVariables['CharacterName'] + " had their WIL drained so much they went insane... " + lastKnownVariables['CharacterName'] + " DIED!");
+    DrainStat('WIL');
+});
+
+function DrainStat(statToDrain){
+    var possibleStats = ['STR','DEX','WIL'];
+    var newStats = []; newStats['Stats'] = [];
+    newStats['Stats'][statToDrain] = (lastKnownVariables['Stats'][statToDrain] - 1);
+    newStats['Stats'][statToDrain + 'Drain'] = SafeParseInt(lastKnownVariables['Stats'][statToDrain + 'Drain']);
+    if (newStats['Stats'][statToDrain] < 0) {
+        newStats['Stats'][statToDrain] = 0;
+        AddToLog(lastKnownVariables['CharacterName'] + " had their " + statToDrain + " drained so much they collapse... " + lastKnownVariables['CharacterName'] + " DIED!");
     }
     else {
-        lastKnownVariables['Stats']['WILDrain']++;
-        AddToLog(lastKnownVariables['CharacterName'] + " had their WIL drained to " + lastKnownVariables['Stats']['WIL']);
+        newStats['Stats'][statToDrain + 'Drain']++;
+        AddToLog(lastKnownVariables['CharacterName'] + " had their " + statToDrain + " drained to " + newStats['Stats'][statToDrain]);
     }
 
-    if (lastKnownVariables['CharacterType'] != "Player") {
-        lastKnownVariables['Stats']['STR'] = lastKnownVariables['Stats']['WIL'];
-        lastKnownVariables['Stats']['DEX'] = lastKnownVariables['Stats']['WIL'];
-        lastKnownVariables['Stats']['STRDrain'] = lastKnownVariables['Stats']['WILDrain'];
-        lastKnownVariables['Stats']['DEXDrain'] = lastKnownVariables['Stats']['WILDrain'];
-    }
-    UpdateCharacterElement("Stats", lastKnownVariables['Stats']);
-});
+    var isPlayer = lastKnownVariables['CharacterType'] == "Player";
+    possibleStats.forEach(element => {
+        if (element != statToDrain)
+        {
+        newStats['Stats'][element] = isPlayer ? lastKnownVariables['Stats'][element] : lastKnownVariables['Stats'][statToDrain];
+        newStats['Stats'][element+'Drain'] = isPlayer ? lastKnownVariables['Stats'][element+'Drain'] : lastKnownVariables['Stats'][statToDrain+'Drain'];      
+        }  
+    });
+
+    console.log("Drain "+newStats['Stats'][statToDrain + 'Drain'] + ", Stat "+newStats['Stats'][statToDrain]);
+
+    UpdateCharacterElement("Stats", newStats['Stats']);
+}
 
 document.getElementById("hdDrainButton").addEventListener("click", inputEvt => {
     lastKnownVariables['HD']--;
@@ -2764,6 +2755,14 @@ document.getElementById("hdDrainButton").addEventListener("click", inputEvt => {
 document.getElementById("STRString").addEventListener("click", inputEvt => {
     let text;
     let person = prompt("Enter STR level. Editing STR this way also resets stat drain.", lastKnownVariables['Stats']['STR']);
+
+    var slotsChanged = lastKnownVariables['Stats']['STR'] - person;
+
+    if (slotsChanged > OpenInventorySlots) {
+        NegativeAlert("Lowering your strength by " + slotsChanged + " will limit your inventory, please drop item(s) to make " + (slotsChanged - OpenInventorySlots) + " more slot(s) of room.", "STR not changed!");
+        return;
+    }
+
     if (person == null || person == "") {
         //text = "User cancelled the prompt.";
     } else {
