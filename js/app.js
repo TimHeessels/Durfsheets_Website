@@ -1540,7 +1540,7 @@ editableElements.forEach(editableDiv => {
 
         const invalidKeys = [
             'Control', 'Alt', 'Shift', 'Meta',
-            'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Delete', 'Tab', 'Escape', 'Insert'
+            'ArrowUp', 'ArrowDown', 'Tab', 'Escape', 'Insert'
         ];
 
         if (invalidKeys.includes(event.key)) {
@@ -2049,7 +2049,15 @@ function FirebaseUpdateWounds() {
         onValue(WoundsChangesRef, (snapshot) => {
             lastKnownVariables['Wounds'] = snapshot.val();
             if (lastKnownVariables['Wounds'] != null) {
-                document.getElementById('WoundsString').textContent = SafeParseInt(lastKnownVariables['Wounds'], 0, 999);
+                var wounds =  SafeParseInt(lastKnownVariables['Wounds'], 0, 999);;
+                document.getElementById('WoundsString').textContent =wounds;
+                if (wounds>0)
+                {
+                var deathChange = calculateProbability(wounds, lastKnownVariables['HD'], lastKnownVariables['HD'] * 6);
+                document.getElementById('WoundsString').style = "color: "+getColor(deathChange);
+                }
+                else
+                document.getElementById('WoundsString').style = "";
             }
             resolve();
         });
@@ -2216,10 +2224,20 @@ function UpdateArmorInfo() {
             UpdateCharacterElement("CurrentArmor", lastKnownVariables['Armor']['Current'], true);
         }
 
+        document.getElementById('CurrentArmorString').style = "";
     if (lastKnownVariables['Armor']['Current'] == 0 && lastKnownVariables['Armor']['Max'] == 0)
+    {
         document.getElementById('CurrentArmorString').textContent = "X";
+    return;
+    }
+    
+    if (lastKnownVariables['Armor']['Current'] == lastKnownVariables['Armor']['Max'])
+        document.getElementById('CurrentArmorString').textContent = lastKnownVariables['Armor']['Max'];
     else
-        document.getElementById('CurrentArmorString').textContent = lastKnownVariables['Armor']['Current'] + "/" + lastKnownVariables['Armor']['Max'];
+    {
+    document.getElementById('CurrentArmorString').textContent = lastKnownVariables['Armor']['Current'] + "/" + lastKnownVariables['Armor']['Max'];
+        document.getElementById('CurrentArmorString').style = "color: "+getColor((1 -(lastKnownVariables['Armor']['Current'] / lastKnownVariables['Armor']['Max'] )) * 100);
+    }
 }
 
 function UpdateLightDiceInfo() {

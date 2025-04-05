@@ -165,3 +165,17 @@ function LogUpdateToast(toastText) {
         //onClick: function(){} // Callback after click
       }).showToast();
 }
+
+function getColor(value) {
+    value = Math.max(0, Math.min(100, value)) / 100; // Normalize to 0–1
+  
+    const startColor = { r: 43, g: 174, b: 43 };
+    const endColor = { r: 238, g: 35, b: 35 };
+  
+    const r = Math.round(startColor.r + (endColor.r - startColor.r) * value);
+    const g = Math.round(startColor.g + (endColor.g - startColor.g) * value);
+    const b = Math.round(startColor.b + (endColor.b - startColor.b) * value);
+  
+    return `rgb(${r}, ${g}, ${b})`;
+  }
+  
