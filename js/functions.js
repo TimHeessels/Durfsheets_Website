@@ -1,32 +1,32 @@
 
 
-function distributeAmount(totalAmount, numPlayers) {
-    // Check if there are players to distribute to
-    if (numPlayers === 0) {
-        return [];
+function distributeAmount(totalAmount, shares) {
+    const totalShares = shares.reduce((sum, share) => sum + share, 0);
+
+    if (totalShares === 0) {
+        return new Array(shares.length).fill(0);
     }
 
-    // Calculate the amount each player gets (integer part)
-    let baseAmount = Math.floor(totalAmount / numPlayers);
+    // Calculate the raw amount for each share
+    let rawDistribution = shares.map(share => (totalAmount * share) / totalShares);
 
-    // Calculate the remainder (this will be the leftover part)
-    let remainder = totalAmount % numPlayers;
+    // Round down to integers and keep track of the decimal remainders
+    let intDistribution = rawDistribution.map(amount => Math.floor(amount));
+    let remainders = rawDistribution.map((amount, i) => amount - intDistribution[i]);
 
-    // Initialize an array to store the amount each player gets
-    let distribution = new Array(numPlayers).fill(baseAmount);
+    // Calculate how much we have left due to rounding down
+    let distributed = intDistribution.reduce((sum, amt) => sum + amt, 0);
+    let remainder = totalAmount - distributed;
 
-    // Distribute the remainder fairly
+    // Distribute the remaining amount to the players with the highest remainders
+    let indices = remainders.map((r, i) => ({ index: i, remainder: r }))
+                            .sort((a, b) => b.remainder - a.remainder);
+
     for (let i = 0; i < remainder; i++) {
-        distribution[i] += 1;
+        intDistribution[indices[i].index] += 1;
     }
 
-    // Shuffle the distribution array to randomize the order
-    for (let i = distribution.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1)); // Random index
-        [distribution[i], distribution[j]] = [distribution[j], distribution[i]]; // Swap elements
-    }
-
-    return distribution;
+    return intDistribution;
 }
 
 //Search update
@@ -178,4 +178,7 @@ function getColor(value) {
   
     return `rgb(${r}, ${g}, ${b})`;
   }
-  
+
+  function isDiceFormat(str) {
+    return /^\d+d\d+$/.test(str);
+  }

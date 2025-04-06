@@ -11,9 +11,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Kalam&family=Roboto:wght@100;400;500&display=swap"
     rel="stylesheet">
-<link type="text/css" rel="stylesheet" href="css/cssReset.css?v=2">
-<link type="text/css" rel="stylesheet" href="css/style.css?v=2">
-<link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=2">
+<link type="text/css" rel="stylesheet" href="css/cssReset.css?v=2.1">
+<link type="text/css" rel="stylesheet" href="css/style.css?v=2.1">
+<link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=2.1">
 <link type="text/css" rel="stylesheet" href="css/toastify.min.css">
 <link type="text/css" rel="stylesheet" href="https://www.gstatic.com/firebasejs/ui/6.0.1/firebase-ui-auth.css" />
 <link type="text/css" rel="stylesheet" href="css/fireworkCSS.css" />
@@ -225,9 +225,10 @@
                 </div>
 
                 <div style="display:none;" class="ToolkitPage" id="gmKitDowntime">
-                    <h2>Generate supplies for settlement</h2>
+                    <div style="margin-bottom: 50px;">
+                    <h2>Generate supplies for settlements</h2>
                     <p>A settlement’s size determines how many Supplies are available. These Supplies are replenished
-                        each time the PCs return from their expeditions.</p>
+                        each time the PCs return from their expeditions.<br><br>Press a button to announce to the players.</p><br>
                     <button id="SuppliesVillageButton" class="ModuleButton">
                         <img src="SVG/huts-village.svg" alt="">
                         <h3>Village<br>1d6</h3>
@@ -240,6 +241,28 @@
                         <img src="SVG/elven-castle.svg" alt="">
                         <h3>City<br>4d6</h3>
                     </button>
+                </div>
+                <div>
+                    <h2>Generate hirelings for settlements</h2>
+                    <p>A settlement’s size determines how many hirelings are available. Re-roll each time the PCs return from their expeditions.<br><br>Press a button to announce to the players. (This doesn't create characters)</p><br>
+                    <div>
+                        <input type="checkbox" id="doubleHirelingRoll" name="doubleHirelingRoll">
+                        <label for="doubleHirelingRoll">Players have spend 25gp advertising (double roll)</label>
+                    </div>
+                    <br><br>
+                    <button id="HirelingsVillageButton" class="ModuleButton">
+                        <img src="SVG/huts-village.svg" alt="">
+                        <h3>Village<br>1d3</h3>
+                    </button>
+                    <button id="HirelingsTownButton" class="ModuleButton">
+                        <img src="SVG/medieval-village-01.svg" alt="">
+                        <h3>Town<br>1d6</h3>
+                    </button>
+                    <button id="HirelingsCityButton" class="ModuleButton">
+                        <img src="SVG/elven-castle.svg" alt="">
+                        <h3>City<br>2d6</h3>
+                    </button>
+                </div>
                 </div>
 
 
@@ -625,6 +648,19 @@
                             <button class="ModuleButton" id="DropdownTypeStorage">Storage</button>
                         </div>
                     </div>
+                    
+                    <div class="dropdown" id="dropDownOnlyOnHireling">
+                        <button class="CharacterNameText" id="hirelingTypeDropdown">
+                            <h1 class="CharacterNameText">Profession:</h1>
+                            <p class="CharacterNameText BlueFont" id="DropdownHirelingTypeString">Unknown</p>
+                        </button>
+                        <div class="dropdown-content">
+                            <button class="ModuleButton" id="DropdownHirelingTypeTorch-bearer">Torch-bearer</button>
+                            <button class="ModuleButton" id="DropdownHirelingTypeWarrior">Warrior</button>
+                            <button class="ModuleButton" id="DropdownHirelingTypeMagic-user">Magic-user</button>
+                        </div>
+                    </div>
+
                     <div class="dropdown">
                         <button class="CharacterNameText" id="characterStateDropdown">
                             <h1 class="CharacterNameText">Status:</h1>
@@ -637,6 +673,7 @@
                             <button class="ModuleButton" id="DropdownStateRetired">Retired</button>
                         </div>
                     </div>
+
                 </div>
                 <div id="ExtraElementsBar">
                     <div class="DoubleBox" id="ArcaneBlockBox">
@@ -940,6 +977,10 @@
                         <input type="radio" id="diceRollType2" name="skillcheck" value="diceRollType2">
                         <label id="diceRollRadioLabel2" for="diceRollType2">WIL</label>
                     </div>
+                    <div>
+                        <input type="radio" id="diceRollType3" name="skillcheck" value="diceRollType2">
+                        <label id="diceRollRadioLabel3" for="diceRollType3">CUSTOM</label>
+                    </div>
                 </div>
                 <br>
                 <div id="BuffAndBreakValues" style="gap: 30px;">
@@ -958,7 +999,9 @@
                         <button class="ModuleButton" onclick="inc('toolkitDiceBreaks')">+</button>
                     </div>
                 </div>
-                <br> <br>
+                <br> 
+                <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line" id="customDiceToRoll">1d6</div>
+                <br><br>
                 <button class="ModuleButton" id="dieButton" type="button">yee</button>
                 <br><br> <br> <br> <br> <br>
                 <div id="RollResults">

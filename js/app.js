@@ -13,6 +13,7 @@ window.onload = function () {
 }
 
 function RollDice(diceToRoll, reason, logReason, callback, add = false) {
+
     AddToLog(logReason);
     document.getElementById('DiceBoxBackground').style.opacity = "1";
     document.getElementById('DiceBoxBackground').style.pointerEvents = "unset";
@@ -36,7 +37,7 @@ function RollDice(diceToRoll, reason, logReason, callback, add = false) {
                 document.getElementById('DiceBoxBackground').style.opacity = "0";
                 document.getElementById('DiceBoxBackground').style.pointerEvents = "none";
             }, "500");
-        }
+        };
     }
 }
 
@@ -400,7 +401,6 @@ function UpdateActiveUserList() {
     document.getElementById('ActiveUsers').innerHTML = "";
     for (const [key, value] of Object.entries(activeUserList)) {
 
-        console.log("key:" + key);
         if (activeGMIDID == null)
             activeGMIDID = "";
 
@@ -694,6 +694,8 @@ document.getElementById("ActuallyCreateCharacterButton").addEventListener("click
     newCharacterBasicInfo['HD'] = 1;
     newCharacterBasicInfo['Wounds'] = 0;
     newCharacterBasicInfo['characterType'] = characterType;
+    var proffesion = GenerateHirelingProffesion();
+    newCharacterBasicInfo['HirelingProffesion'] = proffesion; console.log("proffesion: "+proffesion);
     newCharacterBasicInfo['characterState'] = "Active";
     newCharacterBasicInfo['ActiveLightDice'] = 0;
 
@@ -1514,10 +1516,8 @@ function SaveItem() {
     }
     itemIDInspecting = -1;
 
-    if (armorChange != 0)
-    {
-        if (lastKnownVariables['Armor']['Current'] >= lastKnownVariables['Armor']['Max'] && armorChange < 0)
-        {
+    if (armorChange != 0) {
+        if (lastKnownVariables['Armor']['Current'] >= lastKnownVariables['Armor']['Max'] && armorChange < 0) {
             //Dont ask to lower, it has to lower
             return;
         }
@@ -1770,6 +1770,7 @@ let chararacterChangesRef = null;
 let notesChangesRef = null;
 let characterNameChangesRef = null;
 let characterTypeChangesRef = null;
+let hirelingProffesionsChangesRef = null;
 let characterStateChangesRef = null;
 let userNameChangesRef = null;
 let statsChangesRef = null;
@@ -1822,29 +1823,18 @@ async function setFirebaseData() {
     lastKnownVariables['HDDrain'] = 0;
     lastKnownVariables['Armor'] = [];
 
-    console.log("Start");
     await FirebaseUpdatePlayerNotes();
-    console.log("A");
     await FirebaseUpdatePlayerNotes();
-    console.log("B");
     await FirebaseUpdateCharacterName();
-    console.log("C");
     await FirebaseUpdateCharacterType();
-    console.log("D");
     await FirebaseUpdateCharacterState();
-    console.log("E");
+    await FirebaseUpdateHirelingProffesion();
     await FirebaseUpdateUsername();
-    console.log("F");
     await FirebaseUpdateStats();
-    console.log("G");
     await FirebaseUpdateHDDrain();
-    console.log("H");
     await FirebaseUpdateHD();
-    console.log("I");
     await FirebaseUpdateWounds();
-    console.log("J");
     await FirebaseUpdateXP();
-    console.log("K");
 
     await FirebaseUpdateTraits();
     await FirebaseUpdateItems();
@@ -1923,6 +1913,27 @@ function FirebaseUpdateCharacterType() {
                 document.getElementById("toolkitTabButtonSkillCheck").style.display = showSides ? "block" : "none";
                 document.getElementById("toolkitTabButtonTraits").style.display = showSides ? "block" : "none";
                 document.getElementById("toolkitTabButtonLightDice").style.display = showSides ? "block" : "none";
+            }
+            resolve();
+        });
+    });
+}
+
+function FirebaseUpdateHirelingProffesion() {
+    return new Promise((resolve, reject) => {
+        if (hirelingProffesionsChangesRef)
+            off(hirelingProffesionsChangesRef);
+        hirelingProffesionsChangesRef = ref(db, 'Parties/' + partyID + '/CharactersBasic/' + selectedCharacter + "/HirelingProffesion");
+        onValue(hirelingProffesionsChangesRef, (snapshot) => {
+
+            if (snapshot.val() != null) {
+                lastKnownVariables['HirelingProffesion'] = snapshot.val();
+                if (lastKnownVariables['CharacterType'] == "Hireling") {
+                    document.getElementById('DropdownHirelingTypeString').textContent = lastKnownVariables['HirelingProffesion'];
+                    document.getElementById('dropDownOnlyOnHireling').style.display = "inline";
+                }
+                else
+                    document.getElementById('dropDownOnlyOnHireling').style.display = "none";
             }
             resolve();
         });
@@ -2049,15 +2060,14 @@ function FirebaseUpdateWounds() {
         onValue(WoundsChangesRef, (snapshot) => {
             lastKnownVariables['Wounds'] = snapshot.val();
             if (lastKnownVariables['Wounds'] != null) {
-                var wounds =  SafeParseInt(lastKnownVariables['Wounds'], 0, 999);;
-                document.getElementById('WoundsString').textContent =wounds;
-                if (wounds>0)
-                {
-                var deathChange = calculateProbability(wounds, lastKnownVariables['HD'], lastKnownVariables['HD'] * 6);
-                document.getElementById('WoundsString').style = "color: "+getColor(deathChange);
+                var wounds = SafeParseInt(lastKnownVariables['Wounds'], 0, 999);;
+                document.getElementById('WoundsString').textContent = wounds;
+                if (wounds > 0) {
+                    var deathChange = calculateProbability(wounds, lastKnownVariables['HD'], lastKnownVariables['HD'] * 6);
+                    document.getElementById('WoundsString').style = "color: " + getColor(deathChange);
                 }
                 else
-                document.getElementById('WoundsString').style = "";
+                    document.getElementById('WoundsString').style = "";
             }
             resolve();
         });
@@ -2201,7 +2211,6 @@ function FirebaseUpdateGold() {
             off(GoldChangesRef);
         GoldChangesRef = ref(db, 'Parties/' + partyID + '/Characters/' + selectedCharacter + "/Gold");
         onValue(GoldChangesRef, (snapshot) => {
-            console.log("Update gold");
             lastKnownVariables['Gold'] = SafeParseInt(snapshot?.val() || 0);
             var goldDiv = document.getElementById("GoldString");
             if (goldDiv != null)
@@ -2224,19 +2233,17 @@ function UpdateArmorInfo() {
             UpdateCharacterElement("CurrentArmor", lastKnownVariables['Armor']['Current'], true);
         }
 
-        document.getElementById('CurrentArmorString').style = "";
-    if (lastKnownVariables['Armor']['Current'] == 0 && lastKnownVariables['Armor']['Max'] == 0)
-    {
+    document.getElementById('CurrentArmorString').style = "";
+    if (lastKnownVariables['Armor']['Current'] == 0 && lastKnownVariables['Armor']['Max'] == 0) {
         document.getElementById('CurrentArmorString').textContent = "X";
-    return;
+        return;
     }
-    
+
     if (lastKnownVariables['Armor']['Current'] == lastKnownVariables['Armor']['Max'])
         document.getElementById('CurrentArmorString').textContent = lastKnownVariables['Armor']['Max'];
-    else
-    {
-    document.getElementById('CurrentArmorString').textContent = lastKnownVariables['Armor']['Current'] + "/" + lastKnownVariables['Armor']['Max'];
-        document.getElementById('CurrentArmorString').style = "color: "+getColor((1 -(lastKnownVariables['Armor']['Current'] / lastKnownVariables['Armor']['Max'] )) * 100);
+    else {
+        document.getElementById('CurrentArmorString').textContent = lastKnownVariables['Armor']['Current'] + "/" + lastKnownVariables['Armor']['Max'];
+        document.getElementById('CurrentArmorString').style = "color: " + getColor((1 - (lastKnownVariables['Armor']['Current'] / lastKnownVariables['Armor']['Max'])) * 100);
     }
 }
 
@@ -2368,7 +2375,6 @@ function UpdateItemSlots(itemToFill) {
             moneyDivContent.className = "BoxRightText WhiteBox BlueFont";
             moneyDivContent.title = "Click to edit your coins";
             moneyDivContent.id = "GoldString";
-            console.log("Updated money div: " + lastKnownVariables['Gold']);
             moneyDivContent.textContent = lastKnownVariables['Gold'];
             moneyDiv.appendChild(moneyDivContent);
         }
@@ -2725,6 +2731,26 @@ function ChangeCharacterState(newCharacterState) {
     UpdateCharacterElement('characterState', newCharacterState, true);
 }
 
+
+//Hireling proffesions
+const dropdownsHirlingProffesions = ["Torch-bearer", "Warrior", "Magic-user"];
+dropdownsHirlingProffesions.forEach(function (characterType) {
+    document.getElementById(`DropdownHirelingType${characterType}`).addEventListener("click", function () {
+        UpdateCharacterElement('HirelingProffesion', characterType, true);
+    });
+});
+
+function GenerateHirelingProffesion() {
+    var typeRoll = d20.roll("1d6");
+    if (typeRoll >= 1 && typeRoll <= 3)
+        return dropdownsHirlingProffesions[0];
+    else if (typeRoll >= 4 && typeRoll <= 5)
+       return dropdownsHirlingProffesions[1];
+    else
+       return dropdownsHirlingProffesions[2];
+}
+
+
 document.getElementById("SKILLString").addEventListener("click", inputEvt => {
     let text;
     let person = prompt("Enter skill level.", lastKnownVariables['Stats']['SKILL']);
@@ -2778,7 +2804,6 @@ function DrainStat(statToDrain) {
         }
     });
 
-    console.log("Drain " + newStats['Stats'][statToDrain + 'Drain'] + ", Stat " + newStats['Stats'][statToDrain]);
 
     UpdateCharacterElement("Stats", newStats['Stats']);
 }
@@ -3501,29 +3526,40 @@ let currentSelectedRadioDiceCheck;
 var buffBreakText = "";
 diceRollChanged();
 function diceRollChanged() {
-    if (currentSelectedRadioDiceCheck != null) {
-        var diceBuff = SafeParseInt(document.getElementById("toolkitDiceBuff").value);
-        document.getElementById("toolkitDiceBuff").value = diceBuff;
-        var diceBreak = SafeParseInt(document.getElementById("toolkitDiceBreaks").value);
-        document.getElementById("toolkitDiceBreaks").value = diceBreak;
-        var buffbreaktotal = diceBuff - diceBreak;
-        buffBreakText = "";
-        if (buffbreaktotal < 0)
-            buffBreakText = Math.abs(buffbreaktotal) + " break" + ((buffbreaktotal < -1) ? "s" : "");
-        if (buffbreaktotal > 0)
-            buffBreakText = Math.abs(buffbreaktotal) + " buff" + ((buffbreaktotal > 1) ? "s" : "");
-        if (buffBreakText != "")
-            document.getElementById('dieButton').innerHTML = "Make " + document.getElementById('diceRollRadioLabel' + currentSelectedRadioDiceCheck).innerHTML + " check with " + buffBreakText;
-        else
-            document.getElementById('dieButton').innerHTML = "Make " + document.getElementById('diceRollRadioLabel' + currentSelectedRadioDiceCheck).innerHTML + " check";
+    document.getElementById('BuffAndBreakValues').style.display = 'none';
+    document.getElementById('dieButton').style = 'Display:none';
+    document.getElementById('customDiceToRoll').style = 'Display:none';
+    if (currentSelectedRadioDiceCheck == null)
+        return;
+
+    if (currentSelectedRadioDiceCheck == 3) {
+        //Custom check
 
         document.getElementById('dieButton').style = 'Display:unset';
-        document.getElementById('BuffAndBreakValues').style.display = 'flex';
+        document.getElementById('dieButton').innerHTML = "Roll custom dice";
+        document.getElementById('customDiceToRoll').style = 'Display:unset';
+        return;
     }
-    else {
-        document.getElementById('BuffAndBreakValues').style.display = 'none';
-        document.getElementById('dieButton').style = 'Display:none';
-    }
+
+
+    var diceBuff = SafeParseInt(document.getElementById("toolkitDiceBuff").value);
+    document.getElementById("toolkitDiceBuff").value = diceBuff;
+    var diceBreak = SafeParseInt(document.getElementById("toolkitDiceBreaks").value);
+    document.getElementById("toolkitDiceBreaks").value = diceBreak;
+    var buffbreaktotal = diceBuff - diceBreak;
+    buffBreakText = "";
+    if (buffbreaktotal < 0)
+        buffBreakText = Math.abs(buffbreaktotal) + " break" + ((buffbreaktotal < -1) ? "s" : "");
+    if (buffbreaktotal > 0)
+        buffBreakText = Math.abs(buffbreaktotal) + " buff" + ((buffbreaktotal > 1) ? "s" : "");
+    if (buffBreakText != "")
+        document.getElementById('dieButton').innerHTML = "Make " + document.getElementById('diceRollRadioLabel' + currentSelectedRadioDiceCheck).innerHTML + " check with " + buffBreakText;
+    else
+        document.getElementById('dieButton').innerHTML = "Make " + document.getElementById('diceRollRadioLabel' + currentSelectedRadioDiceCheck).innerHTML + " check";
+
+    document.getElementById('dieButton').style = 'Display:unset';
+    document.getElementById('BuffAndBreakValues').style.display = 'flex';
+
     document.getElementById('RollResults').style = 'Display:none';
     document.getElementById("blunderButton").style.display = "none";
     document.getElementById("pushForStressButton").style.display = "none";
@@ -3544,6 +3580,14 @@ document.getElementById('dieButton').addEventListener('click', (event) => {
             skillCheckSkillLevel = lastKnownVariables['Stats']['WIL'];
             document.getElementById("blunderButton").style.display = "Block";
             break;
+        case 3:
+            var diceToRoll = document.getElementById('customDiceToRoll').textContent;
+            if (!isDiceFormat(diceToRoll)) {
+                NegativeAlert("Enter which dice you wish to roll");
+                return;
+            }
+            RollDice([document.getElementById('customDiceToRoll').textContent], "Rolling " + diceToRoll, lastKnownVariables['CharacterName'] + " is rolling " + diceToRoll, CustomRollComplete);
+            return;
     }
     stressRoll = false;
     if (BuffBreakTotal == 0)
@@ -3566,6 +3610,21 @@ function SkillCheckComplete(rollResult) {
         }
     });
     SkillCheckActivate(false);
+}
+
+function CustomRollComplete(rollResult) {
+    var allDice = "";
+    var highest = 0;
+    var total = 0;
+    rollResult.forEach(element => {
+        element['rolls'].forEach(val => {
+            total += val['value'];
+            if (val['value'] > highest)
+                highest = val['value'];
+            allDice += val['value'] + ", ";
+        })
+    });
+    AddToLog(lastKnownVariables['CharacterName'] + " rolled " + allDice + " highest: " + highest + ", total: " + total);
 }
 
 var lastSkillCheckTotalValue;
@@ -3657,6 +3716,7 @@ function SkillCheckActivate(isPushed) {
 document.getElementById('diceRollType0').addEventListener('change', UpdateCurrentSelectedRadioDiceCheck);
 document.getElementById('diceRollType1').addEventListener('change', UpdateCurrentSelectedRadioDiceCheck);
 document.getElementById('diceRollType2').addEventListener('change', UpdateCurrentSelectedRadioDiceCheck);
+document.getElementById('diceRollType3').addEventListener('change', UpdateCurrentSelectedRadioDiceCheck);
 
 UpdateCurrentSelectedRadioDiceCheck();
 function UpdateCurrentSelectedRadioDiceCheck() {
@@ -4178,8 +4238,17 @@ function OpenGMTools() {
             if (characterType == null || characterType === undefined)
                 characterType = "Player";
 
-            if (characterType != "Player")
+            if (characterType != "Player" && characterType != "Hireling")
                 continue;
+
+            //Only show hirelings that require a share
+            if (characterType == "Hireling")
+                if (value['HirelingProffesion'] != null) {
+                    if (value['HirelingProffesion'] == dropdownsHirlingProffesions[0])
+                        continue;
+                }
+                else
+                    continue;
 
             var characterState = value['characterState'];
             if (characterState == "Dead" || characterState === "Away")
@@ -4187,7 +4256,7 @@ function OpenGMTools() {
             else
                 characterState = "";
 
-            var characterName = value['CharacterName'] + characterState;
+            var characterName = value['CharacterName'] + characterState + (characterType == "Hireling" ? " ("+value['HirelingProffesion']+" hireling, half a share, no xp)" : "");
             document.getElementById("SelectCharacterList").innerHTML += '<input type="checkbox" id="checkbox' + characterID + '" name="checkbox' + characterID + '" value="' + characterID + '" ' + (characterState == "" ? 'checked="true"' : '') + '> <label for="checkbox' + characterID + '">' + characterName + '</label><br>';
         }
     GMToolsModal.style.display = "block";
@@ -4222,9 +4291,13 @@ document.getElementById("gmGiveRewardButton").addEventListener("click", function
     var allCharacters = "";
     const checkboxes = document.querySelectorAll('#SelectCharacterList input[type="checkbox"]');
     let selectedCheckboxes = [];
+    let goldShares = [];
+    let xpShares = [];
     checkboxes.forEach((checkbox) => {
         if (checkbox.checked) {
             selectedCheckboxes.push(checkbox.value);
+            goldShares.push(lastKnownCharacterList[checkbox.value]['characterType'] == "Hireling" ? 0.5 : 1);
+            xpShares.push(lastKnownCharacterList[checkbox.value]['characterType'] == "Hireling" ? 0 : 1);
         }
     });
     if (selectedCheckboxes.length < 1) {
@@ -4232,8 +4305,15 @@ document.getElementById("gmGiveRewardButton").addEventListener("click", function
         return;
     }
 
-    let goldResult = distributeAmount(goldRewardAmount, selectedCheckboxes.length);
-    let xpResult = distributeAmount(xpRewardAmount, selectedCheckboxes.length);
+    goldShares.forEach(element => {
+        console.log("gold share "+ element);
+    });
+    xpShares.forEach(element => {
+        console.log("xp share "+ element);
+    });
+
+    let goldResult = distributeAmount(goldRewardAmount, goldShares);
+    let xpResult = distributeAmount(xpRewardAmount, xpShares);
     var currentShare = 0;
     for (let index = 0; index < selectedCheckboxes.length; index++) {
         allCharacters += lastKnownCharacterList[selectedCheckboxes[index]]['CharacterName'] + "(" + goldResult[currentShare] + " gold & " + xpResult[currentShare] + " xp)";
@@ -4261,6 +4341,9 @@ document.getElementById("gmGiveRewardButton").addEventListener("click", function
     });
 });
 
+///
+///Supplies
+///
 document.getElementById("SuppliesVillageButton").addEventListener("click", function () {
     RollDice(["1d6"], "Rolling for village supplies", "The gm is rolling to see how many supplies there are in this village...", function (rollResult) {
         var total = 0;
@@ -4296,7 +4379,70 @@ document.getElementById("SuppliesCityButton").addEventListener("click", function
         AddToLog("The GM rolled to see how many supplies are in stock in the ciy: " + total);
     })
 });
+///
+///
+///
 
+///
+///Hirelings
+///
+document.getElementById("HirelingsVillageButton").addEventListener("click", function () {
+    RollForHirelings("city", "1d6", "2d6", 1, 0.5);
+});
+
+document.getElementById("HirelingsTownButton").addEventListener("click", function () {
+    RollForHirelings("city", "1d6", "2d6");
+});
+
+document.getElementById("HirelingsCityButton").addEventListener("click", function () {
+    RollForHirelings("city", "2d6", "4d6", 2);
+});
+
+function RollForHirelings(settlementName, normalRoll, doubleRoll, amountOfDice = 1, resultMultiplier = 1) {
+    var diceAmount = document.getElementById('doubleHirelingRoll').checked ? doubleRoll : normalRoll;
+    RollDice([diceAmount], "Rolling for hirelings in " + settlementName, "The gm is rolling to see which hirelings there are in this " + settlementName + "...", function (rollResult) {
+        var total = 0;
+        var result = [];
+        rollResult.forEach(element => {
+            element['rolls'].forEach(element => {
+                result.push(element['value']);
+            });
+            total = result.sort((a, b) => b - a).slice(0, amountOfDice).reduce((a, b) => a + b, 0);
+        });
+
+        total = Math.ceil(total * resultMultiplier);
+
+        var TorchBearers = 0;
+        var Wariors = 0;
+        var MagicUsers = 0;
+        for (let index = 0; index < total; index++) {
+            var typeRoll = d20.roll("1d6");
+            if (typeRoll >= 1 && typeRoll <= 3)
+                TorchBearers++;
+            else if (typeRoll >= 4 && typeRoll <= 5)
+                Wariors++;
+            else
+                MagicUsers++;
+        }
+        var resultString = "The GM rolled to see which hirelings there are in the " + settlementName;
+        var addition = false;
+        if (TorchBearers == 1) resultString += ". There is a torch-bearer";
+        if (TorchBearers > 1) resultString += ". There are " + TorchBearers + " torch-bearers";
+
+        addition = (TorchBearers >= 1);
+        if (Wariors == 1) resultString += (addition ? " and " : ". There is ") + " a warrior";
+        if (Wariors > 1) resultString += (addition ? " and " : ". There are ") + Wariors + " warriors";
+
+        addition = (TorchBearers >= 1 || Wariors >= 1);
+        if (MagicUsers == 1) resultString += (addition ? " and " : ". There is ") + " a magic-user";
+        if (MagicUsers > 1) resultString += (addition ? " and " : ". There are ") + MagicUsers + " magic-users";
+
+        AddToLog(resultString + ".");
+    })
+}
+///
+///
+///
 
 function ToggleGMTab(tabToActivate) {
     CollapseAllGMTabs();
