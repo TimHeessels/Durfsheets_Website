@@ -208,6 +208,25 @@ function UserUpdated() {
     }
 }
 
+    // Initialize character note Quill
+    const gmNoteQuill = new Quill('#GMnote-editor-container', {
+        theme: 'snow'
+      });  
+    let gmNameSaveTimeout;
+    gmNoteQuill.on('text-change', function(delta, oldDelta, source) {
+        if (source === 'user') {
+          clearTimeout(gmNameSaveTimeout);
+          gmNameSaveTimeout = setTimeout(() => {
+            if (gmNotesChangesRef != null)
+                set(gmNotesChangesRef, gmNoteQuill.getContents());
+          }, 1000); // Save 1 second after user stops typing
+        }
+      });
+      function isGMNoteCursorActive() {
+        const selection = gmNoteQuill.getSelection();
+        return selection && selection.index !== -1;  // If index is not -1, there's a selection or cursor
+      }
+
 var activeGMIDID = "";
 var lastKnownCharacterList = [];
 var captured = /partyID=([^&]+)/.exec(window.location.href);
@@ -269,6 +288,7 @@ if (partyID != '') {
                 logList.unshift(element);
                 LogUpdateToast(element['Change']); //Show log updates  
                 BuildLog();
+                document.title = toastText;
             }
         });
     });
@@ -383,19 +403,29 @@ if (partyID != '') {
     });
 
     //Update the game master notes
+    gmNoteQuill.setSelection(null);
+    gmNoteQuill.setText("Enter your notes here!");
+
     if (gmNotesChangesRef)
         off(gmNotesChangesRef);
     gmNotesChangesRef = ref(db, 'Parties/' + partyID + '/GameMaster/Notes');
     onValue(gmNotesChangesRef, (snapshot) => {
-        if (snapshot != null)
-            document.getElementById("gmNoteEditor").value = snapshot.val();
+        if (snapshot.exists()) 
+        {
+            console.log("isCursorActive(): "+isCharacterNoteCursorActive());
+            if (!isGMNoteCursorActive())
+                gmNoteQuill.setContents(snapshot.val());
+        }
     });
+
 
     TogglePartyOverview(true);
 }
 else {
     NoPartyFound();
 }
+
+
 
 function UpdateActiveUserList() {
     document.getElementById('ActiveUsers').innerHTML = "";
@@ -1026,10 +1056,10 @@ function SaveEdittedSpell() {
     if (itemList[itemIDInspecting]['Spells'][spellInspecting] == null)
         return;
 
-    var spellName = LimitStringLength(document.getElementById("inspectSpellName").textContent);
+    var spellName = LimitStringLength(document.getElementById("inspectSpellName").textContent,250);
     if (spellName == null || spellName == "")
         return;
-    var spellEffect = LimitStringLength(document.getElementById("inspectSpellEffect").textContent, 100);
+    var spellEffect = LimitStringLength(document.getElementById("inspectSpellEffect").textContent, 500);
     if (spellEffect == null || spellEffect == "")
         return;
 
@@ -1047,10 +1077,10 @@ function SaveEdittedTrait() {
     if (traitList[traitInspecting] == null)
         return;
 
-    var traitName = LimitStringLength(document.getElementById("inspectTraitName").textContent);
+    var traitName = LimitStringLength(document.getElementById("inspectTraitName").textContent,250);
     if (traitName == null || traitName == "")
         return;
-    var traitEffect = LimitStringLength(document.getElementById("inspectTraitEffect").textContent, 100);
+    var traitEffect = LimitStringLength(document.getElementById("inspectTraitEffect").textContent, 500);
     if (traitEffect == null || traitEffect == "")
         return;
 
@@ -1430,8 +1460,12 @@ function AddItem(itemToAdd, deduceFromGold, inspectItemAfter, addToLog) {
         var randomItemID = GetUniqueID();
         UpdateCharacterElement("Items/" + randomItemID, itemToAdd);
         if (addToLog)
-            AddToLog(lastKnownVariables['CharacterName'] + " added " + itemToAdd['ItemName'] + " to their inventory.");
-
+        {
+            if (deduceFromGold)
+            AddToLog(lastKnownVariables['CharacterName'] + " bought " + itemToAdd['ItemName'] + " and added it to their inventory.");
+        else
+        AddToLog(lastKnownVariables['CharacterName'] + " added " + itemToAdd['ItemName'] + " to their inventory.");
+        }
         //Inspect the item is inspect item is ticked    
         if (inspectItemAfter)
             InspectItem(randomItemID);
@@ -1465,7 +1499,7 @@ stats.forEach(element => {
 //Save the information on the modal to the item and push to database
 function SaveItem() {
     var itemName = LimitStringLength(document.getElementById("inspectItemName").textContent);
-    var itemExtraInfo = LimitStringLength(document.getElementById("inspectItemExtraInfo").textContent, 100);
+    var itemExtraInfo = LimitStringLength(document.getElementById("inspectItemExtraInfo").textContent, 300);
     var itemIsBroken = SafeParseBool(document.getElementById("itemIsBroken").checked);
     var itemIsEquiped = SafeParseBool(document.getElementById("itemIsEquiped").checked) && !itemIsBroken;
 
@@ -1559,6 +1593,7 @@ editableElements.forEach(editableDiv => {
         document.execCommand('insertText', false, text);
     });
 });
+
 
 //Item inspect modal
 var itemIDInspecting = -1;
@@ -1853,18 +1888,44 @@ async function setFirebaseData() {
 //Firebase listeners
 //-------------------------------------------------------------------------------------
 
+  // Initialize character note Quill
+  const characterNoteQuill = new Quill('#characterNote-editor-container', {
+    theme: 'snow'
+  });  
 function FirebaseUpdatePlayerNotes() {
     return new Promise((resolve, reject) => {
+
+        characterNoteQuill.setSelection(null);
+        characterNoteQuill.setText("Enter your notes here!");
+
         if (notesChangesRef)
             off(notesChangesRef);
         notesChangesRef = ref(db, 'Parties/' + partyID + '/TextEditor/' + selectedCharacter);
         onValue(notesChangesRef, (snapshot) => {
-            if (snapshot != null)
-                document.getElementById("editor").value = snapshot.val();
+            if (snapshot.exists()) 
+            {
+                console.log("isCursorActive(): "+isCharacterNoteCursorActive());
+                if (!isCharacterNoteCursorActive())
+                characterNoteQuill.setContents(snapshot.val());
+            }
             resolve();
         });
     });
 }
+let characterNameSaveTimeout;
+characterNoteQuill.on('text-change', function(delta, oldDelta, source) {
+    if (source === 'user') {
+      clearTimeout(characterNameSaveTimeout);
+      characterNameSaveTimeout = setTimeout(() => {
+        if (notesChangesRef != null)
+            set(notesChangesRef, characterNoteQuill.getContents());
+      }, 1000); // Save 1 second after user stops typing
+    }
+  });
+  function isCharacterNoteCursorActive() {
+    const selection = characterNoteQuill.getSelection();
+    return selection && selection.index !== -1;  // If index is not -1, there's a selection or cursor
+  }
 
 function FirebaseUpdateCharacterName() {
     return new Promise((resolve, reject) => {
@@ -2572,24 +2633,6 @@ function UpdateItemSlots(itemToFill) {
     lastKnownVariables['Arcane']['TotalStrikes'] = newTotalStrikes;
 }
 
-document.getElementById("gmNoteEditor").addEventListener("input", () => {
-    UpdateGMTextArea();
-});
-
-function UpdateGMTextArea() {
-    if (gmNotesChangesRef != null)
-        set(gmNotesChangesRef, document.getElementById("gmNoteEditor").value);
-}
-
-document.getElementById("editor").addEventListener("input", () => {
-    UpdatePlayerTextArea();
-});
-
-function UpdatePlayerTextArea() {
-    if (notesChangesRef != null)
-        set(notesChangesRef, document.getElementById("editor").value);
-}
-
 function removeElementsByClass(className) {
     const elements = document.getElementsByClassName(className);
     while (elements.length > 0) {
@@ -2799,8 +2842,8 @@ function DrainStat(statToDrain) {
     var isPlayer = lastKnownVariables['CharacterType'] == "Player";
     possibleStats.forEach(element => {
         if (element != statToDrain) {
-            newStats['Stats'][element] = isPlayer ? lastKnownVariables['Stats'][element] : lastKnownVariables['Stats'][statToDrain];
-            newStats['Stats'][element + 'Drain'] = isPlayer ? lastKnownVariables['Stats'][element + 'Drain'] : lastKnownVariables['Stats'][statToDrain + 'Drain'];
+            newStats['Stats'][element] = isPlayer ? lastKnownVariables['Stats'][element] : newStats['Stats'][statToDrain];
+            newStats['Stats'][element + 'Drain'] = isPlayer ? lastKnownVariables['Stats'][element + 'Drain'] :  newStats['Stats'][statToDrain + 'Drain'];
         }
     });
 
@@ -2893,23 +2936,46 @@ document.getElementById("XPBox").addEventListener("click", inputEvt => {
     ToggleTab("XP", true);
 });
 
-document.getElementById("ChangeImageButton").addEventListener("click", inputEvt => {
-    let resultString = prompt("Enter the URL of an image you wish to use. Square images work best. Tip: You can also upload your own image to an image hosting site and use that link.");
-    if (resultString == "" || resultString == null)
+document.getElementById('ChangeImageButton').addEventListener('click', function() {
+    if (selectedCharacter == -1)
         return;
-    var image = new Image();
-    image.onload = function () {
-        if (this.width > 0) {
-            UpdateCharacterElement("CharacterImageLink", resultString, true);
-        }
-        else
-            NegativeAlert("I don't think that's an image. Try something else.");
-    }
-    image.onerror = function () {
-        NegativeAlert("I don't think that's an image. Try something else.");
-    }
-    image.src = resultString;
+    document.getElementById('imageInput').click();
 });
+document.getElementById('imageInput').addEventListener('change', function(event) {
+UploadCharacterImage(event,"CharacterImageLink");
+});
+
+function UploadCharacterImage(event,uploadType){
+    const file = event.target.files[0];  // Get the file from the event
+
+    if (!file) {
+        alert("Please select a file.");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('image', file);
+
+    // Define the folder to save the image (can be dynamic, based on user, etc.)
+    const folder = selectedCharacter + "_"+uploadType;  // Example folder, you can make this dynamic
+
+    // Make the AJAX request
+    fetch('upload.php?folder=' + folder, {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())  // Ensure the response is treated as JSON
+    .then(data => {
+        if (data.status === 'success') {
+            UpdateCharacterElement(uploadType, data.imageUrl, true);
+        } else {
+            NegativeAlert(data.message,"Error uploading image");
+        }
+    })
+    .catch(error => {
+        NegativeAlert(error,"Error uploading image");
+    });
+}
 
 
 //TOOLKIT STUFF
@@ -3431,6 +3497,8 @@ document.getElementById('repairArmorButton').addEventListener('click', (event) =
     var repairAmount = SafeParseInt(document.getElementById('toolkitRepairArmorAmount').value);
     if (repairAmount > 0)
         RepairArmor(repairAmount);
+    else
+    NegativeAlert("No armor to repair.");
 });
 
 function RepairArmor(amountToRepair) {
@@ -3528,7 +3596,7 @@ diceRollChanged();
 function diceRollChanged() {
     document.getElementById('BuffAndBreakValues').style.display = 'none';
     document.getElementById('dieButton').style = 'Display:none';
-    document.getElementById('customDiceToRoll').style = 'Display:none';
+    document.getElementById('customDiceToRollDiv').style.display = 'none';
     if (currentSelectedRadioDiceCheck == null)
         return;
 
@@ -3537,7 +3605,7 @@ function diceRollChanged() {
 
         document.getElementById('dieButton').style = 'Display:unset';
         document.getElementById('dieButton').innerHTML = "Roll custom dice";
-        document.getElementById('customDiceToRoll').style = 'Display:unset';
+        document.getElementById('customDiceToRollDiv').style.display = 'block';
         return;
     }
 
@@ -3978,11 +4046,11 @@ function inspectEnemyChanged() {
     newEnemyState['Skill'] = SafeParseInt(document.getElementById('spawnEnemySkill').textContent);
     newEnemyState['Morale'] = SafeParseInt(document.getElementById('spawnEnemyMorale').textContent);
     newEnemyState['Wounds'] = SafeParseInt(document.getElementById('spawnEnemyWounds').textContent);
-    newEnemyState['Attacks'] = LimitStringLength(document.getElementById('spawnEnemyAttacks').textContent, 100);
+    newEnemyState['Attacks'] = LimitStringLength(document.getElementById('spawnEnemyAttacks').textContent, 300);
 
     var newAbilityList = [];
     for (let index = 0; index < 8; index++) {
-        var entree = (document.getElementById('spawnEnemiesSpecialAbilities' + index).textContent, 100);
+        var entree = (document.getElementById('spawnEnemiesSpecialAbilities' + index).textContent, 500);
         if (entree.length > 0)
             newAbilityList.push(entree);
     }
@@ -4473,3 +4541,5 @@ function reportWindowSize() {
 }
 
 window.onresize = reportWindowSize;
+
+

@@ -1,6 +1,4 @@
-[contenteditable] {
-    -webkit-user-modify: read-write-plaintext-only;
-}
+
 
 @font-face {
     font-family: DURFont;
@@ -25,6 +23,16 @@ h2 {
 
 h3 {
     font-size: 1.2em;
+}
+
+.ql-editor strong,
+.ql-editor b {
+  font-weight: bold !important;
+}
+
+.ql-editor em,
+.ql-editor i {
+  font-style: italic !important;
 }
 
 .StatBorder{
@@ -162,16 +170,16 @@ h3 {
     max-height: 100px;
 }
 
-[contenteditable="true"] {
+.editable{
     white-space: nowrap;
     outline: 0px solid transparent;
 }
 
-[contenteditable="true"] br {
+.ditable br {
     display: none;
 }
 
-[contenteditable="true"] * {
+.editable * {
     display: inline;
     white-space: nowrap;
 }

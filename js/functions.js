@@ -20,7 +20,7 @@ function distributeAmount(totalAmount, shares) {
 
     // Distribute the remaining amount to the players with the highest remainders
     let indices = remainders.map((r, i) => ({ index: i, remainder: r }))
-                            .sort((a, b) => b.remainder - a.remainder);
+        .sort((a, b) => b.remainder - a.remainder);
 
     for (let i = 0; i < remainder; i++) {
         intDistribution[indices[i].index] += 1;
@@ -96,17 +96,16 @@ function SafeParseBool(value, defaultValue = false) {
     return defaultValue;
 }
 
-function GetNextLevelXP(currentLevel){
+function GetNextLevelXP(currentLevel) {
     return currentLevel * 1000;
 }
 
-function LimitStringLength(stringText, stringLength = 45){
-    if(stringText.length > stringLength) 
-        {
-            console.log("Too long: "+stringText);
-            NegativeAlert("The text you entered was too long and has been shortened.");
-            return stringText.substring(0,stringLength);
-        }
+function LimitStringLength(stringText, stringLength = 45) {
+    if (stringText.length > stringLength) {
+        console.log("Too long: " + stringText);
+        NegativeAlert("The text you entered was too long and has been shortened.");
+        return stringText.substring(0, stringLength);
+    }
     return stringText;
 }
 
@@ -119,7 +118,7 @@ function downloadJSON(data, filename) {
     link.click();
     document.body.removeChild(link); // Clean up
     URL.revokeObjectURL(link.href); // Free memory
-  }
+}
 
 
 
@@ -149,7 +148,6 @@ function NegativeAlert(alertText, title) {
 }
 
 function LogUpdateToast(toastText) {
-    console.log("Toast: "+toastText);
     Toastify({
         text: toastText,
         duration: 10000,
@@ -160,25 +158,25 @@ function LogUpdateToast(toastText) {
         position: "right", // `left`, `center` or `right`
         stopOnFocus: true, // Prevents dismissing of toast on hover
         style: {
-          background: "linear-gradient(to right, #00b09b, #96c93d)",
+            background: "linear-gradient(to right, #00b09b, #96c93d)",
         }//,
         //onClick: function(){} // Callback after click
-      }).showToast();
+    }).showToast();
 }
 
 function getColor(value) {
     value = Math.max(0, Math.min(100, value)) / 100; // Normalize to 0–1
-  
+
     const startColor = { r: 43, g: 174, b: 43 };
     const endColor = { r: 238, g: 35, b: 35 };
-  
+
     const r = Math.round(startColor.r + (endColor.r - startColor.r) * value);
     const g = Math.round(startColor.g + (endColor.g - startColor.g) * value);
     const b = Math.round(startColor.b + (endColor.b - startColor.b) * value);
-  
-    return `rgb(${r}, ${g}, ${b})`;
-  }
 
-  function isDiceFormat(str) {
+    return `rgb(${r}, ${g}, ${b})`;
+}
+
+function isDiceFormat(str) {
     return /^\d+d\d+$/.test(str);
-  }
+}
