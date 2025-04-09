@@ -208,24 +208,24 @@ function UserUpdated() {
     }
 }
 
-    // Initialize character note Quill
-    const gmNoteQuill = new Quill('#GMnote-editor-container', {
-        theme: 'snow'
-      });  
-    let gmNameSaveTimeout;
-    gmNoteQuill.on('text-change', function(delta, oldDelta, source) {
-        if (source === 'user') {
-          clearTimeout(gmNameSaveTimeout);
-          gmNameSaveTimeout = setTimeout(() => {
+// Initialize character note Quill
+const gmNoteQuill = new Quill('#GMnote-editor-container', {
+    theme: 'snow'
+});
+let gmNameSaveTimeout;
+gmNoteQuill.on('text-change', function (delta, oldDelta, source) {
+    if (source === 'user') {
+        clearTimeout(gmNameSaveTimeout);
+        gmNameSaveTimeout = setTimeout(() => {
             if (gmNotesChangesRef != null)
                 set(gmNotesChangesRef, gmNoteQuill.getContents());
-          }, 1000); // Save 1 second after user stops typing
-        }
-      });
-      function isGMNoteCursorActive() {
-        const selection = gmNoteQuill.getSelection();
-        return selection && selection.index !== -1;  // If index is not -1, there's a selection or cursor
-      }
+        }, 1000); // Save 1 second after user stops typing
+    }
+});
+function isGMNoteCursorActive() {
+    const selection = gmNoteQuill.getSelection();
+    return selection && selection.index !== -1;  // If index is not -1, there's a selection or cursor
+}
 
 var activeGMIDID = "";
 var lastKnownCharacterList = [];
@@ -266,8 +266,18 @@ if (partyID != '') {
     });
 
     //Log
+    let notificationCount = 0;
+    let isPageFocused = true;
+    window.addEventListener("focus", () => {
+        isPageFocused = true;
+        resetTitle();
+      });
+      window.addEventListener("blur", () => {
+        isPageFocused = false;
+      });
     const logRef = ref(db, 'Parties/' + partyID + '/Log');
     var logList = [];
+    var originalTitle = "Durf Sheets";
     get(logRef).then((snapshot) => {
 
         //Build initial log
@@ -288,10 +298,29 @@ if (partyID != '') {
                 logList.unshift(element);
                 LogUpdateToast(element['Change']); //Show log updates  
                 BuildLog();
-                document.title = toastText;
+                if (!isPageFocused)
+                {
+                originalTitle = element['Change'];
+                document.title = element['Change'];
+                notificationCount++;
+                updateTitle();
+                }
             }
         });
     });
+    
+    function resetTitle() {
+        notificationCount = 0;
+        updateTitle();
+      }
+
+    function updateTitle() {
+        if (notificationCount > 0) {
+          document.title = `(${notificationCount}) ${originalTitle}`;
+        } else {
+          document.title = "Durf Sheets";
+        }
+      }
 
 
     onValue(ref(db, "Parties/" + partyID + "/GameMaster/GMID"), (snapshot) => {
@@ -410,9 +439,8 @@ if (partyID != '') {
         off(gmNotesChangesRef);
     gmNotesChangesRef = ref(db, 'Parties/' + partyID + '/GameMaster/Notes');
     onValue(gmNotesChangesRef, (snapshot) => {
-        if (snapshot.exists()) 
-        {
-            console.log("isCursorActive(): "+isCharacterNoteCursorActive());
+        if (snapshot.exists()) {
+            console.log("isCursorActive(): " + isCharacterNoteCursorActive());
             if (!isGMNoteCursorActive())
                 gmNoteQuill.setContents(snapshot.val());
         }
@@ -724,24 +752,14 @@ document.getElementById("ActuallyCreateCharacterButton").addEventListener("click
     newCharacterBasicInfo['HD'] = 1;
     newCharacterBasicInfo['Wounds'] = 0;
     newCharacterBasicInfo['characterType'] = characterType;
-    var proffesion = GenerateHirelingProffesion();
-    newCharacterBasicInfo['HirelingProffesion'] = proffesion; console.log("proffesion: "+proffesion);
+    newCharacterBasicInfo['HirelingProffesion'] = document.getElementById('DropdownNewHirelingTypeString').textContent;
     newCharacterBasicInfo['characterState'] = "Active";
     newCharacterBasicInfo['ActiveLightDice'] = 0;
 
     var newCharacterInfo = {};
     newCharacterInfo['User'] = userName;
     newCharacterInfo['Gold'] = (Math.floor(Math.random() * 6) * 2) * 5;
-    newCharacterInfo['Items'] = {};
-    newCharacterInfo['Items']['0'] = {};
-    newCharacterInfo['Items']['0']['ItemName'] = 'Dagger';
-    newCharacterInfo['Items']['0']['LightDice'] = 0;
-    newCharacterInfo['Items']['0']['IsEquiped'] = true;
-    newCharacterInfo['Items']['0']['BoxSize'] = 1;
-    newCharacterInfo['Items']['0']['IsBroken'] = false;
-    newCharacterInfo['Items']['0']['ArmorValue'] = 0;
-    newCharacterInfo['Items']['0']['WeaponValue'] = 1;
-    newCharacterInfo['Items']['0']['ItemValue'] = 5;
+    
 
     //newCharacter['Spells'] = {};
     newCharacterInfo['Stats'] = {};
@@ -766,6 +784,20 @@ document.getElementById("ActuallyCreateCharacterButton").addEventListener("click
     }
 
     //Generate a random item from the general belongings table
+    //Only give players starting items
+    if (characterType == "Player")
+    {
+        newCharacterInfo['Items'] = {};
+    newCharacterInfo['Items']['0'] = {};
+    newCharacterInfo['Items']['0']['ItemName'] = document.getElementById('DropdownNewCharacterStartingWeapon').textContent;
+    newCharacterInfo['Items']['0']['LightDice'] = 0;
+    newCharacterInfo['Items']['0']['IsEquiped'] = true;
+    newCharacterInfo['Items']['0']['BoxSize'] = 1;
+    newCharacterInfo['Items']['0']['IsBroken'] = false;
+    newCharacterInfo['Items']['0']['ArmorValue'] = 0;
+    newCharacterInfo['Items']['0']['WeaponValue'] = 1;
+    newCharacterInfo['Items']['0']['ItemValue'] = 5;
+
     newCharacterInfo['Items'][GetUniqueID()] = databaseCharacterGenerator['GeneralBelongings'][Math.floor(Math.random() * Object.keys(databaseCharacterGenerator['GeneralBelongings']).length)]
 
     //Genetate an item from the highest stat table
@@ -777,6 +809,7 @@ document.getElementById("ActuallyCreateCharacterButton").addEventListener("click
     if (randomIndex == 1) highestStat = "DEX";
     if (randomIndex == 2) highestStat = "WIL";
     newCharacterInfo['Items'][GetUniqueID()] = databaseCharacterGenerator[highestStat + 'Belongings'][Math.floor(Math.random() * Object.keys(databaseCharacterGenerator[highestStat + 'Belongings']).length)]
+    }
 
     var randomID = GetUniqueID();
     set(ref(db, "Parties/" + partyID + "/Characters/" + randomID), newCharacterInfo);
@@ -1056,7 +1089,7 @@ function SaveEdittedSpell() {
     if (itemList[itemIDInspecting]['Spells'][spellInspecting] == null)
         return;
 
-    var spellName = LimitStringLength(document.getElementById("inspectSpellName").textContent,250);
+    var spellName = LimitStringLength(document.getElementById("inspectSpellName").textContent, 250);
     if (spellName == null || spellName == "")
         return;
     var spellEffect = LimitStringLength(document.getElementById("inspectSpellEffect").textContent, 500);
@@ -1077,7 +1110,7 @@ function SaveEdittedTrait() {
     if (traitList[traitInspecting] == null)
         return;
 
-    var traitName = LimitStringLength(document.getElementById("inspectTraitName").textContent,250);
+    var traitName = LimitStringLength(document.getElementById("inspectTraitName").textContent, 250);
     if (traitName == null || traitName == "")
         return;
     var traitEffect = LimitStringLength(document.getElementById("inspectTraitEffect").textContent, 500);
@@ -1459,12 +1492,11 @@ function AddItem(itemToAdd, deduceFromGold, inspectItemAfter, addToLog) {
         }
         var randomItemID = GetUniqueID();
         UpdateCharacterElement("Items/" + randomItemID, itemToAdd);
-        if (addToLog)
-        {
+        if (addToLog) {
             if (deduceFromGold)
-            AddToLog(lastKnownVariables['CharacterName'] + " bought " + itemToAdd['ItemName'] + " and added it to their inventory.");
-        else
-        AddToLog(lastKnownVariables['CharacterName'] + " added " + itemToAdd['ItemName'] + " to their inventory.");
+                AddToLog(lastKnownVariables['CharacterName'] + " bought " + itemToAdd['ItemName'] + " and added it to their inventory.");
+            else
+                AddToLog(lastKnownVariables['CharacterName'] + " added " + itemToAdd['ItemName'] + " to their inventory.");
         }
         //Inspect the item is inspect item is ticked    
         if (inspectItemAfter)
@@ -1888,10 +1920,10 @@ async function setFirebaseData() {
 //Firebase listeners
 //-------------------------------------------------------------------------------------
 
-  // Initialize character note Quill
-  const characterNoteQuill = new Quill('#characterNote-editor-container', {
+// Initialize character note Quill
+const characterNoteQuill = new Quill('#characterNote-editor-container', {
     theme: 'snow'
-  });  
+});
 function FirebaseUpdatePlayerNotes() {
     return new Promise((resolve, reject) => {
 
@@ -1902,30 +1934,29 @@ function FirebaseUpdatePlayerNotes() {
             off(notesChangesRef);
         notesChangesRef = ref(db, 'Parties/' + partyID + '/TextEditor/' + selectedCharacter);
         onValue(notesChangesRef, (snapshot) => {
-            if (snapshot.exists()) 
-            {
-                console.log("isCursorActive(): "+isCharacterNoteCursorActive());
+            if (snapshot.exists()) {
+                console.log("isCursorActive(): " + isCharacterNoteCursorActive());
                 if (!isCharacterNoteCursorActive())
-                characterNoteQuill.setContents(snapshot.val());
+                    characterNoteQuill.setContents(snapshot.val());
             }
             resolve();
         });
     });
 }
 let characterNameSaveTimeout;
-characterNoteQuill.on('text-change', function(delta, oldDelta, source) {
+characterNoteQuill.on('text-change', function (delta, oldDelta, source) {
     if (source === 'user') {
-      clearTimeout(characterNameSaveTimeout);
-      characterNameSaveTimeout = setTimeout(() => {
-        if (notesChangesRef != null)
-            set(notesChangesRef, characterNoteQuill.getContents());
-      }, 1000); // Save 1 second after user stops typing
+        clearTimeout(characterNameSaveTimeout);
+        characterNameSaveTimeout = setTimeout(() => {
+            if (notesChangesRef != null)
+                set(notesChangesRef, characterNoteQuill.getContents());
+        }, 1000); // Save 1 second after user stops typing
     }
-  });
-  function isCharacterNoteCursorActive() {
+});
+function isCharacterNoteCursorActive() {
     const selection = characterNoteQuill.getSelection();
     return selection && selection.index !== -1;  // If index is not -1, there's a selection or cursor
-  }
+}
 
 function FirebaseUpdateCharacterName() {
     return new Promise((resolve, reject) => {
@@ -2743,16 +2774,31 @@ document.getElementById("UserNameButton").addEventListener("click", inputEvt => 
     }
 });
 
-//Character type for new characters
-const dropdownsTypes = ["Player", "Pet", "Hireling", "Vehicle", "Storage"];
-dropdownsTypes.forEach(function (characterType) {
-    document.getElementById(`DropdownTypeNewCharacter${characterType}`).addEventListener("click", function () {
-        document.getElementById('DropdownTypeNewCharacterString').textContent = characterType;
+//New character starting weapons
+const dropdownsStartingWeapons = ["Dagger", "Staff"];
+dropdownsStartingWeapons.forEach(function (startingWeapon) {
+    document.getElementById(`NewCharacterStartingWeapon${startingWeapon}`).addEventListener("click", function () {
+        document.getElementById('DropdownNewCharacterStartingWeapon').textContent = startingWeapon;
     });
 });
 
+//Character type for new characters
+const dropdownsCharTypes = ["Player", "Pet", "Hireling", "Vehicle", "Storage"];
+dropdownsCharTypes.forEach(function (characterType) {
+    document.getElementById(`DropdownTypeNewCharacter${characterType}`).addEventListener("click", function () {
+        SetNewCharacterType(characterType);
+    });
+});
+SetNewCharacterType("Player");
+
+function SetNewCharacterType(characterType) {
+    document.getElementById('DropdownTypeNewCharacterString').textContent = characterType;
+    document.getElementById('NewHirelingProfession').style.display = characterType == "Hireling" ? "block" : "none";
+    document.getElementById('NewCharacterStartingWeapon').style.display = characterType == "Player" ? "block" : "none";
+}
+
 //Character type
-dropdownsTypes.forEach(function (characterType) {
+dropdownsCharTypes.forEach(function (characterType) {
     document.getElementById(`DropdownType${characterType}`).addEventListener("click", function () {
         ChangeCharacterType(characterType);
     });
@@ -2781,6 +2827,9 @@ dropdownsHirlingProffesions.forEach(function (characterType) {
     document.getElementById(`DropdownHirelingType${characterType}`).addEventListener("click", function () {
         UpdateCharacterElement('HirelingProffesion', characterType, true);
     });
+    document.getElementById(`DropdownNewHirelingType${characterType}`).addEventListener("click", function () {
+        document.getElementById('DropdownNewHirelingTypeString').textContent = characterType;
+    });
 });
 
 function GenerateHirelingProffesion() {
@@ -2788,9 +2837,9 @@ function GenerateHirelingProffesion() {
     if (typeRoll >= 1 && typeRoll <= 3)
         return dropdownsHirlingProffesions[0];
     else if (typeRoll >= 4 && typeRoll <= 5)
-       return dropdownsHirlingProffesions[1];
+        return dropdownsHirlingProffesions[1];
     else
-       return dropdownsHirlingProffesions[2];
+        return dropdownsHirlingProffesions[2];
 }
 
 
@@ -2843,7 +2892,7 @@ function DrainStat(statToDrain) {
     possibleStats.forEach(element => {
         if (element != statToDrain) {
             newStats['Stats'][element] = isPlayer ? lastKnownVariables['Stats'][element] : newStats['Stats'][statToDrain];
-            newStats['Stats'][element + 'Drain'] = isPlayer ? lastKnownVariables['Stats'][element + 'Drain'] :  newStats['Stats'][statToDrain + 'Drain'];
+            newStats['Stats'][element + 'Drain'] = isPlayer ? lastKnownVariables['Stats'][element + 'Drain'] : newStats['Stats'][statToDrain + 'Drain'];
         }
     });
 
@@ -2936,16 +2985,16 @@ document.getElementById("XPBox").addEventListener("click", inputEvt => {
     ToggleTab("XP", true);
 });
 
-document.getElementById('ChangeImageButton').addEventListener('click', function() {
+document.getElementById('ChangeImageButton').addEventListener('click', function () {
     if (selectedCharacter == -1)
         return;
     document.getElementById('imageInput').click();
 });
-document.getElementById('imageInput').addEventListener('change', function(event) {
-UploadCharacterImage(event,"CharacterImageLink");
+document.getElementById('imageInput').addEventListener('change', function (event) {
+    UploadCharacterImage(event, "CharacterImageLink");
 });
 
-function UploadCharacterImage(event,uploadType){
+function UploadCharacterImage(event, uploadType) {
     const file = event.target.files[0];  // Get the file from the event
 
     if (!file) {
@@ -2957,24 +3006,24 @@ function UploadCharacterImage(event,uploadType){
     formData.append('image', file);
 
     // Define the folder to save the image (can be dynamic, based on user, etc.)
-    const folder = selectedCharacter + "_"+uploadType;  // Example folder, you can make this dynamic
+    const folder = selectedCharacter + "_" + uploadType;  // Example folder, you can make this dynamic
 
     // Make the AJAX request
     fetch('upload.php?folder=' + folder, {
         method: 'POST',
         body: formData
     })
-    .then(response => response.json())  // Ensure the response is treated as JSON
-    .then(data => {
-        if (data.status === 'success') {
-            UpdateCharacterElement(uploadType, data.imageUrl, true);
-        } else {
-            NegativeAlert(data.message,"Error uploading image");
-        }
-    })
-    .catch(error => {
-        NegativeAlert(error,"Error uploading image");
-    });
+        .then(response => response.json())  // Ensure the response is treated as JSON
+        .then(data => {
+            if (data.status === 'success') {
+                UpdateCharacterElement(uploadType, data.imageUrl, true);
+            } else {
+                NegativeAlert(data.message, "Error uploading image");
+            }
+        })
+        .catch(error => {
+            NegativeAlert(error, "Error uploading image");
+        });
 }
 
 
@@ -3498,7 +3547,7 @@ document.getElementById('repairArmorButton').addEventListener('click', (event) =
     if (repairAmount > 0)
         RepairArmor(repairAmount);
     else
-    NegativeAlert("No armor to repair.");
+        NegativeAlert("No armor to repair.");
 });
 
 function RepairArmor(amountToRepair) {
@@ -4324,7 +4373,7 @@ function OpenGMTools() {
             else
                 characterState = "";
 
-            var characterName = value['CharacterName'] + characterState + (characterType == "Hireling" ? " ("+value['HirelingProffesion']+" hireling, half a share, no xp)" : "");
+            var characterName = value['CharacterName'] + characterState + (characterType == "Hireling" ? " (" + value['HirelingProffesion'] + " hireling, half a share, no xp)" : "");
             document.getElementById("SelectCharacterList").innerHTML += '<input type="checkbox" id="checkbox' + characterID + '" name="checkbox' + characterID + '" value="' + characterID + '" ' + (characterState == "" ? 'checked="true"' : '') + '> <label for="checkbox' + characterID + '">' + characterName + '</label><br>';
         }
     GMToolsModal.style.display = "block";
@@ -4374,10 +4423,10 @@ document.getElementById("gmGiveRewardButton").addEventListener("click", function
     }
 
     goldShares.forEach(element => {
-        console.log("gold share "+ element);
+        console.log("gold share " + element);
     });
     xpShares.forEach(element => {
-        console.log("xp share "+ element);
+        console.log("xp share " + element);
     });
 
     let goldResult = distributeAmount(goldRewardAmount, goldShares);

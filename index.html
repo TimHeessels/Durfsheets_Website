@@ -286,6 +286,13 @@
                 <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
                     id="modalCharacterName">Character name</div>
             </div>
+            <div class="BoxMaxSize" style="border:none">
+                <div class="ItemInspectLeftTitle">
+                    <h1>Player</h1>
+                </div>
+                <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
+                    id="modalPlayerName">Party</div>
+            </div>
             <div class="dropdown BoxMaxSize" style="border:none; margin: 0px !important;">
                 <button class="CharacterNameText" id="characterTypeDropdown">
                     <h1 class="CharacterNameText">Type:</h1>
@@ -299,14 +306,30 @@
                     <button class="ModuleButton" id="DropdownTypeNewCharacterStorage">Storage</button>
                 </div>
             </div>
-            <div class="BoxFullWidth" style="border:none">
-                <div class="ItemInspectLeftTitle">
-                    <h1>Player</h1>
+            <div id="NewHirelingProfession" class="dropdown BoxMaxSize" style="border:none; margin: 0px !important;">
+                <button class="CharacterNameText" id="hirelingTypeDropdown">
+                    <h1 class="CharacterNameText">Profession:</h1>
+                    <p class="CharacterNameText BlueFont" id="DropdownNewHirelingTypeString">Torch-bearer</p>
+                </button>
+                <div class="dropdown-content">
+                    <button class="ModuleButton" id="DropdownNewHirelingTypeTorch-bearer">Torch-bearer</button>
+                    <button class="ModuleButton" id="DropdownNewHirelingTypeWarrior">Warrior</button>
+                    <button class="ModuleButton" id="DropdownNewHirelingTypeMagic-user">Magic-user</button>
                 </div>
-                <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
-                    id="modalPlayerName">Party</div>
             </div>
+            <div id="NewCharacterStartingWeapon" class="dropdown BoxMaxSize" style="border:none; margin: 0px !important;">
+                <button class="CharacterNameText" id="hirelingTypeDropdown">
+                    <h1 class="CharacterNameText">Starting weapon:</h1>
+                    <p class="CharacterNameText BlueFont" id="DropdownNewCharacterStartingWeapon">Dagger</p>
+                </button>
+                <div class="dropdown-content">
+                    <button class="ModuleButton" id="NewCharacterStartingWeaponDagger">Dagger</button>
+                    <button class="ModuleButton" id="NewCharacterStartingWeaponStaff">Staff</button>
+                </div>
+            </div>
+            <div class="BoxFullWidth" style="border:none">
             <button id="ActuallyCreateCharacterButton" class="ModuleButton">Create character</button>
+        </div>
         </div>
     </div>
 
