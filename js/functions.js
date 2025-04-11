@@ -180,3 +180,17 @@ function getColor(value) {
 function isDiceFormat(str) {
     return /^\d+d\d+$/.test(str);
 }
+
+function FormatListOfThings(listToFormat){
+    var returnVal = "";
+    var current = 0;
+    for (const [key, value] of Object.entries(listToFormat)) {
+        returnVal += value == 1 ? ("a "+ key) : ( value + " "+key+"s");
+        if (current < Object.entries(listToFormat).length - 2)
+            returnVal += ", ";
+        else if (current < Object.entries(listToFormat).length - 1)
+            returnVal += " and ";
+        current++;
+    }
+    return returnVal == "" ? "none" : returnVal;
+}

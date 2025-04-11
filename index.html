@@ -31,6 +31,7 @@
 <script src="js/toastify-js"></script>
 <script src="js/quill.js"></script>
 
+
 <body>
     <!-- Page content -->
 
@@ -51,7 +52,7 @@
             <div class="gmToolkit">
                 <div id="ToolkitButtonRow">
                     <button class="ModuleButton" id="gmKitButtonGiveRewards"> <img src="SVG/cash.svg" alt="">
-                        <h3>Give<br>rewards</h3>
+                        <h3>Current<br>session</h3>
                     </button>
                     <button class="ModuleButton" id="gmKitButtonEnemies"> <img src="SVG/goblin-head.svg" alt="">
                         <h3>Manage<br>enemies</h3>
@@ -64,6 +65,34 @@
                     </button>
                 </div>
                 <div style="display:none;" class="ToolkitPage" id="gmKitGiveRewards">
+                    <br>
+                    <div>
+                        <div style="display: flex; gap: 40px;">
+                            <div style="margin-bottom: 30px;">
+                                <h3>Treasure collected</h3>
+                                <div id="TreasureCollectedList"></div>
+                                <p id="SessionTreasureCollected">None...</p>
+                            </div>
+                            <div style="margin-bottom: 30px;">
+                                <h3>Enemies defeated</h3>
+                                <div id="SessionEnemiesDefeatedList"></div>
+                                <p id="SessionEnemiesDefeated">None...</p>
+                            </div>
+
+                            <div style="margin-bottom: 30px;">
+                                <h3>Total session rewards</h3>
+                                <p id="SessionTotalRewards">0xp and 0 gold</p>
+                            </div>
+                        </div>
+                    </div>
+                    <h1>Reward players and end session</h1>
+                    <br>
+                    <div>
+                        <input type="checkbox" id="manualRewardEnter" name="manualRewardEnter">
+                        <label for="manualRewardEnter" id = "manualRewardEnterLabel">Toggle to enter rewards manually</label>
+                    </div>
+                    <div id = "ManualSessionRewards" style="display: none;">
+                    <br>
                     <h3>Gold reward</h3>
                     <button class="ModuleButton" onclick="dec('gmToolGoldRewardAmount')">-</button>
                     <input value=0 type="text" id="gmToolGoldRewardAmount" name="gmToolGoldRewardAmount"
@@ -74,6 +103,7 @@
                     <input value=0 type="text" id="gmToolXPRewardAmount" name="gmToolXPRewardAmount"
                         class="NumberBox BlueFont single-line">
                     <button class="ModuleButton" onclick="inc('gmToolXPRewardAmount')">+</button> <br>
+                </div>
                     <br><br>
                     <p>Split rewards between:</p>
 
@@ -81,7 +111,7 @@
 
                     </form>
                     <br><br>
-                    <input class="ModuleButton" id="gmGiveRewardButton" type="button" value="Give to characters">
+                    <input class="ModuleButton" id="gmGiveRewardButton" type="button" value="End session">
                 </div>
                 <div style="display:none;" class="ToolkitPage" id="gmKitEnemies">
                     <h2>Active enemies</h2>
@@ -228,43 +258,47 @@
 
                 <div style="display:none;" class="ToolkitPage" id="gmKitDowntime">
                     <div style="margin-bottom: 50px;">
-                    <h2>Generate supplies for settlements</h2>
-                    <p>A settlement’s size determines how many Supplies are available. These Supplies are replenished
-                        each time the PCs return from their expeditions.<br><br>Press a button to announce to the players.</p><br>
-                    <button id="SuppliesVillageButton" class="ModuleButton">
-                        <img src="SVG/huts-village.svg" alt="">
-                        <h3>Village<br>1d6</h3>
-                    </button>
-                    <button id="SuppliesTownButton" class="ModuleButton">
-                        <img src="SVG/medieval-village-01.svg" alt="">
-                        <h3>Town<br>2d6</h3>
-                    </button>
-                    <button id="SuppliesCityButton" class="ModuleButton">
-                        <img src="SVG/elven-castle.svg" alt="">
-                        <h3>City<br>4d6</h3>
-                    </button>
-                </div>
-                <div>
-                    <h2>Generate hirelings for settlements</h2>
-                    <p>A settlement’s size determines how many hirelings are available. Re-roll each time the PCs return from their expeditions.<br><br>Press a button to announce to the players. (This doesn't create characters)</p><br>
-                    <div>
-                        <input type="checkbox" id="doubleHirelingRoll" name="doubleHirelingRoll">
-                        <label for="doubleHirelingRoll">Players have spend 25gp advertising (double roll)</label>
+                        <h2>Generate supplies for settlements</h2>
+                        <p>A settlement’s size determines how many Supplies are available. These Supplies are
+                            replenished
+                            each time the PCs return from their expeditions.<br><br>Press a button to announce to the
+                            players.</p><br>
+                        <button id="SuppliesVillageButton" class="ModuleButton">
+                            <img src="SVG/huts-village.svg" alt="">
+                            <h3>Village<br>1d6</h3>
+                        </button>
+                        <button id="SuppliesTownButton" class="ModuleButton">
+                            <img src="SVG/medieval-village-01.svg" alt="">
+                            <h3>Town<br>2d6</h3>
+                        </button>
+                        <button id="SuppliesCityButton" class="ModuleButton">
+                            <img src="SVG/elven-castle.svg" alt="">
+                            <h3>City<br>4d6</h3>
+                        </button>
                     </div>
-                    <br><br>
-                    <button id="HirelingsVillageButton" class="ModuleButton">
-                        <img src="SVG/huts-village.svg" alt="">
-                        <h3>Village<br>1d3</h3>
-                    </button>
-                    <button id="HirelingsTownButton" class="ModuleButton">
-                        <img src="SVG/medieval-village-01.svg" alt="">
-                        <h3>Town<br>1d6</h3>
-                    </button>
-                    <button id="HirelingsCityButton" class="ModuleButton">
-                        <img src="SVG/elven-castle.svg" alt="">
-                        <h3>City<br>2d6</h3>
-                    </button>
-                </div>
+                    <div>
+                        <h2>Generate hirelings for settlements</h2>
+                        <p>A settlement’s size determines how many hirelings are available. Re-roll each time the PCs
+                            return from their expeditions.<br><br>Press a button to announce to the players. (This
+                            doesn't create characters)</p><br>
+                        <div>
+                            <input type="checkbox" id="doubleHirelingRoll" name="doubleHirelingRoll">
+                            <label for="doubleHirelingRoll">Players have spend 25gp advertising (double roll)</label>
+                        </div>
+                        <br><br>
+                        <button id="HirelingsVillageButton" class="ModuleButton">
+                            <img src="SVG/huts-village.svg" alt="">
+                            <h3>Village<br>1d3</h3>
+                        </button>
+                        <button id="HirelingsTownButton" class="ModuleButton">
+                            <img src="SVG/medieval-village-01.svg" alt="">
+                            <h3>Town<br>1d6</h3>
+                        </button>
+                        <button id="HirelingsCityButton" class="ModuleButton">
+                            <img src="SVG/elven-castle.svg" alt="">
+                            <h3>City<br>2d6</h3>
+                        </button>
+                    </div>
                 </div>
 
 
@@ -317,7 +351,8 @@
                     <button class="ModuleButton" id="DropdownNewHirelingTypeMagic-user">Magic-user</button>
                 </div>
             </div>
-            <div id="NewCharacterStartingWeapon" class="dropdown BoxMaxSize" style="border:none; margin: 0px !important;">
+            <div id="NewCharacterStartingWeapon" class="dropdown BoxMaxSize"
+                style="border:none; margin: 0px !important;">
                 <button class="CharacterNameText" id="hirelingTypeDropdown">
                     <h1 class="CharacterNameText">Starting weapon:</h1>
                     <p class="CharacterNameText BlueFont" id="DropdownNewCharacterStartingWeapon">Dagger</p>
@@ -328,8 +363,8 @@
                 </div>
             </div>
             <div class="BoxFullWidth" style="border:none">
-            <button id="ActuallyCreateCharacterButton" class="ModuleButton">Create character</button>
-        </div>
+                <button id="ActuallyCreateCharacterButton" class="ModuleButton">Create character</button>
+            </div>
         </div>
     </div>
 
@@ -450,38 +485,41 @@
                     <h1>Stats</h1>
                 </div>
                 <div style="margin-bottom: 40px">
-                <div class = "StatBorder HoverEffect">
-                    <h4 class = "StatBorderText"><i class="fa-solid fa-shield"></i> Armor: </h4><p id="inspectItemArmorValue">?</p>
+                    <div class="StatBorder HoverEffect">
+                        <h4 class="StatBorderText"><i class="fa-solid fa-shield"></i> Armor: </h4>
+                        <p id="inspectItemArmorValue">?</p>
+                    </div>
+                    <div class="StatBorder HoverEffect">
+                        <h4 class="StatBorderText"><i class="fa-solid fa-burst"></i> Damage: </h4>
+                        <p id="inspectItemWeaponValue">?</p>
+                    </div>
+                    <div class="StatBorder HoverEffect">
+                        <h4 class="StatBorderText"><i class="fa-solid fa-arrow-up-right-dots"></i> Item size: </h4>
+                        <p id="inspectItemBoxSize">?</p>
+                    </div>
+                    <div class="StatBorder HoverEffect">
+                        <h4 class="StatBorderText"><i class="fa-solid fa-sun"></i> Light Dice: </h4>
+                        <p id="inspectItemLightDice">?</p>
+                    </div>
+                    <div class="StatBorder HoverEffect">
+                        <h4 class="StatBorderText"><i class="fa-solid fa-hand-sparkles"></i> Arcane blocks: </h4>
+                        <p id="inspectItemArcaneBlocks">?</p>
+                    </div>
+                    <div class="StatBorder HoverEffect">
+                        <h4 class="StatBorderText"><i class="fa-solid fa-hand-sparkles"></i> Arcane strikes: </h4>
+                        <p id="inspectItemArcaneStrikes">?</p>
+                    </div>
+                    <div class="StatBorder">
+                        <img class="StatSVG" src="SVG/broken-axe.svg" alt="">
+                        <h4 class="StatBorderText">&nbsp;Item broken: </h4>
+                        <input type="checkbox" id="itemIsBroken" name="itemIsBroken">
+                    </div>
+                    <div class="StatBorder">
+                        <img class="StatSVG" src="SVG/battle-gear.svg" alt="">
+                        <h4 class="StatBorderText">&nbsp;Item equiped: </h4>
+                        <input type="checkbox" id="itemIsEquiped" name="itemIsEquiped">
+                    </div>
                 </div>
-                <div class = "StatBorder HoverEffect">
-                    <h4 class = "StatBorderText"><i class="fa-solid fa-burst"></i> Damage: </h4><p id="inspectItemWeaponValue">?</p>
-                </div>
-                <div class = "StatBorder HoverEffect">
-                    <h4 class = "StatBorderText"><i class="fa-solid fa-arrow-up-right-dots"></i> Item size: </h4><p id="inspectItemBoxSize">?</p>
-                </div>
-                <div class = "StatBorder HoverEffect" >
-                    <h4 class = "StatBorderText"><i class="fa-solid fa-coins"></i> Item value: </h4><p id="inspectItemItemValue">?</p>
-                </div>
-                <div class = "StatBorder HoverEffect" >
-                    <h4 class = "StatBorderText"><i class="fa-solid fa-sun"></i> Light Dice: </h4><p id="inspectItemLightDice">?</p>
-                </div>
-                <div class = "StatBorder HoverEffect" >
-                    <h4 class = "StatBorderText"><i class="fa-solid fa-hand-sparkles"></i> Arcane blocks: </h4><p id="inspectItemArcaneBlocks">?</p>
-                </div>
-                <div class = "StatBorder HoverEffect" >
-                    <h4 class = "StatBorderText"><i class="fa-solid fa-hand-sparkles"></i> Arcane strikes: </h4><p id="inspectItemArcaneStrikes">?</p>
-                </div>
-                <div class = "StatBorder">
-                    <img class = "StatSVG" src="SVG/broken-axe.svg" alt="">
-                    <h4 class = "StatBorderText">&nbsp;Item broken: </h4> 
-                    <input  type="checkbox"  id="itemIsBroken" name="itemIsBroken">
-                </div>
-                <div class = "StatBorder">
-                    <img class = "StatSVG"  src="SVG/battle-gear.svg" alt="">
-                    <h4 class = "StatBorderText">&nbsp;Item equiped: </h4> 
-                    <input  type="checkbox"  id="itemIsEquiped" name="itemIsEquiped">
-                </div>
-            </div>
             </div>
             <div id="SpellsOnItemList" class="BoxFullWidth">
             </div>
@@ -492,6 +530,10 @@
                 </button>
                 <button id="SellInspectingItemButton" class="ModuleButton"> <img src="SVG/cash.svg" alt="">
                     <h3>Sell<br>Item</h3>
+                </button>
+                <button id="AddToTreasurePileButton" class="ModuleButton"> <img src="SVG/open-treasure-chest.svg"
+                        alt="">
+                    <h3>Add to<br>Treasure pile</h3>
                 </button>
                 <button id="MoveItemButton" class="ModuleButton"> <img src="SVG/expense.svg" alt="">
                     <h3>Move<br>Item</h3>
@@ -672,7 +714,7 @@
                             <button class="ModuleButton" id="DropdownTypeStorage">Storage</button>
                         </div>
                     </div>
-                    
+
                     <div class="dropdown" id="dropDownOnlyOnHireling">
                         <button class="CharacterNameText" id="hirelingTypeDropdown">
                             <h1 class="CharacterNameText">Profession:</h1>
@@ -911,7 +953,7 @@
                         class="NumberBox BlueFont single-line">
                     <button class="ModuleButton" onclick="inc('toolkitGoldGain')">+</button> <br>
                     <div id='goldGainAlsoGainXPBox'>
-                        <input type="checkbox" id="goldGainAlsoGainXP" name="goldGainAlsoGainXP" checked>
+                        <input type="checkbox" id="goldGainAlsoGainXP" name="goldGainAlsoGainXP">
                         <label for="goldGainAlsoGainXP">Also gain this amount as XP</label>
                     </div>
                     <p id="ToolkitTakeGoldGainInfo"></p>
@@ -1023,10 +1065,13 @@
                         <button class="ModuleButton" onclick="inc('toolkitDiceBreaks')">+</button>
                     </div>
                 </div>
-                <br> <div id = "customDiceToRollDiv">
-                    <p>Enter which dice you wish to roll, for example: 1d6 = one 6-sided die and 2d12 = 2 12-sided dice.<br>You can also roll non existing dice like d3, but they won't have an animation.<br></p>
-                <div style= "width: 150px;"contenteditable="true" class="editable ItemInspectRightText BlueFont single-line" id="customDiceToRoll">1d6</div>
-            </div>
+                <br>
+                <div id="customDiceToRollDiv">
+                    <p>Enter which dice you wish to roll, for example: 1d6 = one 6-sided die and 2d12 = 2 12-sided
+                        dice.<br>You can also roll non existing dice like d3, but they won't have an animation.<br></p>
+                    <div style="width: 150px;" contenteditable="true"
+                        class="editable ItemInspectRightText BlueFont single-line" id="customDiceToRoll">1d6</div>
+                </div>
                 <br><br>
                 <button class="ModuleButton" id="dieButton" type="button">yee</button>
                 <br><br> <br> <br> <br> <br>
@@ -1066,7 +1111,7 @@
 
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabNotes">
-                <div id="characterNote-editor-container" ></div>
+                <div id="characterNote-editor-container"></div>
             </div>
         </div>
     </div>

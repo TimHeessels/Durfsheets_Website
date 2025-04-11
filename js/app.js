@@ -115,6 +115,7 @@ const auth = getAuth(app);
 const provider = new GoogleAuthProvider();
 var user;
 let gmNotesChangesRef = null;
+let sessionChangesRef = null;
 var partyName = "";
 
 document.getElementById("LoginButton").addEventListener("click", function (event) {
@@ -271,10 +272,10 @@ if (partyID != '') {
     window.addEventListener("focus", () => {
         isPageFocused = true;
         resetTitle();
-      });
-      window.addEventListener("blur", () => {
+    });
+    window.addEventListener("blur", () => {
         isPageFocused = false;
-      });
+    });
     const logRef = ref(db, 'Parties/' + partyID + '/Log');
     var logList = [];
     var originalTitle = "Durf Sheets";
@@ -298,29 +299,28 @@ if (partyID != '') {
                 logList.unshift(element);
                 LogUpdateToast(element['Change']); //Show log updates  
                 BuildLog();
-                if (!isPageFocused)
-                {
-                originalTitle = element['Change'];
-                document.title = element['Change'];
-                notificationCount++;
-                updateTitle();
+                if (!isPageFocused) {
+                    originalTitle = element['Change'];
+                    document.title = element['Change'];
+                    notificationCount++;
+                    updateTitle();
                 }
             }
         });
     });
-    
+
     function resetTitle() {
         notificationCount = 0;
         updateTitle();
-      }
+    }
 
     function updateTitle() {
         if (notificationCount > 0) {
-          document.title = `(${notificationCount}) ${originalTitle}`;
+            document.title = `(${notificationCount}) ${originalTitle}`;
         } else {
-          document.title = "Durf Sheets";
+            document.title = "Durf Sheets";
         }
-      }
+    }
 
 
     onValue(ref(db, "Parties/" + partyID + "/GameMaster/GMID"), (snapshot) => {
@@ -446,6 +446,69 @@ if (partyID != '') {
         }
     });
 
+    //Setup session info
+    document.getElementById("SessionTreasureCollected").textContent = "None... (players can turn in items from their inventory)";
+    document.getElementById("SessionEnemiesDefeated").textContent = "None... (defeated enemies using the 'Manage enemies' tab appear here)";
+    if (sessionChangesRef)
+        off(sessionChangesRef);
+    sessionChangesRef = ref(db, 'Parties/' + partyID + '/GameMaster/Session');
+    var sessionTotalXP = 0;
+    var sessionTotalGold = 0;
+    onValue(sessionChangesRef, (snapshot) => {
+
+        document.getElementById("TreasureCollectedList").innerHTML = "";
+        document.getElementById("SessionEnemiesDefeatedList").innerHTML = "";
+        document.getElementById("SessionEnemiesDefeated").innerHTML = "No enemies have been defeated this session.";
+        document.getElementById("SessionTreasureCollected").innerHTML = "Ask players to press the 'add to treasure pile' button on items they wish to sell at the end of the session.";
+        document.getElementById("SessionTotalRewards").innerHTML = "Nothing...";
+
+        if (snapshot.exists()) {
+
+            //Enemies
+            var defeatedEnemies = snapshot.val()['DefeatedEnemies'];
+            var totalXP = 0;
+            if (defeatedEnemies != null) {
+                for (const [key, value] of Object.entries(defeatedEnemies)) {
+                    var xp = SafeParseInt(value['HD']);
+                    document.getElementById("SessionEnemiesDefeatedList").innerHTML += "<div style='display: flex; gap:10px;'><div  class='StatBorder'><h4 class='StatBorderText'>" + value['EnemyName'] + "</h4><p>" + (xp * 25) + "</p></div><button style='margin:5px; min-height:0;' id='RemoveSessionEnemy" + key + "' class='ModuleButton'>X</button></div>";
+                    totalXP += (xp * 25);
+                }
+                document.getElementById("SessionEnemiesDefeatedList").innerHTML += "<div style='display: flex; gap:10px;'><div class='StatBorder'><h4 class='StatBorderText'>Total xp</h4><p>" + totalXP + "</p></div></div>";
+                for (const [key, value] of Object.entries(defeatedEnemies)) {
+                    document.getElementById("RemoveSessionEnemy" + key).onclick = function () {
+                        RemoveDeadEnemyFromSession(value['EnemyName'], key);
+                    };
+                }
+                document.getElementById("SessionEnemiesDefeated").innerHTML = "";
+            }
+
+            //Treasure
+            var totalGold = 0;
+            var treasure = snapshot.val()['Treasure'];
+            if (treasure != null) {
+                document.getElementById("SessionTreasureCollected").innerHTML = "";
+                for (const [key, value] of Object.entries(treasure)) {
+                    document.getElementById("TreasureCollectedList").innerHTML += "<div style='display: flex; gap:10px;'><div id='ChangePrice" + key + "' class='StatBorder HoverEffect'><h4 class='StatBorderText'>" + value['ItemName'] + "</h4><p>" + value['ItemValue'] + "</p></div><button style='margin:5px; min-height:0;' id='RemoveTreasure" + key + "' class='ModuleButton'>X</button></div>";
+                    totalGold += SafeParseInt(value['ItemValue']);
+                }
+                document.getElementById("TreasureCollectedList").innerHTML += "<div style='display: flex; gap:10px;'><div class='StatBorder'><h4 class='StatBorderText'>Total gold & xp</h4><p>" + totalGold + "</p></div></div>";
+                for (const [key, value] of Object.entries(treasure)) {
+                    document.getElementById("RemoveTreasure" + key).onclick = function () {
+                        RemoveTreasureFromPile(value['ItemName'], key);
+                    };
+                    document.getElementById("ChangePrice" + key).onclick = function () {
+                        ChangeTreasureValue(value['ItemName'], key);
+                    };
+                }
+            }
+
+            //Total
+            totalXP += totalGold;
+            sessionTotalXP= totalXP;
+            sessionTotalGold = totalGold;
+            document.getElementById("SessionTotalRewards").innerHTML = totalXP + "xp and " + totalGold + " gold.";
+        }
+    });
 
     TogglePartyOverview(true);
 }
@@ -453,7 +516,40 @@ else {
     NoPartyFound();
 }
 
+//Reset values for gold rewards
+document.getElementById('manualRewardEnter').checked = false;
+ document.getElementById('gmToolGoldRewardAmount').value = 0;
+ document.getElementById('gmToolXPRewardAmount').value = 0;
 
+document.getElementById('manualRewardEnter').addEventListener('change', (event) => {
+document.getElementById('ManualSessionRewards').style.display = document.getElementById('manualRewardEnter').checked ? "block" : "none";
+document.getElementById('manualRewardEnterLabel').innerHTML  = document.getElementById('manualRewardEnter').checked ? "Disable toggle to use session rewards" : "Toggle to enter rewards manually";
+});
+
+function RemoveTreasureFromPile(name, key) {
+    ConfirmWindowPopup("Do you wish to remove " + name + " from the treasure pile?", function () {
+        remove(ref(db, 'Parties/' + partyID + '/GameMaster/Session/Treasure/' + key));
+    });
+}
+
+function RemoveDeadEnemyFromSession(name, key) {
+    ConfirmWindowPopup("Do you wish to remove " + name + " from the defeated enemy list?", function () {
+        remove(ref(db, 'Parties/' + partyID + '/GameMaster/Session/DefeatedEnemies/' + key));
+    });
+}
+
+async function ChangeTreasureValue(name, key) {
+    var treasureValue = 0;
+    const { value: url } = await Swal.fire({
+        input: "number",
+        inputLabel: "How much is " + name + " worth?",
+        inputPlaceholder: "How much?"
+    });
+    if (url) {
+        treasureValue = SafeParseInt(url);
+        set(ref(db, 'Parties/' + partyID + '/GameMaster/Session/Treasure/' + key + '/ItemValue'), treasureValue);
+    }
+}
 
 function UpdateActiveUserList() {
     document.getElementById('ActiveUsers').innerHTML = "";
@@ -547,6 +643,8 @@ function UpdateCharacterList(characterList) {
     });
     UpdateCharacterButtons();
 
+
+    //TODO: Convert to FormatListOfThings in functions
     var allTorchBearingPlayers = "";
     if (uniquePlayersWithTorches.length > 0)
         allTorchBearingPlayers = "<br>Held by ";
@@ -759,7 +857,7 @@ document.getElementById("ActuallyCreateCharacterButton").addEventListener("click
     var newCharacterInfo = {};
     newCharacterInfo['User'] = userName;
     newCharacterInfo['Gold'] = (Math.floor(Math.random() * 6) * 2) * 5;
-    
+
 
     //newCharacter['Spells'] = {};
     newCharacterInfo['Stats'] = {};
@@ -772,7 +870,8 @@ document.getElementById("ActuallyCreateCharacterButton").addEventListener("click
     newCharacterInfo['Stats']['WIL'] = (characterType != "Player") ? randomSkill : randomWIL;
     newCharacterInfo['XP'] = 0;
 
-    //Generate trait
+
+    newCharacterInfo['Items'] = {};
     if (characterType == "Player") {
         var randomTraitID = d20.roll(20) - randomDEX - randomSTR - randomWIL;
         for (let index = 0; index < Object.keys(databaseCharacterGenerator['GeneratedTraits']).length; index++) {
@@ -781,34 +880,31 @@ document.getElementById("ActuallyCreateCharacterButton").addEventListener("click
                 newCharacterInfo['Traits'][GetUniqueID()] = databaseCharacterGenerator['GeneratedTraits'][index];
             }
         }
+
+        //Add a starting weapon
+        newCharacterInfo['Items'][GetUniqueID()] = FindPresetItem(document.getElementById('DropdownNewCharacterStartingWeapon').textContent);
+
+        //Generate a random item from the general belongings table
+        newCharacterInfo['Items'][GetUniqueID()] = databaseCharacterGenerator['GeneralBelongings'][Math.floor(Math.random() * Object.keys(databaseCharacterGenerator['GeneralBelongings']).length)]
+
+        //Genetate an item from the highest stat table
+        const values = [randomSTR, randomDEX, randomWIL];
+        const max = Math.max(randomSTR, randomDEX, randomWIL);
+        const tiedIndices = values.map((v, i) => v === max ? i : -1).filter(i => i !== -1);
+        const randomIndex = tiedIndices[Math.floor(Math.random() * tiedIndices.length)];
+        var highestStat = "STR";
+        if (randomIndex == 1) highestStat = "DEX";
+        if (randomIndex == 2) highestStat = "WIL";
+        newCharacterInfo['Items'][GetUniqueID()] = databaseCharacterGenerator[highestStat + 'Belongings'][Math.floor(Math.random() * Object.keys(databaseCharacterGenerator[highestStat + 'Belongings']).length)]
     }
+    if (characterType == "Hireling") {
+        if (newCharacterBasicInfo['HirelingProffesion'] == "Warrior") {
+            newCharacterInfo['Items'][GetUniqueID()] = FindPresetItem("Dagger");
+        }
 
-    //Generate a random item from the general belongings table
-    //Only give players starting items
-    if (characterType == "Player")
-    {
-        newCharacterInfo['Items'] = {};
-    newCharacterInfo['Items']['0'] = {};
-    newCharacterInfo['Items']['0']['ItemName'] = document.getElementById('DropdownNewCharacterStartingWeapon').textContent;
-    newCharacterInfo['Items']['0']['LightDice'] = 0;
-    newCharacterInfo['Items']['0']['IsEquiped'] = true;
-    newCharacterInfo['Items']['0']['BoxSize'] = 1;
-    newCharacterInfo['Items']['0']['IsBroken'] = false;
-    newCharacterInfo['Items']['0']['ArmorValue'] = 0;
-    newCharacterInfo['Items']['0']['WeaponValue'] = 1;
-    newCharacterInfo['Items']['0']['ItemValue'] = 5;
-
-    newCharacterInfo['Items'][GetUniqueID()] = databaseCharacterGenerator['GeneralBelongings'][Math.floor(Math.random() * Object.keys(databaseCharacterGenerator['GeneralBelongings']).length)]
-
-    //Genetate an item from the highest stat table
-    const values = [randomSTR, randomDEX, randomWIL];
-    const max = Math.max(randomSTR, randomDEX, randomWIL);
-    const tiedIndices = values.map((v, i) => v === max ? i : -1).filter(i => i !== -1);
-    const randomIndex = tiedIndices[Math.floor(Math.random() * tiedIndices.length)];
-    var highestStat = "STR";
-    if (randomIndex == 1) highestStat = "DEX";
-    if (randomIndex == 2) highestStat = "WIL";
-    newCharacterInfo['Items'][GetUniqueID()] = databaseCharacterGenerator[highestStat + 'Belongings'][Math.floor(Math.random() * Object.keys(databaseCharacterGenerator[highestStat + 'Belongings']).length)]
+        if (newCharacterBasicInfo['HirelingProffesion'] == "Magic-user") {
+            newCharacterInfo['Items'][GetUniqueID()] = GenerateRandomSpellbook();
+        }
     }
 
     var randomID = GetUniqueID();
@@ -817,6 +913,22 @@ document.getElementById("ActuallyCreateCharacterButton").addEventListener("click
     SelectCharacter(randomID);
     AddToLog("Welcome " + newCharacterBasicInfo['CharacterName'] + " to the party!");
 });
+
+function GenerateRandomSpellbook() {
+    var spellBook = FindPresetItem("Spellbook");
+    var spellAmount = d20.roll("d3");
+    spellBook['Spells'] = {};
+    for (let index = 0; index < spellAmount; index++) {
+        const thresholds = [2, 7, 12, 16, 19];
+        const randomSpell = d20.roll("d20");
+        let tier = 0;
+        while (tier < thresholds.length && randomSpell > thresholds[tier]) {
+            tier++;
+        }
+        spellBook['Spells'][GetUniqueID()] = GetRandomSpell(tier);
+    }
+    return spellBook;
+}
 
 function ArcaneBlockTicksChanged() {
     var checkedCount = Array.from(document.querySelectorAll("#ArcaneBlockTicks input[type='checkbox']")).filter(checkbox => checkbox.checked).length;
@@ -1098,7 +1210,18 @@ function SaveEdittedSpell() {
 
     itemList[itemIDInspecting]['Spells'][spellInspecting]['SpellName'] = spellName;
     itemList[itemIDInspecting]['Spells'][spellInspecting]['SpellEffect'] = spellEffect;
-    itemList[itemIDInspecting]['Spells'][spellInspecting]['SpellLevel'] = SafeParseInt(document.getElementById("inspectSpellLevel").textContent);
+    var spellLevel = SafeParseInt(document.getElementById("inspectSpellLevel").textContent);
+    itemList[itemIDInspecting]['Spells'][spellInspecting]['SpellLevel'] = spellLevel
+
+    if (spellLevel > 0) {
+        if (lastKnownVariables['Gold'] - (spellLevel * 200) >= 0)
+            ConfirmWindowPopup("Writing down a spell costs 200GP per spell level, do you wish to pay " + (spellLevel * 200) + "gp?", function () {
+                UpdateCharacterElement("Gold", SafeParseInt(lastKnownVariables['Gold'] - (spellLevel * 200)));
+                InformationAlert(lastKnownVariables['CharacterName'] + " paid " + (spellLevel * 200) + "gp to write down the spell " + spellName + " into " + itemList[itemIDInspecting]['ItemName']);
+            });
+        else
+            NegativeAlert("Writing down a spell costs 200GP per spell level but you don't have enough (" + lastKnownVariables['Gold'] + "gp). The spell is still updated.");
+    }
 
     spellInspecting = -1;
     RebuildItemSpellList();
@@ -1271,7 +1394,6 @@ document.getElementById("createNewItemButton").addEventListener("click", functio
     emptyItem['ExtraInfo'] = "";
     emptyItem['BoxSize'] = 1;
     emptyItem['IsBroken'] = false;
-    emptyItem['ItemValue'] = 0;
     emptyItem['WeaponValue'] = 0;
     emptyItem['ArmorValue'] = 0;
     emptyItem['LightDice'] = 0;
@@ -1448,23 +1570,46 @@ window.addEventListener('mousedown', function (ev) {
 
 //Ask users if they want to destroy/sell selected item
 document.getElementById("DestroyInspectingItemButton").addEventListener("click", function (event) {
-    ConfirmDestroyInspectingItem(false);
-});
-document.getElementById("SellInspectingItemButton").addEventListener("click", function (event) {
-    ConfirmDestroyInspectingItem(true);
+    ConfirmDestroyInspectingItem();
 });
 
-function ConfirmDestroyInspectingItem(giveMoneyValue) {
-    var itemValue = SafeParseInt(itemList[itemIDInspecting]['ItemValue']);
+document.getElementById("SellInspectingItemButton").addEventListener("click", function (event) {
+    SellCurrentItem();
+});
+
+async function SellCurrentItem() {
     var itemName = itemList[itemIDInspecting]['ItemName'];
-    if (giveMoneyValue && itemValue < 1) {
-        NegativeAlert("You cannot sell an items worth nothing. Drop it to the floor or discuss a price with the DM and sell it.", "Trying to sell an item worth nothing.");
-        return;
-    }
-    ConfirmWindowPopup(giveMoneyValue ? "Do you want to sell " + itemName + " for " + itemValue + " gold?" : "Do you want to drop " + itemName + " and lose it forever?", function () {
-        if (itemValue > 0 && giveMoneyValue) {
-            UpdateCharacterElement("Gold", SafeParseInt(itemValue + lastKnownVariables['Gold']));
+    var sellValue = 0;
+    const { value: url } = await Swal.fire({
+        input: "number",
+        inputLabel: "Sell " + itemName + " for how much?",
+        inputPlaceholder: "How much?"
+    });
+    if (url) {
+        sellValue = SafeParseInt(url);
+        if (sellValue > 0) {
+            UpdateCharacterElement("Gold", SafeParseInt(lastKnownVariables['Gold'] + sellValue, 0, 9999999));
+            inspectItemModal.style.display = "none";
+            RemoveItem(itemIDInspecting);
+            AddToLog(lastKnownVariables['CharacterName'] + " sold " + itemName + " for " + sellValue + "gp.");
         }
+    }
+}
+
+document.getElementById("AddToTreasurePileButton").addEventListener("click", function (event) {
+    var itemName = itemList[itemIDInspecting]['ItemName'];
+    ConfirmWindowPopup("Are you sure you wish to add " + itemName + " to the treasure pile?", function () {
+        push(ref(db, 'Parties/' + partyID + '/GameMaster/Session/Treasure'), itemList[itemIDInspecting]);
+        inspectItemModal.style.display = "none";
+        RemoveItem(itemIDInspecting);
+        AddToLog(lastKnownVariables['CharacterName'] + " added " + itemName + " to the treasure pile.");
+    });
+});
+
+function ConfirmDestroyInspectingItem() {
+    var itemName = itemList[itemIDInspecting]['ItemName'];
+
+    ConfirmWindowPopup("Do you want to drop " + itemName + " and lose it forever?", function () {
         inspectItemModal.style.display = "none";
         RemoveItem(itemIDInspecting);
         AddToLog(lastKnownVariables['CharacterName'] + " removed " + itemName + " from their inventory.");
@@ -1523,7 +1668,7 @@ async function EditStat(statName) {
         SetStatBlock(statName);
     }
 }
-var stats = ['BoxSize', 'WeaponValue', 'ArmorValue', 'ItemValue', 'LightDice', 'ArcaneBlocks', 'ArcaneStrikes'];
+var stats = ['BoxSize', 'WeaponValue', 'ArmorValue', 'LightDice', 'ArcaneBlocks', 'ArcaneStrikes'];
 stats.forEach(element => {
     document.getElementById("inspectItem" + element).parentElement.addEventListener("click", function (event) { EditStat(element) });
 });
@@ -1641,7 +1786,6 @@ function InspectItem(itemToInspect) {
         SetStatBlock('ArmorValue');
         SetStatBlock('WeaponValue');
         SetStatBlock('BoxSize');
-        SetStatBlock('ItemValue');
         SetStatBlock('LightDice');
         SetStatBlock('ArcaneBlocks');
         SetStatBlock('ArcaneStrikes');
@@ -3062,11 +3206,9 @@ function toolkitDamageAmountChanged() {
     if (armorDamage < 0)
         armorDamage = 0;
 
-
     if (damageAmount > 0) {
         document.getElementById('takeDamageButton').style = "display:block";
         document.getElementById('takeDirectDamageButton').style = "display:block";
-
     }
     else {
         document.getElementById('takeDamageButton').style = "display:none";
@@ -3074,28 +3216,28 @@ function toolkitDamageAmountChanged() {
     }
 
     //Set the info string
-    var completeString = "";
     if (currentArmor == 0 && damageAmount > 0)
-        completeString = "As you've got no armor, you take " + woundDamage + " wound" + (woundDamage > 1 ? "s" : "") + "."
+        document.getElementById('takeDamageButton').value = "Take " + woundDamage + " wound" + (woundDamage > 1 ? "s" : "");
     if (currentArmor > 0 && woundDamage < 1)
-        completeString = "You lose " + armorDamage + " armor, but take no wound" + (woundDamage > 1 ? "s" : "") + "";
+        document.getElementById('takeDamageButton').value = "Damage " + armorDamage + " armor";
     if (currentArmor > 0 && woundDamage > 0)
-        completeString = "You lose " + armorDamage + " armor and take " + woundDamage + " wound" + (woundDamage > 1 ? "s" : "") + "."
-    if (damageAmount < 1)
-        completeString = "This attack does no damage";
+        document.getElementById('takeDamageButton').value = "Take " + woundDamage + " wound" + (woundDamage > 1 ? "s" : "") + " and damage " + armorDamage + " armor";
+
+    document.getElementById('takeDirectDamageButton').value = "Take " + damageAmount + " direct damage";
 
     //Calculate chance of death
+    var deathString = "";
     var totalDamage = lastKnownVariables['Wounds'] + woundDamage;
     var percentChanceOfDying = calculateProbability(totalDamage, lastKnownVariables['HD'], lastKnownVariables['HD'] * 6);
     if (percentChanceOfDying <= 0)
-        completeString += "<br>You will not die to this damage.";
+        deathString = "<br>You will not die to this damage.";
     else if (percentChanceOfDying < 100)
-        completeString += "<br>If you take this damage you wil have a " + percentChanceOfDying + "% chance of dying from your wounds.";
+        deathString = "<br>If you take this damage you wil have a " + percentChanceOfDying + "% chance of dying from your wounds.";
     else
-        completeString += "<p style = 'color:red' >If you take this damage YOU WIL DIE!</p>";
+        deathString = "<p style = 'color:red' >If you take this damage YOU WIL DIE!</p>";
 
     //Output info to html
-    document.getElementById('ToolkitTakeDamageInfo').innerHTML = completeString;
+    document.getElementById('ToolkitTakeDamageInfo').innerHTML = deathString;
 }
 
 function calculateProbability(A, B_min, B_max) {
@@ -3210,13 +3352,7 @@ document.getElementById('researchSpellButton').addEventListener('click', (event)
             else
                 eventHappened = false;
 
-            var spellOptions = [];
-            var searchSpellList = Object.keys(databasePresetSpells);
-            for (let i = 0; i < searchSpellList.length; i++) {
-                if (SafeParseInt(databasePresetSpells[i]['SpellLevel']) == spellLevelToResearch)
-                    spellOptions.push(databasePresetSpells[i])
-            }
-            var spellResult = spellOptions[Math.floor(Math.random() * spellOptions.length)];
+            var spellResult = GetRandomSpell(spellLevelToResearch);
             UpdateCharacterElement("Gold", lastKnownVariables['Gold'] - (spellLevelToResearch * 1000));
 
             InformationAlert(lastKnownVariables['CharacterName'] + " researched and discovered the " + spellResult['SpellName'] + " spell; " + spellResult['SpellEffect'] + " " + (eventHappened ? "Also, the research event " + randomResearchEvent['ResearchName'] + " happened; " + randomResearchEvent['ResearchEffect'] : ""), "Researched!");
@@ -3224,6 +3360,17 @@ document.getElementById('researchSpellButton').addEventListener('click', (event)
         })
     });
 });
+
+function GetRandomSpell(spellLevel) {
+
+    var spellOptions = [];
+    var searchSpellList = Object.keys(databasePresetSpells);
+    for (let i = 0; i < searchSpellList.length; i++) {
+        if (SafeParseInt(databasePresetSpells[i]['SpellLevel']) == spellLevel)
+            spellOptions.push(databasePresetSpells[i])
+    }
+    return spellOptions[Math.floor(Math.random() * spellOptions.length)];
+}
 
 
 //===================================================================================================
@@ -3595,20 +3742,31 @@ document.getElementById('stressButton').addEventListener('click', (event) => {
 });
 
 function AddStress() {
-    var stressItem = {};
-    stressItem['ItemName'] = "Stress";
-    stressItem['ExtraInfo'] = "Rest to get rid of this";
-    stressItem['BoxSize'] = 1;
-    stressItem['IsBroken'] = false;
-    stressItem['ItemValue'] = 0;
-    stressItem['WeaponValue'] = 0;
-    stressItem['ArmorValue'] = 0;
-    stressItem['LightDice'] = 0;
-    return AddItem(stressItem, false, false, false);
+    return AddItem(GetItemClass("Stress", "Rest to get rid of this"), false, false, false);
 }
 
 //===================================================================================================
 
+function GetItemClass(itemName = "New item", ExtraInfo = "") {
+    var itemClass = {};
+    itemClass['ItemName'] = itemName;
+    itemClass['ExtraInfo'] = ExtraInfo;
+    itemClass['BoxSize'] = 1;
+    itemClass['IsBroken'] = false;
+    itemClass['ItemValue'] = 0;
+    itemClass['WeaponValue'] = 0;
+    itemClass['ArmorValue'] = 0;
+    itemClass['LightDice'] = 0;
+    return itemClass;
+}
+
+function FindPresetItem(itemName) {
+    for (let i = 0; i < Object.keys(databasePresetItems).length; i++) {
+        if (itemName == databasePresetItems[i]['ItemName'])
+            return databasePresetItems[i];
+    }
+    return GetItemClass("Unknown item", "Something went wrong getting this item, please replace it with something else.");
+}
 
 //Blunder table
 //===================================================================================================    
@@ -3954,6 +4112,7 @@ document.getElementById('playerDamageEnemyButton').addEventListener("click", fun
     if (enemyIsDead) {
         logText += " It died! (Rolled " + diceResult + ", wounds: " + activeEnemies[selectedEnemy]['Wounds'] + ")";
         activeEnemies[selectedEnemy]['IsDead'] = true;
+        push(ref(db, "Parties/" + partyID + "/GameMaster/Session/DefeatedEnemies"), activeEnemies[selectedEnemy]);
     }
     else {
         if (woundDamage > 0)
@@ -4397,8 +4556,9 @@ function gmToolRewardChanged() {
 }
 
 document.getElementById("gmGiveRewardButton").addEventListener("click", function () {
-    var goldRewardAmount = SafeParseInt(document.getElementById('gmToolGoldRewardAmount').value);
-    var xpRewardAmount = SafeParseInt(document.getElementById('gmToolXPRewardAmount').value);
+    var isManual = document.getElementById('manualRewardEnter').checked;
+    var goldRewardAmount = isManual ? SafeParseInt(document.getElementById('gmToolGoldRewardAmount').value) : sessionTotalGold;
+    var xpRewardAmount =isManual?  SafeParseInt(document.getElementById('gmToolXPRewardAmount').value) : sessionTotalXP;
 
     if (goldRewardAmount < 1 && xpRewardAmount < 1) {
         NegativeAlert("You can't share nothing!");
@@ -4429,19 +4589,21 @@ document.getElementById("gmGiveRewardButton").addEventListener("click", function
         console.log("xp share " + element);
     });
 
+    //TODO: Convert to use FormatListOfThings in functions
     let goldResult = distributeAmount(goldRewardAmount, goldShares);
     let xpResult = distributeAmount(xpRewardAmount, xpShares);
     var currentShare = 0;
     for (let index = 0; index < selectedCheckboxes.length; index++) {
-        allCharacters += lastKnownCharacterList[selectedCheckboxes[index]]['CharacterName'] + "(" + goldResult[currentShare] + " gold & " + xpResult[currentShare] + " xp)";
+        allCharacters += lastKnownCharacterList[selectedCheckboxes[index]]['CharacterName'] + (lastKnownCharacterList[selectedCheckboxes[index]]['characterType'] == "Hireling" ? " (half share)" : "");
         if (index < selectedCheckboxes.length - 2)
             allCharacters += ", ";
         else if (index < selectedCheckboxes.length - 1)
             allCharacters += " and ";
         currentShare++;
     }
+    //allCharacters is not used for now but keep the code, maybe i'll put it back one day.
 
-    ConfirmWindowPopup("Are you sure you want to split " + goldRewardAmount + " gold and " + xpRewardAmount + " xp between " + allCharacters + "?", function () {
+    ConfirmWindowPopup("Are you sure you want to end the session and split " + goldRewardAmount + " gold and " + xpRewardAmount + " xp between " + allCharacters + "?", function () {
 
         var currentShare = 0;
         for (let index = 0; index < selectedCheckboxes.length; index++) {
@@ -4454,7 +4616,44 @@ document.getElementById("gmGiveRewardButton").addEventListener("click", function
             currentShare++;
         }
         SelectCharacter(-1);
-        AddToLog("The GM shared " + goldRewardAmount + " gold and " + xpRewardAmount + " xp between " + allCharacters + ".");
+
+        var sessionProgress = "";
+
+        get(ref(db, 'Parties/' + partyID + '/GameMaster/Session')).then((snapshot) => {
+            if (snapshot.exists()) {
+                var defeatedEnemiesObject = snapshot.val()['DefeatedEnemies'];
+                var defeatedEnemyList = [];
+                if (defeatedEnemiesObject != null) {
+                    for (const [key, value] of Object.entries(defeatedEnemiesObject)) {
+                        if (defeatedEnemyList.includes(value['EnemyName']))
+                            defeatedEnemyList[value['EnemyName']]++;
+                        else
+                            defeatedEnemyList[value['EnemyName']] = 1;
+                    }
+                    sessionProgress += "The party defeated " + FormatListOfThings(defeatedEnemyList);
+                }
+
+                var collectedTreasureObject = snapshot.val()['Treasure'];
+                var treasureList = [];
+                if (collectedTreasureObject != null) {
+                    for (const [key, value] of Object.entries(collectedTreasureObject)) {
+                        if (treasureList.includes(value['ItemName']))
+                            treasureList[value['ItemName']]++;
+                        else
+                            treasureList[value['ItemName']] = 1;
+                    }
+                    if (sessionProgress == "")
+                        sessionProgress += "The party collected " + FormatListOfThings(treasureList);
+                    else
+                        sessionProgress += " and collected " + FormatListOfThings(treasureList);
+                }
+            }
+            if (sessionProgress != "")
+                sessionProgress += ". ";
+
+            AddToLog("The GM ended the session. " + sessionProgress + goldRewardAmount + " gold and " + xpRewardAmount + " xp is split between the party.");
+            //remove(ref(db, 'Parties/' + partyID + '/GameMaster/Session'));
+        });
     });
 });
 
@@ -4529,30 +4728,22 @@ function RollForHirelings(settlementName, normalRoll, doubleRoll, amountOfDice =
 
         total = Math.ceil(total * resultMultiplier);
 
-        var TorchBearers = 0;
-        var Wariors = 0;
-        var MagicUsers = 0;
+        var hirelingsForHire = [];
+        hirelingsForHire['Torch-bearer'] = 0;
+        hirelingsForHire['Warior'] = 0;
+        hirelingsForHire['Magic-user'] = 0;
+
         for (let index = 0; index < total; index++) {
             var typeRoll = d20.roll("1d6");
             if (typeRoll >= 1 && typeRoll <= 3)
-                TorchBearers++;
+                hirelingsForHire['Torch-bearer']++;
             else if (typeRoll >= 4 && typeRoll <= 5)
-                Wariors++;
+                hirelingsForHire['Warior']++;
             else
-                MagicUsers++;
+                hirelingsForHire['Magic-user']++;
         }
-        var resultString = "The GM rolled to see which hirelings there are in the " + settlementName;
-        var addition = false;
-        if (TorchBearers == 1) resultString += ". There is a torch-bearer";
-        if (TorchBearers > 1) resultString += ". There are " + TorchBearers + " torch-bearers";
-
-        addition = (TorchBearers >= 1);
-        if (Wariors == 1) resultString += (addition ? " and " : ". There is ") + " a warrior";
-        if (Wariors > 1) resultString += (addition ? " and " : ". There are ") + Wariors + " warriors";
-
-        addition = (TorchBearers >= 1 || Wariors >= 1);
-        if (MagicUsers == 1) resultString += (addition ? " and " : ". There is ") + " a magic-user";
-        if (MagicUsers > 1) resultString += (addition ? " and " : ". There are ") + MagicUsers + " magic-users";
+        var resultString = "The GM rolled to see which hirelings there are in the " + settlementName + ": ";
+        resultString += FormatListOfThings(hirelingsForHire);
 
         AddToLog(resultString + ".");
     })
