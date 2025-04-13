@@ -11,9 +11,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Kalam&family=Roboto:wght@100;400;500&display=swap"
     rel="stylesheet">
-<link type="text/css" rel="stylesheet" href="css/cssReset.css?v=2.1">
-<link type="text/css" rel="stylesheet" href="css/style.css?v=2.1">
-<link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=2.1">
+<link type="text/css" rel="stylesheet" href="css/cssReset.css?v=2.2">
+<link type="text/css" rel="stylesheet" href="css/style.css?v=2.2">
+<link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=2.2">
 <link type="text/css" rel="stylesheet" href="css/toastify.min.css">
 <link type="text/css" rel="stylesheet" href="https://www.gstatic.com/firebasejs/ui/6.0.1/firebase-ui-auth.css" />
 <link type="text/css" rel="stylesheet" href="css/fireworkCSS.css" />
@@ -68,19 +68,21 @@
                     <br>
                     <div>
                         <div style="display: flex; gap: 40px;">
-                            <div style="margin-bottom: 30px;">
-                                <h3>Treasure collected</h3>
+                            <div style="margin-bottom: 30px; max-width: 280px">
+                                <h3 id="SessionTreasureCollectedTitle">Treasure collected</h3>
                                 <div id="TreasureCollectedList"></div>
-                                <p id="SessionTreasureCollected">None...</p>
+                                <input style="min-height: 30px;" class="ModuleButton" id="addCustomSessionTreasure"
+                                    type="button" value="Add custom item">
                             </div>
-                            <div style="margin-bottom: 30px;">
-                                <h3>Enemies defeated</h3>
+                            <div style="margin-bottom: 30px; max-width: 280px">
+                                <h3 id="SessionEnemiesDefeatedTitle">Enemies defeated</h3>
                                 <div id="SessionEnemiesDefeatedList"></div>
-                                <p id="SessionEnemiesDefeated">None...</p>
+                                <input style="min-height: 30px;" class="ModuleButton" id="addCustomSessionEnemy"
+                                    type="button" value="Add custom enemy">
                             </div>
 
-                            <div style="margin-bottom: 30px;">
-                                <h3>Total session rewards</h3>
+                            <div style="margin-bottom: 30px; max-width: 280px;">
+                                <h3 id="SessionTotalTitle">Total session rewards</h3>
                                 <p id="SessionTotalRewards">0xp and 0 gold</p>
                             </div>
                         </div>
@@ -89,21 +91,22 @@
                     <br>
                     <div>
                         <input type="checkbox" id="manualRewardEnter" name="manualRewardEnter">
-                        <label for="manualRewardEnter" id = "manualRewardEnterLabel">Toggle to enter rewards manually</label>
+                        <label for="manualRewardEnter" id="manualRewardEnterLabel">Toggle to enter rewards
+                            manually</label>
                     </div>
-                    <div id = "ManualSessionRewards" style="display: none;">
-                    <br>
-                    <h3>Gold reward</h3>
-                    <button class="ModuleButton" onclick="dec('gmToolGoldRewardAmount')">-</button>
-                    <input value=0 type="text" id="gmToolGoldRewardAmount" name="gmToolGoldRewardAmount"
-                        class="NumberBox BlueFont single-line">
-                    <button class="ModuleButton" onclick="inc('gmToolGoldRewardAmount')">+</button> <br><br><br>
-                    <h3>XP reward</h3>
-                    <button class="ModuleButton" onclick="dec('gmToolXPRewardAmount')">-</button>
-                    <input value=0 type="text" id="gmToolXPRewardAmount" name="gmToolXPRewardAmount"
-                        class="NumberBox BlueFont single-line">
-                    <button class="ModuleButton" onclick="inc('gmToolXPRewardAmount')">+</button> <br>
-                </div>
+                    <div id="ManualSessionRewards" style="display: none;">
+                        <br>
+                        <h3>Gold reward</h3>
+                        <button class="ModuleButton" onclick="dec('gmToolGoldRewardAmount')">-</button>
+                        <input value=0 type="text" id="gmToolGoldRewardAmount" name="gmToolGoldRewardAmount"
+                            class="NumberBox BlueFont single-line">
+                        <button class="ModuleButton" onclick="inc('gmToolGoldRewardAmount')">+</button> <br><br><br>
+                        <h3>XP reward</h3>
+                        <button class="ModuleButton" onclick="dec('gmToolXPRewardAmount')">-</button>
+                        <input value=0 type="text" id="gmToolXPRewardAmount" name="gmToolXPRewardAmount"
+                            class="NumberBox BlueFont single-line">
+                        <button class="ModuleButton" onclick="inc('gmToolXPRewardAmount')">+</button> <br>
+                    </div>
                     <br><br>
                     <p>Split rewards between:</p>
 
@@ -649,12 +652,13 @@
             <h3>Log</h3>
             <div id="FullLogWindow"></div>
         </div>
-        <p id="CreditsPanel">Durf is made by <a href="https://emielboven.itch.io/" target="blank">Emiel
-                Boven</a><br>This
-            site is made by <a href="https://timheessels.com/" target="blank">Tim Heessels</a><br>Icons from <a
-                href="https://game-icons.net/" target="blank">game-icons.net</a><br>Durf sheets version 0.86.<br>Using
-            rules
-            from DURF Expanded manual V0.14</p>
+        <div id="CreditsPanel">
+        <p>Durf is made by <a href="https://emielboven.itch.io/" target="blank">Emiel Boven</a></p>
+        <p>This site is made by <a href="https://timheessels.com/" target="blank">Tim Heessels</a></p>
+        <p>Icons from <a href="https://game-icons.net/" target="blank">game-icons.net</a></p>
+        <p id="CreditsDurfVersion">Durf sheets version XXX</p>
+        <p>Using rules from DURF Expanded manual V0.14</p>
+        </div>
     </div>
 
     <div id="CenterPageContent">
@@ -1115,8 +1119,8 @@
             </div>
         </div>
     </div>
-    <script src="js/app.js" type="module"></script>
-    <script src="js/functions.js">    </script>
+    <script src="js/app.js?v=2.2" type="module"></script>
+    <script src="js/functions.js?v=2.2"></script>
 </body>
 
 </html>

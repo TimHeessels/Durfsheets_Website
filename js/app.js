@@ -1,4 +1,8 @@
-
+//Version numbering
+var applicationVersion = 1;
+var patchNotes = [];
+patchNotes[1] = "Better share system: Hirelings can get half shares, players can turn in treasure they wish to sell, enemies and treasure XP and Gold get calculated automatically at the end of the session.<br><br>Notification in tabs: Get updated when something happens and you're not on the durfsheets tab<br><br>Better notes: You can now add bold/italic and smileys etc to your notes.<br><br>New character options: You can now select a starting weapon for players or hireling type for hirelings.<br><br>Uploading character image: You can now upload images directly from your computer instead of an URL.";
+document.getElementById("CreditsDurfVersion").textContent = "Durf sheets version " + applicationVersion;
 
 import DiceBox from '/dist/dice-box.es.min.js'
 var diceBox = null;
@@ -14,7 +18,7 @@ window.onload = function () {
 
 function RollDice(diceToRoll, reason, logReason, callback, add = false) {
 
-    AddToLog(logReason);
+    //AddToLog(logReason);
     document.getElementById('DiceBoxBackground').style.opacity = "1";
     document.getElementById('DiceBoxBackground').style.pointerEvents = "unset";
     document.getElementById('RollReason').textContent = reason;
@@ -40,6 +44,7 @@ function RollDice(diceToRoll, reason, logReason, callback, add = false) {
         };
     }
 }
+
 
 //VARIABLES
 let validParty = false;
@@ -84,6 +89,11 @@ const spellsTitleTipInstance = tippy('#spellsTitle', { content: 'You can add spe
 const copyPartyIDInstance = tippy('#CopyPartyID', { content: 'Click to copy this party ID.', });
 const ArcaneBlockBoxInstance = tippy('#ArcaneBlockBox', { content: 'How many arcane blocks you have. Tick off when used.', });
 const ArcaneStrikesBoxInstance = tippy('#ArcaneStrikesBox', { content: 'How many arcane strikes you have. Tick off when used.', });
+const SessionTreasureCollectedTitleInstance = tippy('#SessionTreasureCollectedTitle', { content: 'Players can press the "add to treasure pile" button on items they wish to sell at the end of the session. You can add more by pressing the "Add custom item" button.', });
+const SessionEnemiesDefeatedTitleInstance = tippy('#SessionEnemiesDefeatedTitle', { content: 'Defeated enemies during this session appear here. You can add more by pressing the "Add custom enemy" button.', });
+const SessionTotalTitleInstance = tippy('#SessionTotalTitle', { content: 'The total gold and XP of both collected treasure and defeated monsters can be viewed here.', });
+
+
 
 const itemTipInstances = [];
 let goldBarTipInstance;
@@ -182,13 +192,14 @@ auth.onAuthStateChanged((changedUser) => {
 });
 
 function UserUpdated() {
+    console.log("user: " + user);
     if (user) {
         document.getElementById('UserNameString').innerHTML = user.displayName;
         document.getElementById('LogoutButton').innerText = "Log out (" + user.displayName + ")"
         document.getElementById('LoggedOut').style.display = "none";
         document.getElementById('LoggedIn').style.display = "flex";
 
-        onValue(ref(db, 'Users/' + user.uid), (snapshot) => {
+        onValue(ref(db, 'Users/' + user.uid + "/PreviousParties"), (snapshot) => {
             if (snapshot.exists()) {
                 previousPartyIds = snapshot.val();
                 document.getElementById('PartySelectMenuButtons').innerHTML = "";
@@ -200,6 +211,17 @@ function UserUpdated() {
                 }
             } else {
                 console.log("No data available");
+            }
+        });
+        get(ref(db, 'Users/' + user.uid + "/LastSeenVersion")).then((snapshot) => {
+            var newVersion = true;
+            if (snapshot.exists()) {
+                if (SafeParseInt(snapshot.val()) >= applicationVersion)
+                    newVersion = false;
+            }
+            if (newVersion) {
+                set(ref(db, 'Users/' + user.uid + "/LastSeenVersion"), applicationVersion);
+                InformationAlert(patchNotes[applicationVersion], "Durfsheets has been updated to v"+applicationVersion+"!", false);
             }
         });
     } else {
@@ -251,7 +273,7 @@ if (partyID != '') {
         if (snapshot != null) {
             validParty = true;
             if (user != null) {
-                const REF = ref(db, "Users/" + user.uid + "/" + partyID);
+                const REF = ref(db, "Users/" + user.uid + "/PreviousParties/" + partyID);
                 set(REF, partyName);
 
                 //Set user as active
@@ -447,8 +469,6 @@ if (partyID != '') {
     });
 
     //Setup session info
-    document.getElementById("SessionTreasureCollected").textContent = "None... (players can turn in items from their inventory)";
-    document.getElementById("SessionEnemiesDefeated").textContent = "None... (defeated enemies using the 'Manage enemies' tab appear here)";
     if (sessionChangesRef)
         off(sessionChangesRef);
     sessionChangesRef = ref(db, 'Parties/' + partyID + '/GameMaster/Session');
@@ -458,8 +478,6 @@ if (partyID != '') {
 
         document.getElementById("TreasureCollectedList").innerHTML = "";
         document.getElementById("SessionEnemiesDefeatedList").innerHTML = "";
-        document.getElementById("SessionEnemiesDefeated").innerHTML = "No enemies have been defeated this session.";
-        document.getElementById("SessionTreasureCollected").innerHTML = "Ask players to press the 'add to treasure pile' button on items they wish to sell at the end of the session.";
         document.getElementById("SessionTotalRewards").innerHTML = "Nothing...";
 
         if (snapshot.exists()) {
@@ -470,23 +488,21 @@ if (partyID != '') {
             if (defeatedEnemies != null) {
                 for (const [key, value] of Object.entries(defeatedEnemies)) {
                     var xp = SafeParseInt(value['HD']);
-                    document.getElementById("SessionEnemiesDefeatedList").innerHTML += "<div style='display: flex; gap:10px;'><div  class='StatBorder'><h4 class='StatBorderText'>" + value['EnemyName'] + "</h4><p>" + (xp * 25) + "</p></div><button style='margin:5px; min-height:0;' id='RemoveSessionEnemy" + key + "' class='ModuleButton'>X</button></div>";
+                    document.getElementById("SessionEnemiesDefeatedList").innerHTML += "<div style='display: flex;'><div  class='StatBorder'><h4 class='StatBorderText'>" + value['EnemyName'] + "</h4><p>" + (xp * 25) + "</p></div><button style='margin:5px; min-height:0;' id='RemoveSessionEnemy" + key + "' class='ModuleButton'>X</button></div>";
                     totalXP += (xp * 25);
                 }
-                document.getElementById("SessionEnemiesDefeatedList").innerHTML += "<div style='display: flex; gap:10px;'><div class='StatBorder'><h4 class='StatBorderText'>Total xp</h4><p>" + totalXP + "</p></div></div>";
+                document.getElementById("SessionEnemiesDefeatedList").innerHTML += "<div style='display: flex;'><div class='StatBorder'><h4 class='StatBorderText'>Total xp</h4><p>" + totalXP + "</p></div></div>";
                 for (const [key, value] of Object.entries(defeatedEnemies)) {
                     document.getElementById("RemoveSessionEnemy" + key).onclick = function () {
                         RemoveDeadEnemyFromSession(value['EnemyName'], key);
                     };
                 }
-                document.getElementById("SessionEnemiesDefeated").innerHTML = "";
             }
 
             //Treasure
             var totalGold = 0;
             var treasure = snapshot.val()['Treasure'];
             if (treasure != null) {
-                document.getElementById("SessionTreasureCollected").innerHTML = "";
                 for (const [key, value] of Object.entries(treasure)) {
                     document.getElementById("TreasureCollectedList").innerHTML += "<div style='display: flex; gap:10px;'><div id='ChangePrice" + key + "' class='StatBorder HoverEffect'><h4 class='StatBorderText'>" + value['ItemName'] + "</h4><p>" + value['ItemValue'] + "</p></div><button style='margin:5px; min-height:0;' id='RemoveTreasure" + key + "' class='ModuleButton'>X</button></div>";
                     totalGold += SafeParseInt(value['ItemValue']);
@@ -504,9 +520,12 @@ if (partyID != '') {
 
             //Total
             totalXP += totalGold;
-            sessionTotalXP= totalXP;
+            sessionTotalXP = totalXP;
             sessionTotalGold = totalGold;
             document.getElementById("SessionTotalRewards").innerHTML = totalXP + "xp and " + totalGold + " gold.";
+
+            if (!document.getElementById('manualRewardEnter').checked)
+                document.getElementById("gmGiveRewardButton").value = "End session and share " + sessionTotalGold + " gold and " + sessionTotalXP + " xp.";
         }
     });
 
@@ -518,12 +537,18 @@ else {
 
 //Reset values for gold rewards
 document.getElementById('manualRewardEnter').checked = false;
- document.getElementById('gmToolGoldRewardAmount').value = 0;
- document.getElementById('gmToolXPRewardAmount').value = 0;
+document.getElementById('gmToolGoldRewardAmount').value = 0;
+document.getElementById('gmToolXPRewardAmount').value = 0;
 
 document.getElementById('manualRewardEnter').addEventListener('change', (event) => {
-document.getElementById('ManualSessionRewards').style.display = document.getElementById('manualRewardEnter').checked ? "block" : "none";
-document.getElementById('manualRewardEnterLabel').innerHTML  = document.getElementById('manualRewardEnter').checked ? "Disable toggle to use session rewards" : "Toggle to enter rewards manually";
+    document.getElementById('ManualSessionRewards').style.display = document.getElementById('manualRewardEnter').checked ? "block" : "none";
+    document.getElementById('manualRewardEnterLabel').innerHTML = document.getElementById('manualRewardEnter').checked ? "Disable toggle to use session rewards" : "Toggle to enter rewards manually";
+
+    if (!document.getElementById('manualRewardEnter').checked)
+        document.getElementById("gmGiveRewardButton").value = "End session and share " + sessionTotalGold + " gold and " + sessionTotalXP + " xp.";
+    else
+        document.getElementById("gmGiveRewardButton").value = "End session and share " + SafeParseInt(document.getElementById('gmToolGoldRewardAmount').value) + " gold and " + SafeParseInt(document.getElementById('gmToolXPRewardAmount').value) + " xp.";
+
 });
 
 function RemoveTreasureFromPile(name, key) {
@@ -734,7 +759,7 @@ document.getElementById("DeletePartyButton").addEventListener("click", function 
                         var rememberedParties = Object.keys(userList[allUsers[i]]);
                         for (let index = 0; index < rememberedParties.length; index++) {
                             if (rememberedParties[index] == partyID) {
-                                remove(ref(db, "Users/" + allUsers[i] + "/" + rememberedParties[index]))
+                                remove(ref(db, "Users/" + allUsers[i] + "/PreviousParties/" + rememberedParties[index]))
                             }
                         }
                     }
@@ -4027,7 +4052,7 @@ function AddToLog(change) {
 function InformationAlert(alertText, title, addToLog = true) {
     Swal.fire({
         title: title,
-        text: alertText,
+        html: alertText,
         icon: 'info',
         confirmButtonText: 'Got it'
     })
@@ -4363,8 +4388,12 @@ document.getElementById("OpenEnemyMenu").addEventListener("click", function (eve
 });
 
 document.getElementById("addCustomMonster").addEventListener("click", function (event) {
+    UpdateEnemy(GetUniqueID(), GetCustomMonster());
+});
+
+function GetCustomMonster(enemyName = "Unknown enemy") {
     var newEnemy = [];
-    newEnemy['EnemyName'] = "Custom enemy";
+    newEnemy['EnemyName'] = enemyName;
     newEnemy['HD'] = 1;
     newEnemy['Armor'] = 0;
     newEnemy['Skill'] = 1;
@@ -4373,8 +4402,8 @@ document.getElementById("addCustomMonster").addEventListener("click", function (
     newEnemy['Attacks'] = "";
     newEnemy['Abilities'] = "";
     newEnemy['IsDead'] = false;
-    UpdateEnemy(GetUniqueID(), newEnemy);
-});
+    return newEnemy;
+}
 
 function AddEnemyFromDatabase(presetListID) {
     if (databasePresetEnemies[presetListID] != null) {
@@ -4553,12 +4582,15 @@ document.getElementById('gmToolXPRewardAmount').addEventListener('input', gmTool
 function gmToolRewardChanged() {
     document.getElementById('gmToolGoldRewardAmount').value = SafeParseInt(document.getElementById('gmToolGoldRewardAmount').value);
     document.getElementById('gmToolXPRewardAmount').value = SafeParseInt(document.getElementById('gmToolXPRewardAmount').value);
+
+    if (document.getElementById('manualRewardEnter').checked)
+        document.getElementById("gmGiveRewardButton").value = "End session and share " + SafeParseInt(document.getElementById('gmToolGoldRewardAmount').value) + " gold and " + SafeParseInt(document.getElementById('gmToolXPRewardAmount').value) + " xp.";
 }
 
 document.getElementById("gmGiveRewardButton").addEventListener("click", function () {
     var isManual = document.getElementById('manualRewardEnter').checked;
     var goldRewardAmount = isManual ? SafeParseInt(document.getElementById('gmToolGoldRewardAmount').value) : sessionTotalGold;
-    var xpRewardAmount =isManual?  SafeParseInt(document.getElementById('gmToolXPRewardAmount').value) : sessionTotalXP;
+    var xpRewardAmount = isManual ? SafeParseInt(document.getElementById('gmToolXPRewardAmount').value) : sessionTotalXP;
 
     if (goldRewardAmount < 1 && xpRewardAmount < 1) {
         NegativeAlert("You can't share nothing!");
@@ -4652,9 +4684,61 @@ document.getElementById("gmGiveRewardButton").addEventListener("click", function
                 sessionProgress += ". ";
 
             AddToLog("The GM ended the session. " + sessionProgress + goldRewardAmount + " gold and " + xpRewardAmount + " xp is split between the party.");
-            //remove(ref(db, 'Parties/' + partyID + '/GameMaster/Session'));
+            remove(ref(db, 'Parties/' + partyID + '/GameMaster/Session'));
         });
     });
+});
+
+document.getElementById("addCustomSessionTreasure").addEventListener("click", async function () {
+    const { value: itemName } = await Swal.fire({
+        input: "text",
+        inputLabel: "Item name",
+        inputPlaceholder: "What's the item called"
+    });
+    if (itemName) {
+        if (itemName.length > 0) {
+            var itemToAdd = GetItemClass(itemName);
+
+            const { value: itemValue } = await Swal.fire({
+                input: "number",
+                inputLabel: "Item value",
+                inputPlaceholder: "What's it worth?"
+            });
+            if (itemValue) {
+                var number = SafeParseInt(itemValue);
+                itemToAdd['ItemValue'] = number;
+                push(ref(db, 'Parties/' + partyID + '/GameMaster/Session/Treasure'), itemToAdd);
+            }
+        }
+        else
+            NegativeAlert("Name too short.");
+    }
+});
+
+document.getElementById("addCustomSessionEnemy").addEventListener("click", async function () {
+    const { value: enemyName } = await Swal.fire({
+        input: "text",
+        inputLabel: "Enemy name",
+        inputPlaceholder: "What enemy?"
+    });
+    if (enemyName) {
+        if (enemyName.length > 0) {
+            var enemyToAdd = GetCustomMonster(enemyName);
+
+            const { value: enemyHD } = await Swal.fire({
+                input: "number",
+                inputLabel: "Enemy HD",
+                inputPlaceholder: "How many hit die does this enemy have?"
+            });
+            if (enemyHD) {
+                var number = SafeParseInt(enemyHD);
+                enemyToAdd['HD'] = number;
+                push(ref(db, 'Parties/' + partyID + '/GameMaster/Session/DefeatedEnemies'), enemyToAdd);
+            }
+        }
+        else
+            NegativeAlert("Name too short.");
+    }
 });
 
 ///
