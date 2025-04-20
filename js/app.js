@@ -1,7 +1,8 @@
 //Version numbering
-var applicationVersion = 1;
+var applicationVersion = 1.1;
 var patchNotes = [];
-patchNotes[1] = "Better share system: Hirelings can get half shares, players can turn in treasure they wish to sell, enemies and treasure XP and Gold get calculated automatically at the end of the session.<br><br>Notification in tabs: Get updated when something happens and you're not on the durfsheets tab<br><br>Better notes: You can now add bold/italic and smileys etc to your notes.<br><br>New character options: You can now select a starting weapon for players or hireling type for hirelings.<br><br>Uploading character image: You can now upload images directly from your computer instead of an URL.";
+patchNotes[1] = "Better share system: Hirelings can get half shares, players can turn in treasure they wish to sell, enemies and treasure XP and Gold get calculated automatically at the end of the session.<br><br>Notification in tabs: Get updated when something happens and you're not on the durfsheets tab<br><br>Better notes: You can now add bold/italic and smileys etc to your notes.<br><br>New character options: You can now select a starting weapon for players or hireling type for hirelings.<br><br>Spellbook generation: Magic-user hirelings start with a spellbook that's generated automatically<br><br>Uploading character image: You can now upload images directly from your computer instead of an URL.";
+patchNotes[1.1] = "Upload image system updated: Better handling for uploaded images and deletion of files.<br><br>Option to change username and party name from overview.<br><br>Dice rolls get announced at start of roll.<br><br>Removed user active/inactive notificiations as they weren't really useful.<br><br>Rolling combat order is now visual with dice and anyone can roll.<br><br>Light dice calculation no longer takes hirelings into account and is now correctly reporting how much light is needed for dim light.";
 document.getElementById("CreditsDurfVersion").textContent = "Durf sheets version " + applicationVersion;
 
 import DiceBox from '/dist/dice-box.es.min.js'
@@ -17,11 +18,10 @@ window.onload = function () {
 }
 
 function RollDice(diceToRoll, reason, logReason, callback, add = false) {
-
-    //AddToLog(logReason);
+    AddToLog(logReason);
     document.getElementById('DiceBoxBackground').style.opacity = "1";
     document.getElementById('DiceBoxBackground').style.pointerEvents = "unset";
-    document.getElementById('RollReason').textContent = reason;
+    document.getElementById('RollReason').innerHTML = reason;
 
     if (add) {
         diceBox.add(diceToRoll).then(rollResult => {
@@ -87,6 +87,8 @@ const xpTipInstance = tippy('#XPBox', { content: 'Click to change your experienc
 const traitsTitleTipInstance = tippy('#traitsTitle', { content: 'Characters can have traits that add small gameplay changes. Click to view or add traits.', });
 const spellsTitleTipInstance = tippy('#spellsTitle', { content: 'You can add spells to items. All spells from all items can then be viewed here, grouped per item.', });
 const copyPartyIDInstance = tippy('#CopyPartyID', { content: 'Click to copy this party ID.', });
+const ChangePartyNameInstance = tippy('#ChangePartyName', { content: 'Click to change party name.', });
+const ChangeUserNameInstance = tippy('#ChangeUsername', { content: 'Click to change your username.', });
 const ArcaneBlockBoxInstance = tippy('#ArcaneBlockBox', { content: 'How many arcane blocks you have. Tick off when used.', });
 const ArcaneStrikesBoxInstance = tippy('#ArcaneStrikesBox', { content: 'How many arcane strikes you have. Tick off when used.', });
 const SessionTreasureCollectedTitleInstance = tippy('#SessionTreasureCollectedTitle', { content: 'Players can press the "add to treasure pile" button on items they wish to sell at the end of the session. You can add more by pressing the "Add custom item" button.', });
@@ -177,10 +179,10 @@ document.getElementById("ChangeUsername").addEventListener("click", async functi
             updateProfile(auth.currentUser, {
                 displayName: url
             }).then(() => {
-                InformationAlert("Your username name is now " + displayName, "Name updated", false);
+                InformationAlert("Your username name is now " + url, "Name updated", false);
                 UserUpdated();
             }).catch((error) => {
-                NegativeAlert("Couldn't update username");
+                NegativeAlert("Error: " + error, "Couldn't update username");
             });
         }
     }
@@ -221,7 +223,7 @@ function UserUpdated() {
             }
             if (newVersion) {
                 set(ref(db, 'Users/' + user.uid + "/LastSeenVersion"), applicationVersion);
-                InformationAlert(patchNotes[applicationVersion], "Durfsheets has been updated to v"+applicationVersion+"!", false);
+                InformationAlert(patchNotes[applicationVersion], "Durfsheets has been updated to v" + applicationVersion + "!", false);
             }
         });
     } else {
@@ -230,11 +232,33 @@ function UserUpdated() {
         document.getElementById('LoggedIn').style.display = "none";
     }
 }
-
+var quilFormats = [
+    'background',
+    'bold',
+    'color',
+    'font',
+    'code',
+    'italic',
+    'link',
+    'size',
+    'strike',
+    'script',
+    'underline',
+    'blockquote',
+    'header',
+    'indent',
+    'list',
+    'align',
+    'direction',
+    // 'image'
+    // 'video'
+];
 // Initialize character note Quill
 const gmNoteQuill = new Quill('#GMnote-editor-container', {
-    theme: 'snow'
+    theme: 'snow',
+    formats: quilFormats
 });
+
 let gmNameSaveTimeout;
 gmNoteQuill.on('text-change', function (delta, oldDelta, source) {
     if (source === 'user') {
@@ -370,7 +394,6 @@ if (partyID != '') {
             logoutNotificationTimer[snapshot.val()['uid']] = null;
             return;
         }
-        LogUpdateToast(snapshot.key + " is now active.");
     });
 
     var logoutNotificationTimer = [];
@@ -391,7 +414,6 @@ if (partyID != '') {
         }
         console.log("Disconnect");
         logoutNotificationTimer[snapshot.val()['uid']] = setTimeout(function () {
-            LogUpdateToast(snapshot.key + " is no longer active.");
             logoutNotificationTimer[snapshot.val()['uid']] = null;
         }, 3000);
     });
@@ -462,7 +484,6 @@ if (partyID != '') {
     gmNotesChangesRef = ref(db, 'Parties/' + partyID + '/GameMaster/Notes');
     onValue(gmNotesChangesRef, (snapshot) => {
         if (snapshot.exists()) {
-            console.log("isCursorActive(): " + isCharacterNoteCursorActive());
             if (!isGMNoteCursorActive())
                 gmNoteQuill.setContents(snapshot.val());
         }
@@ -668,7 +689,6 @@ function UpdateCharacterList(characterList) {
     });
     UpdateCharacterButtons();
 
-
     //TODO: Convert to FormatListOfThings in functions
     var allTorchBearingPlayers = "";
     if (uniquePlayersWithTorches.length > 0)
@@ -763,6 +783,7 @@ document.getElementById("DeletePartyButton").addEventListener("click", function 
                             }
                         }
                     }
+                    DeletePartyFolder();
                     remove(ref(db, "Parties/" + partyID));
                     SetRoomNameAndReload("");
                 });
@@ -832,8 +853,12 @@ function uploadToFirebase(data) {
 }
 
 document.getElementById("RemoveCharacterButton").addEventListener("click", function (event) {
+    if (selectedCharacter == -1)
+        return;
+
     var charName = lastKnownVariables['CharacterName'];
     ConfirmWindowPopup("Are you sure you wish to permanently remove " + charName + " from the party? This is irreversible.", function () {
+        DeleteCharacterFolderFromServer();
         InformationAlert(charName + " left the party, bye bye!");
         remove(ref(db, "Parties/" + partyID + "/Characters/" + selectedCharacter));
         remove(ref(db, "Parties/" + partyID + "/CharactersBasic/" + selectedCharacter));
@@ -1959,7 +1984,7 @@ function addCharacterButton(id, characterInfo) {
     charShortStats.innerHTML = shortStatsHTML;
 
 
-    if (charType == "Player" || charType == "Hireling")
+    if (charType == "Player")
         uniquePlayersThatNeedLight++;
 
     characterButtons[id] = buttonElement;
@@ -1968,7 +1993,7 @@ function addCharacterButton(id, characterInfo) {
 
     var imgURL = characterInfo['CharacterImageLink'];
     if (imgURL != null && imgURL != undefined)
-        characterButtons[id].style.backgroundImage = "url('" + imgURL + "')";
+        characterButtons[id].style.backgroundImage = "url('" + (imgURL + '?t=' + Date.now()) + "')"; //Add timestamp to forceload the latest image
     else
         characterButtons[id].style.backgroundImage = "url('img/DefaultCharImg.png')";
     characterButtons[id].style.disabled = true;
@@ -2091,7 +2116,8 @@ async function setFirebaseData() {
 
 // Initialize character note Quill
 const characterNoteQuill = new Quill('#characterNote-editor-container', {
-    theme: 'snow'
+    theme: 'snow',
+    formats: quilFormats
 });
 function FirebaseUpdatePlayerNotes() {
     return new Promise((resolve, reject) => {
@@ -2104,7 +2130,6 @@ function FirebaseUpdatePlayerNotes() {
         notesChangesRef = ref(db, 'Parties/' + partyID + '/TextEditor/' + selectedCharacter);
         onValue(notesChangesRef, (snapshot) => {
             if (snapshot.exists()) {
-                console.log("isCursorActive(): " + isCharacterNoteCursorActive());
                 if (!isCharacterNoteCursorActive())
                     characterNoteQuill.setContents(snapshot.val());
             }
@@ -2848,8 +2873,8 @@ function UpdateCharacterElement(keyToChange, valueToChange, isBasicElement = fal
     set(REF, valueToChange);
 }
 
-function RemoveCharacterElement(keyToChange) {
-    remove(ref(db, "Parties/" + partyID + "/Characters/" + selectedCharacter + "/" + keyToChange));
+function RemoveCharacterElement(keyToChange, isBasicElement = false) {
+    remove(ref(db, "Parties/" + partyID + "/Characters" + (isBasicElement ? "Basic" : "") + "/" + selectedCharacter + "/" + keyToChange));
 }
 
 //Click events
@@ -3160,39 +3185,87 @@ document.getElementById('ChangeImageButton').addEventListener('click', function 
     document.getElementById('imageInput').click();
 });
 document.getElementById('imageInput').addEventListener('change', function (event) {
-    UploadCharacterImage(event, "CharacterImageLink");
+    UploadImageToServer(event.target.files[0], "CharacterImageLink", function (confirm, url) {
+        if (confirm == "success")
+        {
+            UpdateCharacterElement("CharacterImageLink", url, true);
+            InformationAlert("Your image has been updated!","New image",false);
+        }
+        else
+            NegativeAlert(confirm, "Error uploading image");
+    });
+});
+document.getElementById('DeleteImageButton').addEventListener('click', function () {
+    if (selectedCharacter == -1)
+        return;
+    ConfirmWindowPopup("Are you sure you wish to revert to the default image? The one you uploaded is deleted.", function () {
+        DeleteImageFromServer("CharacterImageLink");
+        RemoveCharacterElement("CharacterImageLink", true);
+    });
 });
 
-function UploadCharacterImage(event, uploadType) {
-    const file = event.target.files[0];  // Get the file from the event
-
+async function UploadImageToServer(file, uploadType, callback) {
     if (!file) {
         alert("Please select a file.");
         return;
     }
+    if (file.size > 3 * 1024 * 1024) {
+        NegativeAlert("The file you've selected is too large");
+        return;
+    }
 
+    const folder = partyID + "/"+ (selectedCharacter != -1 ? selectedCharacter : "GM");
     const formData = new FormData();
     formData.append('image', file);
+    formData.append('folder', folder); // You can make this dynamic
+    formData.append('filename', uploadType + '.jpg'); // You can generate this or use file.name
 
-    // Define the folder to save the image (can be dynamic, based on user, etc.)
-    const folder = selectedCharacter + "_" + uploadType;  // Example folder, you can make this dynamic
 
-    // Make the AJAX request
-    fetch('upload.php?folder=' + folder, {
+    const res = await fetch('upload.php', {
         method: 'POST',
         body: formData
-    })
-        .then(response => response.json())  // Ensure the response is treated as JSON
-        .then(data => {
-            if (data.status === 'success') {
-                UpdateCharacterElement(uploadType, data.imageUrl, true);
-            } else {
-                NegativeAlert(data.message, "Error uploading image");
-            }
-        })
-        .catch(error => {
-            NegativeAlert(error, "Error uploading image");
-        });
+    });
+
+    const result = await res.json();
+    if (result.success) {
+        console.log('Uploaded to:', result.path);
+        callback("success", result.path);
+    } else {
+        console.error('Upload failed:', result.error);
+        callback("failed", result.error);
+    }
+}
+
+async function DeleteImageFromServer(imageName) {
+    const folder = partyID + "/"+ (selectedCharacter != -1 ? selectedCharacter : "GM");
+    var path = folder + "/" + imageName + ".jpg";
+    const res = await fetch('upload.php', {
+        method: 'DELETE',
+        body: new URLSearchParams({ type: 'file', target: path })
+    });
+    const result = await res.json();
+    console.log(result);
+}
+
+async function DeleteCharacterFolderFromServer() {
+    const folder = partyID + "/"+ (selectedCharacter != -1 ? selectedCharacter : "GM");
+    const res = await fetch('upload.php', {
+        method: 'DELETE',
+        body: new URLSearchParams({ type: 'folder', target: folder })
+    });
+    const result = await res.json();
+    console.log(result);
+}
+
+async function DeletePartyFolder() {
+    if (partyID == -1)
+        return;
+    const res = await fetch('upload.php', {
+        method: 'DELETE',
+        body: new URLSearchParams({ type: 'folder', target: partyID })
+    });
+    const result = await res.json();
+    console.log(result);
 }
 
 
@@ -3254,6 +3327,8 @@ function toolkitDamageAmountChanged() {
     var deathString = "";
     var totalDamage = lastKnownVariables['Wounds'] + woundDamage;
     var percentChanceOfDying = calculateProbability(totalDamage, lastKnownVariables['HD'], lastKnownVariables['HD'] * 6);
+    if (woundDamage < 1)
+        percentChanceOfDying = 0;
     if (percentChanceOfDying <= 0)
         deathString = "<br>You will not die to this damage.";
     else if (percentChanceOfDying < 100)
@@ -3288,6 +3363,10 @@ function TakePlayerDamage(directDamage) {
     var woundDamageToCheck = directDamage ? SafeParseInt(document.getElementById('toolkitDamageAmount').value, 1, 999) : woundDamage;
 
     var checkIfDead = lastKnownVariables['Wounds'] + woundDamageToCheck > SafeParseInt(lastKnownVariables['HD']);
+
+    if (!directDamage && woundDamage < 1)
+        checkIfDead = false;
+
     if (checkIfDead) {
         RollDice([lastKnownVariables['HD'] + "d6"], "death check", lastKnownVariables['CharacterName'] + " took damage and is rolling to see if they die from their wounds...", function (rollResult) {
             var total = 0;
@@ -4067,6 +4146,26 @@ document.getElementById('CopyPartyID').addEventListener("click", function (event
     LogUpdateToast("Copied party-ID " + partyID + " to clipboard.");
 });
 
+document.getElementById('ChangePartyName').addEventListener("click", async function (event) {
+
+    if (partyID == -1)
+        return;
+
+    const { value: itemName } = await Swal.fire({
+        input: "text",
+        inputLabel: "Party name",
+        inputPlaceholder: "Party name"
+    });
+    if (itemName) {
+        if (itemName.length > 0) {
+
+            set(ref(db, 'Parties/' + partyID + '/PartyName'), itemName);
+        }
+        else
+            NegativeAlert("Name too short.");
+    }
+});
+
 //GM TOOLS
 document.getElementById('playerDamangeEnemyAmount').addEventListener('input', playerDamangeEnemyAmountChanged);
 
@@ -4359,16 +4458,37 @@ function GetEnemyWellness(armor, hd, wounds, damage, getColor) {
 
 document.querySelectorAll('.rollCombatOrder').forEach(button => {
     button.addEventListener('click', function () {
-        var result = "Rolled for combat order: ";
-        var pcRoll = d20.roll("1d6");
-        var enemyRoll = d20.roll("1d6");
-        if (enemyRoll > pcRoll)
-            result += " The enemies go first!";
-        else
-            result += " The players go first!";
+        RollDice([
+            {
+                qty: 1,
+                sides: 6,
+                themeColor: "#eb4034"
+            },
+            {
+                qty: 1,
+                sides: 6,
+                themeColor: "#3d34eb"
+            },
+        ], "Rolling for combat order...<br>Red: Enemies<br>Blue: Players", "Rolling for combat order...", function (rollResult) {
+            var pcRoll = 0;
+            var enemyRoll = 0;
+            var result = "Combat order: ";
+            rollResult.forEach((result) => {
+                if (result.id === 0) {
+                    enemyRoll = result.value;
+                } else if (result.id === 1) {
+                    pcRoll = result.value;
+                }
+            });
 
-        result += " (Players: " + pcRoll + ", enemy: " + enemyRoll + ")";
-        AddToLog(result);
+            if (enemyRoll > pcRoll)
+                result += " Enemies go first!";
+            else
+                result += " Players go first!";
+
+            result += " (Players: " + pcRoll + ", enemy: " + enemyRoll + ")";
+            AddToLog(result);
+        });
     });
 });
 
@@ -4865,5 +4985,3 @@ function reportWindowSize() {
 }
 
 window.onresize = reportWindowSize;
-
-

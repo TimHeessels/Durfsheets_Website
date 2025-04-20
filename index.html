@@ -11,9 +11,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Kalam&family=Roboto:wght@100;400;500&display=swap"
     rel="stylesheet">
-<link type="text/css" rel="stylesheet" href="css/cssReset.css?v=2.2">
-<link type="text/css" rel="stylesheet" href="css/style.css?v=2.2">
-<link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=2.2">
+<link type="text/css" rel="stylesheet" href="css/cssReset.css?v=2.4">
+<link type="text/css" rel="stylesheet" href="css/style.css?v=2.4">
+<link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=2.4">
 <link type="text/css" rel="stylesheet" href="css/toastify.min.css">
 <link type="text/css" rel="stylesheet" href="https://www.gstatic.com/firebasejs/ui/6.0.1/firebase-ui-auth.css" />
 <link type="text/css" rel="stylesheet" href="css/fireworkCSS.css" />
@@ -30,7 +30,6 @@
 <script src="js/sweetalert2.js"></script>
 <script src="js/toastify-js"></script>
 <script src="js/quill.js"></script>
-
 
 <body>
     <!-- Page content -->
@@ -566,7 +565,7 @@
             <img id="DurfSheetLogo" src="img/DurfSheetsLogo.png" alt="">
             <div id="LoggedIn" class="FlexAlign" style="display: none;">
                 <div id="BasicPartyInfo" class="FlexAlign" style="Display:none;">
-                    <div>
+                    <div id = "ChangePartyName" class="HoverEffect">
                         <h2>Party name</h2>
                         <p id="PartyNameString">-</p>
                     </div>
@@ -574,7 +573,7 @@
                         <h2>Party-ID</h2>
                         <p id="PartyIDString">-</p>
                     </div>
-                    <div>
+                    <div id = "ChangeUsername" class="HoverEffect">
                         <h2>User name</h2>
                         <p id="UserNameString">-</p>
                     </div>
@@ -591,7 +590,6 @@
                     <h2>Account settings</h2>
                     <div class="FlexAlign" style="flex-direction: column;">
                         <button id="LogoutButton" class="ModuleButton">Log out</button>
-                        <button id="ChangeUsername" class="ModuleButton">Change username</button>
                         <button
                             onclick="location.href='https://www.freeprivacypolicy.com/live/b26a4a2a-4206-4e3d-817c-efada216f9b0';"
                             class="ModuleButton">Privacy statement</button>
@@ -1110,17 +1108,18 @@
                 <input class="ModuleButton" id="RemoveCharacterButton" type="button"
                     value="Remove character (forever!)">
                 <br><br>
-                <input class="ModuleButton" id="ChangeImageButton" type="button" value="Change the character's image">
+                <input class="ModuleButton" id="ChangeImageButton" type="button" value="Upload character image">
                 <input style="display: none;" type="file" id="imageInput" accept="image/*" required>
-
+<br><br>
+                <input class="ModuleButton" id="DeleteImageButton" type="button" value="Revert character image to default">
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabNotes">
                 <div id="characterNote-editor-container"></div>
             </div>
         </div>
     </div>
-    <script src="js/app.js?v=2.2" type="module"></script>
-    <script src="js/functions.js?v=2.2"></script>
+    <script src="js/app.js?v=2.4" type="module"></script>
+    <script src="js/functions.js?v=2.4"></script>
 </body>
 
 </html>

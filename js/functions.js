@@ -194,3 +194,4 @@ function FormatListOfThings(listToFormat){
     }
     return returnVal == "" ? "none" : returnVal;
 }
+

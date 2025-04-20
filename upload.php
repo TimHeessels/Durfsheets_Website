@@ -1,66 +1,86 @@
 <?php
-// Set the content type as JSON
-header('Content-Type: application/json');
+$baseDir = __DIR__ . '/uploads';
 
-// Get folder name from the query string (e.g., user123, date, etc.)
-$folderName = isset($_GET['folder']) ? basename($_GET['folder']) : 'default_user';
-$targetDir = "uploads/$folderName/";
-
-// Create folder if it doesn't exist
-if (!file_exists($targetDir)) {
-    mkdir($targetDir, 0777, true);  // Creates the folder if it doesn't exist
+function safePath($relativePath) {
+    // Prevent directory traversal: normalize, strip out ".."
+    $cleanPath = preg_replace('/[\/\\\\]+/', '/', $relativePath);
+    $cleanPath = trim($cleanPath, '/');
+    $parts = array_filter(explode('/', $cleanPath), function($part) {
+        return $part !== '.' && $part !== '..';
+    });
+    return implode('/', $parts);
 }
 
-// Clear the folder by deleting all existing files
-$files = array_diff(scandir($targetDir), array('.', '..'));  // Get all files except . and ..
-foreach ($files as $file) {
-    $filePath = $targetDir . $file;
-    if (is_file($filePath)) {
-        unlink($filePath);  // Delete the file
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (isset($_FILES['image']) && isset($_POST['folder']) && isset($_POST['filename'])) {
+        $folder = safePath($_POST['folder']);
+        $filename = basename($_POST['filename']);
+        $targetDir = $baseDir . '/' . $folder;
+
+        if (!is_dir($targetDir)) {
+            mkdir($targetDir, 0755, true);
+        }
+
+        $file = $_FILES['image'];
+        $fileType = mime_content_type($file['tmp_name']);
+        $allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+
+        if (!in_array($fileType, $allowedTypes)) {
+            http_response_code(400);
+            echo json_encode(['error' => 'Only image files are allowed.']);
+            exit;
+        }
+
+        if ($file['size'] > 5 * 1024 * 1024) {
+            http_response_code(400);
+            echo json_encode(['error' => 'File must be under 5MB.']);
+            exit;
+        }
+
+        $targetPath = $targetDir . '/' . $filename;
+
+        if (move_uploaded_file($file['tmp_name'], $targetPath)) {
+            echo json_encode(['success' => true, 'path' => 'uploads/' . $folder . '/' . $filename]);
+        } else {
+            http_response_code(500);
+            echo json_encode(['error' => 'Upload failed.']);
+        }
+        exit;
     }
 }
 
-$maxFileSize = 5 * 1024 * 1024; // 5MB
-$allowedTypes = ['jpg', 'jpeg', 'png', 'gif'];
+if ($_SERVER['REQUEST_METHOD'] === 'DELETE') {
+    parse_str(file_get_contents("php://input"), $data);
+    $type = $data['type'] ?? '';
+    $target = $data['target'] ?? '';
 
-$response = ['status' => 'error', 'message' => 'No file uploaded.'];
-
-if (isset($_FILES["image"])) {
-    $file = $_FILES["image"];
-    $fileName = basename($file["name"]);
-    $targetFile = $targetDir . $fileName;
-    $fileSize = $file["size"];
-    $fileType = strtolower(pathinfo($targetFile, PATHINFO_EXTENSION));
-
-    // Check file size
-    if ($fileSize > $maxFileSize) {
-        $response['message'] = 'File too large. Max size is 5MB.';
-        echo json_encode($response);
+    if (!$target) {
+        http_response_code(400);
+        echo json_encode(['error' => 'No target specified']);
         exit;
     }
 
-    // Check file type
-    if (!in_array($fileType, $allowedTypes)) {
-        $response['message'] = 'Invalid file type. Only JPG, JPEG, PNG, and GIF are allowed.';
-        echo json_encode($response);
+    $cleanTarget = realpath($baseDir . '/' . safePath($target));
+
+    if (!$cleanTarget || strpos($cleanTarget, realpath($baseDir)) !== 0) {
+        http_response_code(403);
+        echo json_encode(['error' => 'Invalid path']);
         exit;
     }
 
-    // Optional: check if it's a valid image
-    $check = getimagesize($file["tmp_name"]);
-    if ($check === false) {
-        $response['message'] = 'File is not a valid image.';
-        echo json_encode($response);
-        exit;
-    }
-
-    // Attempt to move the uploaded file
-    if (move_uploaded_file($file["tmp_name"], $targetFile)) {
-        $response['status'] = 'success';
-        $response['imageUrl'] = $targetFile;
+    if ($type === 'file' && is_file($cleanTarget)) {
+        unlink($cleanTarget);
+        echo json_encode(['success' => true]);
+    } elseif ($type === 'folder' && is_dir($cleanTarget)) {
+        $files = glob($cleanTarget . '/*');
+        foreach ($files as $file) {
+            is_file($file) && unlink($file);
+        }
+        rmdir($cleanTarget);
+        echo json_encode(['success' => true]);
     } else {
-        $response['message'] = 'Error moving file. Check permissions.';
+        http_response_code(404);
+        echo json_encode(['error' => 'File or folder not found']);
     }
+    exit;
 }
-
-echo json_encode($response);
