@@ -577,7 +577,7 @@
                         <h2>User name</h2>
                         <p id="UserNameString">-</p>
                     </div>
-                    <div>
+                    <div id = "RollAllLightDice" class="HoverEffect LightDiceCheckAll">
                         <h2>Light dice</h2>
                         <p id="TotalLightDice">-</p>
                     </div>
@@ -1027,7 +1027,10 @@
             <div style="display:none;" class="ToolkitPage" id="toolkitTabLightDice">
                 <p id="ToolkitLightStateText">-</p>
                 <br>
-                <input class="ModuleButton" id="lightDiceCheck" type="button" value="Roll light dice">
+                <input class="ModuleButton" id="lightDiceCheck" type="button" value="Roll light dice for yourself">
+                <br><br><br>
+                <p>You can also use this button to roll for everyone in the party that's carrying a torch.</p><br>
+                <input class="ModuleButton LightDiceCheckAll" type="button" value="Roll light dice for every character">
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabSkillCheck">
 

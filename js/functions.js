@@ -181,7 +181,7 @@ function isDiceFormat(str) {
     return /^\d+d\d+$/.test(str);
 }
 
-function FormatListOfThings(listToFormat){
+function FormatDictionaryToReadable(listToFormat){
     var returnVal = "";
     var current = 0;
     for (const [key, value] of Object.entries(listToFormat)) {
@@ -195,3 +195,14 @@ function FormatListOfThings(listToFormat){
     return returnVal == "" ? "none" : returnVal;
 }
 
+function FormatListToReadable(listToFormat){
+    var returnText = "";
+    for (let index = 0; index < listToFormat.length; index++) {
+        returnText += listToFormat[index];
+        if (index < listToFormat.length - 2)
+            returnText += ", ";
+        else if (index < listToFormat.length - 1)
+            returnText += " and ";
+    }
+    return returnText;
+}

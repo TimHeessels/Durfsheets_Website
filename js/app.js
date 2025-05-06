@@ -1,8 +1,9 @@
 //Version numbering
-var applicationVersion = 1.1;
+var applicationVersion = 1.2;
 var patchNotes = [];
 patchNotes[1] = "Better share system: Hirelings can get half shares, players can turn in treasure they wish to sell, enemies and treasure XP and Gold get calculated automatically at the end of the session.<br><br>Notification in tabs: Get updated when something happens and you're not on the durfsheets tab<br><br>Better notes: You can now add bold/italic and smileys etc to your notes.<br><br>New character options: You can now select a starting weapon for players or hireling type for hirelings.<br><br>Spellbook generation: Magic-user hirelings start with a spellbook that's generated automatically<br><br>Uploading character image: You can now upload images directly from your computer instead of an URL.";
 patchNotes[1.1] = "Upload image system updated: Better handling for uploaded images and deletion of files.<br><br>Option to change username and party name from overview.<br><br>Dice rolls get announced at start of roll.<br><br>Removed user active/inactive notificiations as they weren't really useful.<br><br>Rolling combat order is now visual with dice and anyone can roll.<br><br>Light dice calculation no longer takes hirelings into account and is now correctly reporting how much light is needed for dim light.";
+patchNotes[1.2] = "Away or dead players don't count for the total light dice needed for bright light.<br><br>Notification when players are in bright light or no light at all instead of rolling for combat order when pressing the button.<br><br>Magical items now look more magical.<br><br>Broken items are now worn items, reduce damage to 1 but can still be equiped.<br><br>Added a button on the party overview and in the light dice toolkit to roll for all active light dice in the party at once.";
 document.getElementById("CreditsDurfVersion").textContent = "Durf sheets version " + applicationVersion;
 
 import DiceBox from '/dist/dice-box.es.min.js'
@@ -94,7 +95,7 @@ const ArcaneStrikesBoxInstance = tippy('#ArcaneStrikesBox', { content: 'How many
 const SessionTreasureCollectedTitleInstance = tippy('#SessionTreasureCollectedTitle', { content: 'Players can press the "add to treasure pile" button on items they wish to sell at the end of the session. You can add more by pressing the "Add custom item" button.', });
 const SessionEnemiesDefeatedTitleInstance = tippy('#SessionEnemiesDefeatedTitle', { content: 'Defeated enemies during this session appear here. You can add more by pressing the "Add custom enemy" button.', });
 const SessionTotalTitleInstance = tippy('#SessionTotalTitle', { content: 'The total gold and XP of both collected treasure and defeated monsters can be viewed here.', });
-
+const RollAllLightDiceInstance = tippy('#RollAllLightDice', { content: 'Click to roll light dice all characters at once.', });
 
 
 const itemTipInstances = [];
@@ -186,6 +187,21 @@ document.getElementById("ChangeUsername").addEventListener("click", async functi
             });
         }
     }
+});
+
+document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
+    button.addEventListener('click', function () {
+        ConfirmWindowPopup("Do you wish to roll light dice for " + FormatListToReadable(uniquePlayersWithTorches) + "?", function () {
+
+            alert("This has not been programmed yet :(");
+            //TODO: Make magic happen
+
+            //Get all characters with light dice
+            //Create all dice with random colors per character
+            //Roll and report in a cool way
+
+        });
+    });
 });
 
 auth.onAuthStateChanged((changedUser) => {
@@ -692,16 +708,7 @@ function UpdateCharacterList(characterList) {
     //TODO: Convert to FormatListOfThings in functions
     var allTorchBearingPlayers = "";
     if (uniquePlayersWithTorches.length > 0)
-        allTorchBearingPlayers = "<br>Held by ";
-    for (let index = 0; index < uniquePlayersWithTorches.length; index++) {
-        allTorchBearingPlayers += uniquePlayersWithTorches[index];
-        if (index < uniquePlayersWithTorches.length - 2)
-            allTorchBearingPlayers += ", ";
-        else if (index < uniquePlayersWithTorches.length - 1)
-            allTorchBearingPlayers += " and ";
-    }
-    if (uniquePlayersWithTorches.length > 0)
-        allTorchBearingPlayers += ".";
+        allTorchBearingPlayers = "<br>Held by " + FormatListToReadable(uniquePlayersWithTorches) + ".";
 
     var light = " (Total darkness)";
     if (lightDiceTotal > 0)
@@ -1309,9 +1316,10 @@ function SaveEdittedTrait() {
 }
 
 //For use during the inventory creation
-function CreateInventorySlot(itemName, extraNameContent, itemDescription, slotIndex, SlotsFilled) {
+function CreateInventorySlot(itemName, extraNameContent, slotIndex, SlotsFilled, textColor) {
     var dynamicFontSize = 2.2 - (itemName.length * .013);
     dynamicFontSize = Math.min(Math.max(dynamicFontSize, .5), 3);
+    document.getElementById('ItemSlot' + (slotIndex + 1)).classList = "BlueFont CenterBlueText " + textColor;
     document.getElementById('ItemSlot' + (slotIndex + 1)).style.fontSize = dynamicFontSize + 'em';
     document.getElementById('ItemSlot' + (slotIndex + 1)).style.lineHeight = 1;
     document.getElementById('ItemSlot' + (slotIndex + 1)).innerHTML = itemName + extraNameContent;
@@ -1728,7 +1736,7 @@ function SaveItem() {
     var itemName = LimitStringLength(document.getElementById("inspectItemName").textContent);
     var itemExtraInfo = LimitStringLength(document.getElementById("inspectItemExtraInfo").textContent, 300);
     var itemIsBroken = SafeParseBool(document.getElementById("itemIsBroken").checked);
-    var itemIsEquiped = SafeParseBool(document.getElementById("itemIsEquiped").checked) && !itemIsBroken;
+    var itemIsEquiped = SafeParseBool(document.getElementById("itemIsEquiped").checked);
 
     if (itemList[itemIDInspecting]['BoxSize'] < 1) {
         NegativeAlert("Item must have at least a size of 1.", "Item too small");
@@ -1983,8 +1991,7 @@ function addCharacterButton(id, characterInfo) {
     charShortStats.className = "ShortStats";
     charShortStats.innerHTML = shortStatsHTML;
 
-
-    if (charType == "Player")
+    if (charType == "Player" && charState == "Active")
         uniquePlayersThatNeedLight++;
 
     characterButtons[id] = buttonElement;
@@ -2707,9 +2714,11 @@ function UpdateItemSlots(itemToFill) {
         colorFlip = !colorFlip;
 
         var extraIndex = 1;
+        var fontEffect = "";
         while (extraIndex > 0) {
             var iconToUse = document.getElementById('ItemNumber' + (slotsInUse + 1));
             var itemName = element['ItemName'];
+            if (itemName == "Stress") fontEffect = "StressText";
             var totalItemName = "&nbsp;";
             itemList[element['Key']] = element;
 
@@ -2717,6 +2726,7 @@ function UpdateItemSlots(itemToFill) {
                 itemName = "Extra slot for " + element['ItemName'];
             }
             else {
+                var itemBroken = SafeParseBool(element['IsBroken']);
                 iconToUse.innerHTML = '';
                 iconToUse.className = "ItemNumber";
                 var arcBlocks = SafeParseInt(element['ArcaneBlocks']);
@@ -2724,12 +2734,14 @@ function UpdateItemSlots(itemToFill) {
                     if (SafeParseBool(element['IsEquiped']))
                         newTotalBlocks += arcBlocks;
                     totalItemName += '<i class="fa-solid fa-hand-sparkles" aria-hidden="true">' + arcBlocks + '</i>&nbsp;';
+                    fontEffect = "SparklyText";
                 }
                 var arcStrikes = SafeParseInt(element['ArcaneStrikes']);
                 if (arcStrikes > 0) {
                     if (SafeParseBool(element['IsEquiped']))
                         newTotalStrikes += arcStrikes;
                     totalItemName += '<i class="fa-solid fa-hand-sparkles" aria-hidden="true">' + arcStrikes + '</i>&nbsp;';
+                    fontEffect = "SparklyText";
                 }
                 var thisItemArmorValue = SafeParseInt(element['ArmorValue']);
                 if (thisItemArmorValue > 0) {
@@ -2738,15 +2750,17 @@ function UpdateItemSlots(itemToFill) {
                     totalItemName += '<i class="fa-solid fa-shield" aria-hidden="true">' + element['ArmorValue'] + '</i>&nbsp;';
                 }
                 if (SafeParseInt(element['WeaponValue']) > 0) {
-                    totalItemName += '<i class="fa-solid fa-burst" aria-hidden="true">' + element['WeaponValue'] + '</i>&nbsp;';
+                    var weaponDamage = itemBroken ? 1 : element['WeaponValue'];
+                    totalItemName += '<i class="fa-solid fa-burst" aria-hidden="true">' + weaponDamage + '</i>&nbsp;';
                 }
                 if (SafeParseBool(element['IsEquiped'])) {
                     iconToUse.innerHTML = '<img src="SVG/battle-gear.svg" alt="">&nbsp;';
                     iconToUse.className = "ItemNumber";
                 }
-                if (SafeParseBool(element['IsBroken'])) {
+                if (itemBroken) {
                     iconToUse.innerHTML = '<img src="SVG/broken-axe.svg" alt="">';
                     iconToUse.className = "ItemNumber";
+                    fontEffect = "BrokenText";
                 }
                 if (SafeParseInt(element['LightDice']) > 0) {
                     totalItemName += '<i class="fa-solid fa-sun" aria-hidden="true">' + element['LightDice'] + '</i>&nbsp;';
@@ -2822,7 +2836,7 @@ function UpdateItemSlots(itemToFill) {
             if (itemExtraInfo.length > 0)
                 itemTipInstances[(slotsInUse + 1)] = tippy('#ItemBox' + (slotsInUse + 1), { content: itemExtraInfo, })[0];
 
-            TotalAmountOfSlotsFilled += CreateInventorySlot(itemName, totalItemName, itemExtraInfo, slotsInUse, SlotsFilled);
+            TotalAmountOfSlotsFilled += CreateInventorySlot(itemName, totalItemName, slotsInUse, SlotsFilled, fontEffect);
             var inventoryButton = document.getElementById('ItemBox' + (slotsInUse + 1));
             inventoryButton.className = "ItemBox HoverEffect" + (colorFlip ? " flippedColor" : "");
 
@@ -3186,10 +3200,9 @@ document.getElementById('ChangeImageButton').addEventListener('click', function 
 });
 document.getElementById('imageInput').addEventListener('change', function (event) {
     UploadImageToServer(event.target.files[0], "CharacterImageLink", function (confirm, url) {
-        if (confirm == "success")
-        {
+        if (confirm == "success") {
             UpdateCharacterElement("CharacterImageLink", url, true);
-            InformationAlert("Your image has been updated!","New image",false);
+            InformationAlert("Your image has been updated!", "New image", false);
         }
         else
             NegativeAlert(confirm, "Error uploading image");
@@ -3214,7 +3227,7 @@ async function UploadImageToServer(file, uploadType, callback) {
         return;
     }
 
-    const folder = partyID + "/"+ (selectedCharacter != -1 ? selectedCharacter : "GM");
+    const folder = partyID + "/" + (selectedCharacter != -1 ? selectedCharacter : "GM");
     const formData = new FormData();
     formData.append('image', file);
     formData.append('folder', folder); // You can make this dynamic
@@ -3237,7 +3250,7 @@ async function UploadImageToServer(file, uploadType, callback) {
 }
 
 async function DeleteImageFromServer(imageName) {
-    const folder = partyID + "/"+ (selectedCharacter != -1 ? selectedCharacter : "GM");
+    const folder = partyID + "/" + (selectedCharacter != -1 ? selectedCharacter : "GM");
     var path = folder + "/" + imageName + ".jpg";
     const res = await fetch('upload.php', {
         method: 'DELETE',
@@ -3248,7 +3261,7 @@ async function DeleteImageFromServer(imageName) {
 }
 
 async function DeleteCharacterFolderFromServer() {
-    const folder = partyID + "/"+ (selectedCharacter != -1 ? selectedCharacter : "GM");
+    const folder = partyID + "/" + (selectedCharacter != -1 ? selectedCharacter : "GM");
     const res = await fetch('upload.php', {
         method: 'DELETE',
         body: new URLSearchParams({ type: 'folder', target: folder })
@@ -4081,7 +4094,7 @@ function SkillCheckActivate(isPushed) {
         logResult += " The D20 roll was a natural 20!";
     }
     else if (skillCheckD20result == 1) {
-        document.getElementById('RollResult4').innerHTML = "<p style = 'color:red' id= 'RollResult4'>Rolled a 1 on the D20! If this roll was for an attack, your weapon is now broken.</p>";
+        document.getElementById('RollResult4').innerHTML = "<p style = 'color:red' id= 'RollResult4'>Rolled a 1 on the D20! If this roll was for an attack, your weapon is now worn.</p>";
         logResult += " The D20 roll was a natural 1!";
     }
     else
@@ -4458,6 +4471,16 @@ function GetEnemyWellness(armor, hd, wounds, damage, getColor) {
 
 document.querySelectorAll('.rollCombatOrder').forEach(button => {
     button.addEventListener('click', function () {
+
+        if (lightDiceTotal <= 0) {
+            InformationAlert("The party has no light, they go last.", "Combat order", true);
+            return;
+        }
+        if (lightDiceTotal >= uniquePlayersThatNeedLight) {
+            InformationAlert("The party is in bright light, they go first.", "Combat order", true);
+            return;
+        }
+
         RollDice([
             {
                 qty: 1,
@@ -4782,7 +4805,7 @@ document.getElementById("gmGiveRewardButton").addEventListener("click", function
                         else
                             defeatedEnemyList[value['EnemyName']] = 1;
                     }
-                    sessionProgress += "The party defeated " + FormatListOfThings(defeatedEnemyList);
+                    sessionProgress += "The party defeated " + FormatDictionaryToReadable(defeatedEnemyList);
                 }
 
                 var collectedTreasureObject = snapshot.val()['Treasure'];
@@ -4795,9 +4818,9 @@ document.getElementById("gmGiveRewardButton").addEventListener("click", function
                             treasureList[value['ItemName']] = 1;
                     }
                     if (sessionProgress == "")
-                        sessionProgress += "The party collected " + FormatListOfThings(treasureList);
+                        sessionProgress += "The party collected " + FormatDictionaryToReadable(treasureList);
                     else
-                        sessionProgress += " and collected " + FormatListOfThings(treasureList);
+                        sessionProgress += " and collected " + FormatDictionaryToReadable(treasureList);
                 }
             }
             if (sessionProgress != "")
@@ -4947,7 +4970,7 @@ function RollForHirelings(settlementName, normalRoll, doubleRoll, amountOfDice =
                 hirelingsForHire['Magic-user']++;
         }
         var resultString = "The GM rolled to see which hirelings there are in the " + settlementName + ": ";
-        resultString += FormatListOfThings(hirelingsForHire);
+        resultString += FormatDictionaryToReadable(hirelingsForHire);
 
         AddToLog(resultString + ".");
     })
