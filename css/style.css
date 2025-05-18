@@ -23,7 +23,34 @@ h2 {
 
 h3 {
     font-size: 1.2em;
-}
+}    
+
+#overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.8);
+    color: white;
+    overflow-y: auto;
+    display: none; /* hidden by default */
+    padding: 2rem;
+    z-index: 999;
+  }
+
+  #openOverlay {
+    margin: 2rem;
+    display: inline-block;
+  }
+
+  a.close-button {
+    color: #fff;
+    text-decoration: underline;
+    cursor: pointer;
+    display: inline-block;
+    margin-top: 2rem;
+  }
 
 .ql-editor strong,
 .ql-editor b {
@@ -40,11 +67,11 @@ h3 {
     margin: 5px 0px;
     border: 1px solid;
     padding: 5px;
-    width: 170px;
+    width: 190px;
 }
 
 .StatBorderText{
-    width: 165px;
+    width: 175px;
 }
 
 .FlexAlign {

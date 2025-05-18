@@ -1,5 +1,3 @@
-
-
 function distributeAmount(totalAmount, shares) {
     const totalShares = shares.reduce((sum, share) => sum + share, 0);
 
@@ -120,8 +118,6 @@ function downloadJSON(data, filename) {
     URL.revokeObjectURL(link.href); // Free memory
 }
 
-
-
 function ConfirmWindowPopup(textToDisplay, confirmedFunction) {
     Swal.fire({
         title: "Are you sure?",
@@ -177,8 +173,16 @@ function getColor(value) {
     return `rgb(${r}, ${g}, ${b})`;
 }
 
-function isDiceFormat(str) {
-    return /^\d+d\d+$/.test(str);
+function CheckIfNumber(input){
+  input = input.trim();
+  return (/^\d+$/.test(input));
+}
+
+function CheckIfDiceInput(input) {
+  input = input.trim();
+  
+  // 2. Check if it's a valid dice expression: NdM, NdM+X, or NdM-X
+  return (input.match(/^(\d+)d(\d+)([+-]\d+)?$/i));
 }
 
 function FormatDictionaryToReadable(listToFormat){
@@ -205,4 +209,38 @@ function FormatListToReadable(listToFormat){
             returnText += " and ";
     }
     return returnText;
+}
+
+function generateDistinctColors(count) {
+    const colors = [];
+    const saturation = 70; // percent
+    const lightness = 50; // percent
+
+    for (let i = 0; i < count; i++) {
+        const hue = Math.floor((360 / count) * i + Math.random() * (360 / count));
+        const color = `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+        colors.push(hslToHex(hue, saturation, lightness));
+    }
+
+    return colors;
+}
+
+function hslToHex(h, s, l) {
+    s /= 100;
+    l /= 100;
+
+    const c = (1 - Math.abs(2 * l - 1)) * s;
+    const x = c * (1 - Math.abs((h / 60) % 2 - 1));
+    const m = l - c/2;
+    let r = 0, g = 0, b = 0;
+
+    if (h < 60) [r, g, b] = [c, x, 0];
+    else if (h < 120) [r, g, b] = [x, c, 0];
+    else if (h < 180) [r, g, b] = [0, c, x];
+    else if (h < 240) [r, g, b] = [0, x, c];
+    else if (h < 300) [r, g, b] = [x, 0, c];
+    else [r, g, b] = [c, 0, x];
+
+    const toHex = n => Math.round((n + m) * 255).toString(16).padStart(2, '0');
+    return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
 }

@@ -34,6 +34,14 @@
 <body>
     <!-- Page content -->
 
+    <div id="overlay">
+        <a href="#" class="close-button">Close</a>
+        <br><br>
+        <h1>Changelog</h1>
+        <br>
+        <div id="ScrollContent"></div>
+      </div>
+
     <!-- Dice rolling window -->
     <div id="DiceBoxBackground">
         <div id="DiceRollPanel">
@@ -305,6 +313,8 @@
 
 
                 <div style="display:none;" class="ToolkitPage" id="gmKitNotes">
+                    <p>Only the active GM can see these notes</p>
+                    <br><br>
                     <div id="GMnote-editor-container"></div>
                 </div>
             </div>
@@ -488,6 +498,10 @@
                 </div>
                 <div style="margin-bottom: 40px">
                     <div class="StatBorder HoverEffect">
+                        <h4 class="StatBorderText"><i class="fa-solid fa-arrow-up-right-dots"></i> Item size: </h4>
+                        <p id="inspectItemBoxSize">?</p>
+                    </div>
+                    <div class="StatBorder HoverEffect">
                         <h4 class="StatBorderText"><i class="fa-solid fa-shield"></i> Armor: </h4>
                         <p id="inspectItemArmorValue">?</p>
                     </div>
@@ -496,12 +510,12 @@
                         <p id="inspectItemWeaponValue">?</p>
                     </div>
                     <div class="StatBorder HoverEffect">
-                        <h4 class="StatBorderText"><i class="fa-solid fa-arrow-up-right-dots"></i> Item size: </h4>
-                        <p id="inspectItemBoxSize">?</p>
+                        <h4 class="StatBorderText"><i class="fa-solid fa-sun"></i> Light Dice: </h4>
+                        <p id="inspectItemDepletableLightDice">?</p>
                     </div>
                     <div class="StatBorder HoverEffect">
-                        <h4 class="StatBorderText"><i class="fa-solid fa-sun"></i> Light Dice: </h4>
-                        <p id="inspectItemLightDice">?</p>
+                        <h4 class="StatBorderText"><i class="fa-solid fa-sun"></i> Permanent light: </h4>
+                        <p id="inspectItemPermanentLightDice">?</p>
                     </div>
                     <div class="StatBorder HoverEffect">
                         <h4 class="StatBorderText"><i class="fa-solid fa-hand-sparkles"></i> Arcane blocks: </h4>
@@ -510,12 +524,17 @@
                     <div class="StatBorder HoverEffect">
                         <h4 class="StatBorderText"><i class="fa-solid fa-hand-sparkles"></i> Arcane strikes: </h4>
                         <p id="inspectItemArcaneStrikes">?</p>
+                    </div>               
+                    <div class="StatBorder">
+                        <img class="StatSVG" src="SVG/sparkles.svg" alt="">
+                        <h4 class="StatBorderText">&nbsp;Magical item: </h4>
+                        <input type="checkbox" id="itemIsMagical" name="itemIsMagical">
                     </div>
                     <div class="StatBorder">
                         <img class="StatSVG" src="SVG/broken-axe.svg" alt="">
-                        <h4 class="StatBorderText">&nbsp;Item broken: </h4>
+                        <h4 class="StatBorderText">&nbsp;Item worn: </h4>
                         <input type="checkbox" id="itemIsBroken" name="itemIsBroken">
-                    </div>
+                    </div>     
                     <div class="StatBorder">
                         <img class="StatSVG" src="SVG/battle-gear.svg" alt="">
                         <h4 class="StatBorderText">&nbsp;Item equiped: </h4>
@@ -662,7 +681,8 @@
     <div id="CenterPageContent">
         <button id="PartyOverviewButtonMobile" class="ModuleButton">Party overview</button>
         <div class="WhitePage" id="PlayerEnemyPanel">
-            <h2>Enemies</h2>
+            <h2>Current encounter</h2>
+                <p>Select an opponent to deal damage to it.</p><br>
             <div id="PlayerEnemyList" style="display: flex; gap: 10px; margin-bottom: 30px; flex-wrap: wrap;">
                 <!--Enemies get spawned here-->
             </div>
@@ -670,11 +690,11 @@
                 <div style="display:flex; gap: 30px;">
                     <div>
                         <h3>Damage enemy</h3>
-                        <button class="ModuleButton" onclick="dec('playerDamangeEnemyAmount')">-</button>
-                        <input value=1 type="text" id="playerDamangeEnemyAmount" name="playerDamangeEnemyAmount"
+                        <p>Numbers or dice connotations (2d6, 3d12 etc)</p>
+                        <button class="ModuleButton" onclick="dec('playerDamageEnemyAmount')">-</button>
+                        <input value=1 type="text" id="playerDamageEnemyAmount" name="playerDamageEnemyAmount"
                             class="NumberBox BlueFont single-line">
-                        <button class="ModuleButton" onclick="inc('playerDamangeEnemyAmount')">+</button> <br>
-                        <p id="playerDamangeEnemyAmount"></p>
+                        <button class="ModuleButton" onclick="inc('playerDamageEnemyAmount')">+</button> <br>
                         <br>
                         <input class="ModuleButton" id="playerDamageEnemyButton" type="button" value="Damage enemy">
                     </div>
@@ -901,11 +921,11 @@
                     <br>
                     <br>
                     <h2>Pay taxes</h2>
-                    <p>When the GM asks you to pay taxes, which is 50 GP X your HD.</p>
+                    <p>When the GM asks you to pay taxes, which is 30 GP X your HD.</p>
                     <input class="ModuleButton" id="payTaxesButton" type="button" value="Pay taxes">
                     <br><br>
                     <h2>Carousing</h2>
-                    <p>You can spend a week carousing, this costs d6 X your HD X 100 GP, for which you get 1xp for every
+                    <p>You can spend a week carousing, this costs d6 + your HD X 100 GP, for which you get 1xp for every
                         2gp you spend!</p>
                     <p>You also have a 1 in 6 chance to roll on the carousing table for a negative or positive effect.
                     </p>
@@ -914,7 +934,7 @@
                     <br>
                     <h2>Research a spell</h2>
                     <p>You may choose to spend gold and a week of time to research new spells. To do so, you must pay
-                        1000 gold for each level of the spell you would like to research.</p>
+                        600 gold for each level of the spell you would like to research.</p>
                     <p>There is also a 1 in 6 chance a research event happens.</p>
                     <br>
                     <button class="ModuleButton" onclick="dec('toolkitSpellResearchLevel')">-</button>
