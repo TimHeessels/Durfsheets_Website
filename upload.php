@@ -2,7 +2,6 @@
 $baseDir = __DIR__ . '/uploads';
 
 function safePath($relativePath) {
-    // Prevent directory traversal: normalize, strip out ".."
     $cleanPath = preg_replace('/[\/\\\\]+/', '/', $relativePath);
     $cleanPath = trim($cleanPath, '/');
     $parts = array_filter(explode('/', $cleanPath), function($part) {
@@ -11,10 +10,47 @@ function safePath($relativePath) {
     return implode('/', $parts);
 }
 
+function processImageWithBlackBars($srcPath, $dstPath) {
+    $maxSize = 264;
+
+    [$origWidth, $origHeight, $imageType] = getimagesize($srcPath);
+    switch ($imageType) {
+        case IMAGETYPE_JPEG:
+            $srcImage = imagecreatefromjpeg($srcPath);
+            break;
+        case IMAGETYPE_PNG:
+            $srcImage = imagecreatefrompng($srcPath);
+            break;
+        case IMAGETYPE_GIF:
+            $srcImage = imagecreatefromgif($srcPath);
+            break;
+        case IMAGETYPE_WEBP:
+            $srcImage = imagecreatefromwebp($srcPath);
+            break;
+        default:
+            return false;
+    }
+
+    $scale = min($maxSize / $origWidth, $maxSize / $origHeight);
+    $newWidth = (int)($origWidth * $scale);
+    $newHeight = (int)($origHeight * $scale);
+
+    $canvas = imagecreatetruecolor($maxSize, $maxSize);
+    $black = imagecolorallocate($canvas, 0, 0, 0);
+    imagefill($canvas, 0, 0, $black);
+
+    $dstX = (int)(($maxSize - $newWidth) / 2);
+    $dstY = (int)(($maxSize - $newHeight) / 2);
+    imagecopyresampled($canvas, $srcImage, $dstX, $dstY, 0, 0, $newWidth, $newHeight, $origWidth, $origHeight);
+
+    // Save as JPEG to ensure uniform format
+    return imagejpeg($canvas, $dstPath, 90);
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_FILES['image']) && isset($_POST['folder']) && isset($_POST['filename'])) {
         $folder = safePath($_POST['folder']);
-        $filename = basename($_POST['filename']);
+        $filename = pathinfo($_POST['filename'], PATHINFO_FILENAME) . '.jpg'; // Save as .jpg
         $targetDir = $baseDir . '/' . $folder;
 
         if (!is_dir($targetDir)) {
@@ -37,13 +73,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
 
+        $tempPath = $file['tmp_name'];
         $targetPath = $targetDir . '/' . $filename;
 
-        if (move_uploaded_file($file['tmp_name'], $targetPath)) {
+        if (processImageWithBlackBars($tempPath, $targetPath)) {
             echo json_encode(['success' => true, 'path' => 'uploads/' . $folder . '/' . $filename]);
         } else {
             http_response_code(500);
-            echo json_encode(['error' => 'Upload failed.']);
+            echo json_encode(['error' => 'Image processing failed.']);
         }
         exit;
     }

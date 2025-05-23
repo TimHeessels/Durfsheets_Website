@@ -1,10 +1,11 @@
 //Version numbering
-var applicationVersion = 4;
+var applicationVersion = 5;
 var patchNotes = [];
 patchNotes[1] = "Better share system: Hirelings can get half shares, players can turn in treasure they wish to sell, enemies and treasure XP and Gold get calculated automatically at the end of the session.<br><br>Notification in tabs: Get updated when something happens and you're not on the durfsheets tab<br><br>Better notes: You can now add bold/italic and smileys etc to your notes.<br><br>New character options: You can now select a starting weapon for players or hireling type for hirelings.<br><br>Spellbook generation: Magic-user hirelings start with a spellbook that's generated automatically<br><br>Uploading character image: You can now upload images directly from your computer instead of an URL.";
 patchNotes[2] = "Upload image system updated: Better handling for uploaded images and deletion of files.<br><br>Option to change username and party name from overview.<br><br>Dice rolls get announced at start of roll.<br><br>Removed user active/inactive notificiations as they weren't really useful.<br><br>Rolling combat order is now visual with dice and anyone can roll.<br><br>Light dice calculation no longer takes hirelings into account and is now correctly reporting how much light is needed for dim light.";
 patchNotes[3] = "Away or dead players don't count for the total light dice needed for bright light.<br><br>Notification when players are in bright light or no light at all instead of rolling for combat order when pressing the button.<br><br>Magical items now look more magical.<br><br>'Broken' items are now called 'Worn' items, reduce damage to 1 but can still be equiped.<br><br>Added a button on the party overview and in the light dice toolkit to roll for all active characters light dice in the party at once.";
 patchNotes[4] = "Taxes now cost 30 instead of 50 x hd. Spell research is now 600 instead of 1000 per spell level. Carousing is now (1d6 + HD) * 100gp instead of 1d6 * HD + 100gp.<br><br>Dead people don't show up in rewards menu for GM.<br><br>Option to add permanent light to items that don't get rolled for light dice checks and never go out. Useful for glowing swords and the like.<br><br>Items can now be toggled if they are magical (gives the text a colorful effect).<br><br>You can now enter dice connotations when dealing damage to enemies (1d6, 2d20 etc)";
+patchNotes[5] = "Fixed bug: Trading items to other characters could only be done if the other player had 10 or less items, regardless of their actual inventory size.<br><br>Character images get optimized and made to fit within square on upload.";
 document.getElementById("CreditsDurfVersion").innerHTML = "Durf sheets version " + applicationVersion + '<a href="#" id="changeLogView">(See changelog)</a>';
 
 for (const [key, value] of Object.entries(patchNotes).reverse()) {
@@ -12,8 +13,6 @@ for (const [key, value] of Object.entries(patchNotes).reverse()) {
 
     document.getElementById("ScrollContent").innerHTML += "<h3>V" + key + isCurrent + "</h3><p>" + value + "</p><br><br>";
 };
-
-
 
 const overlay = document.getElementById('overlay');
 const openBtn = document.getElementById('changeLogView');
@@ -1119,7 +1118,7 @@ document.getElementById("ConfirmPlayerButton").addEventListener("click", functio
     if (currentSelectedRadioPlayer != null) {
         var oldOwnerCharacterName = lastKnownVariables['CharacterName'];
         var newOwnerCharacterName = lastKnownCharacterList[currentSelectedRadioPlayer]['CharacterName'];
-        var newOwnerCharacterType = lastKnownCharacterList[currentSelectedRadioPlayer]['CharacterType'];
+        var newOwnerCharacterType = lastKnownCharacterList[currentSelectedRadioPlayer]['characterType'];
 
         //Item transfer
         if (itemIDInspecting != -1) {
@@ -1148,6 +1147,11 @@ document.getElementById("ConfirmPlayerButton").addEventListener("click", functio
                             console.log('box size: ' + value['BoxSize']);
                             tradingPlayerSlotsFilled += SafeParseInt(value['BoxSize']);
                         }
+
+                        console.log("tradingPlayerSlotsFilled: " + tradingPlayerSlotsFilled);
+                        console.log("SafeParseInt(tempItem['BoxSize']): " + SafeParseInt(tempItem['BoxSize']));
+                        console.log("tradingPlayerCarryCapacity: " + tradingPlayerCarryCapacity);
+                        console.log("newOwnerCharacterType: " + newOwnerCharacterType);
 
                         if ((tradingPlayerSlotsFilled) + SafeParseInt(tempItem['BoxSize']) <= tradingPlayerCarryCapacity) {
                             AddToLog(oldOwnerCharacterName + " gave " + tempItem['ItemName'] + " to " + newOwnerCharacterName + ".");
@@ -1821,10 +1825,54 @@ function RemoveItem(itemToRemove) {
     itemIDInspecting = -1;
 }
 
+var statsDict = {
+    BoxSize: {
+        Title: "Item size",
+        Description: "Size of the box in the inventory."
+    },
+    WeaponValue: {
+        Title: "Damage",
+        Description: "The base power or effectiveness of the character's weapon."
+    },
+    ArmorValue: {
+        Title: "Armor",
+        Description: "The character's ability to reduce incoming damage."
+    },
+    DepletableLightDice: {
+        Title: "Light Dice",
+        Description: "Number of light dice available that can be depleted during use."
+    },
+    PermanentLightDice: {
+        Title: "Permanent light",
+        Description: "Light dice that persist and don’t get consumed after use."
+    },
+    ArcaneBlocks: {
+        Title: "Arcane blocks",
+        Description: "Block an attack completely."
+    },
+    ArcaneStrikes: {
+        Title: "Arcane strikes",
+        Description: "Guaranteed hit."
+    }
+};
+
+Object.keys(statsDict).forEach(key => {
+    const button = document.getElementById("inspectItem" + key);
+    if (button && button.parentElement) {
+        button.parentElement.addEventListener("click", function () {
+            EditStat(key);
+        });
+    }
+});
+
 async function EditStat(statName) {
+    const stat = statsDict[statName];
+    if (!stat)
+        return;
+
     const { value: url } = await Swal.fire({
         input: "number",
-        inputLabel: statName,
+        inputLabel: stat.Title,
         inputPlaceholder: "Enter new value"
     });
     if (url) {
@@ -1832,10 +1880,6 @@ async function EditStat(statName) {
         SetStatBlock(statName);
     }
 }
-var stats = ['BoxSize', 'WeaponValue', 'ArmorValue', 'DepletableLightDice', 'PermanentLightDice', 'ArcaneBlocks', 'ArcaneStrikes'];
-stats.forEach(element => {
-    document.getElementById("inspectItem" + element).parentElement.addEventListener("click", function (event) { EditStat(element) });
-});
 
 //Save the information on the modal to the item and push to database
 function SaveItem() {
