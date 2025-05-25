@@ -5,7 +5,7 @@ patchNotes[1] = "Better share system: Hirelings can get half shares, players can
 patchNotes[2] = "Upload image system updated: Better handling for uploaded images and deletion of files.<br><br>Option to change username and party name from overview.<br><br>Dice rolls get announced at start of roll.<br><br>Removed user active/inactive notificiations as they weren't really useful.<br><br>Rolling combat order is now visual with dice and anyone can roll.<br><br>Light dice calculation no longer takes hirelings into account and is now correctly reporting how much light is needed for dim light.";
 patchNotes[3] = "Away or dead players don't count for the total light dice needed for bright light.<br><br>Notification when players are in bright light or no light at all instead of rolling for combat order when pressing the button.<br><br>Magical items now look more magical.<br><br>'Broken' items are now called 'Worn' items, reduce damage to 1 but can still be equiped.<br><br>Added a button on the party overview and in the light dice toolkit to roll for all active characters light dice in the party at once.";
 patchNotes[4] = "Taxes now cost 30 instead of 50 x hd. Spell research is now 600 instead of 1000 per spell level. Carousing is now (1d6 + HD) * 100gp instead of 1d6 * HD + 100gp.<br><br>Dead people don't show up in rewards menu for GM.<br><br>Option to add permanent light to items that don't get rolled for light dice checks and never go out. Useful for glowing swords and the like.<br><br>Items can now be toggled if they are magical (gives the text a colorful effect).<br><br>You can now enter dice connotations when dealing damage to enemies (1d6, 2d20 etc)";
-patchNotes[5] = "Fixed bug: Trading items to other characters could only be done if the other player had 10 or less items, regardless of their actual inventory size.<br><br>Character images get optimized and made to fit within square on upload.";
+patchNotes[5] = "Fixed bug: Trading items to other characters could only be done if the other player had 10 or less items, regardless of their actual inventory size.<br><br>Character images get optimized and made to fit within square on upload.<br><br>Log list is now 5 items long by default with an option to expand.<br><br>GM can now enter a session recap text at the end of sessions to keep track of what happened last sessions. (They can be found just below the log-list)";
 document.getElementById("CreditsDurfVersion").innerHTML = "Durf sheets version " + applicationVersion + '<a href="#" id="changeLogView">(See changelog)</a>';
 
 for (const [key, value] of Object.entries(patchNotes).reverse()) {
@@ -318,7 +318,10 @@ function UserUpdated() {
         document.getElementById('LoggedOut').style.display = "none";
         document.getElementById('LoggedIn').style.display = "flex";
 
+        console.log("DB: " + db);
+
         onValue(ref(db, 'Users/' + user.uid + "/PreviousParties"), (snapshot) => {
+            console.log(" snapshot.val(): " + snapshot.val());
             if (snapshot.exists()) {
                 previousPartyIds = snapshot.val();
                 document.getElementById('PartySelectMenuButtons').innerHTML = "";
@@ -472,6 +475,32 @@ if (partyID != '') {
         });
     });
 
+    //Session recap    
+    const sessionRecapRef = ref(db, 'Parties/' + partyID + '/SessionRecaps');
+    var sessionRecapList = [];
+    get(sessionRecapRef).then((snapshot) => {
+
+        //Build initial log
+        const existingKeys = new Set();
+        if (snapshot.exists()) {
+            snapshot.forEach((childSnapshot) => {
+                existingKeys.add(childSnapshot.key);
+                sessionRecapList.push(childSnapshot.val());
+            });
+        }
+        sessionRecapList = sessionRecapList.reverse();
+        BuildSessionRecap();
+
+        // Now listen for new children being added to the log and show toast
+        onChildAdded(sessionRecapRef, (snapshot) => {
+            if (!existingKeys.has(snapshot.key)) {
+                var element = snapshot.val();
+                sessionRecapList.unshift(element);
+                BuildSessionRecap();
+            }
+        });
+    });
+
     function resetTitle() {
         notificationCount = 0;
         updateTitle();
@@ -612,17 +641,22 @@ if (partyID != '') {
     sessionChangesRef = ref(db, 'Parties/' + partyID + '/GameMaster/Session');
     var sessionTotalXP = 0;
     var sessionTotalGold = 0;
+    var totalXP = 0;
+    var totalGold = 0;
     onValue(sessionChangesRef, (snapshot) => {
 
         document.getElementById("TreasureCollectedList").innerHTML = "";
         document.getElementById("SessionEnemiesDefeatedList").innerHTML = "";
         document.getElementById("SessionTotalRewards").innerHTML = "Nothing...";
 
+        console.log("snapshot.exists(): " + snapshot.exists());
+
+        totalXP = 0;
+        totalGold = 0;
         if (snapshot.exists()) {
 
             //Enemies
             var defeatedEnemies = snapshot.val()['DefeatedEnemies'];
-            var totalXP = 0;
             if (defeatedEnemies != null) {
                 for (const [key, value] of Object.entries(defeatedEnemies)) {
                     var xp = SafeParseInt(value['HD']);
@@ -638,7 +672,6 @@ if (partyID != '') {
             }
 
             //Treasure
-            var totalGold = 0;
             var treasure = snapshot.val()['Treasure'];
             if (treasure != null) {
                 for (const [key, value] of Object.entries(treasure)) {
@@ -658,11 +691,16 @@ if (partyID != '') {
 
             //Total
             totalXP += totalGold;
-            sessionTotalXP = totalXP;
-            sessionTotalGold = totalGold;
-            document.getElementById("SessionTotalRewards").innerHTML = totalXP + "xp and " + totalGold + " gold.";
+        }
+        sessionTotalXP = totalXP;
+        sessionTotalGold = totalGold;
 
-            if (!document.getElementById('manualRewardEnter').checked)
+        document.getElementById("SessionTotalRewards").innerHTML = totalXP + "xp and " + totalGold + " gold.";
+
+        if (!document.getElementById('manualRewardEnter').checked) {
+            if (sessionTotalGold < 1 && sessionTotalXP < 1)
+                document.getElementById("gmGiveRewardButton").value = "End session.";
+            else
                 document.getElementById("gmGiveRewardButton").value = "End session and share " + sessionTotalGold + " gold and " + sessionTotalXP + " xp.";
         }
     });
@@ -682,11 +720,16 @@ document.getElementById('manualRewardEnter').addEventListener('change', (event) 
     document.getElementById('ManualSessionRewards').style.display = document.getElementById('manualRewardEnter').checked ? "block" : "none";
     document.getElementById('manualRewardEnterLabel').innerHTML = document.getElementById('manualRewardEnter').checked ? "Disable toggle to use session rewards" : "Toggle to enter rewards manually";
 
-    if (!document.getElementById('manualRewardEnter').checked)
-        document.getElementById("gmGiveRewardButton").value = "End session and share " + sessionTotalGold + " gold and " + sessionTotalXP + " xp.";
+    var resultGold = sessionTotalGold;
+    var resultXp = sessionTotalXP;
+    if (document.getElementById('manualRewardEnter').checked) {
+        resultGold = SafeParseInt(document.getElementById('gmToolGoldRewardAmount').value);
+        resultXp = SafeParseInt(document.getElementById('gmToolXPRewardAmount').value);
+    }
+    if (resultGold < 1 && resultXp < 1)
+        document.getElementById("gmGiveRewardButton").value = "End session.";
     else
-        document.getElementById("gmGiveRewardButton").value = "End session and share " + SafeParseInt(document.getElementById('gmToolGoldRewardAmount').value) + " gold and " + SafeParseInt(document.getElementById('gmToolXPRewardAmount').value) + " xp.";
-
+        document.getElementById("gmGiveRewardButton").value = "End session and share " + resultGold + " gold and " + resultXp + " xp.";
 });
 
 function RemoveTreasureFromPile(name, key) {
@@ -728,19 +771,86 @@ function UpdateActiveUserList() {
     }
 }
 
+var fullSizeLog = false;
 function BuildLog() {
     document.getElementById("FullLogWindow").innerHTML = null;
     var firstEntry = true;
+    var limit = fullSizeLog ? logList.length : 5;
+    var current = 0;
+
+    if (logList.length < 1) {
+        document.getElementById("FullLogWindow").innerHTML += "The log is empty.";
+        return;
+    }
+
     logList.forEach(element => {
+        if (current > limit)
+            return;
         document.getElementById("FullLogWindow").innerHTML += "<div class = 'logEntry" + (firstEntry ? " firstLogEntry" : "") + "'<p>" + element['Change'] + "</p><div class = 'logEntryDate'>" + element['Timestamp'] + " by " + element['user'] + "</div></div>";
         firstEntry = false;
+        current++;
     });
+    
+    //Only show 'show more' button when there is actually more to show
+    if (logList.length < 6)
+        return;
+
+    if (fullSizeLog)
+        document.getElementById("FullLogWindow").innerHTML += "<button class='ModuleButton' id='ToggleLogSizeButton'>Show compact log</button>";
+    else
+        document.getElementById("FullLogWindow").innerHTML += "<button class='ModuleButton' id='ToggleLogSizeButton'>Show full log</button>";
+    document.getElementById("ToggleLogSizeButton").addEventListener("click", ToggleLogSize);
+
 }
+
+function ToggleLogSize() {
+    fullSizeLog = !fullSizeLog;
+    BuildLog();
+}
+
+var fullSizeSessionRecap = false;
+function BuildSessionRecap() {
+    document.getElementById("FullSessionRecapWindow").innerHTML = null;
+    var firstEntry = true;
+    var limit = fullSizeSessionRecap ? sessionRecapList.length : 1;
+    var current = 0;
+
+    if (sessionRecapList.length < 1) {
+        document.getElementById("FullSessionRecapWindow").innerHTML += "There have been no sessions yet.";
+        return;
+    }
+
+    sessionRecapList.forEach(element => {
+        if (current > limit)
+            return;
+        document.getElementById("FullSessionRecapWindow").innerHTML += "<div class = 'logEntry" + (firstEntry ? " firstLogEntry" : "") + "'<p>" + element['Change'] + "</p><div class = 'logEntryDate'>" + element['Timestamp'] + "</div></div>";
+        firstEntry = false;
+        current++;
+    });
+
+    //Only show 'show more' button when there is actually more to show
+    if (sessionRecapList.length < 2)
+        return;
+        
+    if (fullSizeSessionRecap)
+        document.getElementById("FullSessionRecapWindow").innerHTML += "<button class='ModuleButton' id='ToggleSessionRecapSizeButton'>Show last session recap</button>";
+    else
+        document.getElementById("FullSessionRecapWindow").innerHTML += "<button class='ModuleButton' id='ToggleSessionRecapSizeButton'>Show all session recaps</button>";
+    document.getElementById("ToggleSessionRecapSizeButton").addEventListener("click", ToggleSesionRecapSize);
+
+}
+
+function ToggleSesionRecapSize() {
+    fullSizeSessionRecap = !fullSizeSessionRecap;
+    BuildSessionRecap();
+}
+
 
 function NoPartyFound() {
     document.getElementById('BasicPartyInfo').style.display = "none";
     document.getElementById('PartyList').style.display = "none";
     document.getElementById('LogPanel').style.display = "none";
+    document.getElementById('SessionRecapPanel').style.display = "none";
     document.getElementById('ActivePartyButtons').style.display = "none";
 
     validParty = false;
@@ -781,6 +891,7 @@ function SetActiveClasses() {
     document.getElementById('BasicPartyInfo').style.display = (partyOverviewOpen && validParty) ? "flex" : "none";
     document.getElementById('ActivePartyButtons').style.display = (partyOverviewOpen && validParty) ? "block" : "none";
     document.getElementById('LogPanel').style.display = (partyOverviewOpen && validParty) ? "inline" : "none";
+    document.getElementById('SessionRecapPanel').style.display = (partyOverviewOpen && validParty) ? "block" : "none";
     document.getElementById('UserAccountButtons').style.display = (partyOverviewOpen && !validParty) ? "block" : "none";
     document.getElementById('PartyButtons').style.display = (UserAccountButtons && !validParty) ? "block" : "none";
     document.getElementById('PartySelectMenu').style.display = (partyOverviewOpen && !validParty) ? "block" : "none";
@@ -4300,6 +4411,25 @@ function AddToLog(change) {
     });
 }
 
+//Session reminders
+function AddRecap(change) {
+    var newRecapEntree = {};
+    newRecapEntree['Change'] = change;
+    var today = new Date();
+    newRecapEntree['Timestamp'] = "On " + today.toLocaleDateString() + " at " + today.getHours() + ":" + today.getMinutes();
+    const REF = ref(db, "Parties/" + partyID + "/SessionRecaps/");
+    push(REF, newRecapEntree).then(() => {
+        // Ensure only the last 50 items remain
+        get(REF).then((snapshot) => {
+
+            if (Object.keys(snapshot.val()).length > 100) {
+                const firstKey = Object.keys(snapshot.val())[0]; // Get the oldest entry's key
+                remove(ref(db, "Parties/" + partyID + "/SessionRecaps/" + firstKey));
+            }
+        });
+    });
+}
+
 function InformationAlert(alertText, title, addToLog = true) {
     Swal.fire({
         title: title,
@@ -4909,8 +5039,17 @@ document.getElementById("gmGiveRewardButton").addEventListener("click", function
     var goldRewardAmount = isManual ? SafeParseInt(document.getElementById('gmToolGoldRewardAmount').value) : sessionTotalGold;
     var xpRewardAmount = isManual ? SafeParseInt(document.getElementById('gmToolXPRewardAmount').value) : sessionTotalXP;
 
+    if (document.getElementById('sessionRecap').textContent == "Session recap text") {
+        NegativeAlert("Please enter a recap text for this session.");
+        return;
+    }
+
     if (goldRewardAmount < 1 && xpRewardAmount < 1) {
-        NegativeAlert("You can't share nothing!");
+        ConfirmWindowPopup("Are you sure you want to end the session without any rewards?", function () {
+            AddToLog("The GM ended the session without any rewards. ");
+            AddRecap(document.getElementById('sessionRecap').textContent);
+            remove(ref(db, 'Parties/' + partyID + '/GameMaster/Session'));
+        });
         return;
     }
 
@@ -4938,7 +5077,6 @@ document.getElementById("gmGiveRewardButton").addEventListener("click", function
         console.log("xp share " + element);
     });
 
-    //TODO: Convert to use FormatListOfThings in functions
     let goldResult = distributeAmount(goldRewardAmount, goldShares);
     let xpResult = distributeAmount(xpRewardAmount, xpShares);
     var currentShare = 0;
@@ -5000,7 +5138,11 @@ document.getElementById("gmGiveRewardButton").addEventListener("click", function
             if (sessionProgress != "")
                 sessionProgress += ". ";
 
-            AddToLog("The GM ended the session. " + sessionProgress + goldRewardAmount + " gold and " + xpRewardAmount + " xp is split between the party.");
+            var resultText = "The GM ended the session. " + sessionProgress;
+            if (goldRewardAmount > 0 || xpRewardAmount > 0)
+                resultText += goldRewardAmount + " gold and " + xpRewardAmount + " xp is split between the party.";
+            AddToLog(resultText);
+            AddRecap(document.getElementById('sessionRecap').textContent);
             remove(ref(db, 'Parties/' + partyID + '/GameMaster/Session'));
         });
     });
