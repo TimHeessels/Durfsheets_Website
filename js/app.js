@@ -1,17 +1,17 @@
 //Version numbering
-var applicationVersion = 5;
+var applicationVersion = 6;
 var patchNotes = [];
 patchNotes[1] = "Better share system: Hirelings can get half shares, players can turn in treasure they wish to sell, enemies and treasure XP and Gold get calculated automatically at the end of the session.<br><br>Notification in tabs: Get updated when something happens and you're not on the durfsheets tab<br><br>Better notes: You can now add bold/italic and smileys etc to your notes.<br><br>New character options: You can now select a starting weapon for players or hireling type for hirelings.<br><br>Spellbook generation: Magic-user hirelings start with a spellbook that's generated automatically<br><br>Uploading character image: You can now upload images directly from your computer instead of an URL.";
 patchNotes[2] = "Upload image system updated: Better handling for uploaded images and deletion of files.<br><br>Option to change username and party name from overview.<br><br>Dice rolls get announced at start of roll.<br><br>Removed user active/inactive notificiations as they weren't really useful.<br><br>Rolling combat order is now visual with dice and anyone can roll.<br><br>Light dice calculation no longer takes hirelings into account and is now correctly reporting how much light is needed for dim light.";
 patchNotes[3] = "Away or dead players don't count for the total light dice needed for bright light.<br><br>Notification when players are in bright light or no light at all instead of rolling for combat order when pressing the button.<br><br>Magical items now look more magical.<br><br>'Broken' items are now called 'Worn' items, reduce damage to 1 but can still be equiped.<br><br>Added a button on the party overview and in the light dice toolkit to roll for all active characters light dice in the party at once.";
 patchNotes[4] = "Taxes now cost 30 instead of 50 x hd. Spell research is now 600 instead of 1000 per spell level. Carousing is now (1d6 + HD) * 100gp instead of 1d6 * HD + 100gp.<br><br>Dead people don't show up in rewards menu for GM.<br><br>Option to add permanent light to items that don't get rolled for light dice checks and never go out. Useful for glowing swords and the like.<br><br>Items can now be toggled if they are magical (gives the text a colorful effect).<br><br>You can now enter dice connotations when dealing damage to enemies (1d6, 2d20 etc)";
 patchNotes[5] = "Fixed bug: Trading items to other characters could only be done if the other player had 10 or less items, regardless of their actual inventory size.<br><br>Character images get optimized and made to fit within square on upload.<br><br>Log list is now 5 items long by default with an option to expand.<br><br>GM can now enter a session recap text at the end of sessions to keep track of what happened last sessions. (They can be found just below the log-list)";
-patchNotes[6] = "Added option to duplicate existing item.";
+patchNotes[6] = "Added option to duplicate existing item.<br>Added option to duplicate existing item.<br>Relaxing option added: Reroll when you would die.<br><br>Note: Firefox seems to have beef with firebase since the latest update and may take long to load (once in a party it seems to work normally).";
+
 document.getElementById("CreditsDurfVersion").innerHTML = "Durf sheets version " + applicationVersion + '<a href="#" id="changeLogView">(See changelog)</a>';
 
 for (const [key, value] of Object.entries(patchNotes).reverse()) {
     var isCurrent = (applicationVersion == key) ? "[Current version]" : "";
-
     document.getElementById("ScrollContent").innerHTML += "<h3>V" + key + isCurrent + "</h3><p>" + value + "</p><br><br>";
 };
 
@@ -62,9 +62,9 @@ function RollDice(diceToRoll, reason, logReason, callback, addToExistingRoll = f
         diceBox.onRollComplete = (rollResult) => {
 
             setTimeout(() => {
-                callback(rollResult);
                 document.getElementById('DiceBoxBackground').style.opacity = "0";
                 document.getElementById('DiceBoxBackground').style.pointerEvents = "none";
+                callback(rollResult);
             }, "500");
         };
     }
@@ -127,27 +127,24 @@ let goldBarTipInstance;
 
 
 // Import the functions you need from the SDKs you need
-import { initializeApp } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-app.js";
-import { getAnalytics } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-analytics.js";
-import { getDatabase, update, set, remove, get, child, ref, push, onValue, onChildAdded, onChildRemoved, off, increment, serverTimestamp, onDisconnect } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-database.js";
-import { getAuth, updateProfile, signInWithPopup, GoogleAuthProvider, signOut, deleteUser } from "https://www.gstatic.com/firebasejs/9.3.0/firebase-auth.js";
-
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-app.js";
+import { getDatabase, set, remove, get, ref, push, onValue, onChildAdded, onChildRemoved, off, increment, serverTimestamp, onDisconnect } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-database.js";
+import { getAuth, updateProfile, signInWithPopup, GoogleAuthProvider, signOut, deleteUser } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-auth.js";
 
 const firebaseConfig = {
     apiKey: "AIzaSyA1DkZmjDaC2ACPRGYfLoNhhqwHMGH6RMg",
     authDomain: "durfsheets.firebaseapp.com",
     databaseURL: "https://durfsheets-default-rtdb.europe-west1.firebasedatabase.app",
     projectId: "durfsheets",
-    storageBucket: "durfsheets.appspot.com",
+    storageBucket: "durfsheets.firebasestorage.app",
     messagingSenderId: "598898464221",
     appId: "1:598898464221:web:2fdb3af2132fd47b969234",
-    measurementId: "G-P8P1N1DSMP"
+    measurementId: "G-P8P1N1DSMP"    
 };
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
-const db = getDatabase();
+const db = getDatabase(app);
 const auth = getAuth(app);
 const provider = new GoogleAuthProvider();
 var user;
@@ -358,14 +355,18 @@ function UserUpdated() {
             }
         });
         get(ref(db, 'Users/' + user.uid + "/LastSeenVersion")).then((snapshot) => {
-            var newVersion = true;
+            var updates = "";
             if (snapshot.exists()) {
-                if (SafeParseInt(snapshot.val()) >= applicationVersion)
-                    newVersion = false;
+
+                var userLastSeen = SafeParseInt(snapshot.val());
+                for (let index = 0; index < patchNotes.length; index++) {
+                    if (userLastSeen < index)
+                        updates += "<h5>New in version " + index + "</h5><br>" + patchNotes[index] + "<br><br>";
+                }
             }
-            if (newVersion) {
+            if (updates != "") {
                 set(ref(db, 'Users/' + user.uid + "/LastSeenVersion"), applicationVersion);
-                InformationAlert(patchNotes[applicationVersion] + "<br><br>You can view the entire changelog at the bottom of the main page (see changelog)", "Durfsheets has been updated to v" + applicationVersion + "!", false);
+                InformationAlert(updates + "You can view the entire changelog at the bottom of the main page (see changelog)", "Durfsheets has been updated to v" + applicationVersion + "!", false);
             }
         });
     } else {
@@ -374,6 +375,7 @@ function UserUpdated() {
         document.getElementById('LoggedIn').style.display = "none";
     }
 }
+
 var quilFormats = [
     'background',
     'bold',
@@ -1154,7 +1156,7 @@ document.getElementById("ActuallyCreateCharacterButton").addEventListener("click
 
     var newCharacterInfo = {};
     newCharacterInfo['User'] = userName;
-    newCharacterInfo['Gold'] = (Math.floor(Math.random() * 6) * 2) * 5;
+    newCharacterInfo['Gold'] = (d20.roll("2d6") * 2) * 5;
 
 
     //newCharacter['Spells'] = {};
@@ -2337,7 +2339,7 @@ function addCharacterButton(id, characterInfo) {
 }
 
 //References for specific characters
-let chararacterChangesRef = null;
+let relaxStatusChangesRef = null;
 let notesChangesRef = null;
 let characterNameChangesRef = null;
 let characterTypeChangesRef = null;
@@ -2413,6 +2415,7 @@ async function setFirebaseData() {
     await FirebaseUpdateArcaneBlocks();
     await FirebaseUpdateArcaneStrikes();
     await FirebaseUpdateGold();
+    await FirebaseRelaxStatus();
 
     //TODO: Wait to activate this until all firebase stuff had finished loading (or failed).
 
@@ -2814,6 +2817,21 @@ function FirebaseUpdateGold() {
             resolve();
         });
     });
+}
+
+function FirebaseRelaxStatus() {
+    return new Promise((resolve, reject) => {
+        if (relaxStatusChangesRef)
+            off(relaxStatusChangesRef);
+        relaxStatusChangesRef = ref(db, 'Parties/' + partyID + '/Characters/' + selectedCharacter + "/IsRelaxed");
+        onValue(relaxStatusChangesRef, (snapshot) => {
+            lastKnownVariables['IsRelaxed'] = SafeParseBool(snapshot?.val());
+            CheckRelaxStatus();
+            resolve();
+        });
+    });
+
+
 }
 
 //-------------------------------------------------------------------------------------
@@ -3694,7 +3712,20 @@ function TakePlayerDamage(directDamage) {
                     total += val['value'];
                 })
             });
-            PlayerDamageResult(directDamage, true, total);
+            if (!PlayerDamageResult(directDamage, true, total)) {
+                //Saved by relax status, roll again
+                UpdateCharacterElement("IsRelaxed", false);
+                lastKnownVariables['IsRelaxed'] = false;
+                RollDice([lastKnownVariables['HD'] + "d6"], "death check", lastKnownVariables['CharacterName'] + " survived the first death by being relaxed and is rolling again...", function (rollResult) {
+                    var total = 0;
+                    rollResult.forEach(element => {
+                        element['rolls'].forEach(val => {
+                            total += val['value'];
+                        })
+                    });
+                    PlayerDamageResult(directDamage, true, total);
+                });
+            }
         });
     }
     else
@@ -3710,6 +3741,9 @@ function PlayerDamageResult(directDamage, checkIfDead, deathRoll) {
 
     var resultstring = lastKnownVariables['CharacterName'];
     var characterDied = checkIfDead && (deathRoll <= (lastKnownVariables['Wounds'] + woundDamage));
+
+    if (characterDied && SafeParseBool(lastKnownVariables['IsRelaxed']))
+        return false;
 
     if (armorDamage > 0) {
         resultstring += " lost " + armorDamage + " armor"
@@ -3733,6 +3767,7 @@ function PlayerDamageResult(directDamage, checkIfDead, deathRoll) {
     InformationAlert(resultstring, "Ouch!");
     document.getElementById('toolkitDamageAmount').value = 0;
     toolkitDamageAmountChanged();
+    return true;
 }
 //===================================================================================================
 
@@ -4019,6 +4054,19 @@ document.getElementById('carouseButton').addEventListener('click', (event) => {
         InformationAlert(carousingResult, "Carousing");
     });
 });
+
+document.getElementById('relaxButton').addEventListener('click', (event) => {
+    UpdateCharacterElement("IsRelaxed", !lastKnownVariables['IsRelaxed']);
+});
+
+function CheckRelaxStatus() {
+    var isRelaxed = SafeParseBool(lastKnownVariables['IsRelaxed']);
+    document.getElementById("relaxButton").value = isRelaxed ? "X Remove relax status" : "Relax";
+    document.getElementById("RelaxStatus").textContent = isRelaxed ? "You're relaxed. This is removed when it saves you from death, otherwise remove at next downtime period." : "";
+    document.getElementById("RelaxSavingInfo").innerHTML = isRelaxed ? "<br><br>You're relaxed. When you would die, you roll again instead. Remember to remove this at the next downtime if unused." : "";
+}
+
+
 
 //===================================================================================================
 
