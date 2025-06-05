@@ -6,6 +6,7 @@ patchNotes[2] = "Upload image system updated: Better handling for uploaded image
 patchNotes[3] = "Away or dead players don't count for the total light dice needed for bright light.<br><br>Notification when players are in bright light or no light at all instead of rolling for combat order when pressing the button.<br><br>Magical items now look more magical.<br><br>'Broken' items are now called 'Worn' items, reduce damage to 1 but can still be equiped.<br><br>Added a button on the party overview and in the light dice toolkit to roll for all active characters light dice in the party at once.";
 patchNotes[4] = "Taxes now cost 30 instead of 50 x hd. Spell research is now 600 instead of 1000 per spell level. Carousing is now (1d6 + HD) * 100gp instead of 1d6 * HD + 100gp.<br><br>Dead people don't show up in rewards menu for GM.<br><br>Option to add permanent light to items that don't get rolled for light dice checks and never go out. Useful for glowing swords and the like.<br><br>Items can now be toggled if they are magical (gives the text a colorful effect).<br><br>You can now enter dice connotations when dealing damage to enemies (1d6, 2d20 etc)";
 patchNotes[5] = "Fixed bug: Trading items to other characters could only be done if the other player had 10 or less items, regardless of their actual inventory size.<br><br>Character images get optimized and made to fit within square on upload.<br><br>Log list is now 5 items long by default with an option to expand.<br><br>GM can now enter a session recap text at the end of sessions to keep track of what happened last sessions. (They can be found just below the log-list)";
+patchNotes[6] = "Added option to duplicate existing item.";
 document.getElementById("CreditsDurfVersion").innerHTML = "Durf sheets version " + applicationVersion + '<a href="#" id="changeLogView">(See changelog)</a>';
 
 for (const [key, value] of Object.entries(patchNotes).reverse()) {
@@ -213,7 +214,10 @@ document.getElementById("ChangeUsername").addEventListener("click", async functi
 });
 
 document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
-    button.addEventListener('click', function () {
+    button.addEventListener('click', async function () {
+
+
+
         var charNames = [];
         for (const [key, value] of Object.entries(uniquePlayersWithLightItems)) {
             charNames.push(value['CharacterName']);
@@ -222,7 +226,20 @@ document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
             NegativeAlert("No one in the party is carrying light to roll.", "No light");
             return;
         }
+
+        await get(ref(db, 'Parties/' + partyID + '/LDRollActive')).then((snapshot) => {
+            var isBlocked = false;
+            if (snapshot.exists())
+                isBlocked = SafeParseBool(snapshot.val());
+            if (isBlocked) {
+                NegativeAlert("Someone is already rolling Light Dice for the party.", "Not needed.");
+                return;
+            }
+        });
+
         ConfirmWindowPopup("Do you wish to roll light dice for " + FormatListToReadable(charNames) + "?", function () {
+
+            set(ref(db, 'Parties/' + partyID + '/LDRollActive'), true);
 
             //Get all characters with light dice
             var diceList = [];
@@ -284,10 +301,16 @@ document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
                                     else
                                         totalResultText += " " + characterValue['CharacterName'] + "'s " + itemValue['ItemName'] + " lost " + difference + " light die" + ((difference > 1) ? "s" : "") + ", leaving it with " + newLightDiceResult + ".";
 
+                                    console.log("newLightDiceResult on item " + itemValue['ItemName'] + " for character + " + characterValue['CharacterName'] + ": " + newLightDiceResult);
+
+                                    //Update the new light dice amount on this item
                                     set(ref(db, 'Parties/' + partyID + '/Characters/' + characterKey + "/Items/" + itemKey + "/DepletableLightDice"), newLightDiceResult);
                                 }
 
+                                //TODO: Something still goes wrong here. Maybe something with multiple accounts active on characters? More testing needed
+
                                 //Update new total light dice for this character
+                                console.log("Calculated light dice for " + characterValue['CharacterName'] + ": " + newLightDiceTotal);
                                 set(ref(db, 'Parties/' + partyID + '/CharactersBasic/' + characterKey + "/DepletableLightDiceActive"), newLightDiceTotal);
                             }
                         });
@@ -298,10 +321,9 @@ document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
                 else
                     totalResultText += " No light went out!";
                 InformationAlert(totalResultText, "Light dice check made", true);
+                set(ref(db, 'Parties/' + partyID + '/LDRollActive'), false);
             });
         });
-
-        //TODO: Add cooldown for rolling light dice so people dont roll at the same time
     });
 });
 
@@ -790,7 +812,7 @@ function BuildLog() {
         firstEntry = false;
         current++;
     });
-    
+
     //Only show 'show more' button when there is actually more to show
     if (logList.length < 6)
         return;
@@ -831,7 +853,7 @@ function BuildSessionRecap() {
     //Only show 'show more' button when there is actually more to show
     if (sessionRecapList.length < 2)
         return;
-        
+
     if (fullSizeSessionRecap)
         document.getElementById("FullSessionRecapWindow").innerHTML += "<button class='ModuleButton' id='ToggleSessionRecapSizeButton'>Show last session recap</button>";
     else
@@ -1845,6 +1867,22 @@ window.addEventListener('mousedown', function (ev) {
     if (event.target == GMToolsModal) {
         GMToolsModal.style.display = "none";
     }
+});
+
+//Ask users if they want to destroy/sell selected item
+document.getElementById("DuplicateInspectingItemButton").addEventListener("click", function (event) {
+
+    var itemName = itemList[itemIDInspecting]['ItemName'];
+    if ((TotalAmountOfSlotsFilled) + SafeParseInt(itemList[itemIDInspecting]['BoxSize']) > CarryingCapacity) {
+        NegativeAlert("You don't have enough space to add another " + itemName + ".");
+        return;
+    }
+
+    ConfirmWindowPopup("Do you want to add another " + itemName + " to your inventory?", function () {
+        AddItem(itemList[itemIDInspecting], false, false, false);
+        inspectItemModal.style.display = "none";
+        AddToLog(lastKnownVariables['CharacterName'] + " added another " + itemName + " from their inventory.");
+    });
 });
 
 //Ask users if they want to destroy/sell selected item
