@@ -6,7 +6,7 @@ patchNotes[2] = "Upload image system updated: Better handling for uploaded image
 patchNotes[3] = "Away or dead players don't count for the total light dice needed for bright light.<br><br>Notification when players are in bright light or no light at all instead of rolling for combat order when pressing the button.<br><br>Magical items now look more magical.<br><br>'Broken' items are now called 'Worn' items, reduce damage to 1 but can still be equiped.<br><br>Added a button on the party overview and in the light dice toolkit to roll for all active characters light dice in the party at once.";
 patchNotes[4] = "Taxes now cost 30 instead of 50 x hd. Spell research is now 600 instead of 1000 per spell level. Carousing is now (1d6 + HD) * 100gp instead of 1d6 * HD + 100gp.<br><br>Dead people don't show up in rewards menu for GM.<br><br>Option to add permanent light to items that don't get rolled for light dice checks and never go out. Useful for glowing swords and the like.<br><br>Items can now be toggled if they are magical (gives the text a colorful effect).<br><br>You can now enter dice connotations when dealing damage to enemies (1d6, 2d20 etc)";
 patchNotes[5] = "Fixed bug: Trading items to other characters could only be done if the other player had 10 or less items, regardless of their actual inventory size.<br><br>Character images get optimized and made to fit within square on upload.<br><br>Log list is now 5 items long by default with an option to expand.<br><br>GM can now enter a session recap text at the end of sessions to keep track of what happened last sessions. (They can be found just below the log-list)";
-patchNotes[6] = "Added option to duplicate existing item.<br>Added option to duplicate existing item.<br>Relaxing option added: Reroll when you would die.<br><br>Note: Firefox seems to have beef with firebase since the latest update and may take long to load (once in a party it seems to work normally).";
+patchNotes[6] = "Fixed bug: Creating new characters that are not players start with 0 gold.<br><br>Added option to duplicate existing item.<br>Added option to duplicate existing item.<br>Relaxing option added: Reroll when you would die.<br><br>Note: Firefox seems to have beef with firebase since the latest update and may take long to load (once in a party it seems to work normally).";
 
 document.getElementById("CreditsDurfVersion").innerHTML = "Durf sheets version " + applicationVersion + '<a href="#" id="changeLogView">(See changelog)</a>';
 
@@ -60,7 +60,6 @@ function RollDice(diceToRoll, reason, logReason, callback, addToExistingRoll = f
     else {
         diceBox.roll(diceToRoll);
         diceBox.onRollComplete = (rollResult) => {
-
             setTimeout(() => {
                 document.getElementById('DiceBoxBackground').style.opacity = "0";
                 document.getElementById('DiceBoxBackground').style.pointerEvents = "none";
@@ -69,7 +68,6 @@ function RollDice(diceToRoll, reason, logReason, callback, addToExistingRoll = f
         };
     }
 }
-
 
 //VARIABLES
 let validParty = false;
@@ -1156,7 +1154,7 @@ document.getElementById("ActuallyCreateCharacterButton").addEventListener("click
 
     var newCharacterInfo = {};
     newCharacterInfo['User'] = userName;
-    newCharacterInfo['Gold'] = (d20.roll("2d6") * 2) * 5;
+    newCharacterInfo['Gold'] = 0;
 
 
     //newCharacter['Spells'] = {};
@@ -1173,6 +1171,7 @@ document.getElementById("ActuallyCreateCharacterButton").addEventListener("click
 
     newCharacterInfo['Items'] = {};
     if (characterType == "Player") {
+    newCharacterInfo['Gold'] = 0; (d20.roll("2d6") * 2) * 5;
         var randomTraitID = d20.roll(20) - randomDEX - randomSTR - randomWIL;
         for (let index = 0; index < Object.keys(databaseCharacterGenerator['GeneratedTraits']).length; index++) {
             if (databaseCharacterGenerator['GeneratedTraits'][index]['TraitValue'] == randomTraitID) {
