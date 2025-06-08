@@ -254,7 +254,6 @@ document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
 
             RollDice(diceList, "Light dice check for " + FormatListToReadable(charNames) + ".", "Rolling light dice for " + FormatListToReadable(charNames) + ".", async function (rollResult) {
                 rollResult.forEach((result) => {
-                    console.log("Result: " + result.id + ". result.value: " + result.value);
                     result['rolls'].forEach(val => {
                         if (val['value'] == 1) {
                             dyingDice[result.id]++;
@@ -268,11 +267,8 @@ document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
                     count = 0;
                     for (const [characterKey, characterValue] of Object.entries(uniquePlayersWithLightItems)) {
 
-                        console.log(characterValue['CharacterName'] + " lost " + dyingDice[count]);
-
                         //Loop through all this characters items and randomly remove light dice from the items that have light dice and are equiped.
 
-                        console.log("Start");
                         await get(ref(db, 'Parties/' + partyID + '/Characters/' + characterKey + "/Items")).then((snapshot) => {
                             if (snapshot.exists()) {
                                 var newLightDiceTotal = 0;
@@ -296,7 +292,6 @@ document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
                                     else
                                         totalResultText += " " + characterValue['CharacterName'] + "'s " + itemValue['ItemName'] + " lost " + difference + " light die" + ((difference > 1) ? "s" : "") + ", leaving it with " + newLightDiceResult + ".";
 
-                                    console.log("newLightDiceResult on item " + itemValue['ItemName'] + " for character + " + characterValue['CharacterName'] + ": " + newLightDiceResult);
 
                                     //Update the new light dice amount on this item
                                     set(ref(db, 'Parties/' + partyID + '/Characters/' + characterKey + "/Items/" + itemKey + "/DepletableLightDice"), newLightDiceResult);
@@ -305,7 +300,6 @@ document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
                                 //TODO: Something still goes wrong here. Maybe something with multiple accounts active on characters? More testing needed
 
                                 //Update new total light dice for this character
-                                console.log("Calculated light dice for " + characterValue['CharacterName'] + ": " + newLightDiceTotal);
                                 set(ref(db, 'Parties/' + partyID + '/CharactersBasic/' + characterKey + "/DepletableLightDiceActive"), newLightDiceTotal);
                             }
                         });
@@ -316,7 +310,6 @@ document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
                         await sleep(100);
 
                         count++;
-                        console.log("Done");
                     }
                 }
                 else
@@ -932,9 +925,7 @@ function SetActiveClasses() {
 var lightDiceTotal = 0;
 var uniquePlayersWithLightItems = [];
 var uniquePlayersThatNeedLight = 0;
-function UpdateCharacterList(characterList) {
-
-    console.log("UpdateCharacterList");
+async function UpdateCharacterList(characterList) {
 
     removeElementsByClass("CharacterButton");
     characterButtons = {};
@@ -950,9 +941,10 @@ function UpdateCharacterList(characterList) {
         addCharacterButton(element.key, element.val());
     });
     UpdateCharacterButtons();
+    
 
     var allTorchBearingPlayers = "";
-    if (uniquePlayersWithLightItems.length > 0) {
+    if (Object.entries(uniquePlayersWithLightItems).length > 0) {
         var charNames = [];
         for (const [key, value] of Object.entries(uniquePlayersWithLightItems)) {
             charNames.push(value['CharacterName']);
@@ -1301,14 +1293,8 @@ document.getElementById("ConfirmPlayerButton").addEventListener("click", functio
                         var tradingPlayerCarryCapacity = GetCarryingCapacity(tradingCharStr, newOwnerCharacterType);
 
                         for (const [key, value] of Object.entries(itemList)) {
-                            console.log('box size: ' + value['BoxSize']);
                             tradingPlayerSlotsFilled += SafeParseInt(value['BoxSize']);
                         }
-
-                        console.log("tradingPlayerSlotsFilled: " + tradingPlayerSlotsFilled);
-                        console.log("SafeParseInt(tempItem['BoxSize']): " + SafeParseInt(tempItem['BoxSize']));
-                        console.log("tradingPlayerCarryCapacity: " + tradingPlayerCarryCapacity);
-                        console.log("newOwnerCharacterType: " + newOwnerCharacterType);
 
                         if ((tradingPlayerSlotsFilled) + SafeParseInt(tempItem['BoxSize']) <= tradingPlayerCarryCapacity) {
                             AddToLog(oldOwnerCharacterName + " gave " + tempItem['ItemName'] + " to " + newOwnerCharacterName + ".");
@@ -5178,7 +5164,6 @@ function OpenGMTools() {
                 characterType = "Player";
 
             var characterState = value['characterState'];
-            console.log("Name: " + value['CharacterName'] + ": state: " + characterState);
             if ((characterType != "Player" && characterType != "Hireling") || characterState === "Dead")
                 continue;
 
@@ -5257,13 +5242,6 @@ document.getElementById("gmGiveRewardButton").addEventListener("click", function
         NegativeAlert("No characters selected.");
         return;
     }
-
-    goldShares.forEach(element => {
-        console.log("gold share " + element);
-    });
-    xpShares.forEach(element => {
-        console.log("xp share " + element);
-    });
 
     let goldResult = distributeAmount(goldRewardAmount, goldShares);
     let xpResult = distributeAmount(xpRewardAmount, xpShares);
