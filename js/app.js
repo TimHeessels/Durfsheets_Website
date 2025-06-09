@@ -1,5 +1,5 @@
 //Version numbering
-var applicationVersion = 7;
+var applicationVersion = 8;
 var patchNotes = [];
 patchNotes[1] = "Better share system: Hirelings can get half shares, players can turn in treasure they wish to sell, enemies and treasure XP and Gold get calculated automatically at the end of the session.<br><br>Notification in tabs: Get updated when something happens and you're not on the durfsheets tab<br><br>Better notes: You can now add bold/italic and smileys etc to your notes.<br><br>New character options: You can now select a starting weapon for players or hireling type for hirelings.<br><br>Spellbook generation: Magic-user hirelings start with a spellbook that's generated automatically<br><br>Uploading character image: You can now upload images directly from your computer instead of an URL.";
 patchNotes[2] = "Upload image system updated: Better handling for uploaded images and deletion of files.<br><br>Option to change username and party name from overview.<br><br>Dice rolls get announced at start of roll.<br><br>Removed user active/inactive notificiations as they weren't really useful.<br><br>Rolling combat order is now visual with dice and anyone can roll.<br><br>Light dice calculation no longer takes hirelings into account and is now correctly reporting how much light is needed for dim light.";
@@ -7,7 +7,8 @@ patchNotes[3] = "Away or dead players don't count for the total light dice neede
 patchNotes[4] = "Taxes now cost 30 instead of 50 x hd. Spell research is now 600 instead of 1000 per spell level. Carousing is now (1d6 + HD) * 100gp instead of 1d6 * HD + 100gp.<br><br>Dead people don't show up in rewards menu for GM.<br><br>Option to add permanent light to items that don't get rolled for light dice checks and never go out. Useful for glowing swords and the like.<br><br>Items can now be toggled if they are magical (gives the text a colorful effect).<br><br>You can now enter dice connotations when dealing damage to enemies (1d6, 2d20 etc)";
 patchNotes[5] = "Fixed bug: Trading items to other characters could only be done if the other player had 10 or less items, regardless of their actual inventory size.<br><br>Character images get optimized and made to fit within square on upload.<br><br>Log list is now 5 items long by default with an option to expand.<br><br>GM can now enter a session recap text at the end of sessions to keep track of what happened last sessions. (They can be found just below the log-list)";
 patchNotes[6] = "<br>Relaxing option added: Reroll when you would die.<br><br>Note: Firefox seems to have beef with firebase since the latest update and may take long to load (once in a party it seems to work normally).";
-patchNotes[7] = "Added 100 random (hireling) names from the manual, new characters start with a random name which can be changed if needed. Hirelings also get generated with a background and quick.<br><br>Instead of a checkbox that was hard to spot, a popup now appears when adding items. This more clearly asks if you wish to purchase the item. As a bonus, you can now also buy/add multiple items at once.<br><br>Fixed bug: Creating new characters that are not players start with 0 gold.<br><br>Added option to duplicate existing item.<br><br>Added option to duplicate existing item.<br><br>Firefox or firebase seem to have fixed the websocket bug for now.";
+patchNotes[7] = "Added 100 random (hireling) names from the manual, new characters start with a random name which can be changed if needed. Hirelings also get generated with a background and quick.<br><br>Instead of a checkbox that was hard to spot, a popup now appears when adding items. This more clearly asks if you wish to purchase the item. As a bonus, you can now also buy/add multiple items at once and even use up a supply in your inventory (by way of changing a supply into a common item).<br><br>Fixed bug: Creating new characters that are not players start with 0 gold.<br><br>Added option to duplicate existing item.<br><br>Added option to duplicate existing item.<br><br>Firefox or firebase seem to have fixed the websocket bug for now.";
+patchNotes[8] = "Fixed: HD drain didn't restore on full rest.<br><br>Taxes is now called 'taxes and lifestyle expenses'<br><br>";
 document.getElementById("CreditsDurfVersion").innerHTML = "Durf sheets version " + applicationVersion + '<a href="#" id="changeLogView">(See changelog)</a>';
 
 for (const [key, value] of Object.entries(patchNotes).reverse()) {
@@ -941,7 +942,7 @@ async function UpdateCharacterList(characterList) {
         addCharacterButton(element.key, element.val());
     });
     UpdateCharacterButtons();
-    
+
 
     var allTorchBearingPlayers = "";
     if (Object.entries(uniquePlayersWithLightItems).length > 0) {
@@ -1751,88 +1752,135 @@ function UpdatePresetItemList() {
             const { isConfirmed, value } = await Swal.fire({
                 title: 'Buy items',
                 showCancelButton: true,
-                confirmButtonText: 'OK', // will be overridden dynamically
+                confirmButtonText: 'OK',              // overwritten dynamically
                 cancelButtonText: 'Cancel',
 
                 html: `
-      <label for="swal-number">Amount (1–10)</label>
-      <select id="swal-number" class="swal2-input">
-        ${[...Array(10)].map((_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('')}
-      </select>
+    <label for="swal-number">Amount (1–10)</label>
+    <select id="swal-number" class="swal2-input">
+      ${[...Array(10)].map((_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('')}
+    </select>
 
-      <label style="display:flex;align-items:center;gap:.5rem;margin-top:0.75rem">
-        <input type="checkbox" id="swal-check">
-        <span id="PurchaseItemText">Purchase these items</span>
-      </label>
+    <!-- === Action radio group === -->
+<div id="action-group"
+     style="
+       display: flex;
+       flex-direction: column;
+       gap: 0.25rem;
+       margin-top: 0.75rem;
+       width: max-content;
+       text-align: left;
+       margin-left: auto;
+       margin-right: auto;
+     ">
+      <label><input type="radio" name="swal-action" value="add"    checked> Add</label>
+      <label><input type="radio" name="swal-action" value="buy">   Buy</label>
+      <label><input type="radio" name="swal-action" value="supply"> Use supply from inventory</label>
+    </div>
 
-      <p id="cost-info" style="margin-top:0.75rem;"></p>
-    `,
+    <p id="cost-info" style="font-style: italic;margin-top:2.25rem;"></p>
+  `,
 
                 focusConfirm: false,
 
                 didOpen: () => {
                     const numberSel = document.getElementById('swal-number');
-                    const checkbox = document.getElementById('swal-check');
                     const costInfo = document.getElementById('cost-info');
-                    const purchaseItemText = document.getElementById('PurchaseItemText');
                     const confirmBtn = Swal.getConfirmButton();
+                    const actionRadios = document.querySelectorAll('input[name="swal-action"]');
+                    const purchaseText = document.getElementById('PurchaseItemText');  // still used for plural
 
                     const updateUI = () => {
                         const amount = +numberSel.value;
-                        const amountText = amount > 1 ? amount : "";
-                        const wantsBuy = checkbox.checked;
-                        const totalCost = amount * SafeParseInt(databasePresetItems[i]['ItemValue']);
-                        purchaseItemText.textContent = (amount > 1) ? 'Purchase these items' : 'Purchase this item';
-
-                        const totalBoxSize = amount * SafeParseInt(databasePresetItems[i]['BoxSize']);
-                        const canFit = ((TotalAmountOfSlotsFilled + totalBoxSize) <= CarryingCapacity);
-
+                        const amountText = amount > 1 ? amount : '';
+                        const action = document.querySelector('input[name="swal-action"]:checked').value;
+                        const totalCost = amount * SafeParseInt(databasePresetItems[i].ItemValue);
+                        const totalBoxSz = amount * SafeParseInt(databasePresetItems[i].BoxSize);
+                        const canFit = (TotalAmountOfSlotsFilled + totalBoxSz) <= (CarryingCapacity + (action === 'supply' ? 1 : 0)); //Add one to carryingcapacity if changing supply as the supply takes up one slot
                         const titleEl = Swal.getTitle();
+
+                        /* ---- Dynamic title ---- */
                         if (titleEl) {
-                            titleEl.textContent = wantsBuy
-                                ? `Buying ${amountText} ` + databasePresetItems[i]['ItemName']
-                                : `Adding ${amountText} ` + databasePresetItems[i]['ItemName'];
+                            if (action === 'buy') {
+                                titleEl.textContent = `Buying ${amountText} ${databasePresetItems[i].ItemName}`;
+                            } else if (action === 'supply') {
+                                titleEl.textContent = `Converting supply ➜ ${amountText} ${databasePresetItems[i].ItemName}`;
+                            } else {
+                                titleEl.textContent = `Adding ${amountText} ${databasePresetItems[i].ItemName}`;
+                            }
                         }
 
-                        // Update cost message
-                        if (wantsBuy) {
-                            costInfo.textContent = `This will cost ${totalCost} gold.`;
-
-                            const canAfford = totalCost <= lastKnownVariables['Gold'];
+                        /* ---- Cost / info message ---- */
+                        costInfo.style.color = '';   // reset
+                        if (action === 'buy') {
+                            const canAfford = totalCost <= lastKnownVariables.Gold;
+                            costInfo.textContent = `This will cost ${totalCost} gold.${canAfford ? '' : " You can't afford this."}`;
                             costInfo.style.color = canAfford ? '' : 'red';
-                            if (!canAfford)
-                                costInfo.textContent += " You can't afford this.";
-                            // Change button label and visibility
                             confirmBtn.textContent = 'BUY';
                             confirmBtn.style.display = canAfford && canFit ? '' : 'none';
-                        } else {
-                            costInfo.textContent = `You aren't paying for this item.`;
+                        } else if (action === 'supply') {
+
+                            var supplyToRemove = null;
+                            for (const [key, value] of Object.entries(itemList)) {
+                                if (value['ItemName'] == "Supply" || value['ItemName'] == "supply")
+                                    supplyToRemove = key;
+                            }
+                            if (supplyToRemove != null)
+                                costInfo.innerHTML = `A supply will be consumed to create a ${databasePresetItems[i].ItemName}.<br>(Confirm with your DM if this item is allowed).${canFit ? '' : " This won't fit in your inventory."}`;
+                            else
+                                costInfo.innerHTML = `You don't have a supply in your inventory to turn into ${databasePresetItems[i].ItemName}.`;
+
+                            costInfo.style.color = (supplyToRemove != null) ? '' : 'red';
+                            confirmBtn.textContent = 'SUPPLY';
+                            confirmBtn.style.display = canFit && (supplyToRemove != null) ? '' : 'none';
+                        } else { // add
+                            costInfo.textContent = `You aren't paying for this item.${canFit ? '' : " This won't fit in your inventory."}`;
                             confirmBtn.textContent = 'ADD';
-                            confirmBtn.style.display = '';
                             confirmBtn.style.display = canFit ? '' : 'none';
                         }
-                        if (!canFit)
-                            costInfo.textContent += " This won't fit in your inventory.";
                     };
 
+                    /* Listeners */
                     numberSel.addEventListener('change', updateUI);
-                    checkbox.addEventListener('change', updateUI);
-                    updateUI(); // initial state
+                    actionRadios.forEach(r => r.addEventListener('change', updateUI));
+
+                    updateUI(); // first paint
                 },
 
                 preConfirm: () => ({
                     amount: +document.getElementById('swal-number').value,
-                    purchase: document.getElementById('swal-check').checked
+                    action: document.querySelector('input[name="swal-action"]:checked').value
                 })
             });
 
             if (isConfirmed && value) {
-                console.log('User confirmed:', value);
-                // Your game logic goes here
-                // For example:
-                // if (value.purchase) spendGold(value.amount * COST_PER_ITEM);
-                AddItem(databasePresetItems[i], value.amount, value.purchase, false, true);
+                // value.action is "add" | "supply" | "buy"
+                switch (value.action) {
+                    case 'buy':
+                        AddItem(databasePresetItems[i], value.amount, /*purchase?*/true, false, true);
+                        break;
+                    case 'add':
+                        AddItem(databasePresetItems[i], value.amount, /*purchase?*/false, false, true);
+                        break;
+                    case 'supply':
+                        var supplyToRemove = null;
+                            for (const [key, value] of Object.entries(itemList)) {
+                                if (value['ItemName'] == "Supply" || value['ItemName'] == "supply")
+                                    supplyToRemove = key;
+                            }
+                        if (supplyToRemove == null) {
+                            NegativeAlert("You don't have any supplies to use!");
+                            return;
+                        }
+
+                        delete itemList[supplyToRemove];
+                        UpdateCharacterElement("Items", itemList);
+
+                        AddItem(databasePresetItems[i], value.amount, /*purchase?*/false, false, true);
+                        break;
+                }
             }
+
         });
 
         ul.appendChild(li);
@@ -2719,6 +2767,7 @@ function FirebaseUpdateHD() {
         onValue(HDChangesRef, (snapshot) => {
             if (snapshot.exists()) {
                 lastKnownVariables['HD'] = SafeParseInt(snapshot.val());
+                document.getElementById("TaxCostText").textContent = `The GM may ask you to pay for taxes and lifestyle expenses, which is 30 GP X your HD (${(lastKnownVariables['HD'] * 30)}).`
             }
             else
                 lastKnownVariables['HD'] = 0;
@@ -4094,7 +4143,7 @@ document.getElementById('spendGoldButton').addEventListener('click', (event) => 
 });
 
 document.getElementById('payTaxesButton').addEventListener('click', (event) => {
-    ConfirmWindowPopup("Are you sure you wish to spend " + (30 * lastKnownVariables['HD']) + " gold on taxes?", function () {
+    ConfirmWindowPopup("Are you sure you wish to spend " + (30 * lastKnownVariables['HD']) + " gold on taxes and lifestyle expenses?", function () {
         var newGoldAmount = lastKnownVariables['Gold'] - (30 * lastKnownVariables['HD']);
         var xpSpend = 0;
         if (newGoldAmount < 0) {
@@ -4104,7 +4153,7 @@ document.getElementById('payTaxesButton').addEventListener('click', (event) => {
         }
         UpdateCharacterElement("Gold", SafeParseInt(newGoldAmount, 0, 9999999));
 
-        AddToLog(lastKnownVariables['CharacterName'] + " spend " + ((30 * lastKnownVariables['HD']) - xpSpend) + " gold on taxes and now has " + (newGoldAmount > 0 ? newGoldAmount : "no") + " gold remaining." + (xpSpend > 0 ? (" They also had to lose " + xpSpend + " xp, as they did not have enough gold.") : ""));
+        AddToLog(lastKnownVariables['CharacterName'] + " spend " + ((30 * lastKnownVariables['HD']) - xpSpend) + " gold on taxes lifestyle expenses and now has " + (newGoldAmount > 0 ? newGoldAmount : "no") + " gold remaining." + (xpSpend > 0 ? (" They also had to lose " + xpSpend + " xp, as they did not have enough gold.") : ""));
         document.getElementById('toolkitGoldSpend').value = 0;
         document.getElementById('toolkitGoldGain').value = 0;
         toolkitGoldAmountChanged();
@@ -4170,8 +4219,13 @@ document.getElementById('restButton').addEventListener('click', (event) => {
     lastKnownVariables['Stats']['DEXDrain'] = SafeParseInt(lastKnownVariables['Stats']['DEXDrain'] - 1);
     if (lastKnownVariables['Stats']['WILDrain'] > 0) lastKnownVariables['Stats']['WIL']++;
     lastKnownVariables['Stats']['WILDrain'] = SafeParseInt(lastKnownVariables['Stats']['WILDrain'] - 1);
+
+    console.log("lastKnownVariables['HDDrain']: "+lastKnownVariables['HDDrain']);
     if (lastKnownVariables['HDDrain'] > 0) lastKnownVariables['HD']++;
     lastKnownVariables['HDDrain'] = SafeParseInt(lastKnownVariables['HDDrain'] - 1);
+
+    UpdateCharacterElement("HDDrain", lastKnownVariables['HDDrain']);
+    UpdateCharacterElement("HD", lastKnownVariables['HD'], true);
     UpdateCharacterElement("Stats", lastKnownVariables['Stats']);
 
     var stressItemsToRemove = [];
