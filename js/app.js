@@ -8,7 +8,7 @@ patchNotes[4] = "Taxes now cost 30 instead of 50 x hd. Spell research is now 600
 patchNotes[5] = "Fixed bug: Trading items to other characters could only be done if the other player had 10 or less items, regardless of their actual inventory size.<br><br>Character images get optimized and made to fit within square on upload.<br><br>Log list is now 5 items long by default with an option to expand.<br><br>GM can now enter a session recap text at the end of sessions to keep track of what happened last sessions. (They can be found just below the log-list)";
 patchNotes[6] = "<br>Relaxing option added: Reroll when you would die.<br><br>Note: Firefox seems to have beef with firebase since the latest update and may take long to load (once in a party it seems to work normally).";
 patchNotes[7] = "Added 100 random (hireling) names from the manual, new characters start with a random name which can be changed if needed. Hirelings also get generated with a background and quick.<br><br>Instead of a checkbox that was hard to spot, a popup now appears when adding items. This more clearly asks if you wish to purchase the item. As a bonus, you can now also buy/add multiple items at once and even use up a supply in your inventory (by way of changing a supply into a common item).<br><br>Fixed bug: Creating new characters that are not players start with 0 gold.<br><br>Added option to duplicate existing item.<br><br>Added option to duplicate existing item.<br><br>Firefox or firebase seem to have fixed the websocket bug for now.";
-patchNotes[8] = "Fixed: HD drain didn't restore on full rest.<br><br>Taxes is now called 'taxes and lifestyle expenses'<br><br>";
+patchNotes[8] = "Added damage reduction stat to items (Reduces damage by X when taking damage) Useful for shields.<br><br>Enemies in game master tool now use same styling as items for their stats. Added option to set the 'Dead' state manually. Added damage reduction stat (useful is enemy has a shield that reduces damage). Enemies now get added to the 'defeated enemies' list only when removed/purged instead of when they die.<br><br>Fixed: HD drain didn't restore on full rest.<br><br>Taxes is now called 'taxes and lifestyle expenses'<br><br>";
 document.getElementById("CreditsDurfVersion").innerHTML = "Durf sheets version " + applicationVersion + '<a href="#" id="changeLogView">(See changelog)</a>';
 
 for (const [key, value] of Object.entries(patchNotes).reverse()) {
@@ -1701,6 +1701,7 @@ document.getElementById("createNewItemButton").addEventListener("click", functio
     emptyItem['IsBroken'] = false;
     emptyItem['WeaponValue'] = 0;
     emptyItem['ArmorValue'] = 0;
+    emptyItem['DamageReduction'] = 0;
     emptyItem['DepletableLightDice'] = 0;
     emptyItem['PermanentLightDice'] = 0;
     emptyItem['ArcaneBlocks'] = 0;
@@ -1864,10 +1865,10 @@ function UpdatePresetItemList() {
                         break;
                     case 'supply':
                         var supplyToRemove = null;
-                            for (const [key, value] of Object.entries(itemList)) {
-                                if (value['ItemName'] == "Supply" || value['ItemName'] == "supply")
-                                    supplyToRemove = key;
-                            }
+                        for (const [key, value] of Object.entries(itemList)) {
+                            if (value['ItemName'] == "Supply" || value['ItemName'] == "supply")
+                                supplyToRemove = key;
+                        }
                         if (supplyToRemove == null) {
                             NegativeAlert("You don't have any supplies to use!");
                             return;
@@ -2125,6 +2126,10 @@ var statsDict = {
         Title: "Armor",
         Description: "The character's ability to reduce incoming damage."
     },
+    DamageReduction: {
+        Title: "Damage reduction",
+        Description: "Lowers incoming damage."
+    },
     DepletableLightDice: {
         Title: "Light Dice",
         Description: "Number of light dice available that can be depleted during use."
@@ -2164,7 +2169,7 @@ async function EditStat(statName) {
     });
     if (url) {
         itemList[itemIDInspecting][statName] = parseInt(url);
-        SetStatBlock(statName);
+        SetItemStatBlock(statName);
     }
 }
 
@@ -2280,13 +2285,14 @@ function InspectItem(itemToInspect) {
         document.getElementById("inspectItemExtraInfo").textContent = itemList[itemIDInspecting]['ExtraInfo'] != null ? itemList[itemIDInspecting]['ExtraInfo'] : "";
 
         oldInspectItemArmorValue = SafeParseInt(itemList[itemIDInspecting]['ArmorValue']);
-        SetStatBlock('ArmorValue');
-        SetStatBlock('WeaponValue');
-        SetStatBlock('BoxSize');
-        SetStatBlock('DepletableLightDice');
-        SetStatBlock('PermanentLightDice');
-        SetStatBlock('ArcaneBlocks');
-        SetStatBlock('ArcaneStrikes');
+        SetItemStatBlock('ArmorValue');
+        SetItemStatBlock('DamageReduction');
+        SetItemStatBlock('WeaponValue');
+        SetItemStatBlock('BoxSize');
+        SetItemStatBlock('DepletableLightDice');
+        SetItemStatBlock('PermanentLightDice');
+        SetItemStatBlock('ArcaneBlocks');
+        SetItemStatBlock('ArcaneStrikes');
 
         document.getElementById("itemIsBroken").checked = itemList[itemIDInspecting]['IsBroken'] != null ? itemList[itemIDInspecting]['IsBroken'] : false;
         document.getElementById("itemIsMagical").checked = itemList[itemIDInspecting]['IsMagical'] != null ? itemList[itemIDInspecting]['IsMagical'] : false;
@@ -2296,11 +2302,75 @@ function InspectItem(itemToInspect) {
     }
 }
 
-function SetStatBlock(elementID) {
+function SetItemStatBlock(elementID) {
 
     var intValue = SafeParseInt(itemList[itemIDInspecting][elementID]);
     document.getElementById("inspectItem" + elementID).textContent = intValue;
     document.getElementById("inspectItem" + elementID).parentElement.style = "opacity: " + (intValue > 0 ? "1" : ".4");
+}
+
+var enemyStatblocks = {
+    Wounds: {
+        Title: "Wounds",
+        Description: "How many wounds this enemy has currently."
+    },
+    HD: {
+        Title: "HD",
+        Description: "How many Hit Dice this enemy has."
+    },
+    Armor: {
+        Title: "Armor",
+        Description: "How much armor this enemy has currently."
+    },
+    DamageReduction: {
+        Title: "Armor",
+        Description: "The character's ability to reduce incoming damage."
+    },
+    Skill: {
+        Title: "Skill",
+        Description: "The skill of this enemy."
+    },
+    Morale: {
+        Title: "Morale",
+        Description: "How likely this enemy is to skedaddle."
+    }
+};
+
+Object.keys(enemyStatblocks).forEach(key => {
+    const button = document.getElementById("inspectEnemyStat" + key);
+    if (button && button.parentElement) {
+        button.parentElement.addEventListener("click", function () {
+            EditEnemyStat(key);
+        });
+    }
+});
+
+async function EditEnemyStat(statName) {
+    const stat = enemyStatblocks[statName];
+    if (!stat)
+        return;
+
+    const { value: url } = await Swal.fire({
+        input: "number",
+        inputLabel: stat.Title,
+        inputPlaceholder: "Enter new value"
+    });
+    if (url) {
+        activeEnemies[selectedEnemy][statName] = parseInt(url);
+        SetEnemyStatBlock(statName, parseInt(url));
+        UpdateEnemy(selectedEnemy, activeEnemies[selectedEnemy]);
+    }
+}
+
+document.getElementById("inspectEnemyStatIsKilled").onchange = ToggledEnemyDead;
+function ToggledEnemyDead() {
+    activeEnemies[selectedEnemy]['IsDead'] = SafeParseBool(document.getElementById("inspectEnemyStatIsKilled").checked);
+    UpdateEnemy(selectedEnemy, activeEnemies[selectedEnemy]);
+}
+
+function SetEnemyStatBlock(elementID, currentStat) {
+    document.getElementById("inspectEnemyStat" + elementID).textContent = currentStat;
+    document.getElementById("inspectEnemyStat" + elementID).parentElement.style = "opacity: " + (currentStat > 0 ? "1" : ".4");
 }
 
 var spellsOnItemAmount = 0;
@@ -3067,6 +3137,7 @@ function UpdateItemSlots(itemToFill) {
     if (lastKnownVariables['Armor'] == null)
         lastKnownVariables['Armor'] = [];
     lastKnownVariables['Armor']['Max'] = 0;
+    lastKnownVariables['DamageReduction'] = 0;
     itemList = [];
     TotalAmountOfSlotsFilled = 0;
     itemsInInventory = 0;
@@ -3210,6 +3281,14 @@ function UpdateItemSlots(itemToFill) {
                         lastKnownVariables['Armor']['Max'] += thisItemArmorValue;
                     totalItemName += '<i class="fa-solid fa-shield" aria-hidden="true">' + element['ArmorValue'] + '</i>&nbsp;';
                 }
+
+                var thisItemDamageReduction = SafeParseInt(element['DamageReduction']);
+                if (thisItemDamageReduction > 0) {
+                    if (SafeParseBool(element['IsEquiped']))
+                        lastKnownVariables['DamageReduction'] += thisItemDamageReduction;
+                    totalItemName += '<i class="fa-solid fa-circle-minus" aria-hidden="true">' + element['DamageReduction'] + '</i>&nbsp;';
+                }
+
                 if (SafeParseInt(element['WeaponValue']) > 0) {
                     var weaponDamage = itemBroken ? 1 : element['WeaponValue'];
                     totalItemName += '<i class="fa-solid fa-burst" aria-hidden="true">' + weaponDamage + '</i>&nbsp;';
@@ -3764,6 +3843,8 @@ function toolkitDamageAmountChanged() {
         return;
     }
     var damageAmount = SafeParseInt(document.getElementById('toolkitDamageAmount').value, 1, 999);
+    var damageReduced = SafeParseInt(lastKnownVariables['DamageReduction']);
+    damageAmount -= damageReduced;
     var currentArmor = SafeParseInt(lastKnownVariables['Armor']['Current']);
 
     //Calculate damage
@@ -3798,17 +3879,17 @@ function toolkitDamageAmountChanged() {
     document.getElementById('takeDirectDamageButton').value = "Take " + damageAmount + " direct damage";
 
     //Calculate chance of death
-    var deathString = "";
+    var deathString = damageReduced > 0 ? ("Damage reduced by "+damageReduced) + " from your item(s).":"";
     var totalDamage = lastKnownVariables['Wounds'] + woundDamage;
     var percentChanceOfDying = calculateProbability(totalDamage, lastKnownVariables['HD'], lastKnownVariables['HD'] * 6);
     if (woundDamage < 1)
         percentChanceOfDying = 0;
     if (percentChanceOfDying <= 0)
-        deathString = "<br>You will not die to this damage.";
+        deathString += "<br>You will not die to this damage.";
     else if (percentChanceOfDying < 100)
-        deathString = "<br>If you take this damage you wil have a " + percentChanceOfDying + "% chance of dying from your wounds.";
+        deathString += "<br>If you take this damage you wil have a " + percentChanceOfDying + "% chance of dying from your wounds.";
     else
-        deathString = "<p style = 'color:red' >If you take this damage YOU WIL DIE!</p>";
+        deathString += "<p style = 'color:red' >If you take this damage YOU WIL DIE!</p>";
 
     //Output info to html
     document.getElementById('ToolkitTakeDamageInfo').innerHTML = deathString;
@@ -4220,7 +4301,7 @@ document.getElementById('restButton').addEventListener('click', (event) => {
     if (lastKnownVariables['Stats']['WILDrain'] > 0) lastKnownVariables['Stats']['WIL']++;
     lastKnownVariables['Stats']['WILDrain'] = SafeParseInt(lastKnownVariables['Stats']['WILDrain'] - 1);
 
-    console.log("lastKnownVariables['HDDrain']: "+lastKnownVariables['HDDrain']);
+    console.log("lastKnownVariables['HDDrain']: " + lastKnownVariables['HDDrain']);
     if (lastKnownVariables['HDDrain'] > 0) lastKnownVariables['HD']++;
     lastKnownVariables['HDDrain'] = SafeParseInt(lastKnownVariables['HDDrain'] - 1);
 
@@ -4731,6 +4812,8 @@ function HandleDamageEnemyAmount(rollResult) {
     else
         playerDamageAmount = SafeParseInt(document.getElementById('playerDamageEnemyAmount').value);
 
+    var damageReduce = SafeParseInt(activeEnemies[selectedEnemy]['DamageReduction']);
+    playerDamageAmount -= damageReduce;
     if (playerDamageAmount < 1) {
         AddToLog(lastKnownVariables['CharacterName'] + " tried to attack but did no damage to " + activeEnemies[selectedEnemy]['EnemyName']);
         return;
@@ -4766,7 +4849,7 @@ function HandleDamageEnemyAmount(rollResult) {
     if (woundDamage <= 0)
         enemyIsDead = false;
 
-    var logText = lastKnownVariables['CharacterName'] + " dealt " + playerDamageAmount + " damage to " + activeEnemies[selectedEnemy]['EnemyName'];
+    var logText = lastKnownVariables['CharacterName'] + " dealt " + (playerDamageAmount +damageReduce)  + " damage "+(damageReduce > 0 ? " (reduced to "+playerDamageAmount+") " : "")+"to " + activeEnemies[selectedEnemy]['EnemyName'];
 
     if (activeEnemies[selectedEnemy]['Armor'] == 0 && woundDamage == 0 && armorDamage > 0)
         logText += " and depleted their armor.";
@@ -4780,7 +4863,6 @@ function HandleDamageEnemyAmount(rollResult) {
     if (enemyIsDead) {
         logText += " It died! (Rolled " + diceResult + ", wounds: " + activeEnemies[selectedEnemy]['Wounds'] + ")";
         activeEnemies[selectedEnemy]['IsDead'] = true;
-        push(ref(db, "Parties/" + partyID + "/GameMaster/Session/DefeatedEnemies"), activeEnemies[selectedEnemy]);
     }
     else {
         if (woundDamage > 0)
@@ -4861,12 +4943,16 @@ function UpdateInspectEnemyPanel() {
                 enemyButtonPlayer.className = "ModuleButton" + (isSelected ? " selectedButton" : "");
             if (isSelected) {
                 SetTextContentIfDifferent('spawnEnemyName', value['EnemyName']);
-                SetTextContentIfDifferent('spawnEnemyHD', value['HD']);
-                SetTextContentIfDifferent('spawnEnemyArmor', value['Armor']);
-                SetTextContentIfDifferent('spawnEnemySkill', value['Skill']);
-                SetTextContentIfDifferent('spawnEnemyMorale', value['Morale']);
-                SetTextContentIfDifferent('spawnEnemyWounds', value['Wounds']);
                 SetTextContentIfDifferent('spawnEnemyAttacks', value['Attacks']);
+
+                SetEnemyStatBlock('Wounds', value['Wounds']);
+                SetEnemyStatBlock('HD', value['HD']);
+                SetEnemyStatBlock('Armor', value['Armor']);
+                SetEnemyStatBlock('DamageReduction',value['DamageReduction']);
+                SetEnemyStatBlock('Skill', value['Skill']);
+                SetEnemyStatBlock('Morale', value['Morale']);
+                document.getElementById("inspectEnemyStatIsKilled").checked = SafeParseBool(value['IsDead']);
+
                 var listContent = [];
                 if (value['Abilities'] != null)
                     for (const [keyResult, abilityResult] of Object.entries(value['Abilities'])) {
@@ -4897,12 +4983,7 @@ function SetTextContentIfDifferent(elementID, newText) {
 }
 
 document.getElementById('spawnEnemyName').addEventListener('input', inspectEnemyChanged);
-document.getElementById('spawnEnemyHD').addEventListener('input', inspectEnemyChanged);
-document.getElementById('spawnEnemyArmor').addEventListener('input', inspectEnemyChanged);
-document.getElementById('spawnEnemySkill').addEventListener('input', inspectEnemyChanged);
-document.getElementById('spawnEnemyMorale').addEventListener('input', inspectEnemyChanged);
-document.getElementById('spawnEnemyWounds').addEventListener('input', inspectEnemyChanged);
-document.getElementById('spawnEnemyAttacks').addEventListener('input', inspectEnemyChanged);
+
 for (let index = 0; index < 10; index++) {
     document.getElementById('spawnEnemiesSpecialAbilities' + index).addEventListener('input', inspectEnemyChanged);
 }
@@ -4917,11 +4998,6 @@ function inspectEnemyChanged() {
 
     var newEnemyState = activeEnemies[selectedEnemy];
     newEnemyState['EnemyName'] = LimitStringLength(document.getElementById('spawnEnemyName').textContent);
-    newEnemyState['HD'] = SafeParseInt(document.getElementById('spawnEnemyHD').textContent);
-    newEnemyState['Armor'] = SafeParseInt(document.getElementById('spawnEnemyArmor').textContent);
-    newEnemyState['Skill'] = SafeParseInt(document.getElementById('spawnEnemySkill').textContent);
-    newEnemyState['Morale'] = SafeParseInt(document.getElementById('spawnEnemyMorale').textContent);
-    newEnemyState['Wounds'] = SafeParseInt(document.getElementById('spawnEnemyWounds').textContent);
     newEnemyState['Attacks'] = LimitStringLength(document.getElementById('spawnEnemyAttacks').textContent, 300);
 
     var newAbilityList = [];
@@ -5049,7 +5125,12 @@ document.querySelectorAll('.rollCombatOrder').forEach(button => {
 document.getElementById("removeAllEnemies").addEventListener("click", function (event) {
 
     ConfirmWindowPopup("Are you sure you wish to remove all enemies at once?", function () {
+        for (const [key, value] of Object.entries(activeEnemies)) {
+            if (value != null)
+                push(ref(db, "Parties/" + partyID + "/GameMaster/Session/DefeatedEnemies"), value);
+        }
         set(ref(db, "Parties/" + partyID + "/ActiveEnemies"), []);
+        InformationAlert("All purged enemies have been added to the 'enemies defeated' list in current session.");
     });
 });
 
@@ -5165,10 +5246,18 @@ document.getElementById("removeMonsterButton").addEventListener("click", functio
 });
 
 function RemoveEnemy(id) {
+    var enemyName = "??";
     if (selectedEnemy == id)
         selectedEnemy = -1;
+    if (activeEnemies[id] != null) {
+        enemyName = activeEnemies[id]['EnemyName']
+        push(ref(db, "Parties/" + partyID + "/GameMaster/Session/DefeatedEnemies"), activeEnemies[id]);
+    }
+
     remove(ref(db, "Parties/" + partyID + "/ActiveEnemies/" + id));
     UpdateActiveEnemylist();
+
+    InformationAlert(enemyName + " is removed from active enemies and added to the 'enemies defeated' list in current session.");
 }
 
 var GMToolsModal = document.getElementById("GMToolsModal");

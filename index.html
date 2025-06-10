@@ -154,40 +154,42 @@
                                 <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
                                     id="spawnEnemyName" data-dashlane-rid="487a6070825767ec">Giant rat</div>
                             </div>
-                            <div class="BoxMaxSize" style="border:none; width: 50px;">
+                            <div class="BoxFullWidth" style="border:none">
                                 <div class="ItemInspectLeftTitle">
-                                    <h3>HD</h3>
+                                    <h1>Stats</h1>
                                 </div>
-                                <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
-                                    id="spawnEnemyHD" data-dashlane-rid="1c02399c533b0f75">1</div>
-                            </div>
-                            <div class="BoxMaxSize" style="border:none; width: 50px;">
-                                <div class="ItemInspectLeftTitle">
-                                    <h3>Armor</h3>
+                                <div style="margin-bottom: 40px">
+                                    <div class="StatBorder HoverEffect">
+                                        <h4 class="StatBorderText"><i class="fa-solid fa-sun"></i> Wounds:
+                                        </h4>
+                                        <p id="inspectEnemyStatWounds">?</p>
+                                    </div>
+                                    <div class="StatBorder HoverEffect">
+                                        <h4 class="StatBorderText"><i class="fa-solid fa-arrow-up-right-dots"></i> HD: </h4>
+                                        <p id="inspectEnemyStatHD">?</p>
+                                    </div>
+                                    <div class="StatBorder HoverEffect">
+                                        <h4 class="StatBorderText"><i class="fa-solid fa-shield"></i> Armor: </h4>
+                                        <p id="inspectEnemyStatArmor">?</p>
+                                    </div>
+                                    <div class="StatBorder HoverEffect">
+                                        <h4 class="StatBorderText"><i class="fa-solid fa-circle-minus"></i> Damage reduction: </h4>
+                                        <p id="inspectEnemyStatDamageReduction">?</p>
+                                    </div>
+                                    <div class="StatBorder HoverEffect">
+                                        <h4 class="StatBorderText"><i class="fa-solid fa-burst"></i> Skill: </h4>
+                                        <p id="inspectEnemyStatSkill">?</p>
+                                    </div>
+                                    <div class="StatBorder HoverEffect">
+                                        <h4 class="StatBorderText"><i class="fa-solid fa-sun"></i> Morale: </h4>
+                                        <p id="inspectEnemyStatMorale">?</p>
+                                    </div>
+                                    <div class="StatBorder">
+                                        <img class="StatSVG" src="SVG/sparkles.svg" alt="">
+                                        <h4 class="StatBorderText">&nbsp;Dead: </h4>
+                                        <input type="checkbox" id="inspectEnemyStatIsKilled" name="inspectEnemyStatIsKilled">
+                                    </div>
                                 </div>
-                                <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
-                                    id="spawnEnemyArmor" data-dashlane-rid="1c02399c533b0f75">0</div>
-                            </div>
-                            <div class="BoxMaxSize" style="border:none; width: 50px;">
-                                <div class="ItemInspectLeftTitle">
-                                    <h3>Skill</h3>
-                                </div>
-                                <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
-                                    id="spawnEnemySkill" data-dashlane-rid="1c02399c533b0f75">4</div>
-                            </div>
-                            <div class="BoxMaxSize" style="border:none; width: 50px;">
-                                <div class="ItemInspectLeftTitle">
-                                    <h3>Morale</h3>
-                                </div>
-                                <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
-                                    id="spawnEnemyMorale" data-dashlane-rid="1c02399c533b0f75">9</div>
-                            </div>
-                            <div class="BoxMaxSize" style="border:none; width: 50px;">
-                                <div class="ItemInspectLeftTitle">
-                                    <h3>Wounds</h3>
-                                </div>
-                                <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
-                                    id="spawnEnemyWounds" data-dashlane-rid="1c02399c533b0f75">9</div>
                             </div>
                             <div class="BoxFullWidth" style="border:none; margin-bottom: 20px;">
                                 <div class="ItemInspectLeftTitle">
@@ -513,6 +515,10 @@
                         <p id="inspectItemArmorValue">?</p>
                     </div>
                     <div class="StatBorder HoverEffect">
+                        <h4 class="StatBorderText"><i class="fa-solid fa-circle-minus"></i> Damage reduction: </h4>
+                        <p id="inspectItemDamageReduction">?</p>
+                    </div>                    
+                    <div class="StatBorder HoverEffect">
                         <h4 class="StatBorderText"><i class="fa-solid fa-burst"></i> Damage: </h4>
                         <p id="inspectItemWeaponValue">?</p>
                     </div>
@@ -539,7 +545,7 @@
                     </div>
                     <div class="StatBorder">
                         <img class="StatSVG" src="SVG/broken-axe.svg" alt="">
-                        <h4 class="StatBorderText">&nbsp;Item worn: </h4>
+                        <h4 class="StatBorderText">&nbsp;Broken/worn: </h4>
                         <input type="checkbox" id="itemIsBroken" name="itemIsBroken">
                     </div>
                     <div class="StatBorder">
@@ -938,7 +944,8 @@
                     <br>
                     <br>
                     <h2>Pay for taxes and lifestyle expenses</h2>
-                    <p id="TaxCostText">The GM may ask you to pay for taxes and lifestyle expenses, which is 30 GP X your HD.</p>
+                    <p id="TaxCostText">The GM may ask you to pay for taxes and lifestyle expenses, which is 30 GP X
+                        your HD.</p>
                     <input class="ModuleButton" id="payTaxesButton" type="button" value="Pay taxes">
                     <br><br>
                     <h2>Carousing</h2>
