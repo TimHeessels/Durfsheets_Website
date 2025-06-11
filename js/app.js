@@ -8,7 +8,7 @@ patchNotes[4] = "Taxes now cost 30 instead of 50 x hd. Spell research is now 600
 patchNotes[5] = "Fixed bug: Trading items to other characters could only be done if the other player had 10 or less items, regardless of their actual inventory size.<br><br>Character images get optimized and made to fit within square on upload.<br><br>Log list is now 5 items long by default with an option to expand.<br><br>GM can now enter a session recap text at the end of sessions to keep track of what happened last sessions. (They can be found just below the log-list)";
 patchNotes[6] = "<br>Relaxing option added: Reroll when you would die.<br><br>Note: Firefox seems to have beef with firebase since the latest update and may take long to load (once in a party it seems to work normally).";
 patchNotes[7] = "Added 100 random (hireling) names from the manual, new characters start with a random name which can be changed if needed. Hirelings also get generated with a background and quick.<br><br>Instead of a checkbox that was hard to spot, a popup now appears when adding items. This more clearly asks if you wish to purchase the item. As a bonus, you can now also buy/add multiple items at once and even use up a supply in your inventory (by way of changing a supply into a common item).<br><br>Fixed bug: Creating new characters that are not players start with 0 gold.<br><br>Added option to duplicate existing item.<br><br>Added option to duplicate existing item.<br><br>Firefox or firebase seem to have fixed the websocket bug for now.";
-patchNotes[8] = "Added damage reduction stat to items (Reduces damage by X when taking damage) Useful for shields.<br><br>Enemies in game master tool now use same styling as items for their stats. Added option to set the 'Dead' state manually. Added damage reduction stat (useful is enemy has a shield that reduces damage). Enemies now get added to the 'defeated enemies' list only when removed/purged instead of when they die.<br><br>Fixed: HD drain didn't restore on full rest.<br><br>Taxes is now called 'taxes and lifestyle expenses'<br><br>";
+patchNotes[8] = "Added icons to show which user is active on what character, also changed 'Users active' to have icons instead of text.<br><br>Added an alert when there are somehow more items added than character has space for.<br><br>Fixed: Stats could not be set to 0.<br><br>Lowered the threshold when the site takes on mobile style from 1200 to 900px to accommodate smaller (laptop)screens.<br><br>Updated skillcheck icons<br><br>Added damage reduction stat to items (Reduces damage by X when taking damage) Useful for shields.<br><br>Enemies in game master tool now use same styling as items for their stats. Added option to set the 'Dead' state manually. Added damage reduction stat (useful is enemy has a shield that reduces damage). Enemies now get added to the 'defeated enemies' list only when removed/purged instead of when they die.<br><br>Fixed: HD drain didn't restore on full rest.<br><br>Taxes is now called 'taxes and lifestyle expenses'<br><br>";
 document.getElementById("CreditsDurfVersion").innerHTML = "Durf sheets version " + applicationVersion + '<a href="#" id="changeLogView">(See changelog)</a>';
 
 for (const [key, value] of Object.entries(patchNotes).reverse()) {
@@ -211,9 +211,6 @@ document.getElementById("ChangeUsername").addEventListener("click", async functi
 
 document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
     button.addEventListener('click', async function () {
-
-
-
         var charNames = [];
         for (const [key, value] of Object.entries(uniquePlayersWithLightItems)) {
             charNames.push(value['CharacterName']);
@@ -270,7 +267,7 @@ document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
 
                         //Loop through all this characters items and randomly remove light dice from the items that have light dice and are equiped.
 
-                        await get(ref(db, 'Parties/' + partyID + '/Characters/' + characterKey + "/Items")).then((snapshot) => {
+                        await get(ref(db, 'Parties/' + partyID + '/Characters/' + characterKey + "/Items")).then(async (snapshot) => {
                             if (snapshot.exists()) {
                                 var newLightDiceTotal = 0;
                                 for (const [itemKey, itemValue] of Object.entries(snapshot.val())) {
@@ -293,28 +290,25 @@ document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
                                     else
                                         totalResultText += " " + characterValue['CharacterName'] + "'s " + itemValue['ItemName'] + " lost " + difference + " light die" + ((difference > 1) ? "s" : "") + ", leaving it with " + newLightDiceResult + ".";
 
-
                                     //Update the new light dice amount on this item
                                     set(ref(db, 'Parties/' + partyID + '/Characters/' + characterKey + "/Items/" + itemKey + "/DepletableLightDice"), newLightDiceResult);
+
+                                    await sleep(50);
                                 }
-
-                                //TODO: Something still goes wrong here. Maybe something with multiple accounts active on characters? More testing needed
-
+                                await sleep(50);
                                 //Update new total light dice for this character
                                 set(ref(db, 'Parties/' + partyID + '/CharactersBasic/' + characterKey + "/DepletableLightDiceActive"), newLightDiceTotal);
                             }
                         });
-
-                        //UpdateCharacterList gets called once? Maybe this is the problem?
-
-                        //Temp sleep to see if fix
-                        await sleep(100);
-
                         count++;
+                        await sleep(50);
                     }
                 }
                 else
                     totalResultText += " No light went out!";
+
+                sleep(100);
+                console.log("Done rolling");
                 InformationAlert(totalResultText, "Light dice check made", true);
                 set(ref(db, 'Parties/' + partyID + '/LDRollActive'), false);
             });
@@ -447,8 +441,8 @@ if (partyID != '') {
                 set(REF, partyName);
 
                 //Set user as active
-                var userStatusRef = ref(db, 'Parties/' + partyID + '/activeUsers/' + user.displayName);
-                set(userStatusRef, { uid: user.uid, online: true, lastActive: serverTimestamp() });
+                var userStatusRef = ref(db, 'Parties/' + partyID + '/activeUsers/' + user.uid);
+                set(userStatusRef, { userName: user.displayName, ImageURL: user.photoURL, online: true, lastActive: serverTimestamp(), SelectedCharacter: selectedCharacter });
                 onDisconnect(userStatusRef).remove();
             }
             UpdateCharacterList(snapshot);
@@ -573,9 +567,10 @@ if (partyID != '') {
         if (!snapshot.exists())
             return;
         if (snapshot.val()['uid'] == user.uid) {
-            //Tab closed add user again            
-            var userStatusRef = ref(db, 'Parties/' + partyID + '/activeUsers/' + user.displayName);
-            set(userStatusRef, { uid: user.uid, online: true, lastActive: serverTimestamp() });
+            //Tab closed add user again                        
+                var userStatusRef = ref(db, 'Parties/' + partyID + '/activeUsers/' + user.uid);
+                set(userStatusRef, { userName: user.displayName, ImageURL: user.photoURL, online: true, lastActive: serverTimestamp(), SelectedCharacter: selectedCharacter });
+
             onDisconnect(userStatusRef).remove();
         }
 
@@ -784,17 +779,66 @@ async function ChangeTreasureValue(name, key) {
 }
 
 function UpdateActiveUserList() {
+    /*
     document.getElementById('ActiveUsers').innerHTML = "";
     for (const [key, value] of Object.entries(activeUserList)) {
 
         if (activeGMIDID == null)
             activeGMIDID = "";
 
-        var thisID = value['uid'];
-        var userName = value['uid'] == user.uid ? "You" : key;
+        var userName = key == user.uid ? "You" : value['userName'];
 
-        document.getElementById('ActiveUsers').innerHTML += userName + (activeGMIDID == thisID ? "(Game Master)" : "") + "<br>";
+        document.getElementById('ActiveUsers').innerHTML += userName + (activeGMIDID == key ? "(Game Master)" : "") + "<br>";
     }
+        */
+
+    
+    const container = document.getElementById("ActiveUsers");
+
+    const existingIcons = {};
+    container.querySelectorAll(".active-user-wrapper").forEach(wrapper => {
+        const uid = wrapper.getAttribute("data-uid");
+        if (uid) existingIcons[uid] = wrapper;
+    });
+
+    for (const [uid, userData] of Object.entries(activeUserList)) {
+        const existing = existingIcons[uid];
+        if (existing) {
+            delete existingIcons[uid]; // still active
+            continue;
+        }
+
+        // Create wrapper
+        const wrapper = document.createElement("div");
+        wrapper.className = "active-user-wrapper";
+        wrapper.setAttribute("data-uid", uid);
+
+        // Create icon
+        const icon = document.createElement("img");
+        icon.src = userData.ImageURL || "https://example.com/default-avatar.png";
+        icon.className = "user-icon-static active-user-icon";
+        wrapper.appendChild(icon);
+
+        // Add GM badge if this is the GM
+        if (uid === activeGMIDID) {
+            const badge = document.createElement("div");
+            badge.className = "gm-badge";
+            badge.textContent = "GM"; // or use a 👑 emoji
+        icon.style = "border: 2px solid gold;";
+            wrapper.appendChild(badge);
+        }
+
+        container.appendChild(wrapper);
+    }
+
+    // Animate out users who are no longer active
+    for (const [uid, wrapper] of Object.entries(existingIcons)) {
+        const icon = wrapper.querySelector(".active-user-icon-static");
+        if (icon) icon.classList.add("removing");
+        setTimeout(() => wrapper.remove(), 200);
+    }
+
+    UpdateCharacterButtons();
 }
 
 var fullSizeLog = false;
@@ -970,7 +1014,44 @@ function UpdateCharacterButtons() {
             characterButtons[key].getElementsByClassName("NamePanel")[0].className = "NamePanel selectedButton";
         }
     }
+
+
+    //Clear all user icons
+    document.querySelectorAll(".user-icon").forEach(icon => {
+        icon.classList.add("removing");
+        setTimeout(() => icon.remove(), 200); // matches pop-out duration
+    });
+    const iconOffsets = {}; // To offset multiple users on the same button
+
+    for (const [uid, userData] of Object.entries(activeUserList)) {
+        if (uid == user.uid)
+            continue;
+        const character = userData.SelectedCharacter;
+        const imgUrl = userData.ImageURL;
+
+        const button = characterButtons[character];
+        if (!button) continue;
+
+        // Create user icon
+        const icon = document.createElement("img");
+        icon.src = imgUrl;
+        icon.className = "user-icon";
+        icon.title = userData['userName'];
+        if (uid == activeGMIDID)
+            icon.style="border: 2px solid gold;";
+
+        // Offset if multiple users on the same character
+        if (!iconOffsets[character]) iconOffsets[character] = 0;
+        const offset = iconOffsets[character];
+        icon.style.right = `${-15 + offset * 10}px`;
+        iconOffsets[character]++;
+
+        // Position properly
+        button.style.position = "relative";
+        button.appendChild(icon);
+    }
 }
+
 
 //Create new party
 document.getElementById("CreateNewParty").addEventListener("click", function (event) {
@@ -2066,9 +2147,10 @@ function ConfirmDestroyInspectingItem() {
     });
 }
 
-function AddItem(itemToAdd, amount, deduceFromGold, inspectItemAfter, addToLog) {
+async function AddItem(itemToAdd, amount, deduceFromGold, inspectItemAfter, addToLog) {
 
-    //TODO: DO amount
+    //Small sleep to check for duplicate addings
+    await sleep(100);
 
     //Check if need to pay and if player has enough
     var combinedItemValue = amount * SafeParseInt(itemToAdd['ItemValue']);
@@ -2571,6 +2653,9 @@ let switchingCharacter = false;
 //Select a specific character
 function SelectCharacter(idToSelect) {
 
+    if (user != null)
+        set(ref(db, 'Parties/' + partyID + '/activeUsers/' + user.uid + "/SelectedCharacter"), idToSelect);
+
     if (idToSelect != -1 && switchingCharacter)
         return;
 
@@ -2594,6 +2679,7 @@ function SelectCharacter(idToSelect) {
 
     switchingCharacter = true;
     document.getElementById('Character').style.opacity = 0;
+
     setTimeout(setFirebaseData, 200);
 }
 
@@ -2622,8 +2708,6 @@ async function setFirebaseData() {
     await FirebaseUpdateArcaneStrikes();
     await FirebaseUpdateGold();
     await FirebaseRelaxStatus();
-
-    //TODO: Wait to activate this until all firebase stuff had finished loading (or failed).
 
     document.getElementById('Character').style.opacity = 1;
     switchingCharacter = false;
@@ -3216,6 +3300,7 @@ function UpdateItemSlots(itemToFill) {
     var row = 1;
     var databaseItemList = [];
     var closeInspectingItem = true;
+    var hasItemOverflow = false;
     for (const [key, value] of Object.entries(itemToFill)) {
 
         if (itemIDInspecting == key)
@@ -3233,8 +3318,7 @@ function UpdateItemSlots(itemToFill) {
 
     databaseItemList.forEach(element => {
         if (slotsInUse >= CarryingCapacity) {
-            console.log("Overflow item");
-            return;
+            hasItemOverflow = true;
         }
 
         if (element == null) {
@@ -3253,6 +3337,9 @@ function UpdateItemSlots(itemToFill) {
             if (itemName == "Stress") fontEffect = "StressText";
             var totalItemName = "&nbsp;";
             itemList[element['Key']] = element;
+
+            if (hasItemOverflow)
+                return;
 
             if (nextItemIsOverflow > 0) {
                 itemName = "Extra slot for " + element['ItemName'];
@@ -3407,6 +3494,8 @@ function UpdateItemSlots(itemToFill) {
     if (document.getElementById("SpellListID").innerHTML == "") {
         document.getElementById("SpellListID").innerHTML = '<p class="BlueFont smallMargin">No spells</p>';
     }
+    if (hasItemOverflow)
+        NegativeAlert("This character is carrying more items then they can carry. Please remove some to make room.", "You are overencumbered and cannot run!")
 
     lastKnownVariables['Arcane']['TotalBlocks'] = newTotalBlocks;
     lastKnownVariables['Arcane']['TotalStrikes'] = newTotalStrikes;
@@ -3676,7 +3765,7 @@ document.getElementById("STRString").addEventListener("click", inputEvt => {
     if (person == null || person == "") {
         //text = "User cancelled the prompt.";
     } else {
-        UpdateCharacterElement("Stats/STR", SafeParseInt(person, 1, 8));
+        UpdateCharacterElement("Stats/STR", SafeParseInt(person, 0, 8));
         UpdateCharacterElement("Stats/STRDrain", 0);
     }
 });
@@ -3687,7 +3776,7 @@ document.getElementById("DEXString").addEventListener("click", inputEvt => {
     if (person == null || person == "" || isNaN(person)) {
         //text = "User cancelled the prompt.";
     } else {
-        UpdateCharacterElement("Stats/DEX", SafeParseInt(person, 1, 8));
+        UpdateCharacterElement("Stats/DEX", SafeParseInt(person, 0, 8));
         UpdateCharacterElement("Stats/DEXDrain", 0);
     }
 });
@@ -3698,7 +3787,7 @@ document.getElementById("WILString").addEventListener("click", inputEvt => {
     if (person == null || person == "" || isNaN(person)) {
         //text = "User cancelled the prompt.";
     } else {
-        UpdateCharacterElement("Stats/WIL", SafeParseInt(person, 1, 8));
+        UpdateCharacterElement("Stats/WIL", SafeParseInt(person, 0, 8));
         UpdateCharacterElement("Stats/WILDrain", 0);
     }
 });
@@ -3879,7 +3968,7 @@ function toolkitDamageAmountChanged() {
     document.getElementById('takeDirectDamageButton').value = "Take " + damageAmount + " direct damage";
 
     //Calculate chance of death
-    var deathString = damageReduced > 0 ? ("Damage reduced by "+damageReduced) + " from your item(s).":"";
+    var deathString = damageReduced > 0 ? ("Damage reduced by " + damageReduced) + " from your item(s)." : "";
     var totalDamage = lastKnownVariables['Wounds'] + woundDamage;
     var percentChanceOfDying = calculateProbability(totalDamage, lastKnownVariables['HD'], lastKnownVariables['HD'] * 6);
     if (woundDamage < 1)
@@ -4849,7 +4938,7 @@ function HandleDamageEnemyAmount(rollResult) {
     if (woundDamage <= 0)
         enemyIsDead = false;
 
-    var logText = lastKnownVariables['CharacterName'] + " dealt " + (playerDamageAmount +damageReduce)  + " damage "+(damageReduce > 0 ? " (reduced to "+playerDamageAmount+") " : "")+"to " + activeEnemies[selectedEnemy]['EnemyName'];
+    var logText = lastKnownVariables['CharacterName'] + " dealt " + (playerDamageAmount + damageReduce) + " damage " + (damageReduce > 0 ? " (reduced to " + playerDamageAmount + ") " : "") + "to " + activeEnemies[selectedEnemy]['EnemyName'];
 
     if (activeEnemies[selectedEnemy]['Armor'] == 0 && woundDamage == 0 && armorDamage > 0)
         logText += " and depleted their armor.";
@@ -4948,7 +5037,7 @@ function UpdateInspectEnemyPanel() {
                 SetEnemyStatBlock('Wounds', value['Wounds']);
                 SetEnemyStatBlock('HD', value['HD']);
                 SetEnemyStatBlock('Armor', value['Armor']);
-                SetEnemyStatBlock('DamageReduction',value['DamageReduction']);
+                SetEnemyStatBlock('DamageReduction', value['DamageReduction']);
                 SetEnemyStatBlock('Skill', value['Skill']);
                 SetEnemyStatBlock('Morale', value['Morale']);
                 document.getElementById("inspectEnemyStatIsKilled").checked = SafeParseBool(value['IsDead']);

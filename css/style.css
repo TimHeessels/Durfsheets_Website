@@ -1,5 +1,3 @@
-
-
 @font-face {
     font-family: DURFont;
     src: url('../fonts/DURFont.otf') format('truetype');
@@ -23,7 +21,114 @@ h2 {
 
 h3 {
     font-size: 1.2em;
-}    
+}
+
+@keyframes pop-in {
+    0% {
+        transform: scale(0);
+        opacity: 0;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes pop-out {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(0);
+        opacity: 0;
+    }
+}
+
+.basicPartyInfoPanel{
+    max-width: 200px;
+}
+
+.active-user-wrapper {
+    position: relative;
+    width: 35px !important;
+    height: 35px !important;
+    margin: 2px;
+}
+
+.user-icon-static {
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid white;
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.3);
+}
+
+.user-icon {
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 50%;
+    position: absolute;
+    object-fit: cover;
+    border: 2px solid white;
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.3);
+    animation: pop-in 0.2s ease-out forwards;
+}
+
+.user-icon.removing {
+    animation: pop-out 0.2s ease-in forwards;
+}
+
+/* GM badge */
+.gm-badge {
+    position: absolute;
+    bottom: -4px;
+    right: -4px;
+    background: gold;
+    color: black;
+    font-size: 10px;
+    font-weight: bold;
+    padding: 1px 3px;
+    border-radius: 6px;
+    border: 1px solid #aaa;
+    pointer-events: none;
+}
+
+.skill-check-container {
+    display: flex;
+    gap: 1rem;
+}
+
+.skill-button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 120px;
+    height: 80px;
+    border: 2px solid #ccc;
+    border-radius: 8px;
+    font-size: 1.2rem;
+    color: #444;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.skill-button i {
+    font-size: 1.5rem;
+    margin-bottom: 0.3rem;
+}
+
+.HiddenRadioButton {
+    display: none;
+}
+
+input[type="radio"]:checked+.skill-button {
+    border-color: #007bff;
+    background-color: #e0f0ff;
+    color: #007bff;
+}
 
 #overlay {
     position: fixed;
@@ -34,43 +139,44 @@ h3 {
     background: rgba(0, 0, 0, 0.8);
     color: white;
     overflow-y: auto;
-    display: none; /* hidden by default */
+    display: none;
+    /* hidden by default */
     padding: 2rem;
     z-index: 999;
-  }
+}
 
-  #openOverlay {
+#openOverlay {
     margin: 2rem;
     display: inline-block;
-  }
+}
 
-  a.close-button {
+a.close-button {
     color: #fff;
     text-decoration: underline;
     cursor: pointer;
     display: inline-block;
     margin-top: 2rem;
-  }
+}
 
 .ql-editor strong,
 .ql-editor b {
-  font-weight: bold !important;
+    font-weight: bold !important;
 }
 
 .ql-editor em,
 .ql-editor i {
-  font-style: italic !important;
+    font-style: italic !important;
 }
 
-.StatBorder{
-    Display:flex;
+.StatBorder {
+    Display: flex;
     margin: 5px 0px;
     border: 1px solid;
     padding: 5px;
     width: 190px;
 }
 
-.StatBorderText{
+.StatBorderText {
     width: 175px;
 }
 
@@ -197,7 +303,7 @@ h3 {
     max-height: 100px;
 }
 
-.editable{
+.editable {
     white-space: nowrap;
     outline: 0px solid transparent;
 }
@@ -245,8 +351,10 @@ body {
     overflow: scroll;
     height: 100%;
     width: 100%;
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
+    -ms-overflow-style: none;
+    /* IE and Edge */
+    scrollbar-width: none;
+    /* Firefox */
 }
 
 #Character {
@@ -412,7 +520,7 @@ div.OverflowScroll {
     z-index: 55;
 }
 
-.StatSVG{
+.StatSVG {
     filter: contrast(0%);
     height: 20px;
 }
@@ -893,6 +1001,17 @@ div.OverflowScroll {
 
 @media only screen and (max-width: 1200px) {
 
+    #PartyOverviewButtonMobile {
+        display: block;
+        margin: 20px auto;
+    }
+
+    #CenterPageContent {
+        margin: 10px;
+    }
+}
+
+@media only screen and (max-width: 900px) {
     #LeftSide {
         flex-direction: row;
         flex-wrap: wrap;
@@ -997,11 +1116,6 @@ div.OverflowScroll {
         margin-right: 10px;
     }
 
-    #PartyOverviewButtonMobile {
-        display: block;
-        margin: 20px auto;
-    }
-
     .Items {
         display: block;
     }
@@ -1012,49 +1126,49 @@ div.OverflowScroll {
     }
 }
 
-.StressText{
-  color:  #a61f1f
+.StressText {
+    color: #a61f1f
 }
 
-.BrokenText{
+.BrokenText {
     color: #393939;
 }
 
 .SparklyText {
-  font-size: 4em;
-  font-weight: 900;
-  letter-spacing: 0;
-  display: block;
+    font-size: 4em;
+    font-weight: 900;
+    letter-spacing: 0;
+    display: block;
 
-  /* Rainbow Gradient */
-  background: linear-gradient(
-    270deg,
-    #ff0000,
-    #ff9900,
-    #ffff00,
-    #33cc33,
-    #0066ff,
-    #6600cc,
-    #ff3399,
-    #ff0000
-  );
-  background-size: 200% 200%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+    /* Rainbow Gradient */
+    background: linear-gradient(270deg,
+            #ff0000,
+            #ff9900,
+            #ffff00,
+            #33cc33,
+            #0066ff,
+            #6600cc,
+            #ff3399,
+            #ff0000);
+    background-size: 200% 200%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
 
-  animation: rainbowMove 40s linear infinite;
-  text-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+    animation: rainbowMove 40s linear infinite;
+    text-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
 }
 
 @keyframes rainbowMove {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
 }
