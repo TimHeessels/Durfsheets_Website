@@ -394,7 +394,11 @@ body {
 }
 
 .ShortStats {
+    display: flex;
+    justify-content: space-around;
     font-family: "Roboto";
+    width: 80%;
+    margin: 0% 10%;
 }
 
 #PartyList {
@@ -561,7 +565,7 @@ div.OverflowScroll {
 .TopBar {
     position: relative;
     display: flex;
-    width: 90%;
+    width: 85%;
 }
 
 .HoverEffect:hover {
@@ -569,8 +573,8 @@ div.OverflowScroll {
     cursor: pointer;
 }
 
-.CharacterName {
-    min-width: 240px;
+.TopSheetTexts {
+    margin-right: 50px;
 }
 
 .flippedColor {
@@ -590,11 +594,9 @@ div.OverflowScroll {
 }
 
 .CharacterNameText {
-    margin-right: 10px;
-    display: inline-block;
     border: none;
     background: 0;
-    vertical-align: middle;
+    font-size: 1.5em;
 }
 
 #DurfSheetLogo {
@@ -906,13 +908,6 @@ div.OverflowScroll {
     cursor: pointer;
 }
 
-/* The container <div> - needed to position the dropdown content */
-.dropdown {
-    margin: auto 10px;
-    position: relative;
-    display: inline-block;
-}
-
 /* Dropdown Content (Hidden by Default) */
 .dropdown-content {
     display: none;
@@ -940,11 +935,6 @@ div.OverflowScroll {
 /* Show the dropdown menu on hover */
 .dropdown:hover .dropdown-content {
     display: block;
-}
-
-/* Change the background color of the dropdown button when the dropdown content is shown */
-.dropdown:hover .dropbtn {
-    background-color: #3e8e41;
 }
 
 /* Media query */
@@ -1012,6 +1002,12 @@ div.OverflowScroll {
 }
 
 @media only screen and (max-width: 900px) {
+
+    .TopBar{
+        margin-top: 20px;
+        width: 100%;
+    }
+
     #LeftSide {
         flex-direction: row;
         flex-wrap: wrap;
@@ -1073,7 +1069,7 @@ div.OverflowScroll {
     }
 
     #RightSide {
-        display: block;
+        flex-direction: column;
     }
 
     .Toolkit {
@@ -1124,6 +1120,7 @@ div.OverflowScroll {
         flex: unset;
         margin-bottom: 10px;
     }
+
 }
 
 .StressText {

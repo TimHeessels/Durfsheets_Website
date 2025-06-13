@@ -8,7 +8,7 @@ patchNotes[4] = "Taxes now cost 30 instead of 50 x hd. Spell research is now 600
 patchNotes[5] = "Fixed bug: Trading items to other characters could only be done if the other player had 10 or less items, regardless of their actual inventory size.<br><br>Character images get optimized and made to fit within square on upload.<br><br>Log list is now 5 items long by default with an option to expand.<br><br>GM can now enter a session recap text at the end of sessions to keep track of what happened last sessions. (They can be found just below the log-list)";
 patchNotes[6] = "<br>Relaxing option added: Reroll when you would die.<br><br>Note: Firefox seems to have beef with firebase since the latest update and may take long to load (once in a party it seems to work normally).";
 patchNotes[7] = "Added 100 random (hireling) names from the manual, new characters start with a random name which can be changed if needed. Hirelings also get generated with a background and quick.<br><br>Instead of a checkbox that was hard to spot, a popup now appears when adding items. This more clearly asks if you wish to purchase the item. As a bonus, you can now also buy/add multiple items at once and even use up a supply in your inventory (by way of changing a supply into a common item).<br><br>Fixed bug: Creating new characters that are not players start with 0 gold.<br><br>Added option to duplicate existing item.<br><br>Added option to duplicate existing item.<br><br>Firefox or firebase seem to have fixed the websocket bug for now.";
-patchNotes[8] = "Added icons to show which user is active on what character, also changed 'Users active' to have icons instead of text.<br><br>Added an alert when there are somehow more items added than character has space for.<br><br>Fixed: Stats could not be set to 0.<br><br>Lowered the threshold when the site takes on mobile style from 1200 to 900px to accommodate smaller (laptop)screens.<br><br>Updated skillcheck icons<br><br>Added damage reduction stat to items (Reduces damage by X when taking damage) Useful for shields.<br><br>Enemies in game master tool now use same styling as items for their stats. Added option to set the 'Dead' state manually. Added damage reduction stat (useful is enemy has a shield that reduces damage). Enemies now get added to the 'defeated enemies' list only when removed/purged instead of when they die.<br><br>Fixed: HD drain didn't restore on full rest.<br><br>Taxes is now called 'taxes and lifestyle expenses'<br><br>";
+patchNotes[8] = "Design change for character button indications.<br><br>Added icons to show which user is active on what character, also changed 'Users active' to have icons instead of text.<br><br>Added an alert when there are somehow more items added than character has space for.<br><br>Fixed: Stats could not be set to 0.<br><br>Lowered the threshold when the site takes on mobile style from 1200 to 900px to accommodate smaller (laptop)screens.<br><br>Updated skillcheck icons<br><br>Added damage reduction stat to items (Reduces damage by X when taking damage) Useful for shields.<br><br>Enemies in game master tool now use same styling as items for their stats and have a note panel for attacks and abilities. Added option to set the 'Dead' state manually. Added damage reduction stat (useful is enemy has a shield that reduces damage). Enemies now get added to the 'defeated enemies' list only when removed/purged instead of when they die.<br><br>Fixed: HD drain didn't restore on full rest.<br><br>Taxes is now called 'taxes and lifestyle expenses'<br><br>Cleaned up some CSS styling (especially for mobile)";
 document.getElementById("CreditsDurfVersion").innerHTML = "Durf sheets version " + applicationVersion + '<a href="#" id="changeLogView">(See changelog)</a>';
 
 for (const [key, value] of Object.entries(patchNotes).reverse()) {
@@ -568,8 +568,8 @@ if (partyID != '') {
             return;
         if (snapshot.val()['uid'] == user.uid) {
             //Tab closed add user again                        
-                var userStatusRef = ref(db, 'Parties/' + partyID + '/activeUsers/' + user.uid);
-                set(userStatusRef, { userName: user.displayName, ImageURL: user.photoURL, online: true, lastActive: serverTimestamp(), SelectedCharacter: selectedCharacter });
+            var userStatusRef = ref(db, 'Parties/' + partyID + '/activeUsers/' + user.uid);
+            set(userStatusRef, { userName: user.displayName, ImageURL: user.photoURL, online: true, lastActive: serverTimestamp(), SelectedCharacter: selectedCharacter });
 
             onDisconnect(userStatusRef).remove();
         }
@@ -792,7 +792,7 @@ function UpdateActiveUserList() {
     }
         */
 
-    
+
     const container = document.getElementById("ActiveUsers");
 
     const existingIcons = {};
@@ -824,7 +824,7 @@ function UpdateActiveUserList() {
             const badge = document.createElement("div");
             badge.className = "gm-badge";
             badge.textContent = "GM"; // or use a 👑 emoji
-        icon.style = "border: 2px solid gold;";
+            icon.style = "border: 2px solid gold;";
             wrapper.appendChild(badge);
         }
 
@@ -1038,7 +1038,7 @@ function UpdateCharacterButtons() {
         icon.className = "user-icon";
         icon.title = userData['userName'];
         if (uid == activeGMIDID)
-            icon.style="border: 2px solid gold;";
+            icon.style = "border: 2px solid gold;";
 
         // Offset if multiple users on the same character
         if (!iconOffsets[character]) iconOffsets[character] = 0;
@@ -2563,17 +2563,21 @@ function addCharacterButton(id, characterInfo) {
     if (charState == "Active") {
         if (charType != "Vehicle" && charType != "Storage") {
             var characterLightDice = SafeParseInt(characterInfo['DepletableLightDiceActive']) + SafeParseInt(characterInfo['PermanentLightDiceActive']);
-            var lightDiceText = characterLightDice > 0 ? ('&emsp;<i class="fa-solid fa-sun"></i> ' + characterLightDice) : "";
+            var lightDiceText = '<div style="opacity:' + (characterLightDice > 0 ? 1 : .2) + '"><i class="fa-solid fa-sun"></i> ' + characterLightDice + "</div>";
             lightDiceTotal += characterLightDice;
             if (characterLightDice > 0)
                 uniquePlayersWithLightItems[id] = characterInfo;
-            var hdText = '<i class="fa-solid fa-heart"></i> ' + SafeParseInt(characterInfo['HD'], 1, 11);
+            var hdAmount = SafeParseInt(characterInfo['HD'], 1, 11);
+            var hdText = '<div><i class="fa-solid fa-heart"></i> ' + hdAmount + "</div>";
             var armorCurAmount = SafeParseInt(characterInfo['CurrentArmor']);
-            var armorText = armorCurAmount > 0 ? '&emsp;<i class="fa-solid fa-shield"></i> ' + armorCurAmount : "";
+            var armorText = '<div style="opacity:' + (armorCurAmount > 0 ? 1 : .2) + '"><i class="fa-solid fa-shield"></i> ' + armorCurAmount + "</div>";
 
             var woundCurAmount = SafeParseInt(characterInfo['Wounds'], 0, 999);
-            var woundsText = woundCurAmount > 0 ? '&emsp;<i class="fa-solid fa-droplet"></i> ' + woundCurAmount : "";
+
+            var woundsText = '<div style="opacity:' + (woundCurAmount > 0 ? 1 : .2) + '"><i class="fa-solid fa-droplet"></i> ' + woundCurAmount + "</div>";
             shortStatsHTML = hdText + woundsText + armorText + lightDiceText;
+
+            buttonElement.style = "background-color: " + GetWellnessState(armorCurAmount, hdAmount, woundCurAmount, woundCurAmount, true);
         }
     }
     else
@@ -2952,12 +2956,14 @@ function FirebaseUpdateWounds() {
             if (lastKnownVariables['Wounds'] != null) {
                 var wounds = SafeParseInt(lastKnownVariables['Wounds'], 0, 999);;
                 document.getElementById('WoundsString').textContent = wounds;
+                /*
                 if (wounds > 0) {
                     var deathChange = calculateProbability(wounds, lastKnownVariables['HD'], lastKnownVariables['HD'] * 6);
                     document.getElementById('WoundsString').style = "color: " + getColor(deathChange);
                 }
                 else
                     document.getElementById('WoundsString').style = "";
+                */
             }
             resolve();
         });
@@ -3148,7 +3154,7 @@ function UpdateArmorInfo() {
         document.getElementById('CurrentArmorString').textContent = lastKnownVariables['Armor']['Max'];
     else {
         document.getElementById('CurrentArmorString').textContent = lastKnownVariables['Armor']['Current'] + "/" + lastKnownVariables['Armor']['Max'];
-        document.getElementById('CurrentArmorString').style = "color: " + getColor((1 - (lastKnownVariables['Armor']['Current'] / lastKnownVariables['Armor']['Max'])) * 100);
+        //document.getElementById('CurrentArmorString').style = "color: " + getColor((1 - (lastKnownVariables['Armor']['Current'] / lastKnownVariables['Armor']['Max'])) * 100);
     }
 }
 
@@ -4966,6 +4972,23 @@ function HandleDamageEnemyAmount(rollResult) {
 }
 
 //Monsters
+// Initialize enemy extra info note Quill
+const enemyExtraInfoNoteQuill = new Quill('#EnemyInfo-editor-container', {
+    theme: 'snow',
+    formats: quilFormats
+});
+
+let enemyExtraInfoNoteQuillNameSaveTimeout;
+enemyExtraInfoNoteQuill.on('text-change', function (delta, oldDelta, source) {
+    if (source === 'user') {
+        clearTimeout(enemyExtraInfoNoteQuillNameSaveTimeout);
+        enemyExtraInfoNoteQuillNameSaveTimeout = setTimeout(() => {
+            if (selectedEnemy != -1)
+                set(ref(db, "Parties/" + partyID + "/ActiveEnemies/" + selectedEnemy + "/Notes"), enemyExtraInfoNoteQuill.getContents());
+        }, 300); // Save .3 second after user stops typing
+    }
+});
+
 function UpdateActiveEnemylist() {
     document.getElementById('GMEnemyList').innerHTML = "";
     document.getElementById('PlayerEnemyList').innerHTML = "";
@@ -5009,10 +5032,37 @@ function InspectEnemy(enemyID) {
         selectedEnemy = -1;
     else
         selectedEnemy = enemyID;
-    UpdateInspectEnemyPanel();
+
+
+    //Update the enemy notes
+    enemyExtraInfoNoteQuill.setSelection(null);
+    enemyExtraInfoNoteQuill.setText("Enter extra info like (special) attacks and notes here!");
+
+    if (selectedEnemy != -1)
+    {
+        get(ref(db, "PresetEnemyList/" + selectedEnemy + "/Notes")).then((snapshot) => {
+            if (snapshot.exists()) {
+                enemyExtraInfoNoteQuill.setContents(snapshot.val());
+                UpdateInspectEnemyPanel();
+            }
+            else {
+                get(ref(db, "Parties/" + partyID + "/ActiveEnemies/" + selectedEnemy + "/Notes")).then((snapshot) => {
+                    if (snapshot.exists())
+                        enemyExtraInfoNoteQuill.setContents(snapshot.val());
+                    UpdateInspectEnemyPanel();
+                });
+
+                UpdateInspectEnemyPanel();
+            }
+        });
+    }
+    else
+                UpdateInspectEnemyPanel();
 }
 
 function UpdateInspectEnemyPanel() {
+
+    console.log("Update enemies");
 
     document.getElementById("InspectingEnemyPanel").style.display = (selectedEnemy != -1 ? "inline" : "none");
     document.getElementById("AddEnemyPanel").style.display = (selectedEnemy != -1 ? "none" : "inline");
@@ -5031,8 +5081,9 @@ function UpdateInspectEnemyPanel() {
             if (enemyButtonPlayer != null)
                 enemyButtonPlayer.className = "ModuleButton" + (isSelected ? " selectedButton" : "");
             if (isSelected) {
-                SetTextContentIfDifferent('spawnEnemyName', value['EnemyName']);
-                SetTextContentIfDifferent('spawnEnemyAttacks', value['Attacks']);
+
+                if (value['EnemyName'] != document.getElementById('spawnEnemyName').textContent)
+                    document.getElementById('spawnEnemyName').textContent = value['EnemyName'];
 
                 SetEnemyStatBlock('Wounds', value['Wounds']);
                 SetEnemyStatBlock('HD', value['HD']);
@@ -5041,23 +5092,6 @@ function UpdateInspectEnemyPanel() {
                 SetEnemyStatBlock('Skill', value['Skill']);
                 SetEnemyStatBlock('Morale', value['Morale']);
                 document.getElementById("inspectEnemyStatIsKilled").checked = SafeParseBool(value['IsDead']);
-
-                var listContent = [];
-                if (value['Abilities'] != null)
-                    for (const [keyResult, abilityResult] of Object.entries(value['Abilities'])) {
-                        listContent.push(abilityResult);
-                    }
-                for (let index = 0; index < 10; index++) {
-
-                    if (listContent.length > index) {
-                        if (document.getElementById('spawnEnemiesSpecialAbilities' + index).textContent != listContent[index])
-                            document.getElementById('spawnEnemiesSpecialAbilities' + index).textContent = listContent[index];
-                    }
-                    else
-                        document.getElementById('spawnEnemiesSpecialAbilities' + index).textContent = "";
-
-                    document.getElementById('spawnEnemiesSpecialAbilities' + index).style.display = (listContent.length + 1) > index ? "block" : "none";
-                }
                 document.getElementById('playerDamageEnemyButton').value = "Deal damage";
             }
             hasEnemy = true;
@@ -5066,16 +5100,7 @@ function UpdateInspectEnemyPanel() {
     document.getElementById('ActiveEnemiesButtons').style.display = hasEnemy && (selectedEnemy == -1) ? "block" : "none";
 }
 
-function SetTextContentIfDifferent(elementID, newText) {
-    if (newText != document.getElementById(elementID).textContent)
-        document.getElementById(elementID).textContent = newText;
-}
-
 document.getElementById('spawnEnemyName').addEventListener('input', inspectEnemyChanged);
-
-for (let index = 0; index < 10; index++) {
-    document.getElementById('spawnEnemiesSpecialAbilities' + index).addEventListener('input', inspectEnemyChanged);
-}
 
 function inspectEnemyChanged() {
 
@@ -5087,26 +5112,13 @@ function inspectEnemyChanged() {
 
     var newEnemyState = activeEnemies[selectedEnemy];
     newEnemyState['EnemyName'] = LimitStringLength(document.getElementById('spawnEnemyName').textContent);
-    newEnemyState['Attacks'] = LimitStringLength(document.getElementById('spawnEnemyAttacks').textContent, 300);
-
-    var newAbilityList = [];
-    for (let index = 0; index < 8; index++) {
-        var entree = (document.getElementById('spawnEnemiesSpecialAbilities' + index).textContent, 500);
-        if (entree.length > 0)
-            newAbilityList.push(entree);
-    }
-    if (newEnemyState['Abilities'] != null)
-        if (Object.entries(newEnemyState['Abilities']).length > newAbilityList.length)
-            window.getSelection().removeAllRanges();
-
-    newEnemyState['Abilities'] = newAbilityList;
 
     UpdateEnemy(selectedEnemy, newEnemyState);
 }
 
 function CreateEnemyButton(value, showHD) {
     var returnButton = document.createElement("button");
-    returnButton.style = "display: flex; background-color:" + GetEnemyWellness(SafeParseInt(value['Armor']), SafeParseInt(value['HD']), SafeParseInt(value['Wounds']), SafeParseInt(value['Damage']), true) + ";";
+    returnButton.style = "display: flex; background-color:" + GetWellnessState(SafeParseInt(value['Armor']), SafeParseInt(value['HD']), SafeParseInt(value['Wounds']), SafeParseInt(value['Damage']), true) + ";";
     returnButton.className = "ModuleButton";
 
     var numberDiv = document.createElement("div");
@@ -5143,25 +5155,25 @@ function CreateEnemyButton(value, showHD) {
         enemyStateP.innerHTML = hdText + woundsText + armorText;
     }
     else
-        enemyStateP.innerHTML = GetEnemyWellness(SafeParseInt(value['Armor']), SafeParseInt(value['HD']), SafeParseInt(value['Wounds']), SafeParseInt(value['Damage']), false);
+        enemyStateP.innerHTML = GetWellnessState(SafeParseInt(value['Armor']), SafeParseInt(value['HD']), SafeParseInt(value['Wounds']), SafeParseInt(value['Damage']), false);
     namePanelDiv.appendChild(enemyStateP);
     return returnButton;
 }
 
-function GetEnemyWellness(armor, hd, wounds, damage, getColor) {
+function GetWellnessState(armor, hd, wounds, damage, getColor) {
 
     if (armor > 0)
-        return getColor ? "#546d77" : "Armored" + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
+        return getColor ? "rgb(84, 109, 119,.7)" : "Armored" + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
 
     if (wounds <= 0)
-        return getColor ? "#3D803B" : "Uninjured" + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
+        return getColor ? "rgb(1,1,1,.4)" : "Uninjured" + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
 
     var currentState = wounds / (hd * 6);
-    if (currentState < 0.2) return getColor ? "#67803B" : "Scratched" + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
-    if (currentState >= 0.2 && currentState < 0.4) return getColor ? "#80723B" : "Barely Injured" + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
-    if (currentState >= 0.4 && currentState < 0.6) return getColor ? "#805F3B" : "Injured" + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
-    if (currentState >= 0.6 && currentState < 0.8) return getColor ? "#80523B" : "Badly Injured" + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
-    if (currentState >= 0.8) return getColor ? "#80453B" : "Near Death" + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
+    if (currentState < 0.2) return getColor ? "rgba(102, 89, 42, 0.5)" : "Scratched" + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
+    if (currentState >= 0.2 && currentState < 0.4) return getColor ? "rgba(155, 79, 42, 0.7)" : "Barely Injured" + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
+    if (currentState >= 0.4 && currentState < 0.6) return getColor ? "rgba(161, 114, 40, 0.92)" : "Injured" + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
+    if (currentState >= 0.6 && currentState < 0.8) return getColor ? "rgb(229, 75, 15)" : "Badly Injured" + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
+    if (currentState >= 0.8) return getColor ? "rgb(248, 5, 5)" : "Near Death" + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
     return getColor ? "#A41C1C" : "??";
 }
 

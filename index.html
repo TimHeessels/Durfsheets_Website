@@ -154,7 +154,8 @@
                                 <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
                                     id="spawnEnemyName" data-dashlane-rid="487a6070825767ec">Giant rat</div>
                             </div>
-                            <div class="BoxFullWidth" style="border:none">
+                            <div style="display: flex; gap: 30px; width: 100%;">
+                            <div style="border:none">
                                 <div class="ItemInspectLeftTitle">
                                     <h1>Stats</h1>
                                 </div>
@@ -194,74 +195,33 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="BoxFullWidth" style="border:none; margin-bottom: 20px;">
-                                <div class="ItemInspectLeftTitle">
-                                    <h3>Attacks</h3>
-                                </div>
-                                <div style="display: flex;">
-                                    <div contenteditable="true"
-                                        class="editable ItemInspectRightText BlueFont multi-line"
-                                        id="spawnEnemyAttacks"></div>
-                                </div>
+
+                            <div id="EnemyExtraInfoContainer" style="width: 100%; height: 80%;">
+                                <div id="EnemyInfo-editor-container"></div>
                             </div>
-                            <div class="BoxFullWidth"
-                                style="border:none; margin-bottom: 20px; font-size: .7em; width: 95%;">
-                                <div class="ItemInspectLeftTitle">
-                                    <h3>Special abilities</h3>
-                                </div>
-                                <div style="display: flex; flex-direction: column;">
-                                    <div contenteditable="true" spellcheck="false"
-                                        class="editable ItemInspectRightText BlueFont multi-line"
-                                        id="spawnEnemiesSpecialAbilities0"></div>
-                                    <div contenteditable="true" spellcheck="false"
-                                        class="editable ItemInspectRightText BlueFont multi-line"
-                                        id="spawnEnemiesSpecialAbilities1"></div>
-                                    <div contenteditable="true" spellcheck="false"
-                                        class="editable ItemInspectRightText BlueFont multi-line"
-                                        id="spawnEnemiesSpecialAbilities2"></div>
-                                    <div contenteditable="true" spellcheck="false"
-                                        class="editable ItemInspectRightText BlueFont multi-line"
-                                        id="spawnEnemiesSpecialAbilities3"></div>
-                                    <div contenteditable="true" spellcheck="false"
-                                        class="editable ItemInspectRightText BlueFont multi-line"
-                                        id="spawnEnemiesSpecialAbilities4"></div>
-                                    <div contenteditable="true" spellcheck="false"
-                                        class="editable ItemInspectRightText BlueFont multi-line"
-                                        id="spawnEnemiesSpecialAbilities5"></div>
-                                    <div contenteditable="true" spellcheck="false"
-                                        class="editable ItemInspectRightText BlueFont multi-line"
-                                        id="spawnEnemiesSpecialAbilities6"></div>
-                                    <div contenteditable="true" spellcheck="false"
-                                        class="editable ItemInspectRightText BlueFont multi-line"
-                                        id="spawnEnemiesSpecialAbilities7"></div>
-                                    <div contenteditable="true" spellcheck="false"
-                                        class="editable ItemInspectRightText BlueFont multi-line"
-                                        id="spawnEnemiesSpecialAbilities8"></div>
-                                    <div contenteditable="true" spellcheck="false"
-                                        class="editable ItemInspectRightText BlueFont multi-line"
-                                        id="spawnEnemiesSpecialAbilities9"></div>
-                                </div>
                             </div>
-                            <button class="rollCombatOrder ModuleButton">
-                                <img src="SVG/rolling-dices.svg" alt="">
-                                <h3>Combat<br>Order</h3>
-                            </button>
-                            <button class="enemyAttackCheck ModuleButton">
-                                <img src="SVG/monster-grasp.svg" alt="">
-                                <h3>Attack<br>Roll</h3>
-                            </button>
-                            <button id="moraleRollButton" class="ModuleButton">
-                                <img src="SVG/worried-eyes.svg" alt="">
-                                <h3>Morale<br>Check</h3>
-                            </button>
-                            <button id="enemyCopy" class="ModuleButton">
-                                <img src="SVG/duality.svg" alt="">
-                                <h3>Duplicate<br>Enemy</h3>
-                            </button>
-                            <button id="removeMonsterButton" class="ModuleButton">
-                                <img src="SVG/coffin.svg" alt="">
-                                <h3>Remove<br>Enemy</h3>
-                            </button>
+                            <div>
+                                <button class="rollCombatOrder ModuleButton">
+                                    <img src="SVG/rolling-dices.svg" alt="">
+                                    <h3>Combat<br>Order</h3>
+                                </button>
+                                <button class="enemyAttackCheck ModuleButton">
+                                    <img src="SVG/monster-grasp.svg" alt="">
+                                    <h3>Attack<br>Roll</h3>
+                                </button>
+                                <button id="moraleRollButton" class="ModuleButton">
+                                    <img src="SVG/worried-eyes.svg" alt="">
+                                    <h3>Morale<br>Check</h3>
+                                </button>
+                                <button id="enemyCopy" class="ModuleButton">
+                                    <img src="SVG/duality.svg" alt="">
+                                    <h3>Duplicate<br>Enemy</h3>
+                                </button>
+                                <button id="removeMonsterButton" class="ModuleButton">
+                                    <img src="SVG/coffin.svg" alt="">
+                                    <h3>Remove<br>Enemy</h3>
+                                </button>
+                            </div>
                         </div>
                     </div>
 
@@ -341,21 +301,20 @@
                 <div class="ItemInspectLeftTitle">
                     <h1>Character name</h1>
                 </div>
-                <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
-                    id="modalCharacterName">Character name</div>
+                <div style="font-size: 1.5em" contenteditable="true"
+                    class="editable ItemInspectRightText BlueFont single-line" id="modalCharacterName">Character name
+                </div>
             </div>
             <div class="BoxMaxSize" style="border:none">
                 <div class="ItemInspectLeftTitle">
                     <h1>Player</h1>
                 </div>
-                <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
-                    id="modalPlayerName">Party</div>
+                <div style="font-size: 1.5em" contenteditable="true"
+                    class="editable ItemInspectRightText BlueFont single-line" id="modalPlayerName">Party</div>
             </div>
-            <div class="dropdown BoxMaxSize" style="border:none; margin: 0px !important;">
-                <button class="CharacterNameText" id="characterTypeDropdown">
-                    <h1 class="CharacterNameText">Type:</h1>
-                    <p class="CharacterNameText BlueFont" id="DropdownTypeNewCharacterString">Player</p>
-                </button>
+            <div class="dropdown BoxMaxSize" style="border:none; display: block;">
+                <h1 class="CharacterNameText">Type</h1>
+                <p class="CharacterNameText BlueFont" id="DropdownTypeNewCharacterString">Player</p>
                 <div class="dropdown-content">
                     <button class="ModuleButton" id="DropdownTypeNewCharacterPlayer">Player</button>
                     <button class="ModuleButton" id="DropdownTypeNewCharacterHireling">Hireling</button>
@@ -364,23 +323,18 @@
                     <button class="ModuleButton" id="DropdownTypeNewCharacterStorage">Storage</button>
                 </div>
             </div>
-            <div id="NewHirelingProfession" class="dropdown BoxMaxSize" style="border:none; margin: 0px !important;">
-                <button class="CharacterNameText" id="hirelingTypeDropdown">
-                    <h1 class="CharacterNameText">Profession:</h1>
-                    <p class="CharacterNameText BlueFont" id="DropdownNewHirelingTypeString">Torch-bearer</p>
-                </button>
+            <div id="NewHirelingProfession" class="dropdown BoxMaxSize" style="border:none;">
+                <h1 class="CharacterNameText">Profession</h1>
+                <p class="CharacterNameText BlueFont" id="DropdownNewHirelingTypeString">Torch-bearer</p>
                 <div class="dropdown-content">
                     <button class="ModuleButton" id="DropdownNewHirelingTypeTorch-bearer">Torch-bearer</button>
                     <button class="ModuleButton" id="DropdownNewHirelingTypeWarrior">Warrior</button>
                     <button class="ModuleButton" id="DropdownNewHirelingTypeMagic-user">Magic-user</button>
                 </div>
             </div>
-            <div id="NewCharacterStartingWeapon" class="dropdown BoxMaxSize"
-                style="border:none; margin: 0px !important;">
-                <button class="CharacterNameText" id="hirelingTypeDropdown">
-                    <h1 class="CharacterNameText">Starting weapon:</h1>
-                    <p class="CharacterNameText BlueFont" id="DropdownNewCharacterStartingWeapon">Dagger</p>
-                </button>
+            <div id="NewCharacterStartingWeapon" class="dropdown BoxMaxSize" style="border:none;">
+                <h1 class="CharacterNameText">Starting weapon</h1>
+                <p class="CharacterNameText BlueFont" id="DropdownNewCharacterStartingWeapon">Dagger</p>
                 <div class="dropdown-content">
                     <button class="ModuleButton" id="NewCharacterStartingWeaponDagger">Dagger</button>
                     <button class="ModuleButton" id="NewCharacterStartingWeaponStaff">Staff</button>
@@ -620,9 +574,9 @@
                         <h2>Light dice</h2>
                         <p id="TotalLightDice">-</p>
                     </div>
-                    <div class = "basicPartyInfoPanel">
+                    <div class="basicPartyInfoPanel">
                         <h2>Users active</h2>
-                        <div id="ActiveUsers" style="display: flex;"></div>
+                        <div id="ActiveUsers" style="display: flex; flex-wrap: wrap; justify-content: center;"></div>
                     </div>
                 </div>
                 <div id="UserAccountButtons" style="width: 205px;" style="Display:none;">
@@ -631,7 +585,7 @@
                         <button id="LogoutButton" class="ModuleButton">Log out</button>
                         <button
                             onclick="location.href='https://www.freeprivacypolicy.com/live/b26a4a2a-4206-4e3d-817c-efada216f9b0';"
-                            class="ModuleButton">Privacy statement</button>
+                            ; class="ModuleButton">Privacy statement</button>
                         <button id="DeleteAccount" class="ModuleButton">Delete my account</button>
                     </div>
                 </div>
@@ -739,19 +693,17 @@
             <div id="Character" style="position: relative;">
                 <img class="DurfLogo" src="./img/DurfLogo.png" alt="">
                 <div class="TopBar">
-                    <div class="HoverEffect CharacterName" id="CharacterNameButton">
-                        <h2 class="CharacterNameText">Name:</h2>
+                    <div class="HoverEffect TopSheetTexts" id="CharacterNameButton">
+                        <h3 class="CharacterNameText">Name:</h3>
                         <p class="CharacterNameText BlueFont" id="CharacterNameString">?</p>
                     </div>
-                    <div class="HoverEffect CharacterName" id="UserNameButton">
-                        <h2 class="CharacterNameText">Player:</h2>
+                    <div class="HoverEffect TopSheetTexts" id="UserNameButton">
+                        <h3 class="CharacterNameText">Player:</h3>
                         <p class="CharacterNameText BlueFont" id="PlayerNameString">?</p>
                     </div>
-                    <div class="dropdown">
-                        <button class="CharacterNameText" id="characterTypeDropdown">
-                            <h1 class="CharacterNameText">Type:</h1>
-                            <p class="CharacterNameText BlueFont" id="DropdownPlayerTypeString">Player</p>
-                        </button>
+                    <div class="dropdown TopSheetTexts">
+                        <h3 class="CharacterNameText">Type:</h3>
+                        <p class="CharacterNameText BlueFont" id="DropdownPlayerTypeString">Player</p>
                         <div class="dropdown-content">
                             <button class="ModuleButton" id="DropdownTypePlayer">Player</button>
                             <button class="ModuleButton" id="DropdownTypeHireling">Hireling</button>
@@ -761,11 +713,9 @@
                         </div>
                     </div>
 
-                    <div class="dropdown" id="dropDownOnlyOnHireling">
-                        <button class="CharacterNameText" id="hirelingTypeDropdown">
-                            <h1 class="CharacterNameText">Profession:</h1>
-                            <p class="CharacterNameText BlueFont" id="DropdownHirelingTypeString">Unknown</p>
-                        </button>
+                    <div class="dropdown TopSheetTexts" id="dropDownOnlyOnHireling">
+                        <h3 class="CharacterNameText">Profession:</h3>
+                        <p class="CharacterNameText BlueFont" id="DropdownHirelingTypeString">Unknown</p>
                         <div class="dropdown-content">
                             <button class="ModuleButton" id="DropdownHirelingTypeTorch-bearer">Torch-bearer</button>
                             <button class="ModuleButton" id="DropdownHirelingTypeWarrior">Warrior</button>
@@ -773,11 +723,9 @@
                         </div>
                     </div>
 
-                    <div class="dropdown">
-                        <button class="CharacterNameText" id="characterStateDropdown">
-                            <h1 class="CharacterNameText">Status:</h1>
-                            <p class="CharacterNameText BlueFont" id="DropdownPlayerStateString">Unknown</p>
-                        </button>
+                    <div class="dropdown TopSheetTexts">
+                        <h3 class="CharacterNameText">Status:</h3>
+                        <p class="CharacterNameText BlueFont" id="DropdownPlayerStateString">Unknown</p>
                         <div class="dropdown-content">
                             <button class="ModuleButton" id="DropdownStateActive">Active</button>
                             <button class="ModuleButton" id="DropdownStateAway">Away</button>
@@ -1103,7 +1051,8 @@
                             <span id="diceRollRadioLabel2">WIL</span>
                         </label>
 
-                        <input class="HiddenRadioButton" type="radio" id="diceRollType3" name="skillcheck" value="CUSTOM">
+                        <input class="HiddenRadioButton" type="radio" id="diceRollType3" name="skillcheck"
+                            value="CUSTOM">
                         <label for="diceRollType3" class="skill-button">
                             <i class="fas fa-star"></i>
                             <span id="diceRollRadioLabel3">CUSTOM</span>

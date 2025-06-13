@@ -160,6 +160,7 @@ function LogUpdateToast(toastText) {
     }).showToast();
 }
 
+/*
 function getColor(value) {
     value = Math.max(0, Math.min(100, value)) / 100; // Normalize to 0–1
 
@@ -172,6 +173,7 @@ function getColor(value) {
 
     return `rgb(${r}, ${g}, ${b})`;
 }
+    */
 
 function CheckIfNumber(input){
   input = input.trim();
