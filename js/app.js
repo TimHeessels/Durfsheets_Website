@@ -8,7 +8,7 @@ patchNotes[4] = "Taxes now cost 30 instead of 50 x hd. Spell research is now 600
 patchNotes[5] = "Fixed bug: Trading items to other characters could only be done if the other player had 10 or less items, regardless of their actual inventory size.<br><br>Character images get optimized and made to fit within square on upload.<br><br>Log list is now 5 items long by default with an option to expand.<br><br>GM can now enter a session recap text at the end of sessions to keep track of what happened last sessions. (They can be found just below the log-list)";
 patchNotes[6] = "<br>Relaxing option added: Reroll when you would die.<br><br>Note: Firefox seems to have beef with firebase since the latest update and may take long to load (once in a party it seems to work normally).";
 patchNotes[7] = "Added 100 random (hireling) names from the manual, new characters start with a random name which can be changed if needed. Hirelings also get generated with a background and quick.<br><br>Instead of a checkbox that was hard to spot, a popup now appears when adding items. This more clearly asks if you wish to purchase the item. As a bonus, you can now also buy/add multiple items at once and even use up a supply in your inventory (by way of changing a supply into a common item).<br><br>Fixed bug: Creating new characters that are not players start with 0 gold.<br><br>Added option to duplicate existing item.<br><br>Added option to duplicate existing item.<br><br>Firefox or firebase seem to have fixed the websocket bug for now.";
-patchNotes[8] = "Design change for character button indications.<br><br>Added icons to show which user is active on what character, also changed 'Users active' to have icons instead of text.<br><br>Added an alert when there are somehow more items added than character has space for.<br><br>Fixed: Stats could not be set to 0.<br><br>Lowered the threshold when the site takes on mobile style from 1200 to 900px to accommodate smaller (laptop)screens.<br><br>Updated skillcheck icons<br><br>Added damage reduction stat to items (Reduces damage by X when taking damage) Useful for shields.<br><br>Enemies in game master tool now use same styling as items for their stats and have a note panel for attacks and abilities. Added option to set the 'Dead' state manually. Added damage reduction stat (useful is enemy has a shield that reduces damage). Enemies now get added to the 'defeated enemies' list only when removed/purged instead of when they die.<br><br>Fixed: HD drain didn't restore on full rest.<br><br>Taxes is now called 'taxes and lifestyle expenses'<br><br>Cleaned up some CSS styling (especially for mobile)";
+patchNotes[8] = "Traits button removed from toolbar. Can now pick from the list of traits when editing trait.<br><br> Added more styling to selection of characters on end session screen for GM.<br><br>Design change for character button indications.<br><br>Added icons to show which user is active on what character, also changed 'Users active' to have icons instead of text.<br><br>Added an alert when there are somehow more items added than character has space for.<br><br>Fixed: Stats could not be set to 0.<br><br>Lowered the threshold when the site takes on mobile style from 1200 to 900px to accommodate smaller (laptop)screens.<br><br>Updated skillcheck icons<br><br>Added damage reduction stat to items (Reduces damage by X when taking damage) Useful for shields.<br><br>Enemies in game master tool now use same styling as items for their stats and have a note panel for attacks and abilities. Added option to set the 'Dead' state manually. Added damage reduction stat (useful is enemy has a shield that reduces damage). Enemies now get added to the 'defeated enemies' list only when removed/purged instead of when they die.<br><br>Fixed: HD drain didn't restore on full rest.<br><br>Taxes is now called 'taxes and lifestyle expenses'<br><br>Cleaned up some CSS styling (especially for mobile)";
 document.getElementById("CreditsDurfVersion").innerHTML = "Durf sheets version " + applicationVersion + '<a href="#" id="changeLogView">(See changelog)</a>';
 
 for (const [key, value] of Object.entries(patchNotes).reverse()) {
@@ -108,7 +108,7 @@ const hdTipInstance = tippy('#CurrentHDString', { content: 'Click to directly ed
 const armourTipInstance = tippy('#CurrentArmorString', { content: 'Max armor value is based on all equiped items with armor.', });
 const lightDiceTipInstance = tippy('#LightDieBox', { content: 'Light dice are based on all equiped items with light dice', });
 const xpTipInstance = tippy('#XPBox', { content: 'Click to change your experience', });
-const traitsTitleTipInstance = tippy('#traitsTitle', { content: 'Characters can have traits that add small gameplay changes. Click to view or add traits.', });
+const traitsTitleTipInstance = tippy('#traitsTitle', { content: 'Characters can have traits that add small gameplay changes. Click to add a new trait.', });
 const spellsTitleTipInstance = tippy('#spellsTitle', { content: 'You can add spells to items. All spells from all items can then be viewed here, grouped per item.', });
 const copyPartyIDInstance = tippy('#CopyPartyID', { content: 'Click to copy this party ID.', });
 const ChangePartyNameInstance = tippy('#ChangePartyName', { content: 'Click to change party name.', });
@@ -1550,13 +1550,6 @@ document.getElementById("RemoveTraitButton").addEventListener("click", function 
     });
 });
 
-document.getElementById("createNewTraitButton").addEventListener("click", function (event) {
-    let newTrait = [];
-    newTrait["TraitName"] = "Trait name";
-    newTrait["TraitEffect"] = "Trait effect";
-    AddTrait(newTrait, true);
-});
-
 //Adds a new spell to the spell list and updates in database
 function AddTrait(traitToAdd, inspectAfter = false) {
     var newTraitID = GetUniqueID();
@@ -1621,6 +1614,14 @@ function SaveEdittedSpell() {
     spellInspecting = -1;
     RebuildItemSpellList();
 }
+
+function SavePresetTrait(newTrait){
+document.getElementById("inspectTraitName").textContent = newTrait['TraitName'];
+document.getElementById("inspectTraitEffect").textContent = newTrait['TraitEffect'];
+SaveEdittedTrait();
+        editTraitModal.style.display = "none";
+}
+
 
 function SaveEdittedTrait() {
     if (traitInspecting == -1)
@@ -1700,7 +1701,7 @@ function UpdatePresetTraitList() {
         li.innerHTML = completeTraitName;
 
         li.addEventListener("click", function (event) {
-            AddTrait(databaseCharacterGenerator['GeneratedTraits'][i]);
+            SavePresetTrait(databaseCharacterGenerator['GeneratedTraits'][i]);
         });
 
         ul.appendChild(li);
@@ -3529,7 +3530,7 @@ function RemoveCharacterElement(keyToChange, isBasicElement = false) {
 //Click events
 //TOOLKIT BUTTONS
 var activeTab = -1;
-var toolkitTabButtons = ["HD", "XP", "Gold", "DownTime", "Restore", "Items", "Stress", "LightDice", "SkillCheck", "Traits", "CharacterSettings", "Notes"];
+var toolkitTabButtons = ["HD", "XP", "Gold", "DownTime", "Restore", "Items", "Stress", "LightDice", "SkillCheck", "CharacterSettings", "Notes"];
 toolkitTabButtons.forEach(element => {
     document.getElementById("toolkitTabButton" + element).addEventListener("click", function (event) {
         ToggleTab(element);
@@ -3541,7 +3542,10 @@ document.getElementById("LightDieBox").addEventListener("click", function (event
 });
 
 document.getElementById("traitsTitle").addEventListener("click", function (event) {
-    ToggleTab("Traits", true);
+    let newTrait = [];
+    newTrait["TraitName"] = "Trait name";
+    newTrait["TraitEffect"] = "Trait effect";
+    AddTrait(newTrait, true);
 });
 
 
@@ -5358,7 +5362,7 @@ function RemoveEnemy(id) {
     remove(ref(db, "Parties/" + partyID + "/ActiveEnemies/" + id));
     UpdateActiveEnemylist();
 
-    InformationAlert(enemyName + " is removed from active enemies and added to the 'enemies defeated' list in current session.");
+    InformationAlert(enemyName + " is removed from active enemies and added to the 'enemies defeated' list in current session.","Removed enemy",false);
 }
 
 var GMToolsModal = document.getElementById("GMToolsModal");
@@ -5399,6 +5403,58 @@ function TryOpenGMTools() {
 }
 
 function OpenGMTools() {
+
+    const characterContainer = document.getElementById("SelectCharacterList");
+    characterContainer.innerHTML = "";
+
+    const groupedCharacters = {
+        Player: [],
+        Hireling: []
+    };
+
+    for (const [key, value] of Object.entries(lastKnownCharacterList)) {
+        let characterID = key;
+        let characterType = value['characterType'] ?? "Player";
+        let characterState = value['characterState'];
+
+        if ((characterType !== "Player" && characterType !== "Hireling") || characterState === "Dead") continue;
+        if (characterType === "Hireling") {
+            if (value['HirelingProffesion'] == null || value['HirelingProffesion'] === dropdownsHirlingProffesions[0]) continue;
+        }
+
+        let stateSuffix = characterState === "Away" ? " (" + characterState + ")" : "";
+        let characterName = value['CharacterName'] + stateSuffix;
+
+        if (characterType === "Hireling") {
+            characterName += ` (${value['HirelingProffesion']})`;
+        }
+
+        const isChecked = characterState !== "Away" ? 'checked="true"' : '';
+        const checkboxHTML = `
+            <div class="character-item">
+                <input type="checkbox" id="checkbox${characterID}" name="checkbox${characterID}" value="${characterID}" ${isChecked}>
+                <label for="checkbox${characterID}">${characterName}</label>
+            </div>
+        `;
+
+        groupedCharacters[characterType].push(checkboxHTML);
+    }
+
+    for (const [type, items] of Object.entries(groupedCharacters)) {
+        if (items.length === 0) continue;
+
+        const section = `
+            <div class="character-section ${type === 'Hireling' ? 'hirelings' : ''}">
+                <h3>${type}s</h3>
+                ${items.join("")}
+            </div>
+        `;
+        characterContainer.innerHTML += section;
+    }
+
+    document.getElementById("GMToolsModal").style.display = "block";
+
+    /*
     document.getElementById("SelectCharacterList").innerHTML = "";
     if (lastKnownCharacterList != null)
         for (const [key, value] of Object.entries(lastKnownCharacterList)) {
@@ -5429,6 +5485,7 @@ function OpenGMTools() {
             document.getElementById("SelectCharacterList").innerHTML += '<input type="checkbox" id="checkbox' + characterID + '" name="checkbox' + characterID + '" value="' + characterID + '" ' + (characterState == "" ? 'checked="true"' : '') + '> <label for="checkbox' + characterID + '">' + characterName + '</label><br>';
         }
     GMToolsModal.style.display = "block";
+    */
 }
 
 //Click events

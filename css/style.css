@@ -28,6 +28,7 @@ h3 {
         transform: scale(0);
         opacity: 0;
     }
+
     100% {
         transform: scale(1);
         opacity: 1;
@@ -39,13 +40,57 @@ h3 {
         transform: scale(1);
         opacity: 1;
     }
+
     100% {
         transform: scale(0);
         opacity: 0;
     }
 }
 
-.basicPartyInfoPanel{
+#SelectCharacterList {
+    display: flex;
+    gap: 20px;
+    justify-content: space-between;
+}
+
+.character-section {
+    flex: 1;
+    padding: 1em;
+    background-color: #f9f9f9;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.character-section h3 {
+    margin-top: 0;
+    font-size: 1.2em;
+    color: #333;
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 0.3em;
+}
+
+.character-section.hirelings h3::after {
+    content: " (half a share, no XP)";
+    font-weight: normal;
+    font-size: 0.9em;
+    color: #666;
+}
+
+.character-item {
+    margin: 0.4em 0;
+}
+
+.character-item input[type="checkbox"] {
+    margin-right: 0.5em;
+    transform: scale(1.2);
+}
+
+.character-item label {
+    font-size: 1em;
+}
+
+.basicPartyInfoPanel {
     max-width: 200px;
 }
 
@@ -1003,7 +1048,7 @@ div.OverflowScroll {
 
 @media only screen and (max-width: 900px) {
 
-    .TopBar{
+    .TopBar {
         margin-top: 20px;
         width: 100%;
     }
