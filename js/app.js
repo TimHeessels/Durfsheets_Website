@@ -1711,63 +1711,6 @@ function UpdatePresetTraitList() {
     updateSearchList("searchTraitInput", "searchTraitList");
 }
 
-document.getElementById("lightDiceCheck").addEventListener("click", function (event) {
-    var lightDiceActive = 0;
-    var combinedLightItemString = "";
-    for (let index = 0; index < EquipedLightItems.length; index++) {
-        if (itemList[EquipedLightItems[index]] != null) {
-            lightDiceActive += SafeParseInt(itemList[EquipedLightItems[index]]['DepletableLightDice']);
-            combinedLightItemString += itemList[EquipedLightItems[index]]['ItemName'] + (index < (EquipedLightItems.length - 1) ? " and " : "");
-        }
-    }
-    if (lightDiceActive < 1) {
-        NegativeAlert("You don't have any items with light dice equiped.");
-        return;
-    }
-
-    ConfirmWindowPopup("You are about to roll for " + combinedLightItemString + " with a total " + lightDiceActive + " light dice. Is that OK?", function () {
-
-        var d6ToRoll = 0;
-        for (let index = 0; index < EquipedLightItems.length; index++) {
-            var itemToCheck = itemList[EquipedLightItems[index]];
-            d6ToRoll += SafeParseInt(itemToCheck['DepletableLightDice']);
-        }
-
-        RollDice([d6ToRoll + "d6"], "light dice check", lastKnownVariables['CharacterName'] + " is rolling light dice...", function (rollResult) {
-            var resultString = resultString = lastKnownVariables['CharacterName'] + " made a light dice check.";
-
-            var lightDiesThatDie = 0;
-            rollResult.forEach(element => {
-                element['rolls'].forEach(val => {
-                    if (val['value'] == 1)
-                        lightDiesThatDie++;
-                })
-            });
-
-            for (let index = 0; index < EquipedLightItems.length; index++) {
-                var itemToCheck = itemList[EquipedLightItems[index]];
-                var newLightDiceResult = SafeParseInt(itemToCheck['DepletableLightDice']) - lightDiesThatDie;
-                if (newLightDiceResult < 0)
-                    newLightDiceResult = 0;
-                var difference = SafeParseInt(itemToCheck['DepletableLightDice']) - newLightDiceResult;
-                lightDiesThatDie -= difference;
-
-                if (newLightDiceResult == 0)
-                    resultString += " Their " + itemToCheck['ItemName'] + " went out!";
-                else if (difference <= 0)
-                    resultString += " No light dice went out on their " + itemToCheck['ItemName'] + ".";
-                else
-                    resultString += " Their " + itemToCheck['ItemName'] + " lost " + difference + " light die" + ((difference > 1) ? "s" : "") + ", leaving it with " + newLightDiceResult + ".";
-
-                itemToCheck['DepletableLightDice'] = newLightDiceResult;
-            }
-            InformationAlert(resultString, "Light dice check!");
-            UpdateCharacterElement("Items/", itemList);
-        });
-    });
-});
-
-
 function GetSpellEffectWithX(stringToConvert, currentWil) {
     var WIL = SafeParseInt(currentWil);
     var convertedWil = Math.ceil(WIL * .5);
@@ -2805,8 +2748,6 @@ function FirebaseUpdateCharacterType() {
                 document.getElementById("toolkitTabButtonDownTime").style.display = showSides ? "block" : "none";
                 document.getElementById("toolkitTabButtonStress").style.display = showSides ? "block" : "none";
                 document.getElementById("toolkitTabButtonSkillCheck").style.display = showSides ? "block" : "none";
-                document.getElementById("toolkitTabButtonTraits").style.display = showSides ? "block" : "none";
-                document.getElementById("toolkitTabButtonLightDice").style.display = showSides ? "block" : "none";
             }
             resolve();
         });
@@ -3174,14 +3115,10 @@ function UpdateLightDiceInfo() {
     UpdateCharacterElement("DepletableLightDiceActive", depletableLightDiceActive, true);
     UpdateCharacterElement("PermanentLightDiceActive", permanentLightDiceActive, true);
     if (combinedLightItemString == "") {
-        document.getElementById('ToolkitLightStateText').textContent = "You don't have any light! Equip an item with light dice in your inventory.";
-        document.getElementById('lightDiceCheck').style.display = "none";
         document.getElementById('LightDiesString').innerHTML = '<i class="fa-solid fa-eye-low-vision"></i> None';
     }
     else {
         document.getElementById('LightDiesString').innerHTML = ('<i class="fa-solid fa-sun"></i> ' + (depletableLightDiceActive + permanentLightDiceActive));
-        document.getElementById('ToolkitLightStateText').textContent = "You are carrying a " + combinedLightItemString + " with a total of " + (depletableLightDiceActive + permanentLightDiceActive) + " light die active.";
-        document.getElementById('lightDiceCheck').style.display = "inline";
     }
 }
 
@@ -3530,7 +3467,7 @@ function RemoveCharacterElement(keyToChange, isBasicElement = false) {
 //Click events
 //TOOLKIT BUTTONS
 var activeTab = -1;
-var toolkitTabButtons = ["HD", "XP", "Gold", "DownTime", "Restore", "Items", "Stress", "LightDice", "SkillCheck", "CharacterSettings", "Notes"];
+var toolkitTabButtons = ["HD", "XP", "Gold", "DownTime", "Restore", "Items", "Stress", "SkillCheck", "CharacterSettings", "Notes"];
 toolkitTabButtons.forEach(element => {
     document.getElementById("toolkitTabButton" + element).addEventListener("click", function (event) {
         ToggleTab(element);
