@@ -1,5 +1,5 @@
 //Version numbering
-var applicationVersion = 8;
+var applicationVersion = 9;
 var patchNotes = [];
 patchNotes[1] = "Better share system: Hirelings can get half shares, players can turn in treasure they wish to sell, enemies and treasure XP and Gold get calculated automatically at the end of the session.<br><br>Notification in tabs: Get updated when something happens and you're not on the durfsheets tab<br><br>Better notes: You can now add bold/italic and smileys etc to your notes.<br><br>New character options: You can now select a starting weapon for players or hireling type for hirelings.<br><br>Spellbook generation: Magic-user hirelings start with a spellbook that's generated automatically<br><br>Uploading character image: You can now upload images directly from your computer instead of an URL.";
 patchNotes[2] = "Upload image system updated: Better handling for uploaded images and deletion of files.<br><br>Option to change username and party name from overview.<br><br>Dice rolls get announced at start of roll.<br><br>Removed user active/inactive notificiations as they weren't really useful.<br><br>Rolling combat order is now visual with dice and anyone can roll.<br><br>Light dice calculation no longer takes hirelings into account and is now correctly reporting how much light is needed for dim light.";
@@ -9,6 +9,7 @@ patchNotes[5] = "Fixed bug: Trading items to other characters could only be done
 patchNotes[6] = "<br>Relaxing option added: Reroll when you would die.<br><br>Note: Firefox seems to have beef with firebase since the latest update and may take long to load (once in a party it seems to work normally).";
 patchNotes[7] = "Added 100 random (hireling) names from the manual, new characters start with a random name which can be changed if needed. Hirelings also get generated with a background and quick.<br><br>Instead of a checkbox that was hard to spot, a popup now appears when adding items. This more clearly asks if you wish to purchase the item. As a bonus, you can now also buy/add multiple items at once and even use up a supply in your inventory (by way of changing a supply into a common item).<br><br>Fixed bug: Creating new characters that are not players start with 0 gold.<br><br>Added option to duplicate existing item.<br><br>Added option to duplicate existing item.<br><br>Firefox or firebase seem to have fixed the websocket bug for now.";
 patchNotes[8] = "Traits button removed from toolbar. Can now pick from the list of traits when editing trait.<br><br> Added more styling to selection of characters on end session screen for GM.<br><br>Design change for character button indications.<br><br>Added icons to show which user is active on what character, also changed 'Users active' to have icons instead of text.<br><br>Added an alert when there are somehow more items added than character has space for.<br><br>Fixed: Stats could not be set to 0.<br><br>Lowered the threshold when the site takes on mobile style from 1200 to 900px to accommodate smaller (laptop)screens.<br><br>Updated skillcheck icons<br><br>Added damage reduction stat to items (Reduces damage by X when taking damage) Useful for shields.<br><br>Enemies in game master tool now use same styling as items for their stats and have a note panel for attacks and abilities. Added option to set the 'Dead' state manually. Added damage reduction stat (useful is enemy has a shield that reduces damage). Enemies now get added to the 'defeated enemies' list only when removed/purged instead of when they die.<br><br>Fixed: HD drain didn't restore on full rest.<br><br>Taxes is now called 'taxes and lifestyle expenses'<br><br>Cleaned up some CSS styling (especially for mobile)";
+patchNotes[9] = "Added toggles to 'take damage' to ignore armor and or shields and removed the 'direct damage' button.<br><br>";
 document.getElementById("CreditsDurfVersion").innerHTML = "Durf sheets version " + applicationVersion + '<a href="#" id="changeLogView">(See changelog)</a>';
 
 for (const [key, value] of Object.entries(patchNotes).reverse()) {
@@ -1615,11 +1616,11 @@ function SaveEdittedSpell() {
     RebuildItemSpellList();
 }
 
-function SavePresetTrait(newTrait){
-document.getElementById("inspectTraitName").textContent = newTrait['TraitName'];
-document.getElementById("inspectTraitEffect").textContent = newTrait['TraitEffect'];
-SaveEdittedTrait();
-        editTraitModal.style.display = "none";
+function SavePresetTrait(newTrait) {
+    document.getElementById("inspectTraitName").textContent = newTrait['TraitName'];
+    document.getElementById("inspectTraitEffect").textContent = newTrait['TraitEffect'];
+    SaveEdittedTrait();
+    editTraitModal.style.display = "none";
 }
 
 
@@ -3616,17 +3617,6 @@ dropdownsHirlingProffesions.forEach(function (characterType) {
     });
 });
 
-function GenerateHirelingProffesion() {
-    var typeRoll = d20.roll("1d6");
-    if (typeRoll >= 1 && typeRoll <= 3)
-        return dropdownsHirlingProffesions[0];
-    else if (typeRoll >= 4 && typeRoll <= 5)
-        return dropdownsHirlingProffesions[1];
-    else
-        return dropdownsHirlingProffesions[2];
-}
-
-
 document.getElementById("SKILLString").addEventListener("click", inputEvt => {
     let text;
     let person = prompt("Enter skill level.", lastKnownVariables['Stats']['SKILL']);
@@ -3865,9 +3855,11 @@ async function DeletePartyFolder() {
 //TAKE DAMAGE
 //===================================================================================================
 document.getElementById('toolkitDamageAmount').addEventListener('input', toolkitDamageAmountChanged);
+document.getElementById('ignoreArmorCheckbox').addEventListener('change',toolkitDamageAmountChanged);
+document.getElementById('ignoreShieldsCheckbox').addEventListener('change',toolkitDamageAmountChanged);
 
-var woundDamage = 0;
-var armorDamage = 0;
+var currentWoundDamage = 0;
+var currentArmorDamage = 0;
 
 function toolkitDamageAmountChanged() {
     var damageString = document.getElementById('toolkitDamageAmount').value;
@@ -3878,47 +3870,45 @@ function toolkitDamageAmountChanged() {
         document.getElementById('toolkitDamageAmount').dispatchEvent(new Event('input', { bubbles: true }))
         return;
     }
+
+    var useArmor = !document.getElementById('ignoreArmorCheckbox').checked;
+    var useShields = !document.getElementById('ignoreShieldsCheckbox').checked;
+
     var damageAmount = SafeParseInt(document.getElementById('toolkitDamageAmount').value, 1, 999);
-    var damageReduced = SafeParseInt(lastKnownVariables['DamageReduction']);
+    var damageReduced = useShields ? SafeParseInt(lastKnownVariables['DamageReduction']) : 0;
     damageAmount -= damageReduced;
     var currentArmor = SafeParseInt(lastKnownVariables['Armor']['Current']);
 
     //Calculate damage
-    woundDamage = damageAmount - currentArmor;
-    if (woundDamage < 0)
-        woundDamage = 0;
+    currentWoundDamage = damageAmount - (useArmor ? currentArmor : 0);
+    if (currentWoundDamage < 0)
+        currentWoundDamage = 0;
     if (damageAmount >= currentArmor)
-        armorDamage = currentArmor;
+        currentArmorDamage = currentArmor;
     else
-        armorDamage = damageAmount;
+        currentArmorDamage = damageAmount;
 
-    if (armorDamage < 0)
-        armorDamage = 0;
+    if (currentArmorDamage < 0 || !useArmor)
+        currentArmorDamage = 0;
 
-    if (damageAmount > 0) {
-        document.getElementById('takeDamageButton').style = "display:block";
-        document.getElementById('takeDirectDamageButton').style = "display:block";
-    }
-    else {
-        document.getElementById('takeDamageButton').style = "display:none";
-        document.getElementById('takeDirectDamageButton').style = "display:none";
-    }
+    if (damageAmount > 0) 
+        document.getElementById('takeDamageButton').style = "display:block";    
+    else 
+        document.getElementById('takeDamageButton').style = "display:none";    
 
     //Set the info string
     if (currentArmor == 0 && damageAmount > 0)
-        document.getElementById('takeDamageButton').value = "Take " + woundDamage + " wound" + (woundDamage > 1 ? "s" : "");
-    if (currentArmor > 0 && woundDamage < 1)
-        document.getElementById('takeDamageButton').value = "Damage " + armorDamage + " armor";
-    if (currentArmor > 0 && woundDamage > 0)
-        document.getElementById('takeDamageButton').value = "Take " + woundDamage + " wound" + (woundDamage > 1 ? "s" : "") + " and damage " + armorDamage + " armor";
-
-    document.getElementById('takeDirectDamageButton').value = "Take " + damageAmount + " direct damage";
+        document.getElementById('takeDamageButton').value = "Take " + currentWoundDamage + " wound" + (currentWoundDamage > 1 ? "s" : "");
+    if (currentArmor > 0 && currentWoundDamage < 1)
+        document.getElementById('takeDamageButton').value = "Damage " + currentArmorDamage + " armor";
+    if (currentArmor > 0 && currentWoundDamage > 0)
+        document.getElementById('takeDamageButton').value = "Take " + currentWoundDamage + " wound" + (currentWoundDamage > 1 ? "s" : "") + " and damage " + currentArmorDamage + " armor";
 
     //Calculate chance of death
     var deathString = damageReduced > 0 ? ("Damage reduced by " + damageReduced) + " from your item(s)." : "";
-    var totalDamage = lastKnownVariables['Wounds'] + woundDamage;
+    var totalDamage = lastKnownVariables['Wounds'] + currentWoundDamage;
     var percentChanceOfDying = calculateProbability(totalDamage, lastKnownVariables['HD'], lastKnownVariables['HD'] * 6);
-    if (woundDamage < 1)
+    if (currentWoundDamage < 1)
         percentChanceOfDying = 0;
     if (percentChanceOfDying <= 0)
         deathString += "<br>You will not die to this damage.";
@@ -3942,20 +3932,14 @@ function calculateProbability(A, B_min, B_max) {
 }
 
 document.getElementById('takeDamageButton').addEventListener('click', (event) => {
-    TakePlayerDamage(false);
+    TakePlayerDamage();
 });
 
-document.getElementById('takeDirectDamageButton').addEventListener('click', (event) => {
-    TakePlayerDamage(true);
-});
+function TakePlayerDamage() {
 
-function TakePlayerDamage(directDamage) {
+    var checkIfDead = lastKnownVariables['Wounds'] + currentWoundDamage > SafeParseInt(lastKnownVariables['HD']);
 
-    var woundDamageToCheck = directDamage ? SafeParseInt(document.getElementById('toolkitDamageAmount').value, 1, 999) : woundDamage;
-
-    var checkIfDead = lastKnownVariables['Wounds'] + woundDamageToCheck > SafeParseInt(lastKnownVariables['HD']);
-
-    if (!directDamage && woundDamage < 1)
+    if (!ignoreArmor && currentWoundDamage < 1)
         checkIfDead = false;
 
     if (checkIfDead) {
@@ -3966,7 +3950,7 @@ function TakePlayerDamage(directDamage) {
                     total += val['value'];
                 })
             });
-            if (!PlayerDamageResult(directDamage, true, total)) {
+            if (!PlayerDamageResult(ignoreArmor, true, total)) {
                 //Saved by relax status, roll again
                 UpdateCharacterElement("IsRelaxed", false);
                 lastKnownVariables['IsRelaxed'] = false;
@@ -3977,44 +3961,39 @@ function TakePlayerDamage(directDamage) {
                             total += val['value'];
                         })
                     });
-                    PlayerDamageResult(directDamage, true, total);
+                    PlayerDamageResult(true, total);
                 });
             }
         });
     }
     else
-        PlayerDamageResult(directDamage, false, 999);
+        PlayerDamageResult(false, 999);
 }
 
-function PlayerDamageResult(directDamage, checkIfDead, deathRoll) {
-
-    if (directDamage) {
-        armorDamage = 0;
-        woundDamage = SafeParseInt(document.getElementById('toolkitDamageAmount').value, 1, 999);
-    }
+function PlayerDamageResult(checkIfDead, deathRoll) {
 
     var resultstring = lastKnownVariables['CharacterName'];
-    var characterDied = checkIfDead && (deathRoll <= (lastKnownVariables['Wounds'] + woundDamage));
+    var characterDied = checkIfDead && (deathRoll <= (lastKnownVariables['Wounds'] + currentWoundDamage));
 
     if (characterDied && SafeParseBool(lastKnownVariables['IsRelaxed']))
         return false;
 
-    if (armorDamage > 0) {
-        resultstring += " lost " + armorDamage + " armor"
-        if (woundDamage > 0)
+    if (currentArmorDamage > 0) {
+        resultstring += " lost " + currentArmorDamage + " armor"
+        if (currentWoundDamage > 0)
             resultstring += " and"
     }
 
-    if (woundDamage > 0)
-        resultstring += " gained " + woundDamage + " wound" + (woundDamage > 1 ? "s" : "") + "."
+    if (currentWoundDamage > 0)
+        resultstring += " gained " + currentWoundDamage + " wound" + (currentWoundDamage > 1 ? "s" : "") + "."
 
     if (checkIfDead)
-        resultstring += " A death check was made and they... " + (characterDied ? "DIED!" : 'SURVIVED!') + " (Rolled " + deathRoll + ", needed: " + ((lastKnownVariables['Wounds'] + woundDamage) + 1) + " or higher)";
+        resultstring += " A death check was made and they... " + (characterDied ? "DIED!" : 'SURVIVED!') + " (Rolled " + deathRoll + ", needed: " + ((lastKnownVariables['Wounds'] + currentWoundDamage) + 1) + " or higher)";
 
-    if (armorDamage > 0)
-        UpdateCharacterElement("CurrentArmor", SafeParseInt(lastKnownVariables['Armor']['Current'] - armorDamage), true);
-    if (woundDamage > 0)
-        UpdateCharacterElement("Wounds", SafeParseInt(lastKnownVariables['Wounds'] + woundDamage), true);
+    if (currentArmorDamage > 0)
+        UpdateCharacterElement("CurrentArmor", SafeParseInt(lastKnownVariables['Armor']['Current'] - currentArmorDamage), true);
+    if (currentWoundDamage > 0)
+        UpdateCharacterElement("Wounds", SafeParseInt(lastKnownVariables['Wounds'] + currentWoundDamage), true);
     if (characterDied)
         UpdateCharacterElement("characterState", "Dead", true);
 
@@ -4979,8 +4958,7 @@ function InspectEnemy(enemyID) {
     enemyExtraInfoNoteQuill.setSelection(null);
     enemyExtraInfoNoteQuill.setText("Enter extra info like (special) attacks and notes here!");
 
-    if (selectedEnemy != -1)
-    {
+    if (selectedEnemy != -1) {
         get(ref(db, "PresetEnemyList/" + selectedEnemy + "/Notes")).then((snapshot) => {
             if (snapshot.exists()) {
                 enemyExtraInfoNoteQuill.setContents(snapshot.val());
@@ -4998,7 +4976,7 @@ function InspectEnemy(enemyID) {
         });
     }
     else
-                UpdateInspectEnemyPanel();
+        UpdateInspectEnemyPanel();
 }
 
 function UpdateInspectEnemyPanel() {
@@ -5299,7 +5277,7 @@ function RemoveEnemy(id) {
     remove(ref(db, "Parties/" + partyID + "/ActiveEnemies/" + id));
     UpdateActiveEnemylist();
 
-    InformationAlert(enemyName + " is removed from active enemies and added to the 'enemies defeated' list in current session.","Removed enemy",false);
+    InformationAlert(enemyName + " is removed from active enemies and added to the 'enemies defeated' list in current session.", "Removed enemy", false);
 }
 
 var GMToolsModal = document.getElementById("GMToolsModal");

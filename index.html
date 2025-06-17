@@ -155,50 +155,52 @@
                                     id="spawnEnemyName" data-dashlane-rid="487a6070825767ec">Giant rat</div>
                             </div>
                             <div style="display: flex; gap: 30px; width: 100%;">
-                            <div style="border:none">
-                                <div class="ItemInspectLeftTitle">
-                                    <h1>Stats</h1>
+                                <div style="border:none">
+                                    <div class="ItemInspectLeftTitle">
+                                        <h1>Stats</h1>
+                                    </div>
+                                    <div style="margin-bottom: 40px">
+                                        <div class="StatBorder HoverEffect">
+                                            <h4 class="StatBorderText"><i class="fa-solid fa-droplet"></i> Wounds:
+                                            </h4>
+                                            <p id="inspectEnemyStatWounds">?</p>
+                                        </div>
+                                        <div class="StatBorder HoverEffect">
+                                            <h4 class="StatBorderText"><i class="fa-solid fa-heart"></i> HD:
+                                            </h4>
+                                            <p id="inspectEnemyStatHD">?</p>
+                                        </div>
+                                        <div class="StatBorder HoverEffect">
+                                            <h4 class="StatBorderText"><i class="fa-solid fa-shield"></i> Armor: </h4>
+                                            <p id="inspectEnemyStatArmor">?</p>
+                                        </div>
+                                        <div class="StatBorder HoverEffect">
+                                            <h4 class="StatBorderText"><i class="fa-solid fa-circle-minus"></i> Damage
+                                                reduction: </h4>
+                                            <p id="inspectEnemyStatDamageReduction">?</p>
+                                        </div>
+                                        <div class="StatBorder HoverEffect">
+                                            <h4 class="StatBorderText"><i class="fa-solid fa-chart-simple"></i> Skill:
+                                            </h4>
+                                            <p id="inspectEnemyStatSkill">?</p>
+                                        </div>
+                                        <div class="StatBorder HoverEffect">
+                                            <h4 class="StatBorderText"><i class="fa-solid fa-face-smile"></i> Morale:
+                                            </h4>
+                                            <p id="inspectEnemyStatMorale">?</p>
+                                        </div>
+                                        <div class="StatBorder">
+                                            <img class="StatSVG" src="SVG/coffin.svg" alt="">
+                                            <h4 class="StatBorderText">&nbsp;Dead: </h4>
+                                            <input type="checkbox" id="inspectEnemyStatIsKilled"
+                                                name="inspectEnemyStatIsKilled">
+                                        </div>
+                                    </div>
                                 </div>
-                                <div style="margin-bottom: 40px">
-                                    <div class="StatBorder HoverEffect">
-                                        <h4 class="StatBorderText"><i class="fa-solid fa-droplet"></i> Wounds:
-                                        </h4>
-                                        <p id="inspectEnemyStatWounds">?</p>
-                                    </div>
-                                    <div class="StatBorder HoverEffect">
-                                        <h4 class="StatBorderText"><i class="fa-solid fa-heart"></i> HD:
-                                        </h4>
-                                        <p id="inspectEnemyStatHD">?</p>
-                                    </div>
-                                    <div class="StatBorder HoverEffect">
-                                        <h4 class="StatBorderText"><i class="fa-solid fa-shield"></i> Armor: </h4>
-                                        <p id="inspectEnemyStatArmor">?</p>
-                                    </div>
-                                    <div class="StatBorder HoverEffect">
-                                        <h4 class="StatBorderText"><i class="fa-solid fa-circle-minus"></i> Damage
-                                            reduction: </h4>
-                                        <p id="inspectEnemyStatDamageReduction">?</p>
-                                    </div>
-                                    <div class="StatBorder HoverEffect">
-                                        <h4 class="StatBorderText"><i class="fa-solid fa-chart-simple"></i> Skill: </h4>
-                                        <p id="inspectEnemyStatSkill">?</p>
-                                    </div>
-                                    <div class="StatBorder HoverEffect">
-                                        <h4 class="StatBorderText"><i class="fa-solid fa-face-smile"></i> Morale: </h4>
-                                        <p id="inspectEnemyStatMorale">?</p>
-                                    </div>
-                                    <div class="StatBorder">
-                                        <img class="StatSVG" src="SVG/coffin.svg" alt="">
-                                        <h4 class="StatBorderText">&nbsp;Dead: </h4>
-                                        <input type="checkbox" id="inspectEnemyStatIsKilled"
-                                            name="inspectEnemyStatIsKilled">
-                                    </div>
-                                </div>
-                            </div>
 
-                            <div id="EnemyExtraInfoContainer" style="width: 100%; height: 80%;">
-                                <div id="EnemyInfo-editor-container"></div>
-                            </div>
+                                <div id="EnemyExtraInfoContainer" style="width: 100%; height: 80%;">
+                                    <div id="EnemyInfo-editor-container"></div>
+                                </div>
                             </div>
                             <div>
                                 <button class="rollCombatOrder ModuleButton">
@@ -369,9 +371,9 @@
             <p>Search the durf manual for traits</p>
             <br><br>
             <input class=BarSearchInput type="text" id="searchTraitInput"
-                    onkeyup="updateSearchList('searchTraitInput','searchTraitList')" placeholder="Search for traits..">
-                <ul class=BarSearchList id="searchTraitList">
-                </ul>
+                onkeyup="updateSearchList('searchTraitInput','searchTraitList')" placeholder="Search for traits..">
+            <ul class=BarSearchList id="searchTraitList">
+            </ul>
         </div>
     </div>
 
@@ -865,17 +867,22 @@
                         class="NumberBox BlueFont single-line">
                     <button class="ModuleButton" onclick="inc('toolkitDamageAmount')">+</button>
                     <p id="RelaxSavingInfo" style="color:green"></p>
-                    <br><br>
+                    <br>
+
+                    <div>
+                        <input type="checkbox" id="ignoreArmorCheckbox">
+                        <label for="ignoreArmorCheckbox">Ignore armor</label>
+                    </div>
+                    <div>
+                        <input type="checkbox" id="ignoreShieldsCheckbox">
+                        <label for="ignoreShieldsCheckbox">Ignore shield(s)</label>
+                    </div>
+
+                    <br>
                     <p id="ToolkitTakeDamageInfo"></p>
                     <input class="ModuleButton" style="display:none" id="takeDamageButton" type="button"
                         value="Take damage">
                     <br><br>
-                    <p>Some attacks deal damage to you directly. Use this button to ignore armor and gain wounds
-                        directly.</p>
-                    <input class="ModuleButton" style="display:none" id="takeDirectDamageButton" type="button"
-                        value="Take direct damage">
-                    <br>
-                    <br>
                     <h2>Drain stats</h2>
                     <p>Some monsters or events can drain your stats. You can regain one statpoint per rest.</p>
                     <br>
