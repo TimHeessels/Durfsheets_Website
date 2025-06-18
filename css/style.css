@@ -47,6 +47,52 @@ h3 {
     }
 }
 
+/*Inventory*/
+#Inventory {
+    height: 600px;
+    display: grid;
+    border: 1.5px solid black;
+    position: relative;
+}
+
+.slot {
+    background-color: rgb(229, 229, 229);
+    border: 1.5px solid black;
+    position: relative;
+    overflow: hidden;
+    width: 300px;
+}
+
+.slot.unusable::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: repeating-linear-gradient(45deg, #B0BEC5, #B0BEC5 10px, #78909C 10px, #78909C 20px);
+    pointer-events: none;
+}
+
+.item {
+    background-color: #fff;
+    cursor: grab;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 14px;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+}
+
+    .sortable-ghost {
+      opacity: 0.5;
+      background-color: #888;
+    }
+
 #SelectCharacterList {
     display: flex;
     gap: 20px;
@@ -574,21 +620,11 @@ div.OverflowScroll {
     height: 20px;
 }
 
-.ItemNumber {
-    position: absolute;
-    opacity: 70%;
-    margin-left: 6px;
-    margin-top: 17px;
-    width: 25px;
-}
-
 .CenterBlueText {
     text-wrap: balance;
-    font-weight: bold;
-    width: 87%;
-    margin-left: 10%;
-    top: 50%;
-    transform: translateY(-50%);
+    line-height: 1;
+    text-align: center;
+    padding: 5px;
 }
 
 #CenterPageContent {
@@ -811,46 +847,9 @@ div.OverflowScroll {
     font-weight: bold;
 }
 
-.Items {
-    flex-grow: 2;
-    display: flex;
-    flex-wrap: wrap;
-    /* or inline-flex */
-}
-
-.ItemRow {
-    flex: 0 0 300px;
-}
-
-.ItemBox {
-    box-sizing: border-box;
-    border: 3px solid black;
-    height: 60px;
-    text-align: center;
-    word-break: normal;
-    word-wrap: break-word;
-    font-size: .7em;
-}
-
-.ItemBoxBlocked {
-    background: repeating-linear-gradient(45deg, #B0BEC5, #B0BEC5 10px, #78909C 10px, #78909C 20px);
-}
-
-#LightDieBox {
+.TitleTopBox {
     border: solid;
     text-align: center;
-}
-
-.ItemBoxSpecial {
-    box-sizing: border-box;
-    border: solid;
-    height: 120px;
-    margin: auto;
-    text-align: center;
-}
-
-.ItemBoxSpecial p {
-    position: absolute;
 }
 
 #RightSide {
@@ -1005,11 +1004,6 @@ div.OverflowScroll {
 
 @media only screen and (max-width: 1550px) {
 
-
-    .Items {
-        width: 600px;
-    }
-
     .TopBar {
         width: 80%;
         flex-wrap: wrap;
@@ -1026,11 +1020,11 @@ div.OverflowScroll {
     }
 
     .WhitePage {
-        width: 810px;
+        width: 815px;
     }
 
     .Toolkit {
-        width: 810px;
+        width: 815px;
     }
 }
 
@@ -1051,6 +1045,10 @@ div.OverflowScroll {
     .TopBar {
         margin-top: 20px;
         width: 100%;
+    }
+
+    #Inventory {
+        width: auto;
     }
 
     #LeftSide {
@@ -1103,16 +1101,6 @@ div.OverflowScroll {
         display: unset;
     }
 
-    .Items {
-        display: flex;
-        width: unset;
-    }
-
-    .ItemRow {
-        flex: 1 1 0px;
-        margin-bottom: 10px;
-    }
-
     #RightSide {
         flex-direction: column;
     }
@@ -1156,16 +1144,6 @@ div.OverflowScroll {
         margin-left: 10px;
         margin-right: 10px;
     }
-
-    .Items {
-        display: block;
-    }
-
-    .ItemRow {
-        flex: unset;
-        margin-bottom: 10px;
-    }
-
 }
 
 .StressText {

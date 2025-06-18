@@ -9,7 +9,7 @@ patchNotes[5] = "Fixed bug: Trading items to other characters could only be done
 patchNotes[6] = "<br>Relaxing option added: Reroll when you would die.<br><br>Note: Firefox seems to have beef with firebase since the latest update and may take long to load (once in a party it seems to work normally).";
 patchNotes[7] = "Added 100 random (hireling) names from the manual, new characters start with a random name which can be changed if needed. Hirelings also get generated with a background and quick.<br><br>Instead of a checkbox that was hard to spot, a popup now appears when adding items. This more clearly asks if you wish to purchase the item. As a bonus, you can now also buy/add multiple items at once and even use up a supply in your inventory (by way of changing a supply into a common item).<br><br>Fixed bug: Creating new characters that are not players start with 0 gold.<br><br>Added option to duplicate existing item.<br><br>Added option to duplicate existing item.<br><br>Firefox or firebase seem to have fixed the websocket bug for now.";
 patchNotes[8] = "Traits button removed from toolbar. Can now pick from the list of traits when editing trait.<br><br> Added more styling to selection of characters on end session screen for GM.<br><br>Design change for character button indications.<br><br>Added icons to show which user is active on what character, also changed 'Users active' to have icons instead of text.<br><br>Added an alert when there are somehow more items added than character has space for.<br><br>Fixed: Stats could not be set to 0.<br><br>Lowered the threshold when the site takes on mobile style from 1200 to 900px to accommodate smaller (laptop)screens.<br><br>Updated skillcheck icons<br><br>Added damage reduction stat to items (Reduces damage by X when taking damage) Useful for shields.<br><br>Enemies in game master tool now use same styling as items for their stats and have a note panel for attacks and abilities. Added option to set the 'Dead' state manually. Added damage reduction stat (useful is enemy has a shield that reduces damage). Enemies now get added to the 'defeated enemies' list only when removed/purged instead of when they die.<br><br>Fixed: HD drain didn't restore on full rest.<br><br>Taxes is now called 'taxes and lifestyle expenses'<br><br>Cleaned up some CSS styling (especially for mobile)";
-patchNotes[9] = "Added toggles to 'take damage' to ignore armor and or shields and removed the 'direct damage' button.<br><br>";
+patchNotes[9] = "Revamped inventory system. All blocks are now the same size and you can drag items to rearange the order. Identical items get grouped together for clearity (example: 5x torch).<br><br> Added toggles to 'take damage' to ignore armor and or shields and removed the 'direct damage' button.<br><br>";
 document.getElementById("CreditsDurfVersion").innerHTML = "Durf sheets version " + applicationVersion + '<a href="#" id="changeLogView">(See changelog)</a>';
 
 for (const [key, value] of Object.entries(patchNotes).reverse()) {
@@ -120,10 +120,9 @@ const SessionTreasureCollectedTitleInstance = tippy('#SessionTreasureCollectedTi
 const SessionEnemiesDefeatedTitleInstance = tippy('#SessionEnemiesDefeatedTitle', { content: 'Defeated enemies during this session appear here. You can add more by pressing the "Add custom enemy" button.', });
 const SessionTotalTitleInstance = tippy('#SessionTotalTitle', { content: 'The total gold and XP of both collected treasure and defeated monsters can be viewed here.', });
 const RollAllLightDiceInstance = tippy('#RollAllLightDice', { content: 'Click to roll light dice for all active characters holding light sources.', });
-
+const goldBarTipInstance = tippy('#StoredGoldBox', { content: 'This is your stored gold, click to spend/gain your wealth. You can also give to other players.', });
 
 const itemTipInstances = [];
-let goldBarTipInstance;
 
 
 // Import the functions you need from the SDKs you need
@@ -1341,10 +1340,15 @@ var CarryingCapacity = 0;
 var OpenInventorySlots = 0;
 var EquipedLightItems = [];
 var TotalAmountOfSlotsFilled = 0;
-var itemsInInventory = 0;
-var slotsInUse = 0;
 var itemList = [];
 var traitList = [];
+
+//Inventory variables
+var totalSlots = 20;
+var slots = [];
+const inventory = document.getElementById("Inventory");
+var slotsInUse = 0;
+var slotsInUseByDuplicated = 0;
 
 document.getElementById("ConfirmPlayerButton").addEventListener("click", function (event) {
     if (currentSelectedRadioPlayer != null) {
@@ -1368,14 +1372,14 @@ document.getElementById("ConfirmPlayerButton").addEventListener("click", functio
 
                     get(ref(db, 'Parties/' + partyID + '/Characters/' + currentSelectedRadioPlayer + "/Items")).then((snapshot) => {
 
-                        var itemList = [];
+                        var tradingItemList = [];
                         if (snapshot.exists())
-                            itemList = snapshot.val();
+                            tradingItemList = snapshot.val();
 
                         var tradingPlayerSlotsFilled = 0;
                         var tradingPlayerCarryCapacity = GetCarryingCapacity(tradingCharStr, newOwnerCharacterType);
 
-                        for (const [key, value] of Object.entries(itemList)) {
+                        for (const [key, value] of Object.entries(tradingItemList)) {
                             tradingPlayerSlotsFilled += SafeParseInt(value['BoxSize']);
                         }
 
@@ -1623,7 +1627,6 @@ function SavePresetTrait(newTrait) {
     editTraitModal.style.display = "none";
 }
 
-
 function SaveEdittedTrait() {
     if (traitInspecting == -1)
         return;
@@ -1654,20 +1657,6 @@ function SaveEdittedTrait() {
 
     traitInspecting = -1;
 }
-
-//For use during the inventory creation
-function CreateInventorySlot(itemName, extraNameContent, slotIndex, SlotsFilled, textColor) {
-    var dynamicFontSize = 2.2 - (itemName.length * .013);
-    dynamicFontSize = Math.min(Math.max(dynamicFontSize, .5), 3);
-    document.getElementById('ItemSlot' + (slotIndex + 1)).classList = "BlueFont CenterBlueText " + textColor;
-    document.getElementById('ItemSlot' + (slotIndex + 1)).style.fontSize = dynamicFontSize + 'em';
-    document.getElementById('ItemSlot' + (slotIndex + 1)).style.lineHeight = 1;
-    document.getElementById('ItemSlot' + (slotIndex + 1)).innerHTML = itemName + extraNameContent;
-    document.getElementById('ItemSlot' + (slotIndex + 1)).parentElement.style = "height:" + (60 * (SlotsFilled + 1)) + "px";
-    if (SlotsFilled < 0) SlotsFilled = 0;
-    return SlotsFilled + 1;
-}
-
 
 function SetRoomNameAndReload(_newRoomName) {
     if ('URLSearchParams' in window) {
@@ -1823,7 +1812,7 @@ function UpdatePresetItemList() {
                         const action = document.querySelector('input[name="swal-action"]:checked').value;
                         const totalCost = amount * SafeParseInt(databasePresetItems[i].ItemValue);
                         const totalBoxSz = amount * SafeParseInt(databasePresetItems[i].BoxSize);
-                        const canFit = (TotalAmountOfSlotsFilled + totalBoxSz) <= (CarryingCapacity + (action === 'supply' ? 1 : 0)); //Add one to carryingcapacity if changing supply as the supply takes up one slot
+                        const canFit = totalBoxSz <= (OpenInventorySlots + (action === 'supply' ? 1 : 0)); //Add one to carryingcapacity if changing supply as the supply takes up one slot
                         const titleEl = Swal.getTitle();
 
                         /* ---- Dynamic title ---- */
@@ -2032,7 +2021,7 @@ window.addEventListener('mousedown', function (ev) {
 document.getElementById("DuplicateInspectingItemButton").addEventListener("click", function (event) {
 
     var itemName = itemList[itemIDInspecting]['ItemName'];
-    if ((TotalAmountOfSlotsFilled) + SafeParseInt(itemList[itemIDInspecting]['BoxSize']) > CarryingCapacity) {
+    if (OpenInventorySlots < SafeParseInt(itemList[itemIDInspecting]['BoxSize'])) {
         NegativeAlert("You don't have enough space to add another " + itemName + ".");
         return;
     }
@@ -2221,6 +2210,7 @@ function SaveItem() {
     for (const [key, value] of Object.entries(itemList)) {
         newTotalBoxSize += SafeParseInt(value['BoxSize']);
     }
+    console.log("newTotalBoxSize: " + newTotalBoxSize + " and CarryingCapacity: " + CarryingCapacity);
     if (newTotalBoxSize > CarryingCapacity) {
         NegativeAlert("With the new item size you've entered, this item will not fit in your inventory.", "New item too large");
         return;
@@ -2307,6 +2297,7 @@ var oldInspectItemArmorValue = 0;
 var inspectItemModal = document.getElementById("inspectItemModal");
 function InspectItem(itemToInspect) {
     itemIDInspecting = itemToInspect;
+
     if (itemList[itemIDInspecting] != null) {
         document.getElementById("inspectItemName").textContent = itemList[itemIDInspecting]['ItemName'] != null ? itemList[itemIDInspecting]['ItemName'] : "Item name";
         document.getElementById("inspectItemExtraInfo").textContent = itemList[itemIDInspecting]['ExtraInfo'] != null ? itemList[itemIDInspecting]['ExtraInfo'] : "";
@@ -3051,7 +3042,7 @@ function FirebaseUpdateGold() {
         GoldChangesRef = ref(db, 'Parties/' + partyID + '/Characters/' + selectedCharacter + "/Gold");
         onValue(GoldChangesRef, (snapshot) => {
             lastKnownVariables['Gold'] = SafeParseInt(snapshot?.val() || 0);
-            var goldDiv = document.getElementById("GoldString");
+            var goldDiv = document.getElementById("StoredGoldString");
             if (goldDiv != null)
                 goldDiv.textContent = lastKnownVariables['Gold'];
             resolve();
@@ -3078,8 +3069,10 @@ function FirebaseRelaxStatus() {
 
 
 function UpdateArmorInfo() {
-    if (lastKnownVariables['Armor']['Current'] == undefined)
+    if (lastKnownVariables['Armor'] == undefined || lastKnownVariables['Armor']['Current'] == undefined || lastKnownVariables['Armor']['Max'] == undefined) {
+        document.getElementById('CurrentArmorString').textContent = "?";
         return;
+    }
     if (lastKnownVariables['Armor']['Max'] != undefined)
         if (lastKnownVariables['Armor']['Current'] > lastKnownVariables['Armor']['Max']) {
             InformationAlert("The new total armor value (" + lastKnownVariables['Armor']['Max'] + ") is lower than your current armor (" + lastKnownVariables['Armor']['Current'] + "), it has been adjusted.");
@@ -3106,6 +3099,7 @@ function UpdateLightDiceInfo() {
     var depletableLightDiceActive = 0;
     var permanentLightDiceActive = 0;
     var combinedLightItemString = "";
+    console.log("LD CHECK " + EquipedLightItems.length);
     for (let index = 0; index < EquipedLightItems.length; index++) {
         if (itemList[EquipedLightItems[index]] != null) {
             depletableLightDiceActive += SafeParseInt(itemList[EquipedLightItems[index]]['DepletableLightDice']);
@@ -3126,6 +3120,11 @@ function UpdateLightDiceInfo() {
 function UpdateArcaneBoxes() {
 
     //Arcane stuff
+    if (lastKnownVariables['Arcane'] == null) {
+        lastKnownVariables['Arcane'] = [];
+        lastKnownVariables['Arcane']['TotalBlocks'] = 0;
+        lastKnownVariables['Arcane']['TotalStrikes'] = 0;
+    }
     document.getElementById('ArcaneBlockBox').style.display = (lastKnownVariables['Arcane']['TotalBlocks'] > 0) ? "inherit" : "none";
     document.getElementById('ArcaneStrikesBox').style.display = (lastKnownVariables['Arcane']['TotalStrikes'] > 0) ? "inherit" : "none";
 
@@ -3155,293 +3154,387 @@ function UpdateArcaneBoxes() {
 
 function GetCarryingCapacity(str, playertype) {
     var returnval = 10 + str;
-    if (CarryingCapacity > 18) returnval = 18;
-    if (playertype != "Player") returnval = 10;
-    if (playertype == "Vehicle") returnval = 38;
-    if (playertype == "Storage") returnval = 38;
+    if (CarryingCapacity > 18) returnval = 18; //Max 18 for players scaling with STR
+
+    if (playertype == "Pet") returnval = 2;
+    if (playertype == "Hireling") returnval = 10;
+    if (playertype == "Vehicle") returnval = 40;
+    if (playertype == "Storage") returnval = 40;
     return returnval;
 }
 
-function UpdateItemSlots(itemToFill) {
-    if (lastKnownVariables['Armor'] == null)
-        lastKnownVariables['Armor'] = [];
-    lastKnownVariables['Armor']['Max'] = 0;
-    lastKnownVariables['DamageReduction'] = 0;
-    itemList = [];
-    TotalAmountOfSlotsFilled = 0;
-    itemsInInventory = 0;
-    slotsInUse = 0;
-
-    CarryingCapacity = GetCarryingCapacity(lastKnownVariables['Stats']['STR'], lastKnownVariables['CharacterType']);
-    OpenInventorySlots = CarryingCapacity;
-    var nextItemIsOverflow = 0;
-
-    //Clear existing buttons
-    var middleSideDiv = document.getElementById('MiddleSide');
-    middleSideDiv.innerHTML = '';
-
-    //Generate buttons and rows
-    var columns = Math.ceil((CarryingCapacity + 2) / 10);
-    var currentButton = 0;
-    for (let currentColumn = 0; currentColumn < columns; currentColumn++) {
-
-        var isLastRow = (currentColumn + 1) == columns;
-        var rowAmount = (isLastRow ? 8 : 10);
-        var newRow = document.createElement("div");
-        newRow.className = "ItemRow";
-        middleSideDiv.appendChild(newRow);
-        for (let currentRow = 0; currentRow < rowAmount; currentRow++) {
-
-            currentButton++;
-
-            var itemSlotDiv = document.createElement("div");
-            itemSlotDiv.className = "ItemBox" + ((currentButton >= (CarryingCapacity + 1)) ? " ItemBoxBlocked" : "");
-            itemSlotDiv.id = "ItemBox" + currentButton;
-            newRow.appendChild(itemSlotDiv);
-
-            var itemSlotTitle = document.createElement("p");
-            itemSlotTitle.className = "ItemNumber";
-            itemSlotTitle.id = "ItemNumber" + currentButton;
-            itemSlotDiv.appendChild(itemSlotTitle);
-
-            var itemSlotContent = document.createElement("p");
-            itemSlotContent.className = "BlueFont CenterBlueText";
-            itemSlotContent.id = "ItemSlot" + currentButton;
-            itemSlotDiv.appendChild(itemSlotContent);
-        }
-        if (isLastRow) {
-            var moneyDiv = document.createElement("div");
-            moneyDiv.className = "ItemBoxSpecial HoverEffect";
-            moneyDiv.id = "GoldBox";
-            moneyDiv.onclick = function (event) {
-                ToggleTab("Gold", true);
-            };
-            newRow.appendChild(moneyDiv);
-
-            goldBarTipInstance = tippy('#GoldBox', { content: 'This is your stored gold, click to spend/gain your wealth. You can also give to other players.', });
-
-            var moneyDivTitle = document.createElement("div");
-            moneyDivTitle.className = "BoxBottomTitle";
-            moneyDivTitle.textContent = "Stored gold";
-            moneyDiv.appendChild(moneyDivTitle);
-
-            var moneyDivContent = document.createElement("div");
-            moneyDivContent.className = "BoxRightText WhiteBox BlueFont";
-            moneyDivContent.title = "Click to edit your coins";
-            moneyDivContent.id = "GoldString";
-            moneyDivContent.textContent = lastKnownVariables['Gold'];
-            moneyDiv.appendChild(moneyDivContent);
+function placeItemInFirstAvailableSlot(item) {
+    const size = parseInt(item.dataset.size);
+    for (const slot of slots) {
+        if (!slot.classList.contains("unusable") && !slot.hasChildNodes() && (slotsInUse + size <= CarryingCapacity)) {
+            slot.appendChild(item);
+            slot.dataset.itemSize = size;
+            slot.classList.add("draggableSlot");
+            slotsInUse += size;
+            updateSlotUsability();
+            return;
         }
     }
+    console.warn("No space for", item.dataset.id);
+}
 
+function updateSlotUsability() {
+
+    console.log("Update visuals");
+    let currentUsed = 0;
+    for (const slot of slots) {
+        if (slot.hasChildNodes()) {
+            const size = parseInt(slot.dataset.itemSize || 0);
+            currentUsed += size;
+        }
+    }
+    slotsInUse = currentUsed;
+    slotsInUse += slotsInUseByDuplicated;
+    const remaining = CarryingCapacity - slotsInUse;
+    let count = 0;
+    for (const slot of slots) {
+        if (slot.hasChildNodes()) {
+            slot.classList.remove("unusable");
+            continue;
+        }
+        if (count < remaining) {
+            slot.classList.remove("unusable");
+            count++;
+        } else {
+            slot.classList.add("unusable");
+        }
+    }
+}
+
+function UpdateItemSlots(itemToFill) {
+
+    console.log("Update items");
+    CarryingCapacity = GetCarryingCapacity(lastKnownVariables['Stats']['STR'], lastKnownVariables['CharacterType']);
+    OpenInventorySlots = CarryingCapacity;
+
+    inventory.innerHTML = null;
+
+    //Reset calculated variables
+    slotsInUse = 0;
+    slotsInUseByDuplicated = 0;
+    totalSlots = 20;
+    if (lastKnownVariables['CharacterType'] == "Vehicle") totalSlots = 40;
+    if (lastKnownVariables['CharacterType'] == "Storage") totalSlots = 40;
+
+    inventory.style = "grid-template-columns: repeat(" + (totalSlots / 10) + ", 1fr); grid-template-rows: repeat(10, 1fr);";
+
+    slots = [];
+    itemList = [];
     EquipedLightItems = [];
-
-    document.getElementById("SpellListID").innerHTML = "";
     if (lastKnownVariables['Arcane'] == null)
         lastKnownVariables['Arcane'] = [];
     var newTotalBlocks = 0;
     var newTotalStrikes = 0;
-    var colorFlip = false;
-    var row = 1;
-    var databaseItemList = [];
     var closeInspectingItem = true;
-    var hasItemOverflow = false;
+    if (lastKnownVariables['Armor'] == null)
+        lastKnownVariables['Armor'] = [];
+    lastKnownVariables['Armor']['Max'] = 0;
+    lastKnownVariables['DamageReduction'] = 0;
+
+    //Clear spelllist
+    document.getElementById("SpellListID").innerHTML = "";
+
+    for (let i = 0; i < totalSlots; i++) {
+        const slot = document.createElement("div");
+        slot.classList.add("slot");
+        slot.dataset.index = i;
+        inventory.appendChild(slot);
+        slots.push(slot);
+    }
+
+    var itemsToCheck = [];
     for (const [key, value] of Object.entries(itemToFill)) {
 
         if (itemIDInspecting == key)
             closeInspectingItem = false;
         var item = value;
         item['Key'] = key;
-        if (SafeParseBool(value['IsEquiped']))
-            databaseItemList.unshift(item);
-        else
-            databaseItemList.push(item);
+
+        itemsToCheck.push(item);
     };
 
+    //Order the list based on the indexes inside
+    itemsToCheck.sort((a, b) => a['Index'] - b['Index']);
+    var index = 0;
+    var hasChangesInIndex = false;
+    itemsToCheck.forEach(element => {
+        if (element['Index'] == null)
+            hasChangesInIndex = true;
+        else if (element['Index'] != index)
+            hasChangesInIndex = true;
+        element['Index'] = index;
+        index++;
+
+        //Add this item to the current know item list
+        itemList[element['Key']] = element;
+    });
+
+    //If there are any changes is the list not accounted for
+    if (hasChangesInIndex) {
+        //Update the new list and just trigger a reload
+        UpdateCharacterElement("Items", itemList);
+        return;
+    }
+
+    //An item you were inspecting is no longer availabe
     if (itemIDInspecting != -1 && closeInspectingItem)
         inspectItemModal.style.display = "none";
 
-    databaseItemList.forEach(element => {
-        if (slotsInUse >= CarryingCapacity) {
-            hasItemOverflow = true;
+    //Loop through all items to create grid buttons
+    index = 0;
+
+    //Force to show the grid even if the inventory is empty
+    if (itemsToCheck.length < 1)
+        updateSlotUsability();
+
+    var previousItemsToCheck = [];
+
+    itemsToCheck.forEach(itemData => {
+        const item = document.createElement("div");
+        item.classList.add("item");
+        item.classList.add("BlueFont");
+        item.classList.add("CenterBlueText");
+        item.classList.add("HoverEffect");
+
+        var itemID = itemData['Key'];
+        var thisItemBroken = SafeParseBool(itemData['IsBroken']);
+        var thisItemEquiped = SafeParseBool(itemData['IsEquiped'])
+        var thisItemMagical = SafeParseBool(itemData['IsMagical']);
+        var thisItemName = itemData['ItemName'];
+        var thisArcBlocks = SafeParseInt(itemData['ArcaneBlocks']);
+        var thisArcStrikes = SafeParseInt(itemData['ArcaneStrikes']);
+        var thisItemArmorValue = SafeParseInt(itemData['ArmorValue']);
+        var thisItemWeaponValue = SafeParseInt(itemData['WeaponValue']);
+        var thisItemDepletableLightDice = SafeParseInt(itemData['DepletableLightDice']);
+        var thisItemPermanentLightDice = SafeParseInt(itemData['PermanentLightDice']);        
+        var thisItemSize = SafeParseInt(itemData['BoxSize']);
+        OpenInventorySlots -= thisItemSize;
+
+        var sameItem = "";
+        for (const [key, value] of Object.entries(previousItemsToCheck)) {
+            var thisItemExists = true;
+            if (value.thisItemBroken != SafeParseBool(itemData['IsBroken'])) thisItemExists = false;
+            if (value.thisItemEquiped != SafeParseBool(itemData['IsEquiped'])) thisItemExists = false;
+            if (value.thisItemMagical != SafeParseBool(itemData['IsMagical'])) thisItemExists = false;
+            if (value.thisItemName != itemData['ItemName']) thisItemExists = false;
+            if (value.thisArcBlocks != SafeParseInt(itemData['ArcaneBlocks'])) thisItemExists = false;
+            if (value.thisArcStrikes != SafeParseInt(itemData['ArcaneStrikes'])) thisItemExists = false;
+            if (value.thisItemArmorValue != SafeParseInt(itemData['ArmorValue'])) thisItemExists = false;
+            if (value.thisItemWeaponValue != SafeParseInt(itemData['WeaponValue'])) thisItemExists = false;
+            if (value.thisItemDepletableLightDice != SafeParseInt(itemData['DepletableLightDice'])) thisItemExists = false;
+            if (value.thisItemPermanentLightDice != SafeParseInt(itemData['PermanentLightDice'])) thisItemExists = false;
+
+            if (thisItemExists)
+                sameItem = key;
         }
 
-        if (element == null) {
-            console.log("Value null");
+        if (sameItem == "") {
+            var newEntry = [];
+            newEntry.thisItemBroken = SafeParseBool(itemData['IsBroken']);
+            newEntry.thisItemEquiped = SafeParseBool(itemData['IsEquiped']);
+            newEntry.thisItemMagical = SafeParseBool(itemData['IsMagical']);
+            newEntry.thisItemName = itemData['ItemName'];
+            newEntry.thisArcBlocks = SafeParseInt(itemData['ArcaneBlocks']);
+            newEntry.thisArcStrikes = SafeParseInt(itemData['ArcaneStrikes']);
+            newEntry.thisItemArmorValue = SafeParseInt(itemData['ArmorValue']);
+            newEntry.thisItemWeaponValue = SafeParseInt(itemData['WeaponValue']);
+            newEntry.thisItemDepletableLightDice = SafeParseInt(itemData['DepletableLightDice']);
+            newEntry.thisItemPermanentLightDice = SafeParseInt(itemData['PermanentLightDice']);
+            newEntry.amount = 1;
+            previousItemsToCheck[itemID] = newEntry;
+        }
+        else {
+            previousItemsToCheck[sameItem].amount++;
+            console.log("Item with id " + sameItem + " has the same values, add to that one");
+            document.getElementById('ItemAmountIndicator' + sameItem).textContent = previousItemsToCheck[sameItem].amount+"x";
+            slotsInUseByDuplicated += thisItemSize;
+            updateSlotUsability();
             return;
         }
 
+        //Add special colorings        
+        var boxColorEffect = "";
+        var textColorEffect = "";
+        if (thisItemName == "Stress") { textColorEffect = "StressText"; boxColorEffect = "ItemBoxStressed"; }
+        if (thisItemEquiped) { boxColorEffect = "ItemBoxEquiped"; }
+        if (thisItemBroken) { textColorEffect = "BrokenText"; boxColorEffect = "ItemBoxBroken"; }
+        if (thisItemMagical) { textColorEffect = "SparklyText"; }
+        if (boxColorEffect != "")
+            item.classList.add(boxColorEffect);
 
-        colorFlip = !colorFlip;
+        //Set the object size
+        item.id = 'ItemBox' + itemID;
+        item.dataset.id = itemID;
+        item.dataset.size = thisItemSize;
 
-        var extraIndex = 1;
-        var fontEffect = "";
-        while (extraIndex > 0) {
-            var iconToUse = document.getElementById('ItemNumber' + (slotsInUse + 1));
-            var itemName = element['ItemName'];
-            if (itemName == "Stress") fontEffect = "StressText";
-            var totalItemName = "&nbsp;";
-            itemList[element['Key']] = element;
+        //Item name P
+        const itemNameText = document.createElement("p");
+        item.appendChild(itemNameText);
+        var dynamicFontSize = 2.2 - (thisItemName.length * .013);
+        dynamicFontSize = Math.min(Math.max(dynamicFontSize, .2), .7);
+        itemNameText.style.fontSize = dynamicFontSize + 'em';
+        itemNameText.textContent = thisItemName;
+        if (textColorEffect != "")
+            itemNameText.classList.add(textColorEffect);
 
-            if (hasItemOverflow)
-                return;
+        //Item effect p
+        const itemEffectText = document.createElement("p");
+        item.appendChild(itemEffectText);
+        itemEffectText.style.fontSize = .4 + 'em';
+        itemEffectText.style.bottom = "5px";
+        itemEffectText.style.left = "5px";
+        itemEffectText.style.position = "absolute";
 
-            if (nextItemIsOverflow > 0) {
-                itemName = "Extra slot for " + element['ItemName'];
-            }
-            else {
-                var itemBroken = SafeParseBool(element['IsBroken']);
-                iconToUse.innerHTML = '';
-                iconToUse.className = "ItemNumber";
-                var arcBlocks = SafeParseInt(element['ArcaneBlocks']);
-                if (arcBlocks > 0) {
-                    if (SafeParseBool(element['IsEquiped']))
-                        newTotalBlocks += arcBlocks;
-                    totalItemName += '<i class="fa-solid fa-hand-sparkles" aria-hidden="true">' + arcBlocks + '</i>&nbsp;';
-                }
-                if (SafeParseBool(element['IsMagical']))
-                    fontEffect = "SparklyText";
-                var arcStrikes = SafeParseInt(element['ArcaneStrikes']);
-                if (arcStrikes > 0) {
-                    if (SafeParseBool(element['IsEquiped']))
-                        newTotalStrikes += arcStrikes;
-                    totalItemName += '<i class="fa-solid fa-hand-sparkles" aria-hidden="true">' + arcStrikes + '</i>&nbsp;';
-                }
-                var thisItemArmorValue = SafeParseInt(element['ArmorValue']);
-                if (thisItemArmorValue > 0) {
-                    if (SafeParseBool(element['IsEquiped']))
-                        lastKnownVariables['Armor']['Max'] += thisItemArmorValue;
-                    totalItemName += '<i class="fa-solid fa-shield" aria-hidden="true">' + element['ArmorValue'] + '</i>&nbsp;';
-                }
+        //Item amount p
+        const itemAmountText = document.createElement("p");
+        item.appendChild(itemAmountText);
+        itemAmountText.style.fontSize = .5 + 'em';
+        itemAmountText.id = "ItemAmountIndicator"+itemID;
+        itemAmountText.style.top = "5px";
+        itemAmountText.style.left = "5px";
+        itemAmountText.style.position = "absolute";
+        itemEffectText.innerHTML = "";
+        
 
-                var thisItemDamageReduction = SafeParseInt(element['DamageReduction']);
-                if (thisItemDamageReduction > 0) {
-                    if (SafeParseBool(element['IsEquiped']))
-                        lastKnownVariables['DamageReduction'] += thisItemDamageReduction;
-                    totalItemName += '<i class="fa-solid fa-circle-minus" aria-hidden="true">' + element['DamageReduction'] + '</i>&nbsp;';
-                }
-
-                if (SafeParseInt(element['WeaponValue']) > 0) {
-                    var weaponDamage = itemBroken ? 1 : element['WeaponValue'];
-                    totalItemName += '<i class="fa-solid fa-burst" aria-hidden="true">' + weaponDamage + '</i>&nbsp;';
-                }
-                if (SafeParseBool(element['IsEquiped'])) {
-                    iconToUse.innerHTML = '<img src="SVG/battle-gear.svg" alt="">&nbsp;';
-                    iconToUse.className = "ItemNumber";
-                }
-                if (itemBroken) {
-                    iconToUse.innerHTML = '<img src="SVG/broken-axe.svg" alt="">';
-                    iconToUse.className = "ItemNumber";
-                    fontEffect = "BrokenText";
-                }
-                if (SafeParseInt(element['DepletableLightDice']) > 0 || SafeParseInt(element['PermanentLightDice']) > 0) {
-                    totalItemName += '<i class="fa-solid fa-sun" aria-hidden="true">' + (SafeParseInt(element['DepletableLightDice']) + SafeParseInt(element['PermanentLightDice'])) + '</i>&nbsp;';
-                    if (element['IsEquiped']) {
-                        EquipedLightItems.push(element['Key']);
-                    }
-                }
-                var spellsToCheck = element['Spells'];
-                if (spellsToCheck != null) {
-                    var spellAmount = Object.keys(element['Spells']).length;
-                    totalItemName += "(" + (spellAmount) + " spell" + ((spellAmount > 1) ? "s" : "") + ")&nbsp;";
-                    //Create div with reference to item
-                    var clickDiv = document.createElement('div');
-                    clickDiv.innerHTML = "<p style='text-align: center;'>in " + itemName + "</p>";
-                    clickDiv.className = "HoverEffect";
-                    document.getElementById('SpellListID').appendChild(clickDiv);
-                    clickDiv.addEventListener("click", function (event) {
-                        InspectItem(element['Key']);
-                    });
-                    for (const [key, value] of Object.entries(spellsToCheck)) {
-                        var spellName = value['SpellName'];
-                        var traitEffect = value['SpellEffect'];
-                        var isInSpellBook = SafeParseBool(value['InSpellBook']);
-
-                        var spellLevel = SafeParseInt(value['SpellLevel']);
-                        var spellLevelText = spellLevel > 0 ? " (lvl " + spellLevel + ")" : "";
-                        var canCastSpell = false;
-                        if (spellLevel > 0)
-                            if (Math.ceil(lastKnownVariables['Stats']['WIL'] / 2) < spellLevel)
-                                canCastSpell = true;
-
-                        const div = document.createElement('div');
-                        div.className = "SpellSlot smallMargin" + (canCastSpell ? " cantCastSpell" : "");
-                        div.id = "SpellSlot" + key;
-
-
-                        div.innerHTML = "<b class='BoldTitle'>" + spellName + spellLevelText + "</b>: " + GetSpellEffectWithX(traitEffect, lastKnownVariables['Stats']['WIL']) + "</p>";
-                        clickDiv.appendChild(div);
-                    }
-                }
-            }
-            var SlotsFilled = SafeParseInt(element['BoxSize'], 1, 9) - 1;
-            OpenInventorySlots -= (SlotsFilled + 1);
-
-            //Check if this item will overlap the page
-            row = (Math.floor(slotsInUse / 10) + 1) * 10;
-            var slotsOverMaxHeight = row - (slotsInUse + SlotsFilled + 1);
-
-
-            if (slotsOverMaxHeight < 0 && slotsInUse < row)
-                slotsOverMaxHeight = Math.abs(slotsOverMaxHeight);
-            else
-                slotsOverMaxHeight = 0;
-
-            if (nextItemIsOverflow > 0) {
-                SlotsFilled = nextItemIsOverflow - 1;
-                slotsOverMaxHeight = 0;
-                nextItemIsOverflow = 0;
-            }
-
-            if (slotsOverMaxHeight > 0)
-                SlotsFilled -= (slotsOverMaxHeight);
-
-
-            //Tooltips
-            var itemExtraInfo = element['ExtraInfo'];
-            if (itemExtraInfo == null)
-                itemExtraInfo = "";
-
-            if (itemTipInstances[(slotsInUse + 1)] != null)
-                itemTipInstances[(slotsInUse + 1)].destroy();
-
-            if (itemExtraInfo.length > 0)
-                itemTipInstances[(slotsInUse + 1)] = tippy('#ItemBox' + (slotsInUse + 1), { content: itemExtraInfo, })[0];
-
-            TotalAmountOfSlotsFilled += CreateInventorySlot(itemName, totalItemName, slotsInUse, SlotsFilled, fontEffect);
-            var inventoryButton = document.getElementById('ItemBox' + (slotsInUse + 1));
-            inventoryButton.className = "ItemBox HoverEffect" + (colorFlip ? " flippedColor" : "");
-
-            var colorEffect = "";
-            if (itemName == "Stress") colorEffect = " ItemBoxStressed";
-            if (SafeParseBool(element['IsEquiped'])) colorEffect = " ItemBoxEquiped";
-            if (SafeParseBool(element['IsBroken'])) colorEffect = " ItemBoxBroken";
-            inventoryButton.className += colorEffect;
-
-            //inventoryButton.outerHTML = inventoryButton.outerHTML;
-            inventoryButton.onclick = function (event) {
-                InspectItem(element['Key']);
-            };
-
-            for (let j = 0; j < SlotsFilled; j++) {
-                slotsInUse++;
-                document.getElementById('ItemSlot' + (slotsInUse + 1)).parentElement.style = "display:none";
-            }
-            nextItemIsOverflow = slotsOverMaxHeight;
-            if (nextItemIsOverflow < 1)
-                itemsInInventory++;
-            slotsInUse++;
-
-            if (nextItemIsOverflow <= 0)
-                extraIndex--;
+        //Arc blocks
+        if (thisArcBlocks > 0) {
+            if (thisItemEquiped)
+                newTotalBlocks += thisArcBlocks;
+            itemEffectText.innerHTML += '<i class="fa-solid fa-hand-sparkles" aria-hidden="true">&nbsp;' + thisArcBlocks + '</i>&nbsp;';
         }
+
+        //Arc strikes
+        if (thisArcStrikes > 0) {
+            if (thisItemEquiped)
+                newTotalStrikes += thisArcStrikes;
+            itemEffectText.innerHTML += '<i class="fa-solid fa-hand-sparkles" aria-hidden="true">&nbsp;' + thisArcStrikes + '</i>&nbsp;';
+        }
+
+        //Armor
+        if (thisItemArmorValue > 0) {
+            if (thisItemEquiped)
+                lastKnownVariables['Armor']['Max'] += thisItemArmorValue;
+            itemEffectText.innerHTML += '<i class="fa-solid fa-shield" aria-hidden="true">&nbsp;' + itemData['ArmorValue'] + '</i>&nbsp;';
+        }
+
+        //Damage reflection
+        var thisItemDamageReduction = SafeParseInt(itemData['DamageReduction']);
+        if (thisItemDamageReduction > 0) {
+            if (thisItemEquiped)
+                lastKnownVariables['DamageReduction'] += thisItemDamageReduction;
+            itemEffectText.innerHTML += '<i class="fa-solid fa-circle-minus" aria-hidden="true">&nbsp;' + itemData['DamageReduction'] + '</i>&nbsp;';
+        }
+
+        //Weapon value
+        if (thisItemWeaponValue > 0) {
+            var weaponDamage = thisItemBroken ? 1 : thisItemWeaponValue;
+            itemEffectText.innerHTML += '<i class="fa-solid fa-burst" aria-hidden="true">&nbsp;' + weaponDamage + '</i>&nbsp;';
+        }
+
+        //Light dice
+        if (thisItemDepletableLightDice > 0 || thisItemPermanentLightDice > 0) {
+            if (thisItemEquiped) {
+                EquipedLightItems.push(itemID);
+            }
+            console.log("Item light: " + EquipedLightItems.length);
+            itemEffectText.innerHTML += '<i class="fa-solid fa-sun" aria-hidden="true">&nbsp;' + (thisItemDepletableLightDice + thisItemPermanentLightDice) + '</i>&nbsp;';
+        }
+
+        //Spells
+        var spellsToCheck = itemData['Spells'];
+        if (spellsToCheck != null) {
+            var spellAmount = Object.keys(itemData['Spells']).length;
+            itemEffectText.innerHTML += '<i class="fa-solid fa-wand-magic">&nbsp;' + spellAmount + '</i>';
+
+            //Create div with reference to item
+            var clickDiv = document.createElement('div');
+            clickDiv.innerHTML = "<p style='text-align: center;'>in " + thisItemName + "</p>";
+            clickDiv.className = "HoverEffect";
+            document.getElementById('SpellListID').appendChild(clickDiv);
+            clickDiv.addEventListener("click", function (event) {
+                InspectItem(itemID);
+            });
+            for (const [key, value] of Object.entries(spellsToCheck)) {
+                var spellName = value['SpellName'];
+                var traitEffect = value['SpellEffect'];
+
+                var spellLevel = SafeParseInt(value['SpellLevel']);
+                var spellLevelText = spellLevel > 0 ? " (lvl " + spellLevel + ")" : "";
+                var canCastSpell = false;
+                if (spellLevel > 0)
+                    if (Math.ceil(lastKnownVariables['Stats']['WIL'] / 2) < spellLevel)
+                        canCastSpell = true;
+
+                const div = document.createElement('div');
+                div.className = "SpellSlot smallMargin" + (canCastSpell ? " cantCastSpell" : "");
+                div.id = "SpellSlot" + key;
+
+
+                div.innerHTML = "<b class='BoldTitle'>" + spellName + spellLevelText + "</b>: " + GetSpellEffectWithX(traitEffect, lastKnownVariables['Stats']['WIL']) + "</p>";
+                clickDiv.appendChild(div);
+            }
+        }
+
+        //Item size indication for items larger than 1
+        if (thisItemSize > 1) {
+            const itemSizeText = document.createElement("p");
+            item.appendChild(itemSizeText);
+            itemSizeText.style.fontSize = .4 + 'em';
+            itemSizeText.style.bottom = "5px";
+            itemSizeText.style.right = "5px";
+            itemSizeText.style.position = "absolute";
+            itemSizeText.innerHTML = thisItemSize + " slots";
+        }
+
+        //Set tooltips
+        //TODO: DOESNT WORK YET
+        var itemExtraInfo = itemData['ExtraInfo'];
+        if (itemExtraInfo == null)
+            itemExtraInfo = "";
+        if (itemTipInstances[index] != null)
+            itemTipInstances[index].destroy();
+        if (itemExtraInfo.length > 0)
+            itemTipInstances[index] = tippy('#ItemBox' + itemID, { content: itemExtraInfo, })[0];
+        index++
+
+        //Actually place the grid tile
+        placeItemInFirstAvailableSlot(item);
+
+
+        item.onclick = () => {
+            InspectItem(itemID);
+        };
     });
+
+    //Create the sortable for the inventory
+    Sortable.create(inventory,
+        {
+
+            animation: 50,
+            draggable: ".draggableSlot",
+            onEnd: function (evt) {
+
+                var oldIndex = evt.oldIndex;
+                var newIndex = evt.newIndex;
+
+                if (oldIndex == newIndex)
+                    return;
+
+                UpdateCharacterElement("Items", reorderItemList(itemList, oldIndex, newIndex));
+            }
+        });
+
+    //Setup spells
     if (document.getElementById("SpellListID").innerHTML == "") {
         document.getElementById("SpellListID").innerHTML = '<p class="BlueFont smallMargin">No spells</p>';
     }
-    if (hasItemOverflow)
-        NegativeAlert("This character is carrying more items then they can carry. Please remove some to make room.", "You are overencumbered and cannot run!")
 
+    //Enter new total arcane stuff
     lastKnownVariables['Arcane']['TotalBlocks'] = newTotalBlocks;
     lastKnownVariables['Arcane']['TotalStrikes'] = newTotalStrikes;
 }
@@ -3847,7 +3940,6 @@ async function DeletePartyFolder() {
     console.log(result);
 }
 
-
 //TOOLKIT STUFF
 //===================================================================================================
 //===================================================================================================
@@ -3855,8 +3947,8 @@ async function DeletePartyFolder() {
 //TAKE DAMAGE
 //===================================================================================================
 document.getElementById('toolkitDamageAmount').addEventListener('input', toolkitDamageAmountChanged);
-document.getElementById('ignoreArmorCheckbox').addEventListener('change',toolkitDamageAmountChanged);
-document.getElementById('ignoreShieldsCheckbox').addEventListener('change',toolkitDamageAmountChanged);
+document.getElementById('ignoreArmorCheckbox').addEventListener('change', toolkitDamageAmountChanged);
+document.getElementById('ignoreShieldsCheckbox').addEventListener('change', toolkitDamageAmountChanged);
 
 var currentWoundDamage = 0;
 var currentArmorDamage = 0;
@@ -3870,14 +3962,17 @@ function toolkitDamageAmountChanged() {
         document.getElementById('toolkitDamageAmount').dispatchEvent(new Event('input', { bubbles: true }))
         return;
     }
-
     var useArmor = !document.getElementById('ignoreArmorCheckbox').checked;
     var useShields = !document.getElementById('ignoreShieldsCheckbox').checked;
+
 
     var damageAmount = SafeParseInt(document.getElementById('toolkitDamageAmount').value, 1, 999);
     var damageReduced = useShields ? SafeParseInt(lastKnownVariables['DamageReduction']) : 0;
     damageAmount -= damageReduced;
     var currentArmor = SafeParseInt(lastKnownVariables['Armor']['Current']);
+
+    document.getElementById('ignoreArmorCheckboxDiv').style.display = currentArmor > 0 ? "block" : "none";
+    document.getElementById('ignoreShieldsCheckboxDiv').style.display = SafeParseInt(lastKnownVariables['DamageReduction']) > 0 ? "block" : "none";
 
     //Calculate damage
     currentWoundDamage = damageAmount - (useArmor ? currentArmor : 0);
@@ -3891,10 +3986,10 @@ function toolkitDamageAmountChanged() {
     if (currentArmorDamage < 0 || !useArmor)
         currentArmorDamage = 0;
 
-    if (damageAmount > 0) 
-        document.getElementById('takeDamageButton').style = "display:block";    
-    else 
-        document.getElementById('takeDamageButton').style = "display:none";    
+    if (damageAmount > 0)
+        document.getElementById('takeDamageButton').style = "display:block";
+    else
+        document.getElementById('takeDamageButton').style = "display:none";
 
     //Set the info string
     if (currentArmor == 0 && damageAmount > 0)

@@ -31,6 +31,7 @@
     <script src="js/sweetalert2.js"></script>
     <script src="js/toastify-js.js"></script>
     <script src="js/quill.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
 </head>
 
 <body>
@@ -790,9 +791,13 @@
                                 <div class="HoverEffect WhiteBox BlueFont" id="CurrentArmorString"></div>
                             </div>
                         </div>
-                        <div id="LightDieBox" class="HoverEffect">
+                        <div class = "TitleTopBox" id="LightDieBox" class="HoverEffect">
                             <div class="BoxBottomTitle">Light Dice</div>
                             <div class="BlueFont" id="LightDiesString">None lit</div>
+                        </div>
+                        <div class = "TitleTopBox" id="StoredGoldBox" class="HoverEffect">
+                            <div class="BoxBottomTitle">Stored gold</div>
+                            <div class="BlueFont" id="StoredGoldString">?</div>
                         </div>
                         <div class="DoubleBox HoverEffect" id="XPBox" style="position: relative;">
                             <div class="BoxLeftTitle">XP</div>
@@ -805,7 +810,7 @@
                             <button id="LevelupButton" class="ModuleButton" style="width:100%">Level up!</button>
                         </div>
                     </div>
-                    <div id="MiddleSide" class="Items">
+                    <div id="Inventory" class="Items">
                         <!--Generated in code-->
                     </div>
                     <div id="RightSide">
@@ -869,11 +874,11 @@
                     <p id="RelaxSavingInfo" style="color:green"></p>
                     <br>
 
-                    <div>
+                    <div id = "ignoreArmorCheckboxDiv">
                         <input type="checkbox" id="ignoreArmorCheckbox">
                         <label for="ignoreArmorCheckbox">Ignore armor</label>
                     </div>
-                    <div>
+                    <div id = "ignoreShieldsCheckboxDiv">
                         <input type="checkbox" id="ignoreShieldsCheckbox">
                         <label for="ignoreShieldsCheckbox">Ignore shield(s)</label>
                     </div>

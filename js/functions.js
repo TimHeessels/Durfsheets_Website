@@ -175,23 +175,23 @@ function getColor(value) {
 }
     */
 
-function CheckIfNumber(input){
-  input = input.trim();
-  return (/^\d+$/.test(input));
+function CheckIfNumber(input) {
+    input = input.trim();
+    return (/^\d+$/.test(input));
 }
 
 function CheckIfDiceInput(input) {
-  input = input.trim();
-  
-  // 2. Check if it's a valid dice expression: NdM, NdM+X, or NdM-X
-  return (input.match(/^(\d+)d(\d+)([+-]\d+)?$/i));
+    input = input.trim();
+
+    // 2. Check if it's a valid dice expression: NdM, NdM+X, or NdM-X
+    return (input.match(/^(\d+)d(\d+)([+-]\d+)?$/i));
 }
 
-function FormatDictionaryToReadable(listToFormat){
+function FormatDictionaryToReadable(listToFormat) {
     var returnVal = "";
     var current = 0;
     for (const [key, value] of Object.entries(listToFormat)) {
-        returnVal += value == 1 ? ("a "+ key) : ( value + " "+key+"s");
+        returnVal += value == 1 ? ("a " + key) : (value + " " + key + "s");
         if (current < Object.entries(listToFormat).length - 2)
             returnVal += ", ";
         else if (current < Object.entries(listToFormat).length - 1)
@@ -201,7 +201,7 @@ function FormatDictionaryToReadable(listToFormat){
     return returnVal == "" ? "none" : returnVal;
 }
 
-function FormatListToReadable(listToFormat){
+function FormatListToReadable(listToFormat) {
     var returnText = "";
     for (let index = 0; index < listToFormat.length; index++) {
         returnText += listToFormat[index];
@@ -233,7 +233,7 @@ function hslToHex(h, s, l) {
 
     const c = (1 - Math.abs(2 * l - 1)) * s;
     const x = c * (1 - Math.abs((h / 60) % 2 - 1));
-    const m = l - c/2;
+    const m = l - c / 2;
     let r = 0, g = 0, b = 0;
 
     if (h < 60) [r, g, b] = [c, x, 0];
@@ -241,8 +241,20 @@ function hslToHex(h, s, l) {
     else if (h < 180) [r, g, b] = [0, c, x];
     else if (h < 240) [r, g, b] = [0, x, c];
     else if (h < 300) [r, g, b] = [x, 0, c];
-    else [r, g, b] = [c, 0, x];
+    else[r, g, b] = [c, 0, x];
 
     const toHex = n => Math.round((n + m) * 255).toString(16).padStart(2, '0');
     return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+}
+
+function reorderItemList(itemList, oldIndex, newIndex) {
+
+    const entries = Object.entries(itemList).sort((a, b) => a[1].Index - b[1].Index);
+    const [movedItem] = entries.splice(oldIndex, 1);
+    entries.splice(newIndex, 0, movedItem);
+    entries.forEach(([key, value], idx) => {
+        value.Index = idx;
+    });
+    const reorderedItemList = Object.fromEntries(entries);
+    return reorderedItemList;
 }
