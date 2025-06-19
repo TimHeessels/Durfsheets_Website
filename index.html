@@ -517,8 +517,8 @@
                     </div>
                     <div class="StatBorder">
                         <img class="StatSVG" src="SVG/battle-gear.svg" alt="">
-                        <h4 class="StatBorderText">&nbsp;Item equiped: </h4>
-                        <input type="checkbox" id="itemIsEquiped" name="itemIsEquiped">
+                        <h4 class="StatBorderText">&nbsp;Item equipped: </h4>
+                        <input type="checkbox" id="itemIsEquipped" name="itemIsEquipped">
                     </div>
                 </div>
             </div>
@@ -555,10 +555,12 @@
         <!-- Select player content -->
         <div class="modal-content">
             <div class="BoxFullWidth" style="border:none">
-                <div class="ItemInspectLeftTitle" id="PlayerSelectTitle">Who is the new owner of the item?</div>
+                <h2 class="ItemInspectLeftTitle" id="PlayerSelectTitle" style="margin-bottom: 20px;">
+                    Who is the new owner of the item?
+                </h2>
             </div>
-            <div id="PlayerSelectModal" class="BoxFullWidth"></div>
-            <button id="ConfirmPlayerButton" class="ModuleButton redButton">Hand item over to X</button>
+            <div id="PlayerSelectModal"></div>
+            <button id="ConfirmPlayerButton" class="ModuleButton redButton" style="margin-top: 20px;">Hand item over to X</button>
         </div>
     </div>
     </div>
@@ -791,11 +793,11 @@
                                 <div class="HoverEffect WhiteBox BlueFont" id="CurrentArmorString"></div>
                             </div>
                         </div>
-                        <div class = "TitleTopBox" id="LightDieBox" class="HoverEffect">
+                        <div class="TitleTopBox" id="LightDieBox" class="HoverEffect">
                             <div class="BoxBottomTitle">Light Dice</div>
                             <div class="BlueFont" id="LightDiesString">None lit</div>
                         </div>
-                        <div class = "TitleTopBox" id="StoredGoldBox" class="HoverEffect">
+                        <div class="TitleTopBox" id="StoredGoldBox" class="HoverEffect">
                             <div class="BoxBottomTitle">Stored gold</div>
                             <div class="BlueFont" id="StoredGoldString">?</div>
                         </div>
@@ -833,10 +835,7 @@
         <div class="Toolkit">
             <div id="ToolkitButtonRow">
                 <button class="ModuleButton" id="toolkitTabButtonHD"> <img src="SVG/heart-stake.svg" alt="">
-                    <h3>Take<br>damage</h3>
-                </button>
-                <button class="ModuleButton" id="toolkitTabButtonStress"><img src="SVG/surprised.svg" alt="">
-                    <h3>Take<br>stress</h3>
+                    <h3>Negative<br>effects</h3>
                 </button>
                 <button class="ModuleButton" id="toolkitTabButtonRestore"><img src="SVG/campfire.svg" alt="">
                     <h3>Camp<br>Rest</h3>
@@ -874,11 +873,11 @@
                     <p id="RelaxSavingInfo" style="color:green"></p>
                     <br>
 
-                    <div id = "ignoreArmorCheckboxDiv">
+                    <div id="ignoreArmorCheckboxDiv">
                         <input type="checkbox" id="ignoreArmorCheckbox">
                         <label for="ignoreArmorCheckbox">Ignore armor</label>
                     </div>
-                    <div id = "ignoreShieldsCheckboxDiv">
+                    <div id="ignoreShieldsCheckboxDiv">
                         <input type="checkbox" id="ignoreShieldsCheckbox">
                         <label for="ignoreShieldsCheckbox">Ignore shield(s)</label>
                     </div>
@@ -895,6 +894,11 @@
                     <input class="ModuleButton" id="dexDrainButton" type="button" value="Drain 1 DEX">
                     <input class="ModuleButton" id="wilDrainButton" type="button" value="Drain 1 WIL">
                     <input class="ModuleButton" id="hdDrainButton" type="button" value="Drain 1 HD">
+                    <br><br>
+                    <h2>Take stress</h2>
+                    <p>Press the stress button to add a single stress to your inventory if there is space for it.</p>
+                    <br>
+                    <input class="ModuleButton" id="stressButton" type="button" value="Take STRESS">
                 </form>
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabDownTime">
@@ -1028,11 +1032,6 @@
                 <ul class=BarSearchList id="searchItemList">
                 </ul>
             </div>
-            <div style="display:none;" class="ToolkitPage" id="toolkitTabStress">
-                <p>Press the stress button to add a single stress to your inventory if there is space for it.</p>
-                <br>
-                <input class="ModuleButton" id="stressButton" type="button" value="STRESS">
-            </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabSkillCheck">
 
                 <h2>Skill check</h2>
@@ -1104,6 +1103,9 @@
                 <br><br>
                 <input style="display: none;" class="ModuleButton" id="blunderButton" type="button"
                     value="Roll on the spell blunder table">
+                    <br><br>
+                    
+                    <input class="ModuleButton" id="stressButtonWillRoll" type="button" value="Take STRESS">
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabCharacterSettings">
 

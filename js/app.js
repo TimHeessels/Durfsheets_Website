@@ -3,13 +3,13 @@ var applicationVersion = 9;
 var patchNotes = [];
 patchNotes[1] = "Better share system: Hirelings can get half shares, players can turn in treasure they wish to sell, enemies and treasure XP and Gold get calculated automatically at the end of the session.<br><br>Notification in tabs: Get updated when something happens and you're not on the durfsheets tab<br><br>Better notes: You can now add bold/italic and smileys etc to your notes.<br><br>New character options: You can now select a starting weapon for players or hireling type for hirelings.<br><br>Spellbook generation: Magic-user hirelings start with a spellbook that's generated automatically<br><br>Uploading character image: You can now upload images directly from your computer instead of an URL.";
 patchNotes[2] = "Upload image system updated: Better handling for uploaded images and deletion of files.<br><br>Option to change username and party name from overview.<br><br>Dice rolls get announced at start of roll.<br><br>Removed user active/inactive notificiations as they weren't really useful.<br><br>Rolling combat order is now visual with dice and anyone can roll.<br><br>Light dice calculation no longer takes hirelings into account and is now correctly reporting how much light is needed for dim light.";
-patchNotes[3] = "Away or dead players don't count for the total light dice needed for bright light.<br><br>Notification when players are in bright light or no light at all instead of rolling for combat order when pressing the button.<br><br>Magical items now look more magical.<br><br>'Broken' items are now called 'Worn' items, reduce damage to 1 but can still be equiped.<br><br>Added a button on the party overview and in the light dice toolkit to roll for all active characters light dice in the party at once.";
+patchNotes[3] = "Away or dead players don't count for the total light dice needed for bright light.<br><br>Notification when players are in bright light or no light at all instead of rolling for combat order when pressing the button.<br><br>Magical items now look more magical.<br><br>'Broken' items are now called 'Worn' items, reduce damage to 1 but can still be equipped.<br><br>Added a button on the party overview and in the light dice toolkit to roll for all active characters light dice in the party at once.";
 patchNotes[4] = "Taxes now cost 30 instead of 50 x hd. Spell research is now 600 instead of 1000 per spell level. Carousing is now (1d6 + HD) * 100gp instead of 1d6 * HD + 100gp.<br><br>Dead people don't show up in rewards menu for GM.<br><br>Option to add permanent light to items that don't get rolled for light dice checks and never go out. Useful for glowing swords and the like.<br><br>Items can now be toggled if they are magical (gives the text a colorful effect).<br><br>You can now enter dice connotations when dealing damage to enemies (1d6, 2d20 etc)";
 patchNotes[5] = "Fixed bug: Trading items to other characters could only be done if the other player had 10 or less items, regardless of their actual inventory size.<br><br>Character images get optimized and made to fit within square on upload.<br><br>Log list is now 5 items long by default with an option to expand.<br><br>GM can now enter a session recap text at the end of sessions to keep track of what happened last sessions. (They can be found just below the log-list)";
 patchNotes[6] = "<br>Relaxing option added: Reroll when you would die.<br><br>Note: Firefox seems to have beef with firebase since the latest update and may take long to load (once in a party it seems to work normally).";
 patchNotes[7] = "Added 100 random (hireling) names from the manual, new characters start with a random name which can be changed if needed. Hirelings also get generated with a background and quick.<br><br>Instead of a checkbox that was hard to spot, a popup now appears when adding items. This more clearly asks if you wish to purchase the item. As a bonus, you can now also buy/add multiple items at once and even use up a supply in your inventory (by way of changing a supply into a common item).<br><br>Fixed bug: Creating new characters that are not players start with 0 gold.<br><br>Added option to duplicate existing item.<br><br>Added option to duplicate existing item.<br><br>Firefox or firebase seem to have fixed the websocket bug for now.";
 patchNotes[8] = "Traits button removed from toolbar. Can now pick from the list of traits when editing trait.<br><br> Added more styling to selection of characters on end session screen for GM.<br><br>Design change for character button indications.<br><br>Added icons to show which user is active on what character, also changed 'Users active' to have icons instead of text.<br><br>Added an alert when there are somehow more items added than character has space for.<br><br>Fixed: Stats could not be set to 0.<br><br>Lowered the threshold when the site takes on mobile style from 1200 to 900px to accommodate smaller (laptop)screens.<br><br>Updated skillcheck icons<br><br>Added damage reduction stat to items (Reduces damage by X when taking damage) Useful for shields.<br><br>Enemies in game master tool now use same styling as items for their stats and have a note panel for attacks and abilities. Added option to set the 'Dead' state manually. Added damage reduction stat (useful is enemy has a shield that reduces damage). Enemies now get added to the 'defeated enemies' list only when removed/purged instead of when they die.<br><br>Fixed: HD drain didn't restore on full rest.<br><br>Taxes is now called 'taxes and lifestyle expenses'<br><br>Cleaned up some CSS styling (especially for mobile)";
-patchNotes[9] = "Revamped inventory system. All blocks are now the same size and you can drag items to rearange the order. Identical items get grouped together for clearity (example: 5x torch).<br><br> Added toggles to 'take damage' to ignore armor and or shields and removed the 'direct damage' button.<br><br>";
+patchNotes[9] = "Revamped inventory system. All blocks are now the same size and you can drag items to rearange the order. Identical items get grouped together for clearity (example: 5x torch).<br><br> Added toggles to 'take damage' to ignore armor and or shields and removed the 'direct damage' button.<br><br>'Take Damage' toolkit tab is now 'Negative effects' and now houses the 'Take stress' button. <br><br>Added stress button after will roll (so you can easily add stress after casting spells). <br><br>Changed layout for giving items to other characters (split per type and more clear).";
 document.getElementById("CreditsDurfVersion").innerHTML = "Durf sheets version " + applicationVersion + '<a href="#" id="changeLogView">(See changelog)</a>';
 
 for (const [key, value] of Object.entries(patchNotes).reverse()) {
@@ -106,8 +106,8 @@ const dexToolTipInstance = tippy('#DEXString', { content: 'Click to directly edi
 const wilToolTipInstance = tippy('#WILString', { content: 'Click to directly edit willpower', });
 const woundsTipInstance = tippy('#WoundsString', { content: 'Click to directly edit wounds', });
 const hdTipInstance = tippy('#CurrentHDString', { content: 'Click to directly edit hit dice', });
-const armourTipInstance = tippy('#CurrentArmorString', { content: 'Max armor value is based on all equiped items with armor.', });
-const lightDiceTipInstance = tippy('#LightDieBox', { content: 'Light dice are based on all equiped items with light dice', });
+const armourTipInstance = tippy('#CurrentArmorString', { content: 'Max armor value is based on all equipped items with armor.', });
+const lightDiceTipInstance = tippy('#LightDieBox', { content: 'Light dice are based on all equipped items with light dice', });
 const xpTipInstance = tippy('#XPBox', { content: 'Click to change your experience', });
 const traitsTitleTipInstance = tippy('#traitsTitle', { content: 'Characters can have traits that add small gameplay changes. Click to add a new trait.', });
 const spellsTitleTipInstance = tippy('#spellsTitle', { content: 'You can add spells to items. All spells from all items can then be viewed here, grouped per item.', });
@@ -265,7 +265,7 @@ document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
                     count = 0;
                     for (const [characterKey, characterValue] of Object.entries(uniquePlayersWithLightItems)) {
 
-                        //Loop through all this characters items and randomly remove light dice from the items that have light dice and are equiped.
+                        //Loop through all this characters items and randomly remove light dice from the items that have light dice and are equipped.
 
                         await get(ref(db, 'Parties/' + partyID + '/Characters/' + characterKey + "/Items")).then(async (snapshot) => {
                             if (snapshot.exists()) {
@@ -1338,7 +1338,7 @@ function ArcaneStrikesTicksChanged() {
 
 var CarryingCapacity = 0;
 var OpenInventorySlots = 0;
-var EquipedLightItems = [];
+var EquippedLightItems = [];
 var TotalAmountOfSlotsFilled = 0;
 var itemList = [];
 var traitList = [];
@@ -1433,6 +1433,70 @@ function OpenCharacterSelectScreen(titleText) {
     playerSelectModal.style.display = "block";
     document.getElementById("PlayerSelectTitle").textContent = titleText;
 
+
+    const characterContainer = document.getElementById("PlayerSelectModal");
+    characterContainer.innerHTML = "";
+
+    const groupedCharacters = {
+        Player: [],
+        Hireling: [],
+        Pet: [],
+        Storage: [],
+        Vehicle: []
+    };
+
+    for (const [key, value] of Object.entries(lastKnownCharacterList)) {
+        let characterID = key;
+        let characterType = value['characterType'] ?? "Player";
+        let characterState = value['characterState'];
+
+        if (characterState === "Dead") continue;
+        if (characterType === "Hireling") {
+            if (value['HirelingProffesion'] == null || value['HirelingProffesion'] === dropdownsHirlingProffesions[0]) continue;
+        }
+
+        let stateSuffix = characterState === "Away" ? " (" + characterState + ")" : "";
+        let characterName = value['CharacterName'] + stateSuffix;
+
+        if (characterType === "Hireling") {
+            characterName += ` (${value['HirelingProffesion']})`;
+        }
+
+        const checkboxHTML = `
+            <div class="character-item">
+                <input type="radio" id="${characterID}" name="playerSelect" value="${characterName}">
+                <label for="${characterID}">${characterName}</label>
+            </div>
+        `;
+
+        groupedCharacters[characterType].push(checkboxHTML);
+    }
+
+    for (const [type, items] of Object.entries(groupedCharacters)) {
+        if (items.length === 0) continue;
+
+        const section = `
+            <div class="character-section ${type === 'Hireling' ? 'hirelings' : ''}">
+                <h3>${type}s</h3>
+                ${items.join("")}
+            </div>
+        `;
+        characterContainer.innerHTML += section;
+    }
+
+    document.querySelectorAll('.character-item input[type="radio"]').forEach(radio => {
+        radio.addEventListener('change', function (event) {
+            UpdateCurrentSelectedRadioPlayer();
+        });
+    });
+
+    currentSelectedRadioPlayer = null;
+    UpdateCurrentSelectedRadioPlayer();
+
+
+
+
+    /*
     var parent = document.getElementById('PlayerSelectModal');
     parent.innerHTML = ""; //Clear
 
@@ -1452,6 +1516,7 @@ function OpenCharacterSelectScreen(titleText) {
     }
     currentSelectedRadioPlayer = null;
     UpdateCurrentSelectedRadioPlayer();
+    */
 }
 
 document.getElementById("AddSpellButton").addEventListener("click", function (event) {
@@ -1512,11 +1577,11 @@ function UpdateCurrentSelectedRadioPlayer() {
         }
     }
     if (currentSelectedRadioPlayer != null) {
-        document.getElementById('ConfirmPlayerButton').style = 'Display:unset';
+        document.getElementById('ConfirmPlayerButton').style = 'Display:unset; margin-top: 20px';
         document.getElementById('ConfirmPlayerButton').innerHTML = "Transfer to " + lastKnownCharacterList[currentSelectedRadioPlayer]['CharacterName']
     }
     else {
-        document.getElementById('ConfirmPlayerButton').style = 'Display:none';
+        document.getElementById('ConfirmPlayerButton').style = 'Display:none;';
     }
 }
 
@@ -1722,7 +1787,7 @@ document.getElementById("createNewItemButton").addEventListener("click", functio
     emptyItem['ArcaneBlocks'] = 0;
     emptyItem['ArcaneStrikes'] = 0;
     emptyItem['IsMagical'] = false;
-    emptyItem['IsEquiped'] = false;
+    emptyItem['IsEquipped'] = false;
     AddItem(emptyItem, 1, false, true, false);
 });
 
@@ -2081,10 +2146,7 @@ function ConfirmDestroyInspectingItem() {
     });
 }
 
-async function AddItem(itemToAdd, amount, deduceFromGold, inspectItemAfter, addToLog) {
-
-    //Small sleep to check for duplicate addings
-    await sleep(100);
+function AddItem(itemToAdd, amount, deduceFromGold, inspectItemAfter, addToLog) {
 
     //Check if need to pay and if player has enough
     var combinedItemValue = amount * SafeParseInt(itemToAdd['ItemValue']);
@@ -2096,7 +2158,7 @@ async function AddItem(itemToAdd, amount, deduceFromGold, inspectItemAfter, addT
     }
 
     //Check if there is a spot to add a new item else display alert      
-    if (TotalAmountOfSlotsFilled + combinedItemSizes > CarryingCapacity) {
+    if (OpenInventorySlots < combinedItemSizes) {
         NegativeAlert("Drop or sell items to make room for more.", "Inventory too full");
         return false;
     }
@@ -2195,7 +2257,7 @@ function SaveItem() {
     var itemExtraInfo = LimitStringLength(document.getElementById("inspectItemExtraInfo").textContent, 300);
     var itemIsBroken = SafeParseBool(document.getElementById("itemIsBroken").checked);
     var itemIsMagical = SafeParseBool(document.getElementById("itemIsMagical").checked);
-    var itemIsEquiped = SafeParseBool(document.getElementById("itemIsEquiped").checked);
+    var itemIsEquipped = SafeParseBool(document.getElementById("itemIsEquipped").checked);
 
     if (itemList[itemIDInspecting]['BoxSize'] < 1) {
         NegativeAlert("Item must have at least a size of 1.", "Item too small");
@@ -2223,17 +2285,17 @@ function SaveItem() {
         itemList[itemIDInspecting]['ExtraInfo'] = itemExtraInfo;
         itemList[itemIDInspecting]['IsBroken'] = itemIsBroken;
 
-        //If a new piece of armor is equiped
-        if (!itemList[itemIDInspecting]['IsEquiped'] && itemIsEquiped) {
+        //If a new piece of armor is equipped
+        if (!itemList[itemIDInspecting]['IsEquipped'] && itemIsEquipped) {
             armorChange = SafeParseInt(itemList[itemIDInspecting]['ArmorValue']);
         }
 
-        //If an equiped piece of armor has its armor value changed
-        if (itemList[itemIDInspecting]['IsEquiped'] && itemIsEquiped) {
+        //If an equipped piece of armor has its armor value changed
+        if (itemList[itemIDInspecting]['IsEquipped'] && itemIsEquipped) {
             armorChange = SafeParseInt(itemList[itemIDInspecting]['ArmorValue']) - oldInspectItemArmorValue;
         }
 
-        itemList[itemIDInspecting]['IsEquiped'] = itemIsEquiped;
+        itemList[itemIDInspecting]['IsEquipped'] = itemIsEquipped;
         itemList[itemIDInspecting]['IsMagical'] = itemIsMagical;
 
         if (oldItemName != itemList[itemIDInspecting]['ItemName']) {
@@ -2251,7 +2313,7 @@ function SaveItem() {
             //Dont ask to lower, it has to lower
             return;
         }
-        ConfirmWindowPopup("You've equiped or changed some armor, do you wish to" + (armorChange > 0 ? (" add " + armorChange + " to your current armor?") : (" remove " + (Math.abs(armorChange)) + " from your current armor?")), function () {
+        ConfirmWindowPopup("You've equipped or changed some armor, do you wish to" + (armorChange > 0 ? (" add " + armorChange + " to your current armor?") : (" remove " + (Math.abs(armorChange)) + " from your current armor?")), function () {
 
             InformationAlert("Your new current armor is " + (lastKnownVariables['Armor']['Current'] + armorChange) + ".", "Current armor updated", false);
             UpdateCharacterElement("CurrentArmor", SafeParseInt(lastKnownVariables['Armor']['Current']) + armorChange, true);
@@ -2314,7 +2376,7 @@ function InspectItem(itemToInspect) {
 
         document.getElementById("itemIsBroken").checked = itemList[itemIDInspecting]['IsBroken'] != null ? itemList[itemIDInspecting]['IsBroken'] : false;
         document.getElementById("itemIsMagical").checked = itemList[itemIDInspecting]['IsMagical'] != null ? itemList[itemIDInspecting]['IsMagical'] : false;
-        document.getElementById("itemIsEquiped").checked = itemList[itemIDInspecting]['IsEquiped'] != null ? itemList[itemIDInspecting]['IsEquiped'] : false;
+        document.getElementById("itemIsEquipped").checked = itemList[itemIDInspecting]['IsEquipped'] != null ? itemList[itemIDInspecting]['IsEquipped'] : false;
         RebuildItemSpellList();
         inspectItemModal.style.display = "block";
     }
@@ -2738,7 +2800,6 @@ function FirebaseUpdateCharacterType() {
                 document.getElementById("toolkitTabButtonXP").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
                 document.getElementById("toolkitTabButtonRestore").style.display = showSides ? "block" : "none";
                 document.getElementById("toolkitTabButtonDownTime").style.display = showSides ? "block" : "none";
-                document.getElementById("toolkitTabButtonStress").style.display = showSides ? "block" : "none";
                 document.getElementById("toolkitTabButtonSkillCheck").style.display = showSides ? "block" : "none";
             }
             resolve();
@@ -3099,12 +3160,12 @@ function UpdateLightDiceInfo() {
     var depletableLightDiceActive = 0;
     var permanentLightDiceActive = 0;
     var combinedLightItemString = "";
-    console.log("LD CHECK " + EquipedLightItems.length);
-    for (let index = 0; index < EquipedLightItems.length; index++) {
-        if (itemList[EquipedLightItems[index]] != null) {
-            depletableLightDiceActive += SafeParseInt(itemList[EquipedLightItems[index]]['DepletableLightDice']);
-            permanentLightDiceActive += SafeParseInt(itemList[EquipedLightItems[index]]['PermanentLightDice']);
-            combinedLightItemString += itemList[EquipedLightItems[index]]['ItemName'] + (index < (EquipedLightItems.length - 1) ? " and " : "");
+    console.log("LD CHECK " + EquippedLightItems.length);
+    for (let index = 0; index < EquippedLightItems.length; index++) {
+        if (itemList[EquippedLightItems[index]] != null) {
+            depletableLightDiceActive += SafeParseInt(itemList[EquippedLightItems[index]]['DepletableLightDice']);
+            permanentLightDiceActive += SafeParseInt(itemList[EquippedLightItems[index]]['PermanentLightDice']);
+            combinedLightItemString += itemList[EquippedLightItems[index]]['ItemName'] + (index < (EquippedLightItems.length - 1) ? " and " : "");
         }
     }
     UpdateCharacterElement("DepletableLightDiceActive", depletableLightDiceActive, true);
@@ -3225,7 +3286,7 @@ function UpdateItemSlots(itemToFill) {
 
     slots = [];
     itemList = [];
-    EquipedLightItems = [];
+    EquippedLightItems = [];
     if (lastKnownVariables['Arcane'] == null)
         lastKnownVariables['Arcane'] = [];
     var newTotalBlocks = 0;
@@ -3303,7 +3364,7 @@ function UpdateItemSlots(itemToFill) {
 
         var itemID = itemData['Key'];
         var thisItemBroken = SafeParseBool(itemData['IsBroken']);
-        var thisItemEquiped = SafeParseBool(itemData['IsEquiped'])
+        var thisItemEquipped = SafeParseBool(itemData['IsEquipped'])
         var thisItemMagical = SafeParseBool(itemData['IsMagical']);
         var thisItemName = itemData['ItemName'];
         var thisArcBlocks = SafeParseInt(itemData['ArcaneBlocks']);
@@ -3311,7 +3372,7 @@ function UpdateItemSlots(itemToFill) {
         var thisItemArmorValue = SafeParseInt(itemData['ArmorValue']);
         var thisItemWeaponValue = SafeParseInt(itemData['WeaponValue']);
         var thisItemDepletableLightDice = SafeParseInt(itemData['DepletableLightDice']);
-        var thisItemPermanentLightDice = SafeParseInt(itemData['PermanentLightDice']);        
+        var thisItemPermanentLightDice = SafeParseInt(itemData['PermanentLightDice']);
         var thisItemSize = SafeParseInt(itemData['BoxSize']);
         OpenInventorySlots -= thisItemSize;
 
@@ -3319,7 +3380,7 @@ function UpdateItemSlots(itemToFill) {
         for (const [key, value] of Object.entries(previousItemsToCheck)) {
             var thisItemExists = true;
             if (value.thisItemBroken != SafeParseBool(itemData['IsBroken'])) thisItemExists = false;
-            if (value.thisItemEquiped != SafeParseBool(itemData['IsEquiped'])) thisItemExists = false;
+            if (value.thisItemEquipped != SafeParseBool(itemData['IsEquipped'])) thisItemExists = false;
             if (value.thisItemMagical != SafeParseBool(itemData['IsMagical'])) thisItemExists = false;
             if (value.thisItemName != itemData['ItemName']) thisItemExists = false;
             if (value.thisArcBlocks != SafeParseInt(itemData['ArcaneBlocks'])) thisItemExists = false;
@@ -3336,7 +3397,7 @@ function UpdateItemSlots(itemToFill) {
         if (sameItem == "") {
             var newEntry = [];
             newEntry.thisItemBroken = SafeParseBool(itemData['IsBroken']);
-            newEntry.thisItemEquiped = SafeParseBool(itemData['IsEquiped']);
+            newEntry.thisItemEquipped = SafeParseBool(itemData['IsEquipped']);
             newEntry.thisItemMagical = SafeParseBool(itemData['IsMagical']);
             newEntry.thisItemName = itemData['ItemName'];
             newEntry.thisArcBlocks = SafeParseInt(itemData['ArcaneBlocks']);
@@ -3351,7 +3412,7 @@ function UpdateItemSlots(itemToFill) {
         else {
             previousItemsToCheck[sameItem].amount++;
             console.log("Item with id " + sameItem + " has the same values, add to that one");
-            document.getElementById('ItemAmountIndicator' + sameItem).textContent = previousItemsToCheck[sameItem].amount+"x";
+            document.getElementById('ItemAmountIndicator' + sameItem).textContent = previousItemsToCheck[sameItem].amount + "x";
             slotsInUseByDuplicated += thisItemSize;
             updateSlotUsability();
             return;
@@ -3361,7 +3422,7 @@ function UpdateItemSlots(itemToFill) {
         var boxColorEffect = "";
         var textColorEffect = "";
         if (thisItemName == "Stress") { textColorEffect = "StressText"; boxColorEffect = "ItemBoxStressed"; }
-        if (thisItemEquiped) { boxColorEffect = "ItemBoxEquiped"; }
+        if (thisItemEquipped) { boxColorEffect = "ItemBoxEquipped"; }
         if (thisItemBroken) { textColorEffect = "BrokenText"; boxColorEffect = "ItemBoxBroken"; }
         if (thisItemMagical) { textColorEffect = "SparklyText"; }
         if (boxColorEffect != "")
@@ -3389,35 +3450,56 @@ function UpdateItemSlots(itemToFill) {
         itemEffectText.style.bottom = "5px";
         itemEffectText.style.left = "5px";
         itemEffectText.style.position = "absolute";
+        if (textColorEffect != "")
+            itemEffectText.classList.add(textColorEffect);
 
         //Item amount p
         const itemAmountText = document.createElement("p");
         item.appendChild(itemAmountText);
         itemAmountText.style.fontSize = .5 + 'em';
-        itemAmountText.id = "ItemAmountIndicator"+itemID;
+        itemAmountText.id = "ItemAmountIndicator" + itemID;
         itemAmountText.style.top = "5px";
         itemAmountText.style.left = "5px";
         itemAmountText.style.position = "absolute";
-        itemEffectText.innerHTML = "";
-        
+        if (textColorEffect != "")
+            itemAmountText.classList.add(textColorEffect);
+
+        //Status p
+        const statusText = document.createElement("img");
+        item.appendChild(statusText);
+        statusText.style.width = "15px";
+        statusText.style.top = "5px";
+        statusText.style.right = "5px";
+        statusText.style.position = "absolute";
+        if (thisItemEquipped) {
+            statusText.src = "/SVG/battle-gear.svg";
+            statusText.classList.add("SVGEquiped");
+        }
+        if (thisItemBroken) {
+            statusText.src = "/SVG/broken-axe.svg";
+            statusText.classList.add("SVGBroken");
+        }
+
+        if (textColorEffect != "")
+            statusText.classList.add(textColorEffect);
 
         //Arc blocks
         if (thisArcBlocks > 0) {
-            if (thisItemEquiped)
+            if (thisItemEquipped)
                 newTotalBlocks += thisArcBlocks;
             itemEffectText.innerHTML += '<i class="fa-solid fa-hand-sparkles" aria-hidden="true">&nbsp;' + thisArcBlocks + '</i>&nbsp;';
         }
 
         //Arc strikes
         if (thisArcStrikes > 0) {
-            if (thisItemEquiped)
+            if (thisItemEquipped)
                 newTotalStrikes += thisArcStrikes;
             itemEffectText.innerHTML += '<i class="fa-solid fa-hand-sparkles" aria-hidden="true">&nbsp;' + thisArcStrikes + '</i>&nbsp;';
         }
 
         //Armor
         if (thisItemArmorValue > 0) {
-            if (thisItemEquiped)
+            if (thisItemEquipped)
                 lastKnownVariables['Armor']['Max'] += thisItemArmorValue;
             itemEffectText.innerHTML += '<i class="fa-solid fa-shield" aria-hidden="true">&nbsp;' + itemData['ArmorValue'] + '</i>&nbsp;';
         }
@@ -3425,7 +3507,7 @@ function UpdateItemSlots(itemToFill) {
         //Damage reflection
         var thisItemDamageReduction = SafeParseInt(itemData['DamageReduction']);
         if (thisItemDamageReduction > 0) {
-            if (thisItemEquiped)
+            if (thisItemEquipped)
                 lastKnownVariables['DamageReduction'] += thisItemDamageReduction;
             itemEffectText.innerHTML += '<i class="fa-solid fa-circle-minus" aria-hidden="true">&nbsp;' + itemData['DamageReduction'] + '</i>&nbsp;';
         }
@@ -3438,10 +3520,10 @@ function UpdateItemSlots(itemToFill) {
 
         //Light dice
         if (thisItemDepletableLightDice > 0 || thisItemPermanentLightDice > 0) {
-            if (thisItemEquiped) {
-                EquipedLightItems.push(itemID);
+            if (thisItemEquipped) {
+                EquippedLightItems.push(itemID);
             }
-            console.log("Item light: " + EquipedLightItems.length);
+            console.log("Item light: " + EquippedLightItems.length);
             itemEffectText.innerHTML += '<i class="fa-solid fa-sun" aria-hidden="true">&nbsp;' + (thisItemDepletableLightDice + thisItemPermanentLightDice) + '</i>&nbsp;';
         }
 
@@ -3561,7 +3643,7 @@ function RemoveCharacterElement(keyToChange, isBasicElement = false) {
 //Click events
 //TOOLKIT BUTTONS
 var activeTab = -1;
-var toolkitTabButtons = ["HD", "XP", "Gold", "DownTime", "Restore", "Items", "Stress", "SkillCheck", "CharacterSettings", "Notes"];
+var toolkitTabButtons = ["HD", "XP", "Gold", "DownTime", "Restore", "Items", "SkillCheck", "CharacterSettings", "Notes"];
 toolkitTabButtons.forEach(element => {
     document.getElementById("toolkitTabButton" + element).addEventListener("click", function (event) {
         ToggleTab(element);
@@ -3614,6 +3696,7 @@ function ToggleTab(tabToActivate, scrollTo = false) {
     currentSelectedRadioDiceCheck = null;
     document.getElementById('RollResults').style = 'display:none;';
     document.getElementById("blunderButton").style.display = "none";
+    document.getElementById("stressButtonWillRoll").style.display = "none";
     document.getElementById("pushForStressButton").style.display = "none";
     document.getElementById('toolkitDiceBuff').value = 0;
     document.getElementById('toolkitDiceBreaks').value = 0;
@@ -4503,7 +4586,7 @@ document.getElementById('repairArmorButton').addEventListener('click', (event) =
 
 function RepairArmor(amountToRepair) {
     if (lastKnownVariables['Armor']['Max'] == 0) {
-        NegativeAlert("You don't have any equiped armor to repair!");
+        NegativeAlert("You don't have any equipped armor to repair!");
         return;
     }
 
@@ -4541,6 +4624,10 @@ function RepairArmor(amountToRepair) {
 //STRESS
 //===================================================================================================
 document.getElementById('stressButton').addEventListener('click', (event) => {
+    if (AddStress())
+        InformationAlert(lastKnownVariables['CharacterName'] + " got stressed!");
+});
+document.getElementById('stressButtonWillRoll').addEventListener('click', (event) => {
     if (AddStress())
         InformationAlert(lastKnownVariables['CharacterName'] + " got stressed!");
 });
@@ -4642,6 +4729,7 @@ function diceRollChanged() {
 
     document.getElementById('RollResults').style = 'Display:none';
     document.getElementById("blunderButton").style.display = "none";
+    document.getElementById("stressButtonWillRoll").style.display = "none";
     document.getElementById("pushForStressButton").style.display = "none";
 }
 
@@ -4659,6 +4747,7 @@ document.getElementById('dieButton').addEventListener('click', (event) => {
         case 2:
             skillCheckSkillLevel = lastKnownVariables['Stats']['WIL'];
             document.getElementById("blunderButton").style.display = "Block";
+            document.getElementById("stressButtonWillRoll").style.display = "Block";
             break;
         case 3:
             var diceToRoll = document.getElementById('customDiceToRoll').textContent;
@@ -5463,39 +5552,6 @@ function OpenGMTools() {
     }
 
     document.getElementById("GMToolsModal").style.display = "block";
-
-    /*
-    document.getElementById("SelectCharacterList").innerHTML = "";
-    if (lastKnownCharacterList != null)
-        for (const [key, value] of Object.entries(lastKnownCharacterList)) {
-            var characterID = key;
-            var characterType = value['characterType'];
-            if (characterType == null || characterType === undefined)
-                characterType = "Player";
-
-            var characterState = value['characterState'];
-            if ((characterType != "Player" && characterType != "Hireling") || characterState === "Dead")
-                continue;
-
-            //Only show hirelings that require a share
-            if (characterType == "Hireling")
-                if (value['HirelingProffesion'] != null) {
-                    if (value['HirelingProffesion'] == dropdownsHirlingProffesions[0])
-                        continue;
-                }
-                else
-                    continue;
-
-            if (characterState === "Away")
-                characterState = " (" + characterState + ")";
-            else
-                characterState = "";
-
-            var characterName = value['CharacterName'] + characterState + (characterType == "Hireling" ? " (" + value['HirelingProffesion'] + " hireling, half a share, no xp)" : "");
-            document.getElementById("SelectCharacterList").innerHTML += '<input type="checkbox" id="checkbox' + characterID + '" name="checkbox' + characterID + '" value="' + characterID + '" ' + (characterState == "" ? 'checked="true"' : '') + '> <label for="checkbox' + characterID + '">' + characterName + '</label><br>';
-        }
-    GMToolsModal.style.display = "block";
-    */
 }
 
 //Click events
