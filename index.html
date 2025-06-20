@@ -478,6 +478,10 @@
                         <p id="inspectItemBoxSize">?</p>
                     </div>
                     <div class="StatBorder HoverEffect">
+                        <h4 class="StatBorderText"><i class="fa-solid fa-hashtag"></i> Amount: </h4>
+                        <p id="inspectItemItemAmount">?</p>
+                    </div>
+                    <div class="StatBorder HoverEffect">
                         <h4 class="StatBorderText"><i class="fa-solid fa-shield"></i> Armor: </h4>
                         <p id="inspectItemArmorValue">?</p>
                     </div>
@@ -528,10 +532,6 @@
                 <button id="DestroyInspectingItemButton" class="ModuleButton">
                     <img src="SVG/spiky-explosion.svg" alt="">
                     <h3>Destory<br>Item</h3>
-                </button>
-                <button id="DuplicateInspectingItemButton" class="ModuleButton">
-                    <img src="SVG/stack.svg" alt="">
-                    <h3>Duplicate<br>Item</h3>
                 </button>
                 <button id="SellInspectingItemButton" class="ModuleButton"> <img src="SVG/cash.svg" alt="">
                     <h3>Sell<br>Item</h3>
@@ -1109,12 +1109,16 @@
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabCharacterSettings">
 
+                <h2>Remove character</h2>
                 <input class="ModuleButton" id="RemoveCharacterButton" type="button"
                     value="Remove character (forever!)">
                 <br><br>
+                <h2>Change image</h2>
+                <p>Upload image to Imgur using this button. (Keep Imgur's TOS in mind or images might get deleted)</p>
                 <input class="ModuleButton" id="ChangeImageButton" type="button" value="Upload character image">
                 <input style="display: none;" type="file" id="imageInput" accept="image/*" required>
                 <br><br>
+                <h2>Revert image</h2>
                 <input class="ModuleButton" id="DeleteImageButton" type="button"
                     value="Revert character image to default">
             </div>

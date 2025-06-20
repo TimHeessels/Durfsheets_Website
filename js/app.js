@@ -9,7 +9,7 @@ patchNotes[5] = "Fixed bug: Trading items to other characters could only be done
 patchNotes[6] = "<br>Relaxing option added: Reroll when you would die.<br><br>Note: Firefox seems to have beef with firebase since the latest update and may take long to load (once in a party it seems to work normally).";
 patchNotes[7] = "Added 100 random (hireling) names from the manual, new characters start with a random name which can be changed if needed. Hirelings also get generated with a background and quick.<br><br>Instead of a checkbox that was hard to spot, a popup now appears when adding items. This more clearly asks if you wish to purchase the item. As a bonus, you can now also buy/add multiple items at once and even use up a supply in your inventory (by way of changing a supply into a common item).<br><br>Fixed bug: Creating new characters that are not players start with 0 gold.<br><br>Added option to duplicate existing item.<br><br>Added option to duplicate existing item.<br><br>Firefox or firebase seem to have fixed the websocket bug for now.";
 patchNotes[8] = "Traits button removed from toolbar. Can now pick from the list of traits when editing trait.<br><br> Added more styling to selection of characters on end session screen for GM.<br><br>Design change for character button indications.<br><br>Added icons to show which user is active on what character, also changed 'Users active' to have icons instead of text.<br><br>Added an alert when there are somehow more items added than character has space for.<br><br>Fixed: Stats could not be set to 0.<br><br>Lowered the threshold when the site takes on mobile style from 1200 to 900px to accommodate smaller (laptop)screens.<br><br>Updated skillcheck icons<br><br>Added damage reduction stat to items (Reduces damage by X when taking damage) Useful for shields.<br><br>Enemies in game master tool now use same styling as items for their stats and have a note panel for attacks and abilities. Added option to set the 'Dead' state manually. Added damage reduction stat (useful is enemy has a shield that reduces damage). Enemies now get added to the 'defeated enemies' list only when removed/purged instead of when they die.<br><br>Fixed: HD drain didn't restore on full rest.<br><br>Taxes is now called 'taxes and lifestyle expenses'<br><br>Cleaned up some CSS styling (especially for mobile)";
-patchNotes[9] = "Revamped inventory system. All blocks are now the same size and you can drag items to rearange the order. Identical items get grouped together for clearity (example: 5x torch).<br><br> Added toggles to 'take damage' to ignore armor and or shields and removed the 'direct damage' button.<br><br>'Take Damage' toolkit tab is now 'Negative effects' and now houses the 'Take stress' button. <br><br>Added stress button after will roll (so you can easily add stress after casting spells). <br><br>Changed layout for giving items to other characters (split per type and more clear).";
+patchNotes[9] = "Revamped inventory system. All blocks are now the same size and you can drag items to rearange the order. Identical items get grouped together for clearity (example: 5x torch).<br><br> Added toggles to 'take damage' to ignore armor and or shields and removed the 'direct damage' button.<br><br>'Take Damage' toolkit tab is now 'Negative effects' and now houses the 'Take stress' button. <br><br>Added stress button after will roll (so you can easily add stress after casting spells). <br><br>Changed layout for giving items/gold to other characters (split per type and more clear). <br><br> Image uploading changed to host on Imgur.";
 document.getElementById("CreditsDurfVersion").innerHTML = "Durf sheets version " + applicationVersion + '<a href="#" id="changeLogView">(See changelog)</a>';
 
 for (const [key, value] of Object.entries(patchNotes).reverse()) {
@@ -1189,7 +1189,7 @@ document.getElementById("RemoveCharacterButton").addEventListener("click", funct
 
     var charName = lastKnownVariables['CharacterName'];
     ConfirmWindowPopup("Are you sure you wish to permanently remove " + charName + " from the party? This is irreversible.", function () {
-        DeleteCharacterFolderFromServer();
+        DeleteAllCharacterImages();
         InformationAlert(charName + " left the party, bye bye!");
         remove(ref(db, "Parties/" + partyID + "/Characters/" + selectedCharacter));
         remove(ref(db, "Parties/" + partyID + "/CharactersBasic/" + selectedCharacter));
@@ -1350,15 +1350,34 @@ const inventory = document.getElementById("Inventory");
 var slotsInUse = 0;
 var slotsInUseByDuplicated = 0;
 
-document.getElementById("ConfirmPlayerButton").addEventListener("click", function (event) {
+document.getElementById("ConfirmPlayerButton").addEventListener("click", async function (event) {
     if (currentSelectedRadioPlayer != null) {
         var oldOwnerCharacterName = lastKnownVariables['CharacterName'];
         var newOwnerCharacterName = lastKnownCharacterList[currentSelectedRadioPlayer]['CharacterName'];
         var newOwnerCharacterType = lastKnownCharacterList[currentSelectedRadioPlayer]['characterType'];
-
         //Item transfer
         if (itemIDInspecting != -1) {
-            ConfirmWindowPopup('Do you want to move ' + itemList[itemIDInspecting]['ItemName'] + ' to ' + newOwnerCharacterName + '?', function () {
+
+        var itemName = itemList[itemIDInspecting]['ItemName'];
+            var amountToMove = 1;
+            var amountInInventory = SafeParseInt(itemList[itemIDInspecting]['ItemAmount'], 1, 99);
+
+            if (amountInInventory > 1) {
+                const { value: url } = await Swal.fire({
+                    input: "number",
+                    inputLabel: "How many " + itemName + " do you wish to move? You have " + amountInInventory,
+                    inputPlaceholder: "How much?"
+                });
+                if (url) {
+                    amountToMove = SafeParseInt(url);
+                    if (amountToMove < 1)
+                        return;
+                    if (amountToMove > SafeParseInt(itemList[itemIDInspecting]['ItemAmount'], 1, 99))
+                        amountToMove = SafeParseInt(itemList[itemIDInspecting]['ItemAmount'], 1, 99);
+                }
+            }
+
+            ConfirmWindowPopup('Do you want to move ' + (amountToMove > 1 ? (amountToMove + " ") : "") + itemName + ' to ' + newOwnerCharacterName + '?', function () {
                 inspectItemModal.style.display = "none";
                 var tempItem = itemList[itemIDInspecting];
                 var tradingCharStr = 1;
@@ -1380,17 +1399,17 @@ document.getElementById("ConfirmPlayerButton").addEventListener("click", functio
                         var tradingPlayerCarryCapacity = GetCarryingCapacity(tradingCharStr, newOwnerCharacterType);
 
                         for (const [key, value] of Object.entries(tradingItemList)) {
-                            tradingPlayerSlotsFilled += SafeParseInt(value['BoxSize']);
+                            tradingPlayerSlotsFilled += (SafeParseInt(value['BoxSize']) * SafeParseInt(value['ItemAmount']));
                         }
 
-                        if ((tradingPlayerSlotsFilled) + SafeParseInt(tempItem['BoxSize']) <= tradingPlayerCarryCapacity) {
-                            AddToLog(oldOwnerCharacterName + " gave " + tempItem['ItemName'] + " to " + newOwnerCharacterName + ".");
+                        if ((tradingPlayerSlotsFilled + (SafeParseInt(tempItem['BoxSize'] * amountToMove) <= tradingPlayerCarryCapacity))) {
+                            AddToLog(oldOwnerCharacterName + " gave " + (amountToMove > 1 ? (amountToMove + " ") : "") + tempItem['ItemName'] + " to " + newOwnerCharacterName + ".");
 
-                            //Add item to trading player
+                            //Add item to trading player, they may have this item already but we're just letting the fallback combiner handle this
                             set(ref(db, "Parties/" + partyID + "/Characters/" + currentSelectedRadioPlayer + "/Items/" + GetUniqueID()), tempItem);
 
                             //Remove item from giving player
-                            RemoveItem(itemIDInspecting);
+                            RemoveItem(itemIDInspecting, amountToMove);
                         }
                         else
                             NegativeAlert(newOwnerCharacterName + " doesn't have enough space for this item.");
@@ -1446,6 +1465,8 @@ function OpenCharacterSelectScreen(titleText) {
     };
 
     for (const [key, value] of Object.entries(lastKnownCharacterList)) {
+        if (key == selectedCharacter)
+            continue;
         let characterID = key;
         let characterType = value['characterType'] ?? "Player";
         let characterState = value['characterState'];
@@ -1492,31 +1513,6 @@ function OpenCharacterSelectScreen(titleText) {
 
     currentSelectedRadioPlayer = null;
     UpdateCurrentSelectedRadioPlayer();
-
-
-
-
-    /*
-    var parent = document.getElementById('PlayerSelectModal');
-    parent.innerHTML = ""; //Clear
-
-    for (const [key, value] of Object.entries(lastKnownCharacterList)) {
-        if (key == selectedCharacter)
-            continue;
-        var newDiv = document.createElement("div");
-        var characterID = key;
-        var characterType = value['characterType'];
-        if (characterType == null || characterType === undefined)
-            characterType = "Player";
-        var characterName = value['CharacterName'] + ", " + characterType;
-        newDiv.innerHTML = '<input type="radio" id="' + characterID + '" name="playerSelect" value="' + characterName + '"><label for="' + characterID + '">' + characterName + '</label>';
-        newDiv.addEventListener('change', UpdateCurrentSelectedRadioPlayer);
-        parent.appendChild(newDiv);
-
-    }
-    currentSelectedRadioPlayer = null;
-    UpdateCurrentSelectedRadioPlayer();
-    */
 }
 
 document.getElementById("AddSpellButton").addEventListener("click", function (event) {
@@ -1778,6 +1774,7 @@ document.getElementById("createNewItemButton").addEventListener("click", functio
     emptyItem['ItemName'] = "Custom item";
     emptyItem['ExtraInfo'] = "";
     emptyItem['BoxSize'] = 1;
+    emptyItem['ItemAmount'] = 1;
     emptyItem['IsBroken'] = false;
     emptyItem['WeaponValue'] = 0;
     emptyItem['ArmorValue'] = 0;
@@ -1788,7 +1785,7 @@ document.getElementById("createNewItemButton").addEventListener("click", functio
     emptyItem['ArcaneStrikes'] = 0;
     emptyItem['IsMagical'] = false;
     emptyItem['IsEquipped'] = false;
-    AddItem(emptyItem, 1, false, true, false);
+    AddItem(emptyItem, false, true, false);
 });
 
 
@@ -1936,32 +1933,25 @@ function UpdatePresetItemList() {
 
             if (isConfirmed && value) {
                 // value.action is "add" | "supply" | "buy"
-                switch (value.action) {
-                    case 'buy':
-                        AddItem(databasePresetItems[i], value.amount, /*purchase?*/true, false, true);
-                        break;
-                    case 'add':
-                        AddItem(databasePresetItems[i], value.amount, /*purchase?*/false, false, true);
-                        break;
-                    case 'supply':
-                        var supplyToRemove = null;
-                        for (const [key, value] of Object.entries(itemList)) {
-                            if (value['ItemName'] == "Supply" || value['ItemName'] == "supply")
-                                supplyToRemove = key;
-                        }
-                        if (supplyToRemove == null) {
-                            NegativeAlert("You don't have any supplies to use!");
-                            return;
-                        }
-
-                        delete itemList[supplyToRemove];
-                        UpdateCharacterElement("Items", itemList);
-
-                        AddItem(databasePresetItems[i], value.amount, /*purchase?*/false, false, true);
-                        break;
+                var isBuying = false;
+                if (value.action == 'buy')
+                    isBuying = true;
+                if (value.action == 'supply') {
+                    var supplyToRemove = null;
+                    for (const [key, value] of Object.entries(itemList)) {
+                        if (value['ItemName'] == "Supply" || value['ItemName'] == "supply")
+                            supplyToRemove = key;
+                    }
+                    if (supplyToRemove == null) {
+                        NegativeAlert("You don't have any supplies to use!");
+                        return;
+                    }
+                    RemoveItem(supplyToRemove);
                 }
+                var itemToAdd = databasePresetItems[i];
+                itemToAdd['ItemAmount'] = value.amount;
+                AddItem(itemToAdd, /*purchase?*/isBuying, false, true);
             }
-
         });
 
         ul.appendChild(li);
@@ -2083,22 +2073,6 @@ window.addEventListener('mousedown', function (ev) {
 });
 
 //Ask users if they want to destroy/sell selected item
-document.getElementById("DuplicateInspectingItemButton").addEventListener("click", function (event) {
-
-    var itemName = itemList[itemIDInspecting]['ItemName'];
-    if (OpenInventorySlots < SafeParseInt(itemList[itemIDInspecting]['BoxSize'])) {
-        NegativeAlert("You don't have enough space to add another " + itemName + ".");
-        return;
-    }
-
-    ConfirmWindowPopup("Do you want to add another " + itemName + " to your inventory?", function () {
-        AddItem(itemList[itemIDInspecting], 1, false, false, false);
-        inspectItemModal.style.display = "none";
-        AddToLog(lastKnownVariables['CharacterName'] + " added another " + itemName + " from their inventory.");
-    });
-});
-
-//Ask users if they want to destroy/sell selected item
 document.getElementById("DestroyInspectingItemButton").addEventListener("click", function (event) {
     ConfirmDestroyInspectingItem();
 });
@@ -2109,6 +2083,24 @@ document.getElementById("SellInspectingItemButton").addEventListener("click", fu
 
 async function SellCurrentItem() {
     var itemName = itemList[itemIDInspecting]['ItemName'];
+    var itemAmount = SafeParseInt(itemList[itemIDInspecting]['ItemAmount']);
+
+    var sellAmount = 1;
+    if (itemAmount > 1) {
+        const { value: sellAmountQuerry } = await Swal.fire({
+            input: "number",
+            inputLabel: "How many " + itemName + " do you wish to sell? You have " + itemAmount + ".",
+            inputPlaceholder: "How many?"
+        });
+        if (sellAmountQuerry) {
+            sellAmount = SafeParseInt(sellAmountQuerry);
+            if (sellAmount > itemAmount)
+                sellAmount = itemAmount;
+            if (sellAmount < 1)
+                return;
+        }
+    }
+
     var sellValue = 0;
     const { value: url } = await Swal.fire({
         input: "number",
@@ -2118,10 +2110,10 @@ async function SellCurrentItem() {
     if (url) {
         sellValue = SafeParseInt(url);
         if (sellValue > 0) {
-            UpdateCharacterElement("Gold", SafeParseInt(lastKnownVariables['Gold'] + sellValue, 0, 9999999));
+            UpdateCharacterElement("Gold", SafeParseInt(lastKnownVariables['Gold'] + (sellValue  * sellAmount), 0, 9999999));
             inspectItemModal.style.display = "none";
-            RemoveItem(itemIDInspecting);
-            AddToLog(lastKnownVariables['CharacterName'] + " sold " + itemName + " for " + sellValue + "gp.");
+            RemoveItem(itemIDInspecting, sellAmount);
+            AddToLog(lastKnownVariables['CharacterName'] + " sold " + (sellAmount > 1 ? (sellAmount + " ") : "") + itemName + " for " + sellValue + "gp"+(sellAmount>1 ? " each" : "")+".");
         }
     }
 }
@@ -2136,8 +2128,27 @@ document.getElementById("AddToTreasurePileButton").addEventListener("click", fun
     });
 });
 
-function ConfirmDestroyInspectingItem() {
+async function ConfirmDestroyInspectingItem() {
     var itemName = itemList[itemIDInspecting]['ItemName'];
+    if (SafeParseInt(itemList[itemIDInspecting]['ItemAmount'], 1, 99) > 1) {
+        const { value: url } = await Swal.fire({
+            input: "number",
+            inputLabel: "How many of " + itemName + " do you wish to remove? You have " + SafeParseInt(itemList[itemIDInspecting]['ItemAmount'], 1, 99) + ".",
+            inputPlaceholder: "How many to remove?"
+        });
+        if (url) {
+            var amountToRemove = SafeParseInt(url);
+            if (amountToRemove < 1 || amountToRemove > SafeParseInt(itemList[itemIDInspecting]['ItemAmount'], 1, 99)) {
+                NegativeAlert("You don't have that many");
+                return;
+            }
+
+            inspectItemModal.style.display = "none";
+            RemoveItem(itemIDInspecting, amountToRemove);
+            AddToLog(lastKnownVariables['CharacterName'] + " removed " + amountToRemove + " " + itemName + " from their inventory.");
+        }
+        return;
+    }
 
     ConfirmWindowPopup("Do you want to drop " + itemName + " and lose it forever?", function () {
         inspectItemModal.style.display = "none";
@@ -2146,20 +2157,21 @@ function ConfirmDestroyInspectingItem() {
     });
 }
 
-function AddItem(itemToAdd, amount, deduceFromGold, inspectItemAfter, addToLog) {
+function AddItem(itemToAdd, deduceFromGold, inspectItemAfter, addToLog) {
 
     //Check if need to pay and if player has enough
-    var combinedItemValue = amount * SafeParseInt(itemToAdd['ItemValue']);
-    var combinedItemSizes = amount * SafeParseInt(itemToAdd['BoxSize']);
+    var amountToAdd = SafeParseInt(itemToAdd['ItemAmount'], 1, 99);
+    var combinedItemValue = amountToAdd * SafeParseInt(itemToAdd['ItemValue']);
+    var combinedItemSizes = amountToAdd * SafeParseInt(itemToAdd['BoxSize']);
 
     if (deduceFromGold && lastKnownVariables['Gold'] < combinedItemValue) {
-        NegativeAlert("You need " + (combinedItemValue - lastKnownVariables['Gold']) + " more gold to purchase " + (amount > 1 ? "these items." : "this item"), "Not enough gold");
+        NegativeAlert("You need " + (combinedItemValue - lastKnownVariables['Gold']) + " more gold to purchase " + (amountToAdd > 1 ? "these items." : "this item"), "Not enough gold");
         return false;
     }
 
     //Check if there is a spot to add a new item else display alert      
     if (OpenInventorySlots < combinedItemSizes) {
-        NegativeAlert("Drop or sell items to make room for more.", "Inventory too full");
+        NegativeAlert("Drop or sell items to make room for more.", "Inventory too full"); //TODO: You only have room for x amount
         return false;
     }
     else {
@@ -2167,15 +2179,21 @@ function AddItem(itemToAdd, amount, deduceFromGold, inspectItemAfter, addToLog) 
             var newGoldAmount = lastKnownVariables['Gold'] - combinedItemValue;
             UpdateCharacterElement("Gold", SafeParseInt(newGoldAmount, 0, 9999999));
         }
-        for (let index = 0; index < amount; index++) {
-            var randomItemID = GetUniqueID();
-            UpdateCharacterElement("Items/" + randomItemID, itemToAdd);
+        var existingItemID = GetExistingItemID(itemToAdd);
+        if (existingItemID != "") {
+            console.log("Item already exists adding " + amountToAdd + " to " + SafeParseInt(itemList[existingItemID]['ItemAmount'], 1, 99));
+            itemList[existingItemID]['ItemAmount'] = SafeParseInt(itemList[existingItemID]['ItemAmount'], 1, 99) + amountToAdd;
+            UpdateCharacterElement("Items/" + existingItemID, itemList[existingItemID]);
         }
+        else {
+            UpdateCharacterElement("Items/" + GetUniqueID(), itemToAdd);
+        }
+
         if (addToLog) {
             if (deduceFromGold)
-                AddToLog(lastKnownVariables['CharacterName'] + " bought " + (amount > 1 ? (amount + " ") : "") + itemToAdd['ItemName']);
+                AddToLog(lastKnownVariables['CharacterName'] + " bought " + (amountToAdd > 1 ? (amountToAdd + " ") : "") + itemToAdd['ItemName']);
             else
-                AddToLog(lastKnownVariables['CharacterName'] + " added " + (amount > 1 ? (amount + " ") : "") + itemToAdd['ItemName'] + " to their inventory.");
+                AddToLog(lastKnownVariables['CharacterName'] + " added " + (amountToAdd > 1 ? (amountToAdd + " ") : "") + itemToAdd['ItemName'] + " to their inventory.");
         }
         //Inspect the item is inspect item is ticked    
         if (inspectItemAfter)
@@ -2184,17 +2202,55 @@ function AddItem(itemToAdd, amount, deduceFromGold, inspectItemAfter, addToLog) 
     }
 }
 
-//Instantly remove an item
-function RemoveItem(itemToRemove) {
-    delete itemList[itemToRemove];
+function GetExistingItemID(itemToCheck, keyToSkip = "") {
+
+    var itemIDToReturn = "";
+    for (const [key, value] of Object.entries(itemList)) {
+        if (keyToSkip == key)
+            continue;
+        var thisItemExists = true;
+        if (SafeParseBool(value['IsBroken']) != SafeParseBool(itemToCheck['IsBroken'])) thisItemExists = false;
+        if (SafeParseBool(value['IsEquipped']) != SafeParseBool(itemToCheck['IsEquipped'])) thisItemExists = false;
+        if (SafeParseBool(value['IsMagical']) != SafeParseBool(itemToCheck['IsMagical'])) thisItemExists = false;
+        if (SafeParseInt(value['BoxSize']) != SafeParseInt(itemToCheck['BoxSize'])) thisItemExists = false;
+        if (value['ItemName'] != itemToCheck['ItemName']) thisItemExists = false;
+        if (SafeParseInt(value['ArcaneBlocks']) != SafeParseInt(itemToCheck['ArcaneBlocks'])) thisItemExists = false;
+        if (SafeParseInt(value['ArcaneStrikes']) != SafeParseInt(itemToCheck['ArcaneStrikes'])) thisItemExists = false;
+        if (SafeParseInt(value['ArmorValue']) != SafeParseInt(itemToCheck['ArmorValue'])) thisItemExists = false;
+        if (SafeParseInt(value['WeaponValue']) != SafeParseInt(itemToCheck['WeaponValue'])) thisItemExists = false;
+        if (SafeParseInt(value['DepletableLightDice']) != SafeParseInt(itemToCheck['DepletableLightDice'])) thisItemExists = false;
+        if (SafeParseInt(value['PermanentLightDice']) != SafeParseInt(itemToCheck['PermanentLightDice'])) thisItemExists = false;
+
+        if (thisItemExists)
+            itemIDToReturn = key;
+    }
+    return itemIDToReturn;
+}
+
+//Instantly remove an item (Use -1 amount to remove all)
+function RemoveItem(itemToRemove, amount = 1) {
+    var amountRemoved = amount;
+    if (SafeParseInt(itemList[itemToRemove]['ItemAmount']) > amount || amount < 0) {
+        itemList[itemToRemove]['ItemAmount'] = SafeParseInt(itemList[itemToRemove]['ItemAmount'], 1, 99) - amount;
+    }
+    else {
+        amountRemoved = SafeParseInt(itemList[itemToRemove]['ItemAmount']);
+        delete itemList[itemToRemove];
+    }
     UpdateCharacterElement("Items", itemList);
-    itemIDInspecting = -1;
+    if (itemIDInspecting == itemToRemove)
+        itemIDInspecting = -1;
+    return amountRemoved;
 }
 
 var statsDict = {
     BoxSize: {
         Title: "Item size",
         Description: "Size of the box in the inventory."
+    },
+    ItemAmount: {
+        Title: "Item amount",
+        Description: "How many of this item you have."
     },
     WeaponValue: {
         Title: "Damage",
@@ -2259,8 +2315,12 @@ function SaveItem() {
     var itemIsMagical = SafeParseBool(document.getElementById("itemIsMagical").checked);
     var itemIsEquipped = SafeParseBool(document.getElementById("itemIsEquipped").checked);
 
-    if (itemList[itemIDInspecting]['BoxSize'] < 1) {
+    if (SafeParseInt(itemList[itemIDInspecting]['BoxSize']) < 1) {
         NegativeAlert("Item must have at least a size of 1.", "Item too small");
+        return;
+    }
+    if (SafeParseInt(itemList[itemIDInspecting]['ItemAmount']) < 1) {
+        NegativeAlert("You've entered 0 as item amount. If you wish to remove the item use 'Destroy item'.", "Can't be 0");
         return;
     }
     if (itemName.length < 1) {
@@ -2270,7 +2330,7 @@ function SaveItem() {
 
     var newTotalBoxSize = 0;
     for (const [key, value] of Object.entries(itemList)) {
-        newTotalBoxSize += SafeParseInt(value['BoxSize']);
+        newTotalBoxSize += (SafeParseInt(value['BoxSize']) * SafeParseInt(value['ItemAmount'], 1, 99));
     }
     console.log("newTotalBoxSize: " + newTotalBoxSize + " and CarryingCapacity: " + CarryingCapacity);
     if (newTotalBoxSize > CarryingCapacity) {
@@ -2368,7 +2428,8 @@ function InspectItem(itemToInspect) {
         SetItemStatBlock('ArmorValue');
         SetItemStatBlock('DamageReduction');
         SetItemStatBlock('WeaponValue');
-        SetItemStatBlock('BoxSize');
+        SetItemStatBlock('BoxSize',1);
+        SetItemStatBlock('ItemAmount',1);
         SetItemStatBlock('DepletableLightDice');
         SetItemStatBlock('PermanentLightDice');
         SetItemStatBlock('ArcaneBlocks');
@@ -2382,9 +2443,12 @@ function InspectItem(itemToInspect) {
     }
 }
 
-function SetItemStatBlock(elementID) {
+function SetItemStatBlock(elementID,minAmount = 0) {
 
     var intValue = SafeParseInt(itemList[itemIDInspecting][elementID]);
+    if (intValue < minAmount)
+        intValue = minAmount;
+    itemList[itemIDInspecting][elementID] = intValue;
     document.getElementById("inspectItem" + elementID).textContent = intValue;
     document.getElementById("inspectItem" + elementID).parentElement.style = "opacity: " + (intValue > 0 ? "1" : ".4");
 }
@@ -2593,9 +2657,9 @@ function addCharacterButton(id, characterInfo) {
     characterButtons[id].id = id;
     characterButtons[id].className = "CharacterButton ModuleButton DisableBackgroundImage";
 
-    var imgURL = characterInfo['CharacterImageLink'];
+    var imgURL = characterInfo['CharacterImageLink']?.url;
     if (imgURL != null && imgURL != undefined)
-        characterButtons[id].style.backgroundImage = "url('" + (imgURL + '?t=' + Date.now()) + "')"; //Add timestamp to forceload the latest image
+        characterButtons[id].style.backgroundImage = "url('" + imgURL + "')"; //Add timestamp to forceload the latest image
     else
         characterButtons[id].style.backgroundImage = "url('img/DefaultCharImg.png')";
     characterButtons[id].style.disabled = true;
@@ -3249,8 +3313,8 @@ function updateSlotUsability() {
             currentUsed += size;
         }
     }
-    slotsInUse = currentUsed;
-    slotsInUse += slotsInUseByDuplicated;
+    slotsInUse = currentUsed + slotsInUseByDuplicated;
+
     const remaining = CarryingCapacity - slotsInUse;
     let count = 0;
     for (const slot of slots) {
@@ -3335,6 +3399,25 @@ function UpdateItemSlots(itemToFill) {
         itemList[element['Key']] = element;
     });
 
+    var checkForDupes = true;
+    while (checkForDupes) {
+        var checkAgain = false;
+        for (const [key, value] of Object.entries(itemList)) {
+            var existingKey = GetExistingItemID(value, key);
+            if (existingKey != "") {
+                console.log(value['ItemName'] + " has a consumed " + SafeParseInt(itemList[key]['ItemAmount'], 1, 99));
+                console.log("Combine " + SafeParseInt(itemList[existingKey]['ItemAmount'], 1, 99) + " and " + SafeParseInt(value['ItemAmount'], 1, 99));
+                itemList[key]['ItemAmount'] = (SafeParseInt(itemList[existingKey]['ItemAmount'], 1, 99) + SafeParseInt(value['ItemAmount'], 1, 99));
+                delete itemList[existingKey];
+                checkAgain = true;
+                hasChangesInIndex = true;
+                break;
+            }
+        }
+        checkForDupes = checkAgain;
+    }
+
+
     //If there are any changes is the list not accounted for
     if (hasChangesInIndex) {
         //Update the new list and just trigger a reload
@@ -3353,16 +3436,13 @@ function UpdateItemSlots(itemToFill) {
     if (itemsToCheck.length < 1)
         updateSlotUsability();
 
-    var previousItemsToCheck = [];
-
+    var itemThatDoesntFit;
+    var largestItemThatDoesntFit = 0;
     itemsToCheck.forEach(itemData => {
-        const item = document.createElement("div");
-        item.classList.add("item");
-        item.classList.add("BlueFont");
-        item.classList.add("CenterBlueText");
-        item.classList.add("HoverEffect");
 
         var itemID = itemData['Key'];
+
+        //Set variables for current iteration
         var thisItemBroken = SafeParseBool(itemData['IsBroken']);
         var thisItemEquipped = SafeParseBool(itemData['IsEquipped'])
         var thisItemMagical = SafeParseBool(itemData['IsMagical']);
@@ -3373,50 +3453,20 @@ function UpdateItemSlots(itemToFill) {
         var thisItemWeaponValue = SafeParseInt(itemData['WeaponValue']);
         var thisItemDepletableLightDice = SafeParseInt(itemData['DepletableLightDice']);
         var thisItemPermanentLightDice = SafeParseInt(itemData['PermanentLightDice']);
-        var thisItemSize = SafeParseInt(itemData['BoxSize']);
-        OpenInventorySlots -= thisItemSize;
-
-        var sameItem = "";
-        for (const [key, value] of Object.entries(previousItemsToCheck)) {
-            var thisItemExists = true;
-            if (value.thisItemBroken != SafeParseBool(itemData['IsBroken'])) thisItemExists = false;
-            if (value.thisItemEquipped != SafeParseBool(itemData['IsEquipped'])) thisItemExists = false;
-            if (value.thisItemMagical != SafeParseBool(itemData['IsMagical'])) thisItemExists = false;
-            if (value.thisItemName != itemData['ItemName']) thisItemExists = false;
-            if (value.thisArcBlocks != SafeParseInt(itemData['ArcaneBlocks'])) thisItemExists = false;
-            if (value.thisArcStrikes != SafeParseInt(itemData['ArcaneStrikes'])) thisItemExists = false;
-            if (value.thisItemArmorValue != SafeParseInt(itemData['ArmorValue'])) thisItemExists = false;
-            if (value.thisItemWeaponValue != SafeParseInt(itemData['WeaponValue'])) thisItemExists = false;
-            if (value.thisItemDepletableLightDice != SafeParseInt(itemData['DepletableLightDice'])) thisItemExists = false;
-            if (value.thisItemPermanentLightDice != SafeParseInt(itemData['PermanentLightDice'])) thisItemExists = false;
-
-            if (thisItemExists)
-                sameItem = key;
+        var thisItemAmount = SafeParseInt(itemData['ItemAmount'], 1, 99);
+        var thisIndividualItemSize = SafeParseInt(itemData['BoxSize']);
+        var thisCombinedItemSize = thisItemAmount * thisIndividualItemSize;
+        OpenInventorySlots -= thisCombinedItemSize;
+        if (OpenInventorySlots < 0 && thisCombinedItemSize > largestItemThatDoesntFit) {
+            itemThatDoesntFit = itemID;
+            largestItemThatDoesntFit = thisCombinedItemSize;
         }
 
-        if (sameItem == "") {
-            var newEntry = [];
-            newEntry.thisItemBroken = SafeParseBool(itemData['IsBroken']);
-            newEntry.thisItemEquipped = SafeParseBool(itemData['IsEquipped']);
-            newEntry.thisItemMagical = SafeParseBool(itemData['IsMagical']);
-            newEntry.thisItemName = itemData['ItemName'];
-            newEntry.thisArcBlocks = SafeParseInt(itemData['ArcaneBlocks']);
-            newEntry.thisArcStrikes = SafeParseInt(itemData['ArcaneStrikes']);
-            newEntry.thisItemArmorValue = SafeParseInt(itemData['ArmorValue']);
-            newEntry.thisItemWeaponValue = SafeParseInt(itemData['WeaponValue']);
-            newEntry.thisItemDepletableLightDice = SafeParseInt(itemData['DepletableLightDice']);
-            newEntry.thisItemPermanentLightDice = SafeParseInt(itemData['PermanentLightDice']);
-            newEntry.amount = 1;
-            previousItemsToCheck[itemID] = newEntry;
-        }
-        else {
-            previousItemsToCheck[sameItem].amount++;
-            console.log("Item with id " + sameItem + " has the same values, add to that one");
-            document.getElementById('ItemAmountIndicator' + sameItem).textContent = previousItemsToCheck[sameItem].amount + "x";
-            slotsInUseByDuplicated += thisItemSize;
-            updateSlotUsability();
-            return;
-        }
+        const item = document.createElement("div");
+        item.classList.add("item");
+        item.classList.add("BlueFont");
+        item.classList.add("CenterBlueText");
+        item.classList.add("HoverEffect");
 
         //Add special colorings        
         var boxColorEffect = "";
@@ -3431,7 +3481,7 @@ function UpdateItemSlots(itemToFill) {
         //Set the object size
         item.id = 'ItemBox' + itemID;
         item.dataset.id = itemID;
-        item.dataset.size = thisItemSize;
+        item.dataset.size = thisCombinedItemSize;
 
         //Item name P
         const itemNameText = document.createElement("p");
@@ -3454,15 +3504,17 @@ function UpdateItemSlots(itemToFill) {
             itemEffectText.classList.add(textColorEffect);
 
         //Item amount p
-        const itemAmountText = document.createElement("p");
-        item.appendChild(itemAmountText);
-        itemAmountText.style.fontSize = .5 + 'em';
-        itemAmountText.id = "ItemAmountIndicator" + itemID;
-        itemAmountText.style.top = "5px";
-        itemAmountText.style.left = "5px";
-        itemAmountText.style.position = "absolute";
-        if (textColorEffect != "")
-            itemAmountText.classList.add(textColorEffect);
+        if (thisItemAmount > 1) {
+            const itemAmountText = document.createElement("p");
+            item.appendChild(itemAmountText);
+            itemAmountText.style.fontSize = .5 + 'em';
+            itemAmountText.textContent = thisItemAmount + "x";
+            itemAmountText.style.top = "5px";
+            itemAmountText.style.left = "5px";
+            itemAmountText.style.position = "absolute";
+            if (textColorEffect != "")
+                itemAmountText.classList.add(textColorEffect);
+        }
 
         //Status p
         const statusText = document.createElement("img");
@@ -3563,14 +3615,14 @@ function UpdateItemSlots(itemToFill) {
         }
 
         //Item size indication for items larger than 1
-        if (thisItemSize > 1) {
+        if (thisIndividualItemSize > 1) {
             const itemSizeText = document.createElement("p");
             item.appendChild(itemSizeText);
             itemSizeText.style.fontSize = .4 + 'em';
             itemSizeText.style.bottom = "5px";
             itemSizeText.style.right = "5px";
             itemSizeText.style.position = "absolute";
-            itemSizeText.innerHTML = thisItemSize + " slots";
+            itemSizeText.innerHTML = thisIndividualItemSize + " slots" + (thisItemAmount > 1 ? " each" : "");
         }
 
         //Set tooltips
@@ -3587,11 +3639,18 @@ function UpdateItemSlots(itemToFill) {
         //Actually place the grid tile
         placeItemInFirstAvailableSlot(item);
 
-
         item.onclick = () => {
             InspectItem(itemID);
         };
     });
+
+    if (itemThatDoesntFit != null) {
+
+        ConfirmWindowPopup("You are carrying more stuf than you are allowed somehow. Do you wish to remove: " + itemList[itemThatDoesntFit]['ItemName'] + "?", function () {
+            delete itemList[itemThatDoesntFit];
+            UpdateCharacterElement("Items", itemList);
+        });
+    }
 
     //Create the sortable for the inventory
     Sortable.create(inventory,
@@ -3603,6 +3662,8 @@ function UpdateItemSlots(itemToFill) {
 
                 var oldIndex = evt.oldIndex;
                 var newIndex = evt.newIndex;
+
+                console.log("oldIndex: " + oldIndex + ", newIndex: " + newIndex);
 
                 if (oldIndex == newIndex)
                     return;
@@ -3941,9 +4002,10 @@ document.getElementById('ChangeImageButton').addEventListener('click', function 
     document.getElementById('imageInput').click();
 });
 document.getElementById('imageInput').addEventListener('change', function (event) {
-    UploadImageToServer(event.target.files[0], "CharacterImageLink", function (confirm, url) {
-        if (confirm == "success") {
-            UpdateCharacterElement("CharacterImageLink", url, true);
+    UploadImageToImgur(event.target.files[0], function (returnInfo) {
+        if (returnInfo != null) {
+            console.log("returnInfo.url: " + returnInfo.url);
+            UpdateCharacterElement("CharacterImageLink", returnInfo, true);
             InformationAlert("Your image has been updated!", "New image", false);
         }
         else
@@ -3954,12 +4016,13 @@ document.getElementById('DeleteImageButton').addEventListener('click', function 
     if (selectedCharacter == -1)
         return;
     ConfirmWindowPopup("Are you sure you wish to revert to the default image? The one you uploaded is deleted.", function () {
-        DeleteImageFromServer("CharacterImageLink");
+        DeleteCurrentCharacterImage();
         RemoveCharacterElement("CharacterImageLink", true);
     });
 });
 
-async function UploadImageToServer(file, uploadType, callback) {
+const IMGUR_CLIENT_ID = 'bf5edc870b2235b';
+async function UploadImageToImgur(file, callback) {
     if (!file) {
         alert("Please select a file.");
         return;
@@ -3969,58 +4032,63 @@ async function UploadImageToServer(file, uploadType, callback) {
         return;
     }
 
-    const folder = partyID + "/" + (selectedCharacter != -1 ? selectedCharacter : "GM");
     const formData = new FormData();
-    formData.append('image', file);
-    formData.append('folder', folder); // You can make this dynamic
-    formData.append('filename', uploadType + '.jpg'); // You can generate this or use file.name
+    formData.append("image", file);
 
-
-    const res = await fetch('upload.php', {
-        method: 'POST',
+    const res = await fetch("https://api.imgur.com/3/image", {
+        method: "POST",
+        headers: {
+            Authorization: `Client-ID ${IMGUR_CLIENT_ID}`
+        },
         body: formData
     });
 
-    const result = await res.json();
-    if (result.success) {
-        console.log('Uploaded to:', result.path);
-        callback("success", result.path);
-    } else {
-        console.error('Upload failed:', result.error);
-        callback("failed", result.error);
+    const data = await res.json();
+
+    if (!data.success) {
+        callback(null);
+        return;
     }
+
+    let returnInfo = [];
+    const { link, deletehash } = data.data;
+    returnInfo.url = link;
+    returnInfo.deletehash = deletehash;
+    returnInfo.timestamp = Date.now();
+    callback(returnInfo);
 }
 
-async function DeleteImageFromServer(imageName) {
-    const folder = partyID + "/" + (selectedCharacter != -1 ? selectedCharacter : "GM");
-    var path = folder + "/" + imageName + ".jpg";
-    const res = await fetch('upload.php', {
-        method: 'DELETE',
-        body: new URLSearchParams({ type: 'file', target: path })
+async function DeleteCurrentCharacterImage() {
+    if (selectedCharacter == -1)
+        return;
+
+    await get(ref(db, 'Parties/' + partyID + '/CharactersBasic/' + selectedCharacter + "/CharacterImageLink")).then(async (snapshot) => {
+        if (snapshot.exists()) {
+            var deletehash = snapshot.val()['deletehash'];
+            if (deletehash != null) {
+                const res = await fetch(`https://api.imgur.com/3/image/${deletehash}`, {
+                    method: 'DELETE',
+                    headers: {
+                        Authorization: `Client-ID ${IMGUR_CLIENT_ID}`
+                    }
+                });
+
+                if (res.ok) {
+                    alert("Deleted from Imgur!");
+                }
+            }
+        }
     });
-    const result = await res.json();
-    console.log(result);
 }
 
-async function DeleteCharacterFolderFromServer() {
-    const folder = partyID + "/" + (selectedCharacter != -1 ? selectedCharacter : "GM");
-    const res = await fetch('upload.php', {
-        method: 'DELETE',
-        body: new URLSearchParams({ type: 'folder', target: folder })
-    });
-    const result = await res.json();
-    console.log(result);
+async function DeleteAllCharacterImages() {
+    //TODO:
+    console.log("Delete all images of this character");
 }
 
 async function DeletePartyFolder() {
-    if (partyID == -1)
-        return;
-    const res = await fetch('upload.php', {
-        method: 'DELETE',
-        body: new URLSearchParams({ type: 'folder', target: partyID })
-    });
-    const result = await res.json();
-    console.log(result);
+    //TODO:
+    console.log("Delete all images of all characters on the server");
 }
 
 //TOOLKIT STUFF
@@ -4502,18 +4570,18 @@ document.getElementById('restButton').addEventListener('click', (event) => {
     UpdateCharacterElement("HD", lastKnownVariables['HD'], true);
     UpdateCharacterElement("Stats", lastKnownVariables['Stats']);
 
-    var stressItemsToRemove = [];
+    var stressItemsToRemove;
+    var stressAmountRemoved = 0;
     for (const [key, value] of Object.entries(itemList)) {
         if (value['IsBroken'])
             hadABrokenItem++;
         value['IsBroken'] = false;
 
         if (value['ItemName'] == "Stress" || value['ItemName'] == "stress")
-            stressItemsToRemove.push(key);
+            stressItemsToRemove = key;
     }
-    for (let index = 0; index < stressItemsToRemove.length; index++) {
-        delete itemList[stressItemsToRemove[index]];
-    }
+    if (stressItemsToRemove != null)
+        stressAmountRemoved = RemoveItem(stressItemsToRemove, -1);
 
     UpdateCharacterElement("Items", itemList);
 
@@ -4524,8 +4592,8 @@ document.getElementById('restButton').addEventListener('click', (event) => {
         restedResult += " repaired " + (lastKnownVariables['Armor']['Max'] - lastKnownVariables['Armor']['Current']) + " armor.";
     if (hadABrokenItem > 0)
         restedResult += " fixed " + hadABrokenItem + " broken items.";
-    if (stressItemsToRemove.length > 0)
-        restedResult += " released " + stressItemsToRemove.length + " stress.";
+    if (stressAmountRemoved > 0)
+        restedResult += " released " + stressAmountRemoved + " stress.";
     if (lastKnownVariables['Stats']['STRDrain'] > 0)
         restedResult += " regained a drained STR point.";
     if (lastKnownVariables['Stats']['DEXDrain'] > 0)
@@ -4540,23 +4608,23 @@ document.getElementById('nightRestButton').addEventListener('click', (event) => 
     UpdateCharacterElement("Wounds", SafeParseInt(lastKnownVariables['Wounds'] - 1, 0, 99), true);
 
     var stressToHeal = d20.roll(6);
-    var stressItemsToRemove = [];
+    var stressItem;
     for (const [key, value] of Object.entries(itemList)) {
-        if (value['ItemName'] == "Stress" || value['ItemName'] == "stress")
-            stressItemsToRemove.push(key);
-        if (stressItemsToRemove.length >= stressToHeal)
+        if (value['ItemName'] == "Stress" || value['ItemName'] == "stress") {
+            stressItem = key;
             break;
+        }
     }
-    for (let index = 0; index < stressItemsToRemove.length; index++) {
-        delete itemList[stressItemsToRemove[index]];
-    }
+    var stressAmountRemoved = 0;
+    if (stressItem != null)
+        stressAmountRemoved = RemoveItem(stressItem, stressToHeal);
     UpdateCharacterElement("Items", itemList);
 
     var restedResult = "";
     if (lastKnownVariables['Wounds'] > 0)
         restedResult += " healed a wound.";
-    if (stressItemsToRemove.length > 0)
-        restedResult += " released " + stressItemsToRemove.length + " stress. (D6 result was " + stressToHeal + ")";
+    if (stressAmountRemoved > 0)
+        restedResult += " released " + stressAmountRemoved + " stress. (D6 result was " + stressToHeal + ")";
 
     InformationAlert(lastKnownVariables['CharacterName'] + " took a night's rest. " + restedResult, "You've rested...");
 });
@@ -4643,6 +4711,7 @@ function GetItemClass(itemName = "New item", ExtraInfo = "") {
     itemClass['ItemName'] = itemName;
     itemClass['ExtraInfo'] = ExtraInfo;
     itemClass['BoxSize'] = 1;
+    itemClass['ItemSize'] = 1;
     itemClass['IsBroken'] = false;
     itemClass['ItemValue'] = 0;
     itemClass['WeaponValue'] = 0;
