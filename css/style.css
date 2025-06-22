@@ -60,7 +60,7 @@ h3 {
     border: 1.5px solid black;
     position: relative;
     overflow: hidden;
-    width: 300px;
+    width: 298px;
 }
 
 .slot.unusable::before {
@@ -729,11 +729,11 @@ div.OverflowScroll {
     display: flex;
 }
 
-#PlayerSelectModal{
+#PlayerSelectModal {
     display: flex;
     width: 100%;
-flex-wrap: wrap;
-gap: 10px;
+    flex-wrap: wrap;
+    gap: 10px;
 }
 
 .BoxFullWidth {
@@ -1037,7 +1037,7 @@ gap: 10px;
     }
 
     .WhitePage {
-        width: 815px;
+        width: 830px;
     }
 
     .Toolkit {
@@ -1132,6 +1132,15 @@ gap: 10px;
     }
 
     #LightDieBox {
+        width: 100%;
+    }
+
+    .slot {
+        width: unset;
+        height: 100px;
+    }
+
+    #StoredGoldBox {
         width: 100%;
     }
 

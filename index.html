@@ -478,10 +478,6 @@
                         <p id="inspectItemBoxSize">?</p>
                     </div>
                     <div class="StatBorder HoverEffect">
-                        <h4 class="StatBorderText"><i class="fa-solid fa-hashtag"></i> Amount: </h4>
-                        <p id="inspectItemItemAmount">?</p>
-                    </div>
-                    <div class="StatBorder HoverEffect">
                         <h4 class="StatBorderText"><i class="fa-solid fa-shield"></i> Armor: </h4>
                         <p id="inspectItemArmorValue">?</p>
                     </div>
@@ -509,20 +505,20 @@
                         <h4 class="StatBorderText"><i class="fa-solid fa-hand-sparkles"></i> Arcane strikes: </h4>
                         <p id="inspectItemArcaneStrikes">?</p>
                     </div>
-                    <div class="StatBorder">
+                    <div class="StatBorder HoverEffect">
                         <img class="StatSVG" src="SVG/sparkles.svg" alt="">
                         <h4 class="StatBorderText">&nbsp;Magical item: </h4>
-                        <input type="checkbox" id="itemIsMagical" name="itemIsMagical">
+                        <p id="inspectItemIsMagical">?</p>
                     </div>
-                    <div class="StatBorder">
+                    <div class="StatBorder HoverEffect">
                         <img class="StatSVG" src="SVG/broken-axe.svg" alt="">
                         <h4 class="StatBorderText">&nbsp;Broken/worn: </h4>
-                        <input type="checkbox" id="itemIsBroken" name="itemIsBroken">
+                        <p id="inspectItemIsBroken">?</p>
                     </div>
-                    <div class="StatBorder">
+                    <div class="StatBorder HoverEffect">
                         <img class="StatSVG" src="SVG/battle-gear.svg" alt="">
                         <h4 class="StatBorderText">&nbsp;Item equipped: </h4>
-                        <input type="checkbox" id="itemIsEquipped" name="itemIsEquipped">
+                        <p id="inspectItemIsEquipped">?</p>
                     </div>
                 </div>
             </div>
@@ -535,6 +531,10 @@
                 </button>
                 <button id="SellInspectingItemButton" class="ModuleButton"> <img src="SVG/cash.svg" alt="">
                     <h3>Sell<br>Item</h3>
+                </button>
+                <button id="DuplicateItemButton" class="ModuleButton">
+                    <img src="SVG/stack.svg" alt="">
+                    <h3>Duplicate<br>Item</h3>
                 </button>
                 <button id="AddToTreasurePileButton" class="ModuleButton"> <img src="SVG/open-treasure-chest.svg"
                         alt="">
@@ -560,7 +560,8 @@
                 </h2>
             </div>
             <div id="PlayerSelectModal"></div>
-            <button id="ConfirmPlayerButton" class="ModuleButton redButton" style="margin-top: 20px;">Hand item over to X</button>
+            <button id="ConfirmPlayerButton" class="ModuleButton redButton" style="margin-top: 20px;">Hand item over to
+                X</button>
         </div>
     </div>
     </div>
@@ -679,7 +680,13 @@
             <div id="PlayerDamageEnemyPanel" class="BoxFullWidth" style="border:none; display: none;">
                 <div style="display:flex; gap: 30px;">
                     <div>
-                        <h3>Damage enemy</h3>
+                    <h3 >Roll for attack</h3>
+                        <p>You can roll for attack using the<br>skill check tool to see if you hit!</p>
+                        <br>
+                        <button class="ModuleButton" id="OpenSkillCheckButton">Open skill check</button>
+                </div>
+                    <div>
+                        <h3 >Deal damage to enemy</h3>
                         <p>Numbers or dice connotations (2d6, 3d12 etc)</p>
                         <button class="ModuleButton" onclick="dec('playerDamageEnemyAmount')">-</button>
                         <input value=1 type="text" id="playerDamageEnemyAmount" name="playerDamageEnemyAmount"
@@ -688,7 +695,9 @@
                         <br>
                         <input class="ModuleButton" id="playerDamageEnemyButton" type="button" value="Damage enemy">
                     </div>
+                    
                 </div>
+                
             </div>
             <div id="PlayerNoEnemySelected" style="margin-bottom: 40px;">
                 <button class="rollCombatOrder ModuleButton">
@@ -759,11 +768,7 @@
                 </div>
                 <div class="Grid">
                     <div id="LeftSide">
-                        <div class="DoubleBox">
-                            <div id="skillStatBox" class="DoubleBoxLeftSize">
-                                <div class="BlackBox" id="SkillTitleBox">SKILL</div>
-                                <div class="HoverEffect WhiteBox BlueFont" id="SKILLString"></div>
-                            </div>
+                        <div class="DoubleBox" id="PlayerSkills">
                             <div id="strStatBox" class="DoubleBoxLeftSize">
                                 <div class="BlackBox" id="STRTitleBox"><i class="fa-solid fa-hand-fist"></i></i></div>
                                 <div class="HoverEffect WhiteBox BlueFont" id="STRString"></div>
@@ -776,6 +781,12 @@
                             <div id="wilStatBox" class="DoubleBoxLeftSize">
                                 <div class="BlackBox" id="WILTitleBox"><i class="fa-solid fa-hat-wizard"></i></i></div>
                                 <div class="HoverEffect WhiteBox BlueFont" id="WILString"></div>
+                            </div>
+                        </div>
+                        <div class="DoubleBox" id="HirelingSkills">
+                            <div id="skillStatBox" class="DoubleBoxLeftSize">
+                                <div class="BlackBox" id="SkillTitleBox">SKILL</div>
+                                <div class="HoverEffect WhiteBox BlueFont" id="SKILLString"></div>
                             </div>
                         </div>
                         <div id="HDBox" class="DoubleBox">
@@ -797,7 +808,7 @@
                             <div class="BoxBottomTitle">Light Dice</div>
                             <div class="BlueFont" id="LightDiesString">None lit</div>
                         </div>
-                        <div class="TitleTopBox" id="StoredGoldBox" class="HoverEffect">
+                        <div class="TitleTopBox HoverEffect" id="StoredGoldBox">
                             <div class="BoxBottomTitle">Stored gold</div>
                             <div class="BlueFont" id="StoredGoldString">?</div>
                         </div>
@@ -812,7 +823,7 @@
                             <button id="LevelupButton" class="ModuleButton" style="width:100%">Level up!</button>
                         </div>
                     </div>
-                    <div id="Inventory" class="Items">
+                    <div id="Inventory" >
                         <!--Generated in code-->
                     </div>
                     <div id="RightSide">
@@ -903,7 +914,7 @@
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabDownTime">
                 <form>
-                    <p>The following options are only available when you're in a safe haven.</p>
+                    <p><i>The following options are only available when you're in a safe haven.</i></p>
                     <br><br>
                     <h2>Full rest</h2>
                     <p>Taking a full rest wil restore all wounds, hit dies, repairs broken items and
@@ -967,7 +978,7 @@
             <div style="display:none;" class="ToolkitPage" id="toolkitTabGold">
                 <form>
                     <h2>Gain gold</h2>
-                    <label for="toolkitGoldGain">How much gold did you gain?</label><br>
+                    <label for="toolkitGoldGain">How much gold did you wish to gain?</label><br>
                     <button class="ModuleButton" onclick="dec('toolkitGoldGain')">-</button>
                     <input value=0 type="text" id="toolkitGoldGain" name="toolkitGoldGain"
                         class="NumberBox BlueFont single-line">
@@ -981,19 +992,21 @@
                         value="Gain gold">
                     <br><br>
                     <h2>Spend gold</h2>
-                    <label for="toolkitGoldSpend">How much gold did you spend?</label><br>
+                    <label for="toolkitGoldSpend">How much gold did you wish to spend or give to someone?</label><br>
                     <button class="ModuleButton" onclick="dec('toolkitGoldSpend')">-</button>
                     <input value=0 type="text" id="toolkitGoldSpend" name="toolkitGoldSpend"
                         class="NumberBox BlueFont single-line">
-                    <button class="ModuleButton" onclick="inc('toolkitGoldSpend')">+</button> <br>
-                    <p id="ToolkitSpendInfo"></p>
+                    <button class="ModuleButton" onclick="inc('toolkitGoldSpend')">+</button> 
+                    <p id="ToolkitSpendInfo"></p><br>
                     <input class="ModuleButton" style="display:none" id="spendGoldButton" type="button"
-                        value="Spend gold">
+                        value="Spend gold"><br>
                     <input class="ModuleButton" style="display:none" id="transferGoldButton" type="button"
                         value="Give to other character">
                 </form>
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabRestore">
+                <p><i>The following options are available while out adventuring.</i></p>
+                <br><br>
                 <h2>Short rest</h2>
                 <p>A PC who spends a Turn catching their breath may spend a single Supply to repair weapons and armor.
                 </p>
@@ -1103,9 +1116,9 @@
                 <br><br>
                 <input style="display: none;" class="ModuleButton" id="blunderButton" type="button"
                     value="Roll on the spell blunder table">
-                    <br><br>
-                    
-                    <input class="ModuleButton" id="stressButtonWillRoll" type="button" value="Take STRESS">
+                <br><br>
+
+                <input class="ModuleButton" id="stressButtonWillRoll" type="button" value="Take STRESS">
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabCharacterSettings">
 

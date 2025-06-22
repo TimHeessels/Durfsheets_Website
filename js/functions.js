@@ -120,7 +120,6 @@ function downloadJSON(data, filename) {
 
 function ConfirmWindowPopup(textToDisplay, confirmedFunction) {
     Swal.fire({
-        title: "Are you sure?",
         text: textToDisplay,
         icon: "warning",
         showCancelButton: true,
