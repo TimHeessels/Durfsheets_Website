@@ -9,7 +9,7 @@ patchNotes[5] = "Fixed bug: Trading items to other characters could only be done
 patchNotes[6] = "<br>Relaxing option added: Reroll when you would die.<br><br>Note: Firefox seems to have beef with firebase since the latest update and may take long to load (once in a party it seems to work normally).";
 patchNotes[7] = "Added 100 random (hireling) names from the manual, new characters start with a random name which can be changed if needed. Hirelings also get generated with a background and quick.<br><br>Instead of a checkbox that was hard to spot, a popup now appears when adding items. This more clearly asks if you wish to purchase the item. As a bonus, you can now also buy/add multiple items at once and even use up a supply in your inventory (by way of changing a supply into a common item).<br><br>Fixed bug: Creating new characters that are not players start with 0 gold.<br><br>Added option to duplicate existing item.<br><br>Added option to duplicate existing item.<br><br>Firefox or firebase seem to have fixed the websocket bug for now.";
 patchNotes[8] = "Traits button removed from toolbar. Can now pick from the list of traits when editing trait.<br><br> Added more styling to selection of characters on end session screen for GM.<br><br>Design change for character button indications.<br><br>Added icons to show which user is active on what character, also changed 'Users active' to have icons instead of text.<br><br>Added an alert when there are somehow more items added than character has space for.<br><br>Fixed: Stats could not be set to 0.<br><br>Lowered the threshold when the site takes on mobile style from 1200 to 900px to accommodate smaller (laptop)screens.<br><br>Updated skillcheck icons<br><br>Added damage reduction stat to items (Reduces damage by X when taking damage) Useful for shields.<br><br>Enemies in game master tool now use same styling as items for their stats and have a note panel for attacks and abilities. Added option to set the 'Dead' state manually. Added damage reduction stat (useful is enemy has a shield that reduces damage). Enemies now get added to the 'defeated enemies' list only when removed/purged instead of when they die.<br><br>Fixed: HD drain didn't restore on full rest.<br><br>Taxes is now called 'taxes and lifestyle expenses'<br><br>Cleaned up some CSS styling (especially for mobile)";
-patchNotes[9] = "Revamped inventory system. All blocks are now the same size and you can drag items to rearange the order.<br><br> Added toggles to 'take damage' to ignore armor and or shields and removed the 'direct damage' button.<br><br>'Take Damage' toolkit tab is now 'Negative effects' and now houses the 'Take stress' button. <br><br>Added stress button after will roll (so you can easily add stress after casting spells). <br><br>Changed layout for giving items/gold to other characters (split per type and more clear). <br><br> Image uploading changed to host on Imgur.";
+patchNotes[9] = "Revamped inventory system. All blocks are now the same size and you can drag items to rearange the order.<br><br> Added toggles to 'take damage' to ignore armor and or shields and removed the 'direct damage' button.<br><br>'Take Damage' toolkit tab is now 'Negative effects' and now houses the 'Take stress' button. <br><br>Added stress button after will roll (so you can easily add stress after casting spells). <br><br>Changed layout for giving items/gold to other characters (split per type and more clear). <br><br> Image uploading changed to host on Imgur.<br><br>Cleanup some CSS styling.";
 document.getElementById("CreditsDurfVersion").innerHTML = "Durf sheets version " + applicationVersion + '<a href="#" id="changeLogView">(See changelog)</a>';
 
 for (const [key, value] of Object.entries(patchNotes).reverse()) {
@@ -343,7 +343,7 @@ function UserUpdated() {
                 previousPartyIds = snapshot.val();
                 document.getElementById('PartySelectMenuButtons').innerHTML = "";
                 for (const [key, value] of Object.entries(previousPartyIds)) {
-                    document.getElementById('PartySelectMenuButtons').innerHTML += '<button class = "ModuleButton" id = "OpenExistingParty' + key + '">' + value + '<br>' + key + '</button>';
+                    document.getElementById('PartySelectMenuButtons').innerHTML += '<button class = "ModuleButton" id = "OpenExistingParty' + key + '">' + value+ '</button>';
                 }
                 for (const [key, value] of Object.entries(previousPartyIds)) {
                     document.getElementById('OpenExistingParty' + key).onclick = function () { SetRoomNameAndReload(key); }
@@ -593,56 +593,83 @@ if (partyID != '') {
         UpdateActiveEnemylist();
     });
 
-    //Build the list of preset items
-    onValue(ref(db, 'PresetItems/'), (snapshot) => {
-        databasePresetItems = snapshot.val();
+    fetch('JsonFiles/PresetItems.json')
+        .then(response => response.json())
+        .then(data => {
+            databasePresetItems = data;
 
-        if (databasePresetItems != null) {
-            UpdatePresetItemList();
-        }
-    });
+            if (databasePresetItems != null) {
+                UpdatePresetItemList();
+            }
+        })
+        .catch(error => {
+            console.error('Error loading PresetEnemyList.json:', error);
+        });
 
-    //Build the list of preset enemies
-    onValue(ref(db, 'PresetEnemyList/'), (snapshot) => {
-        databasePresetEnemies = snapshot.val();
+    fetch('JsonFiles/PresetEnemyList.json')
+        .then(response => response.json())
+        .then(data => {
+            databasePresetEnemies = data;
 
-        if (databasePresetEnemies != null) {
-            UpdatePresetEnemyList();
-        }
-    });
+            if (databasePresetEnemies != null) {
+                UpdatePresetEnemyList();
+            }
+        })
+        .catch(error => {
+            console.error('Error loading PresetEnemyList.json:', error);
+        });
 
+    fetch('JsonFiles/PresetSpells.json')
+        .then(response => response.json())
+        .then(data => {
+            databasePresetSpells = data;
+            if (databasePresetSpells != null) {
+                UpdatePresetSpellList();
+            }
+        })
+        .catch(error => {
+            console.error('Error loading PresetSpells.json:', error);
+        });
 
-    //Build the list of preset spells
-    onValue(ref(db, 'PresetSpells/'), (snapshot) => {
-        databasePresetSpells = snapshot.val();
-        if (databasePresetSpells != null) {
-            UpdatePresetSpellList();
-        }
-    });
+    fetch('JsonFiles/PresetResearchEvents.json')
+        .then(response => response.json())
+        .then(data => {
+            databasePresetResearchEvents = data;
+        })
+        .catch(error => {
+            console.error('Error loading PresetResearchEvents.json:', error);
+        });
 
-    //Build the list of research events
-    onValue(ref(db, 'PresetResearchEvents/'), (snapshot) => {
-        databasePresetResearchEvents = snapshot.val();
-    });
-
-
-    //Build the preset carousing table
-    onValue(ref(db, 'PresetCarousing/'), (snapshot) => {
-        databasePresetCarousing = snapshot.val();
-    });
+    fetch('JsonFiles/PresetCarousing.json')
+        .then(response => response.json())
+        .then(data => {
+            databasePresetCarousing = data;
+        })
+        .catch(error => {
+            console.error('Error loading PresetCarousing.json:', error);
+        });
 
     //Build the blunder table
-    onValue(ref(db, 'BlunderTable/'), (snapshot) => {
-        blunderTableList = snapshot.val();
-    });
+    fetch('JsonFiles/BlunderTable.json')
+        .then(response => response.json())
+        .then(data => {
+            blunderTableList = data;
+        })
+        .catch(error => {
+            console.error('Error loading BlunderTable.json:', error);
+        });
 
-    //Build the character generation table
-    onValue(ref(db, 'CharacterGenerator/'), (snapshot) => {
-        databaseCharacterGenerator = snapshot.val();
-        if (databaseCharacterGenerator['GeneratedTraits'] != null) {
-            UpdatePresetTraitList();
-        }
-    });
+    fetch('JsonFiles/CharacterGenerator.json')
+        .then(response => response.json())
+        .then(data => {
+            databaseCharacterGenerator = data;
+            if (databaseCharacterGenerator['GeneratedTraits'] != null) {
+                UpdatePresetTraitList();
+            }
+        })
+        .catch(error => {
+            console.error('Error loading CharacterGenerator.json:', error);
+        });
 
     //Update the game master notes
     gmNoteQuill.setSelection(null);
@@ -1090,7 +1117,7 @@ document.getElementById("DeletePartyButton").addEventListener("click", function 
 
     ConfirmWindowPopup("Are you sure you wish to permanently delete the party " + partyName + "? This is irreversible!", function () {
         ConfirmWindowPopup("So you are very sure?", function () {
-            ConfirmWindowPopup("Alright than, here we go! The party " + partyName + " is going in the bin.", function () {
+            ConfirmWindowPopup("Alright, here we go! The party " + partyName + " is going in the bin.", function () {
 
                 get(ref(db, "Users")).then((snapshot) => {
                     var userList = snapshot.val();
@@ -2207,13 +2234,14 @@ var boolItemStatsDict = {
     }
 };
 
-
+var statTippies = [];
 Object.keys(intItemStatsDict).forEach(key => {
     const button = document.getElementById("inspectItem" + key);
     if (button && button.parentElement) {
         button.parentElement.addEventListener("click", function () {
             EditStat(key, "int");
         });
+            statTippies[key] = tippy(button.parentElement, { content: intItemStatsDict[key].Description, })[0];
     }
 });
 
@@ -2224,6 +2252,7 @@ Object.keys(boolItemStatsDict).forEach(key => {
             EditStat(key, "bool");
         });
     }
+            statTippies[key] = tippy(button.parentElement, { content: boolItemStatsDict[key].Description, })[0];
 });
 
 async function EditStat(statName, type) {
@@ -3546,7 +3575,7 @@ function UpdateItemSlots(itemToFill) {
 
         item.onclick = () => {
             InspectItem(itemID);
-        };        
+        };
 
         //Set tooltips
         var itemExtraInfo = itemData['ExtraInfo'];
@@ -3554,9 +3583,8 @@ function UpdateItemSlots(itemToFill) {
             itemExtraInfo = "";
         if (itemTipInstances[index] != null)
             itemTipInstances[index].destroy();
-        if (itemExtraInfo.length > 0)
-        {
-            console.log("itemExtraInfo: "+itemExtraInfo);
+        if (itemExtraInfo.length > 0) {
+            console.log("itemExtraInfo: " + itemExtraInfo);
             itemTipInstances[index] = tippy('#ItemBox' + itemID, { content: itemExtraInfo, })[0];
         }
         index++

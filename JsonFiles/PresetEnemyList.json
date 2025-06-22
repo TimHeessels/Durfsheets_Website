@@ -1,0 +1,188 @@
+[
+    {
+        "Armor": 8,
+        "DamageReduction": 0,
+        "EnemyName": "Ankheg",
+        "HD": 5,
+        "Morale": 9,
+        "Notes": {
+            "ops": [
+                {
+                    "attributes": {
+                        "bold": true
+                    },
+                    "insert": "Attacks"
+                },
+                {
+                    "insert": ": Mandibles (9 dmg) or Acid Spray\n\n• "
+                },
+                {
+                    "attributes": {
+                        "bold": true
+                    },
+                    "insert": "Acid Spray"
+                },
+                {
+                    "insert": ": Can be used once a day. All creatures\ncaught in the spray take 14 dmg (DEX save for\nhalf)."
+                }
+            ]
+        },
+        "Skill": 6
+    },
+    {
+        "Armor": 5,
+        "DamageReduction": 0,
+        "EnemyName": "Bandit",
+        "HD": 1,
+        "Morale": 8,
+        "Notes": {
+            "ops": [
+                {
+                    "attributes": {
+                        "bold": true
+                    },
+                    "insert": "Attacks: "
+                },
+                {
+                    "insert": "Weapon (4 dmg)\n\n"
+                },
+                {
+                    "attributes": {
+                        "bold": true
+                    },
+                    "insert": "• Leader:"
+                },
+                {
+                    "insert": " Groups of 4 or more are led by a bandit\nleader with Skill 5 and 2 HD. While the leader\nlives the bandits have Morale 10."
+                }
+            ]
+        },
+        "Skill": 6
+    },
+    {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "EnemyName": "Banshee",
+        "HD": 7,
+        "Morale": 99,
+        "Notes": {
+            "ops": [
+                {
+                    "attributes": {
+                        "bold": true
+                    },
+                    "insert": "Attacks: "
+                },
+                {
+                    "insert": "Chill touch (4 direct dmg) or Wail\n\n"
+                },
+                {
+                    "attributes": {
+                        "bold": true
+                    },
+                    "insert": "• Wail: "
+                },
+                {
+                    "insert": "Can only be used once each night.\nCreatures able to hear it must make a WIL save\nor die.\n"
+                },
+                {
+                    "attributes": {
+                        "bold": true
+                    },
+                    "insert": "• Immunity: "
+                },
+                {
+                    "insert": "Immune to mundane weapons.\n"
+                },
+                {
+                    "attributes": {
+                        "bold": true
+                    },
+                    "insert": "• Undead: "
+                },
+                {
+                    "insert": "Unaffected by poison, charm, or sleep\neffects.\n"
+                }
+            ]
+        },
+        "Skill": 8
+    },
+    {
+        "Armor": 7,
+        "DamageReduction": 0,
+        "EnemyName": "Basilisk",
+        "HD": 6,
+        "Morale": 8,
+        "Notes": {
+            "ops": [
+                {
+                    "attributes": {
+                        "bold": true
+                    },
+                    "insert": "Attacks: "
+                },
+                {
+                    "insert": "Bite (5 dmg)\n\n"
+                },
+                {
+                    "attributes": {
+                        "bold": true
+                    },
+                    "insert": "• "
+                },
+                {
+                    "insert": "When a basilisk surprises the PCs they must\nmake a WIL save or suffer the effects of its\npetrifying gaze.\n"
+                },
+                {
+                    "attributes": {
+                        "bold": true
+                    },
+                    "insert": "• Petrifying Gaze: "
+                },
+                {
+                    "insert": "If a creature attacking the\nbasilisk fails their attack roll, they must make a\nWIL save or be turned to stone. To prevent\naccidentally locking eyes with the basilisk during\ncombat, PCs can avert their gaze while fighting it,\nwhich adds a Break to their attacks.\n"
+                },
+                {
+                    "attributes": {
+                        "bold": true
+                    },
+                    "insert": "• Weakness:"
+                },
+                {
+                    "insert": " A basilisk is not immune to its own\n"
+                }
+            ]
+        },
+        "Skill": 7
+    },
+    {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "EnemyName": "Bear",
+        "HD": 5,
+        "Morale": 7,
+        "Notes": {
+            "ops": [
+                {
+                    "attributes": {
+                        "bold": true
+                    },
+                    "insert": "Attacks: "
+                },
+                {
+                    "insert": "Claws (3 dmg + hug) and Bite (5 dmg)\n\n"
+                },
+                {
+                    "attributes": {
+                        "bold": true
+                    },
+                    "insert": "• Hug: "
+                },
+                {
+                    "insert": "If the bear wins the attack roll by 5 or more\n(or scores a critical hit), the victim is grabbed\nand takes 4 direct damage each Round, including\nthe Round it was grabbed in. Grabbed creatures\nmay attempt to break free as their action by\nmaking a successful STR save. The bear cannot\nmake any other attacks while it is crushing a\nvictim like this.\n"
+                }
+            ]
+        },
+        "Skill": 5
+    }
+]

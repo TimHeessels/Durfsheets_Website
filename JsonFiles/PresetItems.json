@@ -1,0 +1,262 @@
+[
+    {
+        "ArmorValue": 0,
+        "BoxSize": 1,
+        "IsBroken": false,
+        "ItemName": "Supply",
+        "ItemValue": 10,
+        "WeaponValue": 0
+    },
+    {
+        "ArmorValue": 3,
+        "BoxSize": 1,
+        "IsBroken": false,
+        "ItemName": "Leather armor (light)",
+        "ItemValue": 20,
+        "WeaponValue": 0
+    },
+    {
+        "ArmorValue": 5,
+        "BoxSize": 2,
+        "IsBroken": false,
+        "ItemName": "Chain armor (medium)",
+        "ItemValue": 50,
+        "WeaponValue": 0
+    },
+    {
+        "ArmorValue": 7,
+        "BoxSize": 3,
+        "IsBroken": false,
+        "ItemName": "Plate armor (heavy)",
+        "ItemValue": 200,
+        "WeaponValue": 0
+    },
+    {
+        "ArmorValue": 0,
+        "BoxSize": 1,
+        "DamageReduction": 1,
+        "ExtraInfo": "Reduces incoming damage by 1",
+        "IsBroken": false,
+        "ItemName": "Shield",
+        "ItemValue": 10,
+        "WeaponValue": 0
+    },
+    {
+        "ArmorValue": 0,
+        "BoxSize": 1,
+        "DamageReduction": 1,
+        "ExtraInfo": "Reduces incoming damage by 1 & returns 1 damage to attacker",
+        "IsBroken": false,
+        "ItemName": "Spiked shield",
+        "ItemValue": 20,
+        "WeaponValue": 0
+    },
+    {
+        "ArmorValue": 0,
+        "BoxSize": 1,
+        "ExtraInfo": "Does not use ammo",
+        "IsBroken": false,
+        "ItemName": "Sling",
+        "ItemValue": 2,
+        "WeaponValue": 2
+    },
+    {
+        "ArmorValue": 0,
+        "BoxSize": 1,
+        "ExtraInfo": "Does not use ammo",
+        "IsBroken": false,
+        "ItemName": "Blowpipe",
+        "ItemValue": 2,
+        "WeaponValue": 2
+    },
+    {
+        "ArmorValue": 0,
+        "BoxSize": 1,
+        "ExtraInfo": "Does not use ammo",
+        "IsBroken": false,
+        "ItemName": "Dart",
+        "ItemValue": 2,
+        "WeaponValue": 2
+    },
+    {
+        "ArmorValue": 0,
+        "BoxSize": 1,
+        "IsBroken": false,
+        "ItemName": "Dagger",
+        "ItemValue": 5,
+        "WeaponValue": 3
+    },
+    {
+        "ArmorValue": 0,
+        "BoxSize": 1,
+        "IsBroken": false,
+        "ItemName": "Club",
+        "ItemValue": 5,
+        "WeaponValue": 3
+    },
+    {
+        "ArmorValue": 0,
+        "BoxSize": 1,
+        "IsBroken": false,
+        "ItemName": "Staff",
+        "ItemValue": 5,
+        "WeaponValue": 3
+    },
+    {
+        "ArmorValue": 0,
+        "BoxSize": 1,
+        "IsBroken": false,
+        "ItemName": "Sickle",
+        "ItemValue": 5,
+        "WeaponValue": 3
+    },
+    {
+        "ArmorValue": 0,
+        "BoxSize": 2,
+        "IsBroken": false,
+        "ItemName": "Sword",
+        "ItemValue": 10,
+        "WeaponValue": 3
+    },
+    {
+        "ArmorValue": 0,
+        "BoxSize": 2,
+        "IsBroken": false,
+        "ItemName": "Axe",
+        "ItemValue": 10,
+        "WeaponValue": 4
+    },
+    {
+        "ArmorValue": 0,
+        "BoxSize": 2,
+        "IsBroken": false,
+        "ItemName": "Mace",
+        "ItemValue": 10,
+        "WeaponValue": 4
+    },
+    {
+        "ArmorValue": 0,
+        "BoxSize": 2,
+        "IsBroken": false,
+        "ItemName": "Spear",
+        "ItemValue": 10,
+        "WeaponValue": 4
+    },
+    {
+        "ArmorValue": 0,
+        "BoxSize": 3,
+        "ExtraInfo": "2 handed",
+        "IsBroken": false,
+        "ItemName": "Greatsword",
+        "ItemValue": 15,
+        "WeaponValue": 5
+    },
+    {
+        "ArmorValue": 0,
+        "BoxSize": 3,
+        "ExtraInfo": "2 handed",
+        "IsBroken": false,
+        "ItemName": "Halberd",
+        "ItemValue": 15,
+        "WeaponValue": 5
+    },
+    {
+        "ArmorValue": 0,
+        "BoxSize": 3,
+        "ExtraInfo": "2 handed",
+        "IsBroken": false,
+        "ItemName": "Warhammer",
+        "ItemValue": 15,
+        "WeaponValue": 5
+    },
+    {
+        "ArmorValue": 0,
+        "BoxSize": 2,
+        "ExtraInfo": "2 handed",
+        "IsBroken": false,
+        "ItemName": "Bow",
+        "ItemValue": 35,
+        "WeaponValue": 3
+    },
+    {
+        "ArmorValue": 0,
+        "BoxSize": 3,
+        "ExtraInfo": "2 handed",
+        "IsBroken": false,
+        "ItemName": "Crossbow",
+        "ItemValue": 30,
+        "WeaponValue": 4
+    },
+    {
+        "ArmorValue": 0,
+        "BoxSize": 2,
+        "ExtraInfo": "Round to reload, loud",
+        "IsBroken": false,
+        "ItemName": "Pistol",
+        "ItemValue": 100,
+        "WeaponValue": 5
+    },
+    {
+        "ArmorValue": 0,
+        "BoxSize": 1,
+        "ExtraInfo": "Roll D6 at end of combat, depletes on a 1",
+        "IsBroken": false,
+        "ItemName": "Ammo",
+        "ItemValue": 5,
+        "WeaponValue": 0
+    },
+    {
+        "ArmorValue": 0,
+        "BoxSize": 1,
+        "IsBroken": false,
+        "ItemName": "Flask of oil",
+        "ItemValue": 10,
+        "WeaponValue": 0
+    },
+    {
+        "ArmorValue": 0,
+        "BoxSize": 1,
+        "IsBroken": false,
+        "ItemName": "Flask of holy water",
+        "ItemValue": 50,
+        "WeaponValue": 0
+    },
+    {
+        "ArmorValue": 0,
+        "BoxSize": 1,
+        "DepletableLightDice": 2,
+        "ExtraInfo": "2 light dice",
+        "IsBroken": false,
+        "ItemName": "Torch",
+        "ItemValue": 5,
+        "WeaponValue": 0
+    },
+    {
+        "ArmorValue": 0,
+        "BoxSize": 1,
+        "DepletableLightDice": 5,
+        "ExtraInfo": "5 light dice, but needs a flask of oil",
+        "IsBroken": false,
+        "ItemName": "Lantern",
+        "ItemValue": 5,
+        "WeaponValue": 0
+    },
+    {
+        "ArmorValue": 0,
+        "BoxSize": 1,
+        "ExtraInfo": "Every 100 gold you carry with you fills up one inventory slot.",
+        "IsBroken": false,
+        "ItemName": "Stack of 100 gold",
+        "ItemValue": 100,
+        "WeaponValue": 0
+    },
+    {
+        "ArmorValue": 0,
+        "BoxSize": 1,
+        "ExtraInfo": "Holds up to three spells",
+        "IsBroken": false,
+        "ItemName": "Empty spellbook",
+        "ItemValue": 200,
+        "WeaponValue": 0
+    }
+]
