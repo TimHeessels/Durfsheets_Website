@@ -32,14 +32,18 @@
     <script src="js/toastify-js.js"></script>
     <script src="js/quill.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <script src="https://unpkg.com/i18next@23.4.6/i18next.min.js"></script>
+    <script src="https://unpkg.com/i18next-http-backend@1.4.2/i18nextHttpBackend.min.js"></script>
 </head>
 
 <body>
+    <button id="ChangeLangEnglish">English</button>
+    <button id="ChangeLangDutch">Nederlands</button>
     <!-- Page content -->
     <div id="overlay">
         <a href="#" class="close-button">Close</a>
         <br><br>
-        <h1>Changelog</h1>
+        <h1 static-i18n="changelog_title">Changelog</h1>
         <br>
         <div id="ScrollContent"></div>
     </div>
@@ -61,16 +65,16 @@
             <div class="gmToolkit">
                 <div id="ToolkitButtonRow">
                     <button class="ModuleButton" id="gmKitButtonGiveRewards"> <img src="SVG/cash.svg" alt="">
-                        <h3>Current<br>session</h3>
+                        <h3 static-i18n="current_session_title">Current<br>session</h3>
                     </button>
                     <button class="ModuleButton" id="gmKitButtonEnemies"> <img src="SVG/goblin-head.svg" alt="">
-                        <h3>Manage<br>enemies</h3>
+                        <h3 static-i18n="edit_enemies_button">Manage<br>enemies</h3>
                     </button>
                     <button class="ModuleButton" id="gmKitButtonDowntime"> <img src="SVG/village.svg" alt="">
-                        <h3>Down<br>time</h3>
+                        <h3 static-i18n="down_time_button">Down<br>time</h3>
                     </button>
                     <button class="ModuleButton" id="gmKitButtonNotes"> <img src="SVG/notebook.svg" alt="">
-                        <h3>Take<br>notes</h3>
+                        <h3 static-i18n="take_notes_button">Take<br>notes</h3>
                     </button>
                 </div>
                 <div style="display:none;" class="ToolkitPage" id="gmKitGiveRewards">
@@ -78,79 +82,79 @@
                     <div>
                         <div style="display: flex; gap: 40px;">
                             <div style="margin-bottom: 30px; max-width: 280px">
-                                <h3 id="SessionTreasureCollectedTitle">Treasure collected</h3>
+                                <h3 id="SessionTreasureCollectedTitle"  static-i18n="treasure_collected_title">Treasure collected</h3>
                                 <div id="TreasureCollectedList"></div>
                                 <input style="min-height: 30px;" class="ModuleButton" id="addCustomSessionTreasure"
                                     type="button" value="Add custom item">
                             </div>
                             <div style="margin-bottom: 30px; max-width: 280px">
-                                <h3 id="SessionEnemiesDefeatedTitle">Enemies defeated</h3>
+                                <h3 id="SessionEnemiesDefeatedTitle"  static-i18n="enemies_defeated_title">Enemies defeated</h3>
                                 <div id="SessionEnemiesDefeatedList"></div>
                                 <input style="min-height: 30px;" class="ModuleButton" id="addCustomSessionEnemy"
                                     type="button" value="Add custom enemy">
                             </div>
 
                             <div style="margin-bottom: 30px; max-width: 280px;">
-                                <h3 id="SessionTotalTitle">Total session rewards</h3>
+                                <h3 id="SessionTotalTitle" static-i18n="total_session_reward_title">Total session rewards</h3>
                                 <p id="SessionTotalRewards">0xp and 0 gold</p>
                             </div>
                         </div>
 
-                        <h3>Session recap</h3>
+                        <h3 static-i18n="session_recap_title">Session recap</h3>
                         <div contenteditable="true" spellcheck="false"
                             class="editable ItemInspectRightText BlueFont multi-line" id="sessionRecap"
                             style="display: block; margin-left: 0px;">Session recap text</div>
                         <br><br>
                     </div>
-                    <h1>Reward players and end session</h1>
+                    <h1 static-i18n="reward_players_title">Reward players and end session</h1>
                     <br>
                     <div>
                         <input type="checkbox" id="manualRewardEnter" name="manualRewardEnter">
-                        <label for="manualRewardEnter" id="manualRewardEnterLabel">Toggle to enter rewards
+                        <label for="manualRewardEnter" id="manualRewardEnterLabel"  static-i18n="reward_manually_toggle_text">Toggle to enter rewards
                             manually</label>
                     </div>
                     <div id="ManualSessionRewards" style="display: none;">
                         <br>
-                        <h3>Gold reward</h3>
+                        <h3  static-i18n="gold_reward_title">Gold reward</h3>
                         <button class="ModuleButton" onclick="dec('gmToolGoldRewardAmount')">-</button>
                         <input value=0 type="text" id="gmToolGoldRewardAmount" name="gmToolGoldRewardAmount"
                             class="NumberBox BlueFont single-line">
                         <button class="ModuleButton" onclick="inc('gmToolGoldRewardAmount')">+</button> <br><br><br>
-                        <h3>XP reward</h3>
+                        <h3 static-i18n="xp_reward_title">XP reward</h3>
                         <button class="ModuleButton" onclick="dec('gmToolXPRewardAmount')">-</button>
                         <input value=0 type="text" id="gmToolXPRewardAmount" name="gmToolXPRewardAmount"
                             class="NumberBox BlueFont single-line">
                         <button class="ModuleButton" onclick="inc('gmToolXPRewardAmount')">+</button> <br>
                     </div>
                     <br><br>
-                    <p>Split rewards between:</p>
+                    <p static-i18n="split_rewards_between_text">Split rewards between:</p>
 
                     <form id="SelectCharacterList">
 
                     </form>
                     <br><br>
-                    <input class="ModuleButton" id="gmGiveRewardButton" type="button" value="End session">
+                    <button class="ModuleButton" id="gmGiveRewardButton" >End session</button>
                 </div>
                 <div style="display:none;" class="ToolkitPage" id="gmKitEnemies">
-                    <h2>Active enemies</h2>
+                    <h2 static-i18n="active_enemy_title">Active enemies</h2>
                     <div id="GMEnemyList" style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
                         <!--Enemies get spawned here-->
                     </div>
                     <div id="ActiveEnemiesButtons" style="margin-bottom: 80px;">
                         <button class="rollCombatOrder ModuleButton">
                             <img src="SVG/rolling-dices.svg" alt="">
-                            <h3>Combat<br>Order</h3>
+                            <h3 static-i18n="combat_order_button">Combat<br>Order</h3>
                         </button>
                         <button id="removeAllEnemies" class="ModuleButton">
                             <img src="SVG/icarus.svg" alt="">
-                            <h3>Purge<br>Enemies</h3>
+                            <h3 static-i18n="purge_enemies_button">Purge<br>Enemies</h3>
                         </button>
                     </div>
                     <div id="InspectingEnemyPanel" style="display: none;">
                         <div id="AddCustomEnemy" style="display: flex; flex-wrap: wrap; gap: 0px 10px;">
                             <div class="BoxFullWidth" style="border:none">
                                 <div class="ItemInspectLeftTitle">
-                                    <h3>Enemy name</h3>
+                                    <h3 static-i18n="enemy_name_title">Enemy name</h3>
                                 </div>
                                 <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
                                     id="spawnEnemyName" data-dashlane-rid="487a6070825767ec">Giant rat</div>
@@ -158,41 +162,46 @@
                             <div style="display: flex; gap: 30px; width: 100%;">
                                 <div style="border:none">
                                     <div class="ItemInspectLeftTitle">
-                                        <h1>Stats</h1>
+                                        <h1 static-i18n="stats_title">Stats</h1>
                                     </div>
                                     <div style="margin-bottom: 40px">
                                         <div class="StatBorder HoverEffect">
-                                            <h4 class="StatBorderText"><i class="fa-solid fa-droplet"></i> Wounds:
-                                            </h4>
+                                            <i class="fa-solid fa-droplet"></i>
+                                            <h4 class="StatBorderText" static-i18n="wounds_title"> Wounds:</h4>
                                             <p id="inspectEnemyStatWounds">?</p>
                                         </div>
                                         <div class="StatBorder HoverEffect">
-                                            <h4 class="StatBorderText"><i class="fa-solid fa-heart"></i> HD:
+                                            <i class="fa-solid fa-heart"></i>
+                                            <h4 class="StatBorderText" static-i18n="armor_title"> HD:
                                             </h4>
                                             <p id="inspectEnemyStatHD">?</p>
                                         </div>
                                         <div class="StatBorder HoverEffect">
-                                            <h4 class="StatBorderText"><i class="fa-solid fa-shield"></i> Armor: </h4>
+                                            <i class="fa-solid fa-shield"></i>
+                                            <h4 class="StatBorderText" static-i18n="armor_title" > Armor: </h4>
                                             <p id="inspectEnemyStatArmor">?</p>
                                         </div>
                                         <div class="StatBorder HoverEffect">
-                                            <h4 class="StatBorderText"><i class="fa-solid fa-circle-minus"></i> Damage
+                                            <i class="fa-solid fa-circle-minus"></i>
+                                            <h4 class="StatBorderText" static-i18n="damage_title" > Damage
                                                 reduction: </h4>
                                             <p id="inspectEnemyStatDamageReduction">?</p>
                                         </div>
                                         <div class="StatBorder HoverEffect">
-                                            <h4 class="StatBorderText"><i class="fa-solid fa-chart-simple"></i> Skill:
+                                            <i class="fa-solid fa-chart-simple"></i>
+                                            <h4 class="StatBorderText" static-i18n="skill_title"> Skill:
                                             </h4>
                                             <p id="inspectEnemyStatSkill">?</p>
                                         </div>
                                         <div class="StatBorder HoverEffect">
-                                            <h4 class="StatBorderText"><i class="fa-solid fa-face-smile"></i> Morale:
+                                            <i class="fa-solid fa-face-smile"></i> 
+                                            <h4 class="StatBorderText" static-i18n="morale_title">Morale:
                                             </h4>
                                             <p id="inspectEnemyStatMorale">?</p>
                                         </div>
                                         <div class="StatBorder">
                                             <img class="StatSVG" src="SVG/coffin.svg" alt="">
-                                            <h4 class="StatBorderText">&nbsp;Dead: </h4>
+                                            <h4 class="StatBorderText" static-i18n="status_dead">&nbsp;Dead: </h4>
                                             <input type="checkbox" id="inspectEnemyStatIsKilled"
                                                 name="inspectEnemyStatIsKilled">
                                         </div>
@@ -206,31 +215,31 @@
                             <div>
                                 <button class="rollCombatOrder ModuleButton">
                                     <img src="SVG/rolling-dices.svg" alt="">
-                                    <h3>Combat<br>Order</h3>
+                                    <h3 static-i18n="combat_order_button">Combat<br>Order</h3>
                                 </button>
                                 <button class="enemyAttackCheck ModuleButton">
                                     <img src="SVG/monster-grasp.svg" alt="">
-                                    <h3>Attack<br>Roll</h3>
+                                    <h3 static-i18n="attack_roll_enemy_button">Attack<br>Roll</h3>
                                 </button>
                                 <button id="moraleRollButton" class="ModuleButton">
                                     <img src="SVG/worried-eyes.svg" alt="">
-                                    <h3>Morale<br>Check</h3>
+                                    <h3 static-i18n="morale_check_button">Morale<br>Check</h3>
                                 </button>
                                 <button id="enemyCopy" class="ModuleButton">
                                     <img src="SVG/duality.svg" alt="">
-                                    <h3>Duplicate<br>Enemy</h3>
+                                    <h3 static-i18n="duplicate_enemy_button">Duplicate<br>Enemy</h3>
                                 </button>
                                 <button id="removeMonsterButton" class="ModuleButton">
                                     <img src="SVG/coffin.svg" alt="">
-                                    <h3>Remove<br>Enemy</h3>
+                                    <h3 static-i18n="remove_enemy_button">Remove<br>Enemy</h3>
                                 </button>
                             </div>
                         </div>
                     </div>
 
                     <div id="AddEnemyPanel">
-                        <h2>Add enemies</h2>
-                        <button id="addCustomMonster" class="ModuleButton" style="width: 200px;">Add custom
+                        <h2 static-i18n="add_enemies_title">Add enemies</h2>
+                        <button id="addCustomMonster" class="ModuleButton" style="width: 200px;" static-i18n="add_custom_enemy_title">Add custom
                             enemy</button>
                         <br><br>
                         <input class=BarSearchInput type="text" id="searchEnemyInput"
@@ -243,52 +252,52 @@
 
                 <div style="display:none;" class="ToolkitPage" id="gmKitDowntime">
                     <div style="margin-bottom: 50px;">
-                        <h2>Generate supplies for settlements</h2>
-                        <p>A settlement’s size determines how many Supplies are available. These Supplies are
+                        <h2 static-i18n="supply_roll_title">Generate supplies for settlements</h2>
+                        <p static-i18n="supply_roll_explain">A settlement’s size determines how many Supplies are available. These Supplies are
                             replenished
                             each time the PCs return from their expeditions.<br><br>Press a button to announce to the
                             players.</p><br>
                         <button id="SuppliesVillageButton" class="ModuleButton">
                             <img src="SVG/huts-village.svg" alt="">
-                            <h3>Village<br>1d6</h3>
+                            <h3 static-i18n="supply_roll_village_title">Village<br>1d6</h3>
                         </button>
                         <button id="SuppliesTownButton" class="ModuleButton">
                             <img src="SVG/medieval-village-01.svg" alt="">
-                            <h3>Town<br>2d6</h3>
+                            <h3 static-i18n="supply_roll_town_title">Town<br>2d6</h3>
                         </button>
                         <button id="SuppliesCityButton" class="ModuleButton">
                             <img src="SVG/elven-castle.svg" alt="">
-                            <h3>City<br>4d6</h3>
+                            <h3 static-i18n="supply_roll_city_title">City<br>4d6</h3>
                         </button>
                     </div>
                     <div>
-                        <h2>Generate hirelings for settlements</h2>
-                        <p>A settlement’s size determines how many hirelings are available. Re-roll each time the PCs
+                        <h2 static-i18n="hireling_roll_title">Generate hirelings for settlements</h2>
+                        <p static-i18n="hireling_roll_explain">A settlement’s size determines how many hirelings are available. Re-roll each time the PCs
                             return from their expeditions.<br><br>Press a button to announce to the players. (This
                             doesn't create characters)</p><br>
                         <div>
                             <input type="checkbox" id="doubleHirelingRoll" name="doubleHirelingRoll">
-                            <label for="doubleHirelingRoll">Players have spend 25gp advertising (double roll)</label>
+                            <label for="doubleHirelingRoll" static-i18n="hireling_roll_advertise_title">Players have spend 25gp advertising (double roll)</label>
                         </div>
                         <br><br>
                         <button id="HirelingsVillageButton" class="ModuleButton">
                             <img src="SVG/huts-village.svg" alt="">
-                            <h3>Village<br>1d3</h3>
+                            <h3 static-i18n="hireling_roll_village_title">Village<br>1d3</h3>
                         </button>
                         <button id="HirelingsTownButton" class="ModuleButton">
                             <img src="SVG/medieval-village-01.svg" alt="">
-                            <h3>Town<br>1d6</h3>
+                            <h3 static-i18n="hireling_roll_town_title">Town<br>1d6</h3>
                         </button>
                         <button id="HirelingsCityButton" class="ModuleButton">
                             <img src="SVG/elven-castle.svg" alt="">
-                            <h3>City<br>2d6</h3>
+                            <h3 static-i18n="hireling_roll_city_title">City<br>2d6</h3>
                         </button>
                     </div>
                 </div>
 
 
                 <div style="display:none;" class="ToolkitPage" id="gmKitNotes">
-                    <p>Only the active GM can see these notes</p>
+                    <p  static-i18n="gm_notes_explain">Only the active GM can see these notes</p>
                     <br><br>
                     <div id="GMnote-editor-container"></div>
                 </div>
@@ -302,7 +311,7 @@
         <div class="modal-content">
             <div class="BoxMaxSize" style="border:none">
                 <div class="ItemInspectLeftTitle">
-                    <h1>Character name</h1>
+                    <h1 static-i18n="character_name_title">Character name</h1>
                 </div>
                 <div style="font-size: 1.5em" contenteditable="true"
                     class="editable ItemInspectRightText BlueFont single-line" id="modalCharacterName">Character name
@@ -310,41 +319,41 @@
             </div>
             <div class="BoxMaxSize" style="border:none">
                 <div class="ItemInspectLeftTitle">
-                    <h1>Player</h1>
+                    <h1 static-i18n="player_title">Player</h1>
                 </div>
                 <div style="font-size: 1.5em" contenteditable="true"
                     class="editable ItemInspectRightText BlueFont single-line" id="modalPlayerName">Party</div>
             </div>
             <div class="dropdown BoxMaxSize" style="border:none; display: block;">
-                <h1 class="CharacterNameText">Type</h1>
+                <h1 class="CharacterNameText"  static-i18n="type_title">Type</h1>
                 <p class="CharacterNameText BlueFont" id="DropdownTypeNewCharacterString">Player</p>
                 <div class="dropdown-content">
-                    <button class="ModuleButton" id="DropdownTypeNewCharacterPlayer">Player</button>
-                    <button class="ModuleButton" id="DropdownTypeNewCharacterHireling">Hireling</button>
-                    <button class="ModuleButton" id="DropdownTypeNewCharacterPet">Pet</button>
-                    <button class="ModuleButton" id="DropdownTypeNewCharacterVehicle">Vehicle</button>
-                    <button class="ModuleButton" id="DropdownTypeNewCharacterStorage">Storage</button>
+                    <button class="ModuleButton" id="DropdownTypeNewCharacterPlayer" static-i18n="type_player_title">Player</button>
+                    <button class="ModuleButton" id="DropdownTypeNewCharacterHireling" static-i18n="type_hireling_title">Hireling</button>
+                    <button class="ModuleButton" id="DropdownTypeNewCharacterPet" static-i18n="type_pet_title">Pet</button>
+                    <button class="ModuleButton" id="DropdownTypeNewCharacterVehicle" static-i18n="type_vehicle_title">Vehicle</button>
+                    <button class="ModuleButton" id="DropdownTypeNewCharacterStorage" static-i18n="type_storage_title">Storage</button>
                 </div>
             </div>
             <div id="NewHirelingProfession" class="dropdown BoxMaxSize" style="border:none;">
-                <h1 class="CharacterNameText">Profession</h1>
+                <h1 class="CharacterNameText" static-i18n="profesion_title">Profession</h1>
                 <p class="CharacterNameText BlueFont" id="DropdownNewHirelingTypeString">Torch-bearer</p>
                 <div class="dropdown-content">
-                    <button class="ModuleButton" id="DropdownNewHirelingTypeTorch-bearer">Torch-bearer</button>
-                    <button class="ModuleButton" id="DropdownNewHirelingTypeWarrior">Warrior</button>
-                    <button class="ModuleButton" id="DropdownNewHirelingTypeMagic-user">Magic-user</button>
+                    <button class="ModuleButton" id="DropdownNewHirelingTypeTorch-bearer" static-i18n="profession_torch_bearer_title">Torch-bearer</button>
+                    <button class="ModuleButton" id="DropdownNewHirelingTypeWarrior" static-i18n="profession_warrior_title">Warrior</button>
+                    <button class="ModuleButton" id="DropdownNewHirelingTypeMagic_user" static-i18n="profession_magic_user_title">Magic-user</button>
                 </div>
             </div>
             <div id="NewCharacterStartingWeapon" class="dropdown BoxMaxSize" style="border:none;">
-                <h1 class="CharacterNameText">Starting weapon</h1>
+                <h1 class="CharacterNameText" static-i18n="starting_weapon_title">Starting weapon</h1>
                 <p class="CharacterNameText BlueFont" id="DropdownNewCharacterStartingWeapon">Dagger</p>
                 <div class="dropdown-content">
-                    <button class="ModuleButton" id="NewCharacterStartingWeaponDagger">Dagger</button>
-                    <button class="ModuleButton" id="NewCharacterStartingWeaponStaff">Staff</button>
+                    <button class="ModuleButton" id="NewCharacterStartingWeaponDagger" static-i18n="item_dagger_title">Dagger</button>
+                    <button class="ModuleButton" id="NewCharacterStartingWeaponStaff" static-i18n="item_staff_title">Staff</button>
                 </div>
             </div>
             <div class="BoxFullWidth" style="border:none">
-                <button id="ActuallyCreateCharacterButton" class="ModuleButton">Create character</button>
+                <button id="ActuallyCreateCharacterButton" class="ModuleButton" static-i18n="create_character_button">Create character</button>
             </div>
         </div>
     </div>
@@ -355,21 +364,22 @@
         <div class="modal-content">
             <div class="BoxFullWidth" style="border:none">
                 <div class="ItemInspectLeftTitle">
-                    <h1>Trait name</h1>
+                    <h1 static-i18n="trait_name_title">Trait name</h1>
                 </div>
                 <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
                     id="inspectTraitName">Trait name</div>
             </div>
             <div class="BoxFullWidth" style="border:none">
                 <div class="ItemInspectLeftTitle">
-                    <h1>Trait effect</h1>
+                    <h1 static-i18n="trait_effect_title">Trait effect</h1>
                 </div>
                 <div contenteditable="true" class="editable ItemInspectRightText BlueFont multi-line"
                     id="inspectTraitEffect">Trait effect</div>
             </div>
-            <button id="RemoveTraitButton" class="ModuleButton">Remove this trait</button>
+            <button id="RemoveTraitButton" class="ModuleButton" static-i18n="remove_trait_button">Remove this
+                trait</button>
             <br><br>
-            <p>Search the durf manual for traits</p>
+            <p static-i18n="trait_from_manual_explain">Search the durf manual for traits</p>
             <br><br>
             <input class=BarSearchInput type="text" id="searchTraitInput"
                 onkeyup="updateSearchList('searchTraitInput','searchTraitList')" placeholder="Search for traits..">
@@ -384,7 +394,7 @@
         <div class="modal-content">
             <div class="BoxFullWidth" style="border:none">
                 <div class="ItemInspectLeftTitle">
-                    <h1>Spell name</h1>
+                    <h1 static-i18n="spell_name_title">Spell name</h1>
                 </div>
                 <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
                     id="inspectSpellName">Spell name</div>
@@ -394,18 +404,20 @@
                     <h1>Spell effect: </h1>
                 </div>
                 <div contenteditable="true" class="editable ItemInspectRightText BlueFont multi-line"
-                    id="inspectSpellEffect">Spell name</div>
+                    id="inspectSpellEffect" static-i18n="spell_effect_title">Spell name</div>
             </div>
             <div class="BoxFullWidth" style="border:none">
                 <div class="ItemInspectLeftTitle">
-                    <h1>Spell level:</h1>
+                    <h1 static-i18n="spell_level_title">Spell level:</h1>
                 </div>
                 <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
                     id="inspectSpellLevel">0</div>
             </div>
-            <button id="RemoveSpellButton" class="ModuleButton">Remove this spell</button>
+            <button id="RemoveSpellButton" class="ModuleButton" static-i18n="remove_spell_button">Remove this
+                spell</button>
             <br><br>
-            <p class="BoxFullWidth">Tip: The $ in spell effects represents your X value, which is half of your WIL</p>
+            <p class="BoxFullWidth" static-i18n="spell_modifier_explain">Tip: The $ in spell effects represents your X
+                value, which is half of your WIL</p>
             <br><br>
             <input class=BarSearchInput type="text" id="searchSpellInput"
                 onkeyup="updateSearchList('searchSpellInput','searchSpellList')" placeholder="Search for spells..">
@@ -425,7 +437,7 @@
         <!-- Modal content -->
         <div class="modal-content">
             <fieldset class="BoxFullWidth">
-                <legend>Choose a stat to increase.</legend>
+                <legend static-i18n="level_up_explain">Choose a stat to increase.</legend>
                 <div>
                     <input type="radio" id="IncreaseSTRButton" name="drone" value="huey" checked />
                     <label id="IncreaseSTRButtonLabel" for="IncreaseSTRButton">STR 6 > 7</label>
@@ -443,7 +455,7 @@
             </fieldset>
             <p class="BoxFullWidth" id="XPToSpendText">Spend X xp to go from 6 HD to 7!</p>
             <div style="width:100%">
-                <button id="ConfirmLevelupButton" class="ModuleButton">Confirm</button>
+                <button id="ConfirmLevelupButton" class="ModuleButton" static-i18n="confirm_button">Confirm</button>
             </div>
         </div>
     </div>
@@ -456,68 +468,76 @@
         <div class="modal-content">
             <div class="BoxFullWidth" style="border:none">
                 <div class="ItemInspectLeftTitle">
-                    <h1>Item name</h1>
+                    <h1 static-i18n="item_name_title">Item name</h1>
                 </div>
                 <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
                     id="inspectItemName">Item name</div>
             </div>
             <div class="BoxFullWidth" style="border:none">
                 <div class="ItemInspectLeftTitle">
-                    <h1>Description</h1>
+                    <h1 static-i18n="description_title">Description</h1>
                 </div>
                 <div contenteditable="true" class="editable ItemInspectRightText BlueFont multi-line"
                     id="inspectItemExtraInfo"></div>
             </div>
             <div class="BoxFullWidth" style="border:none">
                 <div class="ItemInspectLeftTitle">
-                    <h1>Stats</h1>
+                    <h1 static-i18n="stats_title">Stats</h1>
                 </div>
                 <div style="margin-bottom: 40px">
                     <div class="StatBorder HoverEffect">
-                        <h4 class="StatBorderText"><i class="fa-solid fa-arrow-up-right-dots"></i> Item size: </h4>
+                        <i class="fa-solid fa-arrow-up-right-dots"></i>
+                        <h4 class="StatBorderText" static-i18n="item_size_title"> Item size: </h4>
                         <p id="inspectItemBoxSize">?</p>
                     </div>
                     <div class="StatBorder HoverEffect">
-                        <h4 class="StatBorderText"><i class="fa-solid fa-shield"></i> Armor: </h4>
+                        <i class="fa-solid fa-shield"></i>
+                        <h4 class="StatBorderText" static-i18n="armor_title"> Armor: </h4>
                         <p id="inspectItemArmorValue">?</p>
                     </div>
                     <div class="StatBorder HoverEffect">
-                        <h4 class="StatBorderText"><i class="fa-solid fa-circle-minus"></i> Damage reduction: </h4>
+                        <i class="fa-solid fa-circle-minus"></i>
+                        <h4 class="StatBorderText" static-i18n="damage_reduction_title"> Damage reduction: </h4>
                         <p id="inspectItemDamageReduction">?</p>
                     </div>
                     <div class="StatBorder HoverEffect">
-                        <h4 class="StatBorderText"><i class="fa-solid fa-burst"></i> Damage: </h4>
+                        <i class="fa-solid fa-burst"></i>
+                        <h4 class="StatBorderText" static-i18n="damage_title"> Damage: </h4>
                         <p id="inspectItemWeaponValue">?</p>
                     </div>
                     <div class="StatBorder HoverEffect">
-                        <h4 class="StatBorderText"><i class="fa-solid fa-sun"></i> Light Dice: </h4>
+                        <i class="fa-solid fa-sun"></i>
+                        <h4 class="StatBorderText" static-i18n="light_dice_title"> Light Dice: </h4>
                         <p id="inspectItemDepletableLightDice">?</p>
                     </div>
                     <div class="StatBorder HoverEffect">
-                        <h4 class="StatBorderText"><i class="fa-solid fa-sun"></i> Permanent light: </h4>
+                        <i class="fa-solid fa-sun"></i>
+                        <h4 class="StatBorderText" static-i18n="permanent_light_dice_title"> Permanent light: </h4>
                         <p id="inspectItemPermanentLightDice">?</p>
                     </div>
                     <div class="StatBorder HoverEffect">
-                        <h4 class="StatBorderText"><i class="fa-solid fa-hand-sparkles"></i> Arcane blocks: </h4>
+                        <i class="fa-solid fa-hand-sparkles"></i>
+                        <h4 class="StatBorderText" static-i18n="arcane_strikes_title"> Arcane blocks: </h4>
                         <p id="inspectItemArcaneBlocks">?</p>
                     </div>
                     <div class="StatBorder HoverEffect">
-                        <h4 class="StatBorderText"><i class="fa-solid fa-hand-sparkles"></i> Arcane strikes: </h4>
+                        <i class="fa-solid fa-hand-sparkles"></i>
+                        <h4 class="StatBorderText" static-i18n="arcane_strikes_title"> Arcane strikes: </h4>
                         <p id="inspectItemArcaneStrikes">?</p>
                     </div>
                     <div class="StatBorder HoverEffect">
                         <img class="StatSVG" src="SVG/sparkles.svg" alt="">
-                        <h4 class="StatBorderText">&nbsp;Magical item: </h4>
+                        <h4 class="StatBorderText" static-i18n="item_magical_title">&nbsp;Magical item: </h4>
                         <p id="inspectItemIsMagical">?</p>
                     </div>
                     <div class="StatBorder HoverEffect">
                         <img class="StatSVG" src="SVG/broken-axe.svg" alt="">
-                        <h4 class="StatBorderText">&nbsp;Broken/worn: </h4>
+                        <h4 class="StatBorderText" static-i18n="item_broken_title">&nbsp;Broken/worn: </h4>
                         <p id="inspectItemIsBroken">?</p>
                     </div>
                     <div class="StatBorder HoverEffect">
                         <img class="StatSVG" src="SVG/battle-gear.svg" alt="">
-                        <h4 class="StatBorderText">&nbsp;Item equipped: </h4>
+                        <h4 class="StatBorderText" static-i18n="item_equiped_title">&nbsp;Item equipped: </h4>
                         <p id="inspectItemIsEquipped">?</p>
                     </div>
                 </div>
@@ -527,24 +547,24 @@
             <div style="width:100%">
                 <button id="DestroyInspectingItemButton" class="ModuleButton">
                     <img src="SVG/spiky-explosion.svg" alt="">
-                    <h3>Destory<br>Item</h3>
+                    <h3 static-i18n="destroy_item_button">Destory<br>Item</h3>
                 </button>
                 <button id="SellInspectingItemButton" class="ModuleButton"> <img src="SVG/cash.svg" alt="">
-                    <h3>Sell<br>Item</h3>
+                    <h3 static-i18n="sell_item_button">Sell<br>Item</h3>
                 </button>
                 <button id="DuplicateItemButton" class="ModuleButton">
                     <img src="SVG/stack.svg" alt="">
-                    <h3>Duplicate<br>Item</h3>
+                    <h3 static-i18n="duplicate_item_button">Duplicate<br>Item</h3>
                 </button>
                 <button id="AddToTreasurePileButton" class="ModuleButton"> <img src="SVG/open-treasure-chest.svg"
                         alt="">
-                    <h3>Add to<br>Treasure pile</h3>
+                    <h3 static-i18n="add_to_treasurepile_button">Add to<br>Treasure pile</h3>
                 </button>
                 <button id="MoveItemButton" class="ModuleButton"> <img src="SVG/expense.svg" alt="">
-                    <h3>Move<br>Item</h3>
+                    <h3 static-i18n="move_item_button">Move<br>Item</h3>
                 </button>
                 <button id="AddSpellButton" class="ModuleButton"> <img src="SVG/book-aura.svg" alt="">
-                    <h3>Add<br>Spell</h3>
+                    <h3 static-i18n="add_spell_button">Add<br>Spell</h3>
                 </button>
             </div>
         </div>
@@ -555,7 +575,8 @@
         <!-- Select player content -->
         <div class="modal-content">
             <div class="BoxFullWidth" style="border:none">
-                <h2 class="ItemInspectLeftTitle" id="PlayerSelectTitle" style="margin-bottom: 20px;">
+                <h2 class="ItemInspectLeftTitle" id="PlayerSelectTitle" style="margin-bottom: 20px;"
+                    static-i18n="select_new_item_owner_title">
                     Who is the new owner of the item?
                 </h2>
             </div>
@@ -569,125 +590,133 @@
     <div id="SideBar">
         <div id="SideBarPartyInfo" class="FlexAlign">
             <img id="DurfSheetLogo" src="img/DurfSheetsLogo.png" alt="">
+            <p style="margin-top: -30px; margin-bottom: 20px;" static-i18n="beta_title">INTERNAL BETA</p>
             <div id="LoggedIn" class="FlexAlign" style="display: none;">
                 <div id="BasicPartyInfo" class="FlexAlign" style="Display:none;">
                     <div id="ChangePartyName" class="HoverEffect basicPartyInfoPanel">
-                        <h2>Party name</h2>
+                        <h2 static-i18n="party_name_title">Party name</h2>
                         <p id="PartyNameString">-</p>
                     </div>
                     <div id="CopyPartyID" class="HoverEffect basicPartyInfoPanel">
-                        <h2>Party-ID</h2>
+                        <h2 static-i18n="party_id_title">Party-ID</h2>
                         <p id="PartyIDString">-</p>
                     </div>
                     <div id="ChangeUsername" class="HoverEffect basicPartyInfoPanel">
-                        <h2>User name</h2>
+                        <h2 static-i18n="user_name_title">User name</h2>
                         <p id="UserNameString">-</p>
                     </div>
                     <div id="RollAllLightDice" class="HoverEffect LightDiceCheckAll basicPartyInfoPanel">
-                        <h2>Light dice</h2>
+                        <h2 static-i18n="light_dice_title">Light dice</h2>
                         <p id="TotalLightDice">-</p>
                     </div>
                     <div class="basicPartyInfoPanel">
-                        <h2>Users active</h2>
+                        <h2 static-i18n="users_active_title">Users active</h2>
                         <div id="ActiveUsers" style="display: flex; flex-wrap: wrap; justify-content: center;"></div>
                     </div>
                 </div>
                 <div id="UserAccountButtons" style="width: 205px;" style="Display:none;">
-                    <h2>Account settings</h2>
+                    <h2 static-i18n="account_settings_title">Account settings</h2>
                     <div class="FlexAlign" style="flex-direction: column;">
                         <button id="LogoutButton" class="ModuleButton">Log out</button>
                         <button
                             onclick="location.href='https://www.freeprivacypolicy.com/live/b26a4a2a-4206-4e3d-817c-efada216f9b0';"
-                            ; class="ModuleButton">Privacy statement</button>
-                        <button id="DeleteAccount" class="ModuleButton">Delete my account</button>
+                            ; class="ModuleButton" static-i18n="privacy_statement_button">Privacy statement</button>
+                        <button id="DeleteAccount" class="ModuleButton" static-i18n="delete_account_button">Delete my
+                            account</button>
                     </div>
                 </div>
                 <div id="PartyButtons" style="width: 205px;" style="Display:none;">
-                    <h2>Party settings</h2>
+                    <h2 static-i18n="party_settings_title">Party settings</h2>
                     <div class="FlexAlign" style="flex-direction: column;">
-                        <button id="CreateNewParty" class="ModuleButton">Create a new party</button>
-                        <button id="JoinExistingParty" class="ModuleButton">Join existing party</button>
+                        <button id="CreateNewParty" class="ModuleButton" static-i18n="create_new_party_button">Create a
+                            new party</button>
+                        <button id="JoinExistingParty" class="ModuleButton"
+                            static-i18n="join_existing_party_button">Join existing party</button>
                     </div>
                 </div>
                 <div id="PartySelectMenu" style="Display:none;">
-                    <h2>Previous parties</h2>
+                    <h2 static-i18n="previous_parties_title">Previous parties</h2>
                     <div id="PartySelectMenuButtons" class="FlexAlign" style="flex-direction: column;">
 
                     </div>
                 </div>
             </div>
             <div id="LoggedOut" style="display: none;">
-                <button id="LoginButton" class="ModuleButton">Login using google</button>
+                <button id="LoginButton" class="ModuleButton" static-i18n="login_google">Login using google</button>
                 <button
                     onclick="location.href='https://www.freeprivacypolicy.com/live/b26a4a2a-4206-4e3d-817c-efada216f9b0';"
-                    class="ModuleButton">Privacy statement</button>
+                    class="ModuleButton" static-i18n="privacy_statement_button">Privacy statement</button>
             </div>
         </div>
         <div id="ActivePartyButtons" style="margin-bottom: 40px; display:none;">
 
             <button class="ModuleButton activePartyButtons" id="AddNewCharacterButton"> <img src="SVG/icicles-aura.svg"
                     alt="">
-                <h3>Add<br>character</h3>
+                <h3 static-i18n="add_character_title">Add<br>character</h3>
             </button>
             <button class="ModuleButton activePartyButtons" id="ClosePartyButton"> <img src="SVG/exit-door.svg" alt="">
-                <h3>Switch<br>party</h3>
+                <h3 static-i18n="switch_party_title">Switch<br>party</h3>
             </button>
             <button class="ModuleButton activePartyButtons" id="DeletePartyButton"> <img
                     src="SVG/william-tell-skull.svg" alt="">
-                <h3>Delete<br>party</h3>
+                <h3 static-i18n="delete_party_title">Delete<br>party</h3>
             </button>
             <button class="ModuleButton activePartyButtons" id="BackupButton"> <img src="SVG/cloud-download.svg" alt="">
-                <h3>Download<br>backup</h3>
+                <h3 static-i18n="download_backup_title">Download<br>backup</h3>
             </button>
             <button class="ModuleButton activePartyButtons" id="ImportButton"> <img src="SVG/cloud-upload.svg" alt="">
-                <h3>Import<br>backup</h3>
+                <h3 static-i18n="import_backup_title">Import<br>backup</h3>
             </button>
             <button class="ModuleButton activePartyButtons" id="GMToolsButton"> <img src="SVG/ringmaster.svg" alt="">
-                <h3>Gamemaster<br>tools</h3>
+                <h3 static-i18n="gamemaster_tools_title">Gamemaster<br>tools</h3>
             </button>
         </div>
-        <div id="PartyOverviewBox" style="margin-bottom: 40px;">
-            <button id="PartyOverviewButton" class="ModuleButton" style="width: 200px; margin-bottom:5px">Party
+        <div id="PartyOverviewBox" style="margin-bottom: 40px; display: none;">
+            <button id="PartyOverviewButton" class="ModuleButton" style="width: 200px; margin-bottom:5px"
+                static-i18n="party_overview_title">Party
                 overview</button>
         </div>
         <div id="PartyList" class="FlexAlign">
         </div>
         <div id="LogPanel" style="Display: none;">
-            <h3>Log</h3>
+            <h3 static-i18n="log_title">Log</h3>
             <div id="FullLogWindow"></div>
         </div>
         <div id="SessionRecapPanel" style="Display: none; margin-top: 30px;">
-            <h3>Session recaps</h3>
+            <h3 static-i18n="session_recap_title">Session recaps</h3>
             <div id="FullSessionRecapWindow"></div>
         </div>
         <div id="CreditsPanel">
-            <p>Durf is made by <a href="https://emielboven.itch.io/" target="blank">Emiel Boven</a></p>
-            <p>This site is made by <a href="https://timheessels.com/" target="blank">Tim Heessels</a></p>
-            <p>Icons from <a href="https://game-icons.net/" target="blank">game-icons.net</a></p>
+            <p static-i18n="durf_made_by" data-url="https://emielboven.itch.io/">Durf is made by <a
+                    href="https://emielboven.itch.io/" target="blank">Emiel Boven</a></p>
+            <p static-i18n="this_site_made_by" data-url="https://timheessels.com/">This site is made by <a
+                    href="https://timheessels.com/" target="blank">Tim Heessels</a></p>
+            <p static-i18n="icons_from_site" data-url="https://game-icons.net/">Icons from <a
+                    href="https://game-icons.net/" target="blank">game-icons.net</a></p>
             <p id="CreditsDurfVersion">Durf sheets version XXX</p>
-            <p>Using rules from DURF Expanded manual V0.17</p>
+            <p static-i18n="using_rules_from">Using rules from DURF Expanded manual V0.17</p>
         </div>
     </div>
 
     <div id="CenterPageContent">
         <button id="PartyOverviewButtonMobile" class="ModuleButton">Party overview</button>
         <div class="WhitePage" id="PlayerEnemyPanel">
-            <h2>Current encounter</h2>
-            <p>Select an opponent to deal damage to it.</p><br>
+            <h2 static-i18n="current_encounter_title">Current encounter</h2>
+            <p static-i18n="encounter_explain_text">Select an opponent to deal damage to it.</p><br>
             <div id="PlayerEnemyList" style="display: flex; gap: 10px; margin-bottom: 30px; flex-wrap: wrap;">
                 <!--Enemies get spawned here-->
             </div>
             <div id="PlayerDamageEnemyPanel" class="BoxFullWidth" style="border:none; display: none;">
                 <div style="display:flex; gap: 30px;">
                     <div>
-                    <h3 >Roll for attack</h3>
-                        <p>You can roll for attack using the<br>skill check tool to see if you hit!</p>
+                        <h3 static-i18n="roll_for_attack_title">Roll for attack</h3>
+                        <p static-i18n="roll_for_attack_explain">You can roll for attack using the<br>skill check tool to see if you hit!</p>
                         <br>
-                        <button class="ModuleButton" id="OpenSkillCheckButton">Open skill check</button>
-                </div>
+                        <button class="ModuleButton" id="OpenSkillCheckButton" static-i18n="open_skill_check_button">Open skill check</button>
+                    </div>
                     <div>
-                        <h3 >Deal damage to enemy</h3>
-                        <p>Numbers or dice connotations (2d6, 3d12 etc)</p>
+                        <h3 static-i18n="damage_enemy_explain">Deal damage to enemy</h3>
+                        <p  static-i18n="damage_enemy_damagetype_explain">Numbers or dice connotations (2d6, 3d12 etc)</p>
                         <button class="ModuleButton" onclick="dec('playerDamageEnemyAmount')">-</button>
                         <input value=1 type="text" id="playerDamageEnemyAmount" name="playerDamageEnemyAmount"
                             class="NumberBox BlueFont single-line">
@@ -695,18 +724,17 @@
                         <br>
                         <input class="ModuleButton" id="playerDamageEnemyButton" type="button" value="Damage enemy">
                     </div>
-                    
                 </div>
-                
+
             </div>
             <div id="PlayerNoEnemySelected" style="margin-bottom: 40px;">
                 <button class="rollCombatOrder ModuleButton">
                     <img src="SVG/rolling-dices.svg" alt="">
-                    <h3>Combat<br>Order</h3>
+                    <h3 static-i18n="combat_order_button">Combat<br>Order</h3>
                 </button>
                 <button id="OpenEnemyMenu" class="ModuleButton">
                     <img src="SVG/goblin-head.svg" alt="">
-                    <h3>Edit<br>Enemies</h3>
+                    <h3 static-i18n="edit_enemies_button">Edit<br>Enemies</h3>
                 </button>
             </div>
         </div>
@@ -715,15 +743,15 @@
                 <img class="DurfLogo" src="./img/DurfLogo.png" alt="">
                 <div class="TopBar">
                     <div class="HoverEffect TopSheetTexts" id="CharacterNameButton">
-                        <h3 class="CharacterNameText">Name:</h3>
+                        <h3 class="CharacterNameText" static-i18n="character_name_title">Name:</h3>
                         <p class="CharacterNameText BlueFont" id="CharacterNameString">?</p>
                     </div>
                     <div class="HoverEffect TopSheetTexts" id="UserNameButton">
-                        <h3 class="CharacterNameText">Player:</h3>
+                        <h3 class="CharacterNameText" static-i18n="player_title">Player:</h3>
                         <p class="CharacterNameText BlueFont" id="PlayerNameString">?</p>
                     </div>
                     <div class="dropdown TopSheetTexts">
-                        <h3 class="CharacterNameText">Type:</h3>
+                        <h3 class="CharacterNameText" static-i18n="type_title">Type:</h3>
                         <p class="CharacterNameText BlueFont" id="DropdownPlayerTypeString">Player</p>
                         <div class="dropdown-content">
                             <button class="ModuleButton" id="DropdownTypePlayer">Player</button>
@@ -735,34 +763,36 @@
                     </div>
 
                     <div class="dropdown TopSheetTexts" id="dropDownOnlyOnHireling">
-                        <h3 class="CharacterNameText">Profession:</h3>
+                        <h3 class="CharacterNameText" static-i18n="profesion_title">Profession:</h3>
                         <p class="CharacterNameText BlueFont" id="DropdownHirelingTypeString">Unknown</p>
                         <div class="dropdown-content">
                             <button class="ModuleButton" id="DropdownHirelingTypeTorch-bearer">Torch-bearer</button>
                             <button class="ModuleButton" id="DropdownHirelingTypeWarrior">Warrior</button>
-                            <button class="ModuleButton" id="DropdownHirelingTypeMagic-user">Magic-user</button>
+                            <button class="ModuleButton" id="DropdownHirelingTypeMagic_user">Magic-user</button>
                         </div>
                     </div>
 
                     <div class="dropdown TopSheetTexts">
-                        <h3 class="CharacterNameText">Status:</h3>
+                        <h3 class="CharacterNameText" static-i18n="status_title">Status:</h3>
                         <p class="CharacterNameText BlueFont" id="DropdownPlayerStateString">Unknown</p>
                         <div class="dropdown-content">
-                            <button class="ModuleButton" id="DropdownStateActive">Active</button>
-                            <button class="ModuleButton" id="DropdownStateAway">Away</button>
-                            <button class="ModuleButton" id="DropdownStateDead">Dead</button>
-                            <button class="ModuleButton" id="DropdownStateRetired">Retired</button>
+                            <button class="ModuleButton" id="DropdownStateActive"
+                                static-i18n="status_active">Active</button>
+                            <button class="ModuleButton" id="DropdownStateAway" static-i18n="status_away">Away</button>
+                            <button class="ModuleButton" id="DropdownStateDead" static-i18n="status_dead">Dead</button>
+                            <button class="ModuleButton" id="DropdownStateRetired"
+                                static-i18n="status_retired">Retired</button>
                         </div>
                     </div>
 
                 </div>
                 <div id="ExtraElementsBar">
                     <div class="DoubleBox" id="ArcaneBlockBox">
-                        <div class="BoxLeftTitle">Arcane blocks remaining: </div>
+                        <div class="BoxLeftTitle" static-i18n="arane_blocks_remaining">Arcane blocks remaining: </div>
                         <div class="BoxRightText WhiteBox leftAlignCheckBoxes" id="ArcaneBlockTicks"></div>
                     </div>
                     <div class="DoubleBox" id="ArcaneStrikesBox">
-                        <div class="BoxLeftTitle">Arcane strikes remaining: </div>
+                        <div class="BoxLeftTitle" static-i18n="arane_strikes_remaining">Arcane strikes remaining: </div>
                         <div class="BoxRightText WhiteBox leftAlignCheckBoxes" id="ArcaneStrikesTicks"></div>
                     </div>
                 </div>
@@ -785,7 +815,7 @@
                         </div>
                         <div class="DoubleBox" id="HirelingSkills">
                             <div id="skillStatBox" class="DoubleBoxLeftSize">
-                                <div class="BlackBox" id="SkillTitleBox">SKILL</div>
+                                <div class="BlackBox" id="SkillTitleBox" static-i18n="skill_title">SKILL</div>
                                 <div class="HoverEffect WhiteBox BlueFont" id="SKILLString"></div>
                             </div>
                         </div>
@@ -805,35 +835,37 @@
                             </div>
                         </div>
                         <div class="TitleTopBox" id="LightDieBox" class="HoverEffect">
-                            <div class="BoxBottomTitle">Light Dice</div>
+                            <div class="BoxBottomTitle" static-i18n="light_dice_title">Light Dice</div>
                             <div class="BlueFont" id="LightDiesString">None lit</div>
                         </div>
                         <div class="TitleTopBox HoverEffect" id="StoredGoldBox">
-                            <div class="BoxBottomTitle">Stored gold</div>
+                            <div class="BoxBottomTitle" static-i18n="stored_gold_title">Stored gold</div>
                             <div class="BlueFont" id="StoredGoldString">?</div>
                         </div>
                         <div class="DoubleBox HoverEffect" id="XPBox" style="position: relative;">
-                            <div class="BoxLeftTitle">XP</div>
+                            <div class="BoxLeftTitle" static-i18n="xp_title">XP</div>
                             <div class="BoxRightText WhiteBox leftAlign BlueFont" id="XPString"></div>
                             <div id="XPBar"></div>
                             <div id="XPBarBackground"></div>
                         </div>
                         <div class="XPToNextLevel" id="XPToNextLevel">
                             <p id="XPToNextLevelText">XP</p>
-                            <button id="LevelupButton" class="ModuleButton" style="width:100%">Level up!</button>
+                            <button id="LevelupButton" class="ModuleButton" style="width:100%" static-i18n="level_up_button">Level up!</button>
                         </div>
                     </div>
-                    <div id="Inventory" >
+                    <div id="Inventory">
                         <!--Generated in code-->
                     </div>
                     <div id="RightSide">
                         <div class="Traits OverflowScroll">
-                            <div class="BoxBottomTitle HoverEffect" id="traitsTitle">Traits</div>
+                            <div class="BoxBottomTitle HoverEffect" id="traitsTitle" static-i18n="traits_title">Traits
+                            </div>
                             <div id="TraitListID">
                             </div>
                         </div>
                         <div class="Spells OverflowScroll">
-                            <div class="BoxBottomTitle" id="spellsTitle" style="cursor: help;">Spells</div>
+                            <div class="BoxBottomTitle" id="spellsTitle" style="cursor: help;"
+                                static-i18n="spells_title">Spells</div>
                             <div id="SpellListID">
                             </div>
                         </div>
@@ -846,37 +878,37 @@
         <div class="WhitePage">
             <div id="ToolkitButtonRow">
                 <button class="ModuleButton" id="toolkitTabButtonHD"> <img src="SVG/heart-stake.svg" alt="">
-                    <h3>Negative<br>effects</h3>
+                    <h3 static-i18n="negative_effects_button">Negative<br>effects</h3>
                 </button>
                 <button class="ModuleButton" id="toolkitTabButtonRestore"><img src="SVG/campfire.svg" alt="">
-                    <h3>Camp<br>Rest</h3>
+                    <h3 static-i18n="camp_rest_button">Camp<br>Rest</h3>
                 </button>
                 <button class="ModuleButton" id="toolkitTabButtonDownTime"><img src="SVG/village.svg" alt="">
-                    <h3>Down<br>Time</h3>
+                    <h3 static-i18n="down_time_button">Down<br>Time</h3>
                 </button>
                 <button class="ModuleButton" id="toolkitTabButtonXP"> <img src="SVG/upgrade.svg" alt="">
-                    <h3>Change<br>xp</h3>
+                    <h3 static-i18n="change_xp_button">Change<br>xp</h3>
                 </button>
                 <button class="ModuleButton" id="toolkitTabButtonGold"> <img src="SVG/receive-money.svg" alt="">
-                    <h3>Change<br>Gold</h3>
+                    <h3 static-i18n="change_gold_button">Change<br>Gold</h3>
                 </button>
                 <button class="ModuleButton" id="toolkitTabButtonItems"><img src="SVG/battle-gear.svg" alt="">
-                    <h3>Add<br>items</h3>
+                    <h3 static-i18n="add_items_button">Add<br>items</h3>
                 </button>
                 <button class="ModuleButton" id="toolkitTabButtonSkillCheck"><img src="SVG/die.svg" alt="">
-                    <h3>Skill<br>Check</h3>
+                    <h3 static-i18n="skill_check_button">Skill<br>Check</h3>
                 </button>
                 <button class="ModuleButton" id="toolkitTabButtonCharacterSettings"><img src="SVG/character.svg" alt="">
-                    <h3>Character<br>Settings</h3>
+                    <h3 static-i18n="character_settings_button">Character<br>Settings</h3>
                 </button>
                 <button class="ModuleButton" id="toolkitTabButtonNotes"><img src="SVG/notebook.svg" alt="">
-                    <h3>Take<br>Notes</h3>
+                    <h3 static-i18n="take_notes_button">Take<br>Notes</h3>
                 </button>
 
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabHD">
                 <form>
-                    <h2>Take damage</h2>
+                    <h2 static-i18n="take_damage_title">Take damage</h2>
                     <button class="ModuleButton" onclick="dec('toolkitDamageAmount')">-</button>
                     <input value=0 id="toolkitDamageAmount" name="toolkitDamageAmount"
                         class="NumberBox BlueFont single-line">
@@ -886,11 +918,11 @@
 
                     <div id="ignoreArmorCheckboxDiv">
                         <input type="checkbox" id="ignoreArmorCheckbox">
-                        <label for="ignoreArmorCheckbox">Ignore armor</label>
+                        <label for="ignoreArmorCheckbox" static-i18n="ignore_armor_label">Ignore armor</label>
                     </div>
                     <div id="ignoreShieldsCheckboxDiv">
                         <input type="checkbox" id="ignoreShieldsCheckbox">
-                        <label for="ignoreShieldsCheckbox">Ignore shield(s)</label>
+                        <label for="ignoreShieldsCheckbox" static-i18n="ignore_shields_label">Ignore shield(s)</label>
                     </div>
 
                     <br>
@@ -898,53 +930,60 @@
                     <input class="ModuleButton" style="display:none" id="takeDamageButton" type="button"
                         value="Take damage">
                     <br><br>
-                    <h2>Drain stats</h2>
-                    <p>Some monsters or events can drain your stats. You can regain one statpoint per rest.</p>
+                    <h2 static-i18n="drain_stats_title">Drain stats</h2>
+                    <p static-i18n="drain_stats_explain">Some monsters or events can drain your stats. You can regain
+                        one statpoint per rest.</p>
                     <br>
-                    <input class="ModuleButton" id="strDrainButton" type="button" value="Drain 1 STR">
-                    <input class="ModuleButton" id="dexDrainButton" type="button" value="Drain 1 DEX">
-                    <input class="ModuleButton" id="wilDrainButton" type="button" value="Drain 1 WIL">
-                    <input class="ModuleButton" id="hdDrainButton" type="button" value="Drain 1 HD">
+                    <button class="ModuleButton" id="strDrainButton" static-i18n="drain_str_button">Drain 1 STR</button>
+                    <button class="ModuleButton" id="dexDrainButton" static-i18n="drain_dex_button">Drain 1 DEX</button>
+                    <button class="ModuleButton" id="wilDrainButton" static-i18n="drain_wil_button">Drain 1 WIL</button>
+                    <button class="ModuleButton" id="hdDrainButton" static-i18n="drain_hd_button">Drain 1 HD</button>
                     <br><br>
-                    <h2>Take stress</h2>
-                    <p>Press the stress button to add a single stress to your inventory if there is space for it.</p>
+                    <h2 static-i18n="take_stress_button">Take stress</h2>
+                    <p static-i18n="take_stress_explain">Press the stress button to add a single stress to your
+                        inventory if there is space for it.</p>
                     <br>
-                    <input class="ModuleButton" id="stressButton" type="button" value="Take STRESS">
+                    <button class="ModuleButton" id="stressButton" static-i18n="take_stress_button">Drain 1 STR</button>
                 </form>
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabDownTime">
                 <form>
-                    <p><i>The following options are only available when you're in a safe haven.</i></p>
+                    <p static-i18n="down_time_explain"><i>The following options are only available when you're in a safe
+                            haven.</i></p>
                     <br><br>
-                    <h2>Full rest</h2>
-                    <p>Taking a full rest wil restore all wounds, hit dies, repairs broken items and
+                    <h2 static-i18n="full_rest_button">Full rest</h2>
+                    <p static-i18n="full_rest_explain">Taking a full rest wil restore all wounds, hit dies, repairs
+                        broken items and
                         release all stress. It also restores up to 1 level of drained stats.</p>
-                    <input class="ModuleButton" id="restButton" type="button" value="Full rest">
+                    <button class="ModuleButton" id="restButton" static-i18n="full_rest_button">Full rest</button>
+
                     <br>
                     <br>
-                    <h2>Pay for taxes and lifestyle expenses</h2>
+                    <h2 static-i18n="taxes_title">Pay for taxes and lifestyle expenses</h2>
                     <p id="TaxCostText">The GM may ask you to pay for taxes and lifestyle expenses, which is 30 GP X
                         your HD.</p>
-                    <input class="ModuleButton" id="payTaxesButton" type="button" value="Pay taxes">
+                    <button class="ModuleButton" id="payTaxesButton" static-i18n="pay_taxes_button">Pay taxes</button>
                     <br><br>
-                    <h2>Carousing</h2>
-                    <p>You can spend a week carousing, this costs d6 + your HD X 100 GP, for which you get 1xp for every
+                    <h2 static-i18n="carousing_title">Carousing</h2>
+                    <p static-i18n="carousing_explain">You can spend a week carousing, this costs d6 + your HD X 100 GP,
+                        for which you get 1xp for every
                         2gp you spend!</p>
-                    <p>You also have a 1 in 6 chance to roll on the carousing table for a negative or positive effect.
                     </p>
-                    <input class="ModuleButton" id="carouseButton" type="button" value="Pay for carousing">
+                    <button class="ModuleButton" id="carouseButton" static-i18n="pay_carousing_button">Pay for
+                        carousing</button>
                     <br>
                     <br>
-                    <h2>Relaxing</h2>
-                    <p>Spending a whole week relaxing, you may re-roll the first Hit Dice roll that would kill you.</p>
+                    <h2 static-i18n="relaxing_title">Relaxing</h2>
+                    <p static-i18n="relaxing_explaing">Spending a whole week relaxing, you may re-roll the first Hit
+                        Dice roll that would kill you.</p>
                     <p id="RelaxStatus"></p>
-                    <input class="ModuleButton" id="relaxButton" type="button" value="Relax">
+                    <button class="ModuleButton" id="relaxButton" static-i18n="relax_button">Relax</button>
                     <br>
                     <br>
-                    <h2>Research a spell</h2>
-                    <p>You may choose to spend gold and a week of time to research new spells. To do so, you must pay
+                    <h2 static-i18n="research_spell_title">Research a spell</h2>
+                    <p static-i18n="research_spell_explain">You may choose to spend gold and a week of time to research
+                        new spells. To do so, you must pay
                         600 gold for each level of the spell you would like to research.</p>
-                    <p>There is also a 1 in 6 chance a research event happens.</p>
                     <br>
                     <button class="ModuleButton" onclick="dec('toolkitSpellResearchLevel')">-</button>
                     <input value=0 id="toolkitSpellResearchLevel" name="toolkitSpellResearchLevel"
@@ -955,74 +994,82 @@
                         value="Research level X spell for Y gold">
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabXP">
-                <form>
-                    <h2>Gain XP</h2>
-                    <label for="toolkitXPGainAmount">How much XP did you gain?</label><br>
-                    <button class="ModuleButton" onclick="dec('toolkitXPGainAmount')">-</button>
-                    <input value=0 type="text" id="toolkitXPGainAmount" name="toolkitXPGainAmount"
-                        class="NumberBox BlueFont single-line">
-                    <button class="ModuleButton" onclick="inc('toolkitXPGainAmount')">+</button> <br>
-                    <p id="ToolkitXPGainInfo"></p>
-                    <input class="ModuleButton" style="display:none" id="gainXPButton" type="button" value="Gain XP">
-                    <br><br>
-                    <h2>Lose XP</h2>
-                    <label for="toolkitXPLoseAmount">How much XP did you lose?</label><br>
-                    <button class="ModuleButton" onclick="dec('toolkitXPLoseAmount')">-</button>
-                    <input value=0 type="text" id="toolkitXPLoseAmount" name="toolkitXPLoseAmount"
-                        class="NumberBox BlueFont single-line">
-                    <button class="ModuleButton" onclick="inc('toolkitXPLoseAmount')">+</button> <br>
-                    <p id="ToolkitXPLoseInfo"></p>
-                    <input class="ModuleButton" style="display:none" id="loseXPButton" type="button" value="Lose XP">
-                </form>
+                <h2 static-i18n="gain_xp_button">Gain XP</h2>
+                <label for="toolkitXPGainAmount" static-i18n="gain_xp_explain">How much XP did you gain?</label>
+                <br>
+                <button class="ModuleButton" onclick="dec('toolkitXPGainAmount')">-</button>
+                <input value=0 type="text" id="toolkitXPGainAmount" name="toolkitXPGainAmount"
+                    class="NumberBox BlueFont single-line">
+                <button class="ModuleButton" onclick="inc('toolkitXPGainAmount')">+</button> <br>
+                <p id="ToolkitXPGainInfo"></p>
+                <button class="ModuleButton" style="display:none" id="gainXPButton" static-i18n="gain_xp_button">Gain
+                    XP</button>
+                <br><br>
+                <h2>Lose XP</h2>
+                <label for="toolkitXPLoseAmount" static-i18n="lose_xp_explain">How much XP did you lose?</label><br>
+                <button class="ModuleButton" onclick="dec('toolkitXPLoseAmount')">-</button>
+                <input value=0 type="text" id="toolkitXPLoseAmount" name="toolkitXPLoseAmount"
+                    class="NumberBox BlueFont single-line">
+                <button class="ModuleButton" onclick="inc('toolkitXPLoseAmount')">+</button> <br>
+                <p id="ToolkitXPLoseInfo"></p>
+                <button class="ModuleButton" style="display:none" id="loseXPButton" static-i18n="lose_xp_button">Lose
+                    XP</button>
+
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabGold">
-                <form>
-                    <h2>Gain gold</h2>
-                    <label for="toolkitGoldGain">How much gold did you wish to gain?</label><br>
-                    <button class="ModuleButton" onclick="dec('toolkitGoldGain')">-</button>
-                    <input value=0 type="text" id="toolkitGoldGain" name="toolkitGoldGain"
-                        class="NumberBox BlueFont single-line">
-                    <button class="ModuleButton" onclick="inc('toolkitGoldGain')">+</button> <br>
-                    <div id='goldGainAlsoGainXPBox'>
-                        <input type="checkbox" id="goldGainAlsoGainXP" name="goldGainAlsoGainXP">
-                        <label for="goldGainAlsoGainXP">Also gain this amount as XP</label>
-                    </div>
-                    <p id="ToolkitTakeGoldGainInfo"></p>
-                    <input class="ModuleButton" style="display:none" id="gainGoldButton" type="button"
-                        value="Gain gold">
-                    <br><br>
-                    <h2>Spend gold</h2>
-                    <label for="toolkitGoldSpend">How much gold did you wish to spend or give to someone?</label><br>
-                    <button class="ModuleButton" onclick="dec('toolkitGoldSpend')">-</button>
-                    <input value=0 type="text" id="toolkitGoldSpend" name="toolkitGoldSpend"
-                        class="NumberBox BlueFont single-line">
-                    <button class="ModuleButton" onclick="inc('toolkitGoldSpend')">+</button> 
-                    <p id="ToolkitSpendInfo"></p><br>
-                    <input class="ModuleButton" style="display:none" id="spendGoldButton" type="button"
-                        value="Spend gold"><br>
-                    <input class="ModuleButton" style="display:none" id="transferGoldButton" type="button"
-                        value="Give to other character">
-                </form>
+                <h2 static-i18n="gain_gold_button">Gain gold</h2>
+                <label for="toolkitGoldGain" static-i18n="gain_gold_explain">How much gold did you wish to
+                    gain?</label><br>
+                <button class="ModuleButton" onclick="dec('toolkitGoldGain')">-</button>
+                <input value=0 type="text" id="toolkitGoldGain" name="toolkitGoldGain"
+                    class="NumberBox BlueFont single-line">
+                <button class="ModuleButton" onclick="inc('toolkitGoldGain')">+</button> <br>
+                <div id='goldGainAlsoGainXPBox'>
+                    <input type="checkbox" id="goldGainAlsoGainXP" name="goldGainAlsoGainXP">
+                    <label for="goldGainAlsoGainXP" static-i18n="gold_as_xp_label">Also gain this amount as XP</label>
+                </div>
+                <p id="ToolkitTakeGoldGainInfo"></p>
+                <button class="ModuleButton" style="display:none" id="gainGoldButton"
+                    static-i18n="gain_gold_button">Gain gold</button>
+
+                <br><br>
+                <h2 static-i18n="spend_gold_button">Spend gold</h2>
+                <label for="toolkitGoldSpend" static-i18n="spend_gold_explain">How much gold did you wish to spend or
+                    give to someone?</label><br>
+                <button class="ModuleButton" onclick="dec('toolkitGoldSpend')">-</button>
+                <input value=0 type="text" id="toolkitGoldSpend" name="toolkitGoldSpend"
+                    class="NumberBox BlueFont single-line">
+                <button class="ModuleButton" onclick="inc('toolkitGoldSpend')">+</button>
+                <p id="ToolkitSpendInfo"></p><br>
+
+                <button class="ModuleButton" style="display:none" id="spendGoldButton"
+                    static-i18n="spend_gold_button">Gain gold</button>
+                <button class="ModuleButton" style="display:none" id="transferGoldButton"
+                    static-i18n="give_to_character_gold_button">Give to other character</button>
+
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabRestore">
-                <p><i>The following options are available while out adventuring.</i></p>
+                <p static-i18n="camp_rest_explain"><i>The following options are available while out adventuring.</i></p>
                 <br><br>
-                <h2>Short rest</h2>
-                <p>A PC who spends a Turn catching their breath may spend a single Supply to repair weapons and armor.
+                <h2 static-i18n="short_rest_title">Short rest</h2>
+                <p static-i18n="short_rest_explain">A PC who spends a Turn catching their breath may spend a single
+                    Supply to repair weapons and armor.
                 </p>
                 <br>
-                <h2>Nights rest</h2>
-                <p>Spend a watch sleeping to heal 1 wound and release 1d6 stress. (You may also spend a supply to repair
+                <h2 static-i18n="night_rest_button">Nights rest</h2>
+                <p static-i18n="night_rest_explain">Spend a watch sleeping to heal 1 wound and release 1d6 stress. (You
+                    may also spend a supply to repair
                     3 armor or one worm weapon)</p>
                 <br>
-                <input class="ModuleButton" id="nightRestButton" type="button" value="Nights rest">
+                <button class="ModuleButton" id="nightRestButton" static-i18n="night_rest_button">Nights rest</button>
                 <br>
                 <br>
-                <h2>Restore armor</h2>
+                <h2 static-i18n="restore_armor_button">Restore armor</h2>
                 <br>
                 <div>
                     <input type="checkbox" id="useSupplyForRepair" name="useSupplyForRepair" checked="">
-                    <label for="useSupplyForRepair">Use supply to repair</label>
+                    <label for="useSupplyForRepair" static-i18n="use_supply_to_repair_label">Use supply to
+                        repair</label>
                 </div>
                 <br>
                 <button class="ModuleButton" onclick="dec('toolkitRepairArmorAmount')">-</button>
@@ -1031,15 +1078,17 @@
                 <button class="ModuleButton" onclick="inc('toolkitRepairArmorAmount')">+</button>
                 <br>
                 <br>
-                <input class="ModuleButton" id="repairArmorButton" type="button" value="Repair armor">
+                <button class="ModuleButton" id="repairArmorButton" static-i18n="restore_armor_button">Repair
+                    armor</button>
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabItems">
-                <h2>Create a new item</h2>
+                <h2 static-i18n="create_new_item_button">Create a new item</h2>
                 <br>
-                <input class="ModuleButton" id="createNewItemButton" type="button" value="Create a new item">
+                <button class="ModuleButton" id="createNewItemButton" static-i18n="create_new_item_button">Create a new
+                    item</button>
                 <br>
                 <br>
-                <h2>Add an item from the durf manual</h2>
+                <h2 static-i18n="add_item_from_durf_manual_explain">Add an item from the durf manual</h2>
                 <input class=BarSearchInput type="text" id="searchItemInput"
                     onkeyup="updateSearchList('searchItemInput','searchItemList')" placeholder="Search for items..">
                 <ul class=BarSearchList id="searchItemList">
@@ -1047,46 +1096,46 @@
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabSkillCheck">
 
-                <h2>Skill check</h2>
+                <h2 static-i18n="skill_check_title">Skill check</h2>
                 <div>
                     <div class="skill-check-container">
                         <input class="HiddenRadioButton" type="radio" id="diceRollType0" name="skillcheck" value="STR">
                         <label for="diceRollType0" class="skill-button">
                             <i class="fa-solid fa-hand-fist"></i>
-                            <span id="diceRollRadioLabel0">STR</span>
+                            <span id="diceRollRadioLabel0" static-i18n="str_title">STR</span>
                         </label>
 
                         <input class="HiddenRadioButton" type="radio" id="diceRollType1" name="skillcheck" value="DEX">
                         <label for="diceRollType1" class="skill-button">
                             <i class="fa-solid fa-running"></i>
-                            <span id="diceRollRadioLabel1">DEX</span>
+                            <span id="diceRollRadioLabel1" static-i18n="dex_title">DEX</span>
                         </label>
 
                         <input class="HiddenRadioButton" type="radio" id="diceRollType2" name="skillcheck" value="WIL">
                         <label for="diceRollType2" class="skill-button">
                             <i class="fa-solid fa-hat-wizard"></i>
-                            <span id="diceRollRadioLabel2">WIL</span>
+                            <span id="diceRollRadioLabel2" static-i18n="wil_title">WIL</span>
                         </label>
 
                         <input class="HiddenRadioButton" type="radio" id="diceRollType3" name="skillcheck"
                             value="CUSTOM">
                         <label for="diceRollType3" class="skill-button">
                             <i class="fas fa-star"></i>
-                            <span id="diceRollRadioLabel3">CUSTOM</span>
+                            <span id="diceRollRadioLabel3" static-i18n="custom_title">CUSTOM</span>
                         </label>
                     </div>
                 </div>
                 <br>
                 <div id="BuffAndBreakValues" style="gap: 30px;">
                     <div>
-                        <h4>Buffs</h4>
+                        <h4 static-i18n="buffs_title">Buffs</h4>
                         <button class="ModuleButton" onclick="dec('toolkitDiceBuff')">-</button>
                         <input value=0 type="text" id="toolkitDiceBuff" name="toolkitDiceBuff"
                             class="NumberBox BlueFont single-line">
                         <button class="ModuleButton" onclick="inc('toolkitDiceBuff')">+</button>
                     </div>
                     <div>
-                        <h4>Breaks</h4>
+                        <h4 static-i18n="breaks_title">Breaks</h4>
                         <button class="ModuleButton" onclick="dec('toolkitDiceBreaks')">-</button>
                         <input value=0 type="text" id="toolkitDiceBreaks" name="toolkitDiceBreaks"
                             class="NumberBox BlueFont single-line">
@@ -1095,8 +1144,10 @@
                 </div>
                 <br>
                 <div id="customDiceToRollDiv">
-                    <p>Enter which dice you wish to roll, for example: 1d6 = one 6-sided die and 2d12 = 2 12-sided
-                        dice.<br>You can also roll non existing dice like d3, but they won't have an animation.<br></p>
+                    <p static-i18n="custom_roll_explain"> Enter which dice you wish to roll, for example: 1d6 = one
+                        6-sided die and 2d12 = 2 12-sided
+                        dice.<br>You can also roll non existing dice like d3, but they won't have an animation.</p>
+                    <br>
                     <div style="width: 150px;" contenteditable="true"
                         class="editable ItemInspectRightText BlueFont single-line" id="customDiceToRoll">1d6</div>
                 </div>
@@ -1104,7 +1155,7 @@
                 <button class="ModuleButton" id="dieButton" type="button">yee</button>
                 <br><br> <br> <br> <br> <br>
                 <div id="RollResults">
-                    <h3 style="margin-bottom: 10px;">Results</h3>
+                    <h3 style="margin-bottom: 10px;" static-i18n="results_title">Results</h3>
                     <h1 id="RollResult1">6</h1>
                     <p id="RollResult4">You've rolled a 1! If this roll was for an attack, your weapon is now broken.
                     </p>
@@ -1117,23 +1168,25 @@
                 <input style="display: none;" class="ModuleButton" id="blunderButton" type="button"
                     value="Roll on the spell blunder table">
                 <br><br>
-
-                <input class="ModuleButton" id="stressButtonWillRoll" type="button" value="Take STRESS">
+                <button class="ModuleButton" id="stressButtonWillRoll" static-i18n="take_stress_button">Take
+                    STRESS</button>
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabCharacterSettings">
 
-                <h2>Remove character</h2>
+                <h2 static-i18n="remove_character_title">Remove character</h2>
                 <input class="ModuleButton" id="RemoveCharacterButton" type="button"
                     value="Remove character (forever!)">
                 <br><br>
-                <h2>Change image</h2>
-                <p>Upload image to Imgur using this button. (Keep Imgur's TOS in mind or images might get deleted)</p>
-                <input class="ModuleButton" id="ChangeImageButton" type="button" value="Upload character image">
+                <h2 static-i18n="change_image_title">Change image</h2>
+                <p static-i18n="upload_image_explain">Upload image to Imgur using this button. (Keep Imgur's TOS in mind
+                    or images might get deleted)</p>
+                <button class="ModuleButton" id="ChangeImageButton" static-i18n="upload_image_button">Take
+                    STRESS</button>
                 <input style="display: none;" type="file" id="imageInput" accept="image/*" required>
                 <br><br>
-                <h2>Revert image</h2>
-                <input class="ModuleButton" id="DeleteImageButton" type="button"
-                    value="Revert character image to default">
+                <h2 static-i18n="revert_character_image_title">Revert image</h2>
+                <button class="ModuleButton" id="DeleteImageButton" static-i18n="revert_character_image_button">Revert
+                    character image to default</button>
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabNotes">
                 <div id="characterNote-editor-container"></div>
