@@ -269,6 +269,7 @@ a.close-button {
 }
 
 .StatBorderText {
+    margin-left: 5px;
     width: 175px;
 }
 

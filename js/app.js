@@ -10,11 +10,8 @@ let selectedCharacter = -1;
 let databasePresetItems = null;
 let databasePresetEnemies = null;
 let databasePresetSpells = null;
-let databasePresetCarousing = null;
-let databasePresetResearchEvents = null;
 let activeEnemies = [];
 let activeUserList = [];
-let blunderTableList = null;
 let databaseCharacterGenerator = null;
 let characterButtons = {};
 var previousPartyIds = [];
@@ -35,22 +32,56 @@ var originalTitle = "Durf Sheets";
 let notificationCount = 0;
 let isPageFocused = true;
 var presetCharacterTraitAmount = 26;
+var researchEventsAmount = 6;
+var carousingEventsAmount = 20;
+var blunderTableAmount = 36;
 var hirelingPossibleBackgrounds = 20;
 var hirelingPossibleQuirks = 20;
 var character_possible_names = 100;
 var logoutNotificationTimer = [];
 var traitList = [];
+var sessionTotalXP = 0;
+var sessionTotalGold = 0;
+var totalXP = 0;
+var totalGold = 0;
 
 //Inventory variables
+const inventory = document.getElementById("Inventory");
 var totalSlots = 20;
 var slots = [];
-const inventory = document.getElementById("Inventory");
 var slotsInUse = 0;
 var slotsInUseByDuplicated = 0;
 var CarryingCapacity = 0;
 var OpenInventorySlots = 0;
 var EquippedLightItems = [];
 var itemList = [];
+
+//Stat dicts
+var intItemStatsDict = [
+    "BoxSize",
+    "WeaponValue",
+    "ArmorValue",
+    "DamageReduction",
+    "DepletableLightDice",
+    "PermanentLightDice",
+    "ArcaneBlocks",
+    "ArcaneStrikes",
+];
+
+var boolItemStatsDict = [
+    "IsMagical",
+    "IsBroken",
+    "IsEquipped"
+];
+
+var enemyStatblocks = [
+    "Wounds",
+    "HD",
+    "Armor",
+    "DamageReduction",
+    "Skill",
+    "Morale"
+];
 
 //Version numbering
 var applicationVersion = 9;
@@ -59,14 +90,15 @@ var applicationVersion = 9;
 i18next
     .use(i18nextHttpBackend)
     .init({
+        debug: true,
         lng: 'en',
         fallbackLng: 'en',
         backend: {
             loadPath: '/locales/{{lng}}.json'
         },
-        returnNull: false, // Prevent returning null for missing keys
+        returnNull: false,
         parseMissingKeyHandler: function (key) {
-            return `[missing] ${key}`; // Custom message for missing keys
+            return `[missing] ${key}`;
         }
     }, function (err, t) {
         if (err) return console.error(err);
@@ -180,14 +212,13 @@ const firebaseConfigPrivate = {
     measurementId: "G-P8P1N1DSMP"
 };
 function SetupApp() {
+
     // Initialize Firebase
     app = initializeApp(firebaseConfigPrivate);
     db = getDatabase(app);
     auth = getAuth(app);
     provider = new GoogleAuthProvider();
     const overlay = document.getElementById('overlay');
-    const openBtn = document.getElementById('changeLogView');
-    const closeBtn = document.querySelector('.close-button');
 
     //Setup authentication
     auth.onAuthStateChanged((changedUser) => {
@@ -196,20 +227,44 @@ function SetupApp() {
     });
 
     //Set credits and changelog
-    document.getElementById("CreditsDurfVersion").innerHTML = "Durf sheets version " + applicationVersion + '<a href="#" id="changeLogView">(See changelog)</a>';
+    document.getElementById("CreditsDurfVersion").innerHTML = i18next.t('durf_sheets_version', { applicationVersion: applicationVersion }) + '<a href="#" id="changeLogView">(' + i18next.t('see_changelog_link') + ')</a>';
     for (let index = 0; index < applicationVersion; index++) {
         var isCurrent = (applicationVersion == index) ? "[Current version]" : "";
         var changelogText = i18next.t("changelog_" + index);
         document.getElementById("ScrollContent").innerHTML += "<h3>V" + index + isCurrent + "</h3><p>" + changelogText.replace(/\n/g, "<br>") + "</p><br><br>";
     };
+    const openBtn = document.getElementById('changeLogView');
     openBtn.addEventListener('click', (e) => {
         e.preventDefault();
         overlay.style.display = 'block';
     });
+    const closeBtn = document.querySelector('.close-button');
     closeBtn.addEventListener('click', (e) => {
         e.preventDefault();
         overlay.style.display = 'none';
     });
+
+    //Setup stat boxes
+    var statTippies = [];
+    for (const key of intItemStatsDict) {
+        const button = document.getElementById("inspectItem" + key);
+        if (button && button.parentElement) {
+            button.parentElement.addEventListener("click", function () {
+                EditStat(key, "int");
+            });
+            statTippies[key] = tippy(button.parentElement, { content: i18next.t('stat_boxes.' + key + "_description"), })[0];
+        }
+    };
+
+    for (const key of boolItemStatsDict) {
+        const button = document.getElementById("inspectItem" + key);
+        if (button && button.parentElement) {
+            button.parentElement.addEventListener("click", function () {
+                EditStat(key, "bool");
+            });
+        }
+        statTippies[key] = tippy(button.parentElement, { content: i18next.t('stat_boxes.' + key + "_description"), })[0];
+    };
 
     //Set static tooltips
     tippy('#CharacterNameButton', { content: i18next.t('tooltips.editCharacterName') });
@@ -442,34 +497,6 @@ function SetupApp() {
                 console.error('Error loading PresetSpells.json:', error);
             });
 
-        fetch('JsonFiles/PresetResearchEvents.json')
-            .then(response => response.json())
-            .then(data => {
-                databasePresetResearchEvents = data;
-            })
-            .catch(error => {
-                console.error('Error loading PresetResearchEvents.json:', error);
-            });
-
-        fetch('JsonFiles/PresetCarousing.json')
-            .then(response => response.json())
-            .then(data => {
-                databasePresetCarousing = data;
-            })
-            .catch(error => {
-                console.error('Error loading PresetCarousing.json:', error);
-            });
-
-        //Build the blunder table
-        fetch('JsonFiles/BlunderTable.json')
-            .then(response => response.json())
-            .then(data => {
-                blunderTableList = data;
-            })
-            .catch(error => {
-                console.error('Error loading BlunderTable.json:', error);
-            });
-
         //Setup character generation stuff
         fetch('JsonFiles/CharacterGenerator.json')
             .then(response => response.json())
@@ -499,10 +526,6 @@ function SetupApp() {
         if (sessionChangesRef)
             off(sessionChangesRef);
         sessionChangesRef = ref(db, 'Parties/' + currentPartyID + '/GameMaster/Session');
-        var sessionTotalXP = 0;
-        var sessionTotalGold = 0;
-        var totalXP = 0;
-        var totalGold = 0;
         onValue(sessionChangesRef, (snapshot) => {
 
             document.getElementById("TreasureCollectedList").innerHTML = "";
@@ -861,8 +884,6 @@ document.getElementById('manualRewardEnter').addEventListener('change', (event) 
     document.getElementById('ManualSessionRewards').style.display = document.getElementById('manualRewardEnter').checked ? "block" : "none";
     document.getElementById('manualRewardEnterLabel').innerHTML = document.getElementById('manualRewardEnter').checked ? "Disable toggle to use session rewards" : "Toggle to enter rewards manually";
 
-    var resultGold = sessionTotalGold;
-    var resultXp = sessionTotalXP;
     if (document.getElementById('manualRewardEnter').checked) {
         resultGold = SafeParseInt(document.getElementById('gmToolGoldRewardAmount').value);
         resultXp = SafeParseInt(document.getElementById('gmToolXPRewardAmount').value);
@@ -870,7 +891,7 @@ document.getElementById('manualRewardEnter').addEventListener('change', (event) 
     if (resultGold < 1 && resultXp < 1)
         document.getElementById("gmGiveRewardButton").value = i18next.t('end_session_button');
     else
-        document.getElementById("gmGiveRewardButton").value = i18next.t('end_session_button_with_share', { sessionTotalGold: resultGold, sessionTotalXP: resultXp });
+        document.getElementById("gmGiveRewardButton").value = i18next.t('end_session_button_with_share', { sessionTotalGold: sessionTotalGold, sessionTotalXP: sessionTotalXP });
 });
 
 function RemoveTreasureFromPile(name, key) {
@@ -1329,7 +1350,7 @@ document.getElementById("ActuallyCreateCharacterButton").addEventListener("click
 
     let hirelingProfession = document.getElementById('DropdownNewHirelingTypeString').dataset.typeReference;
     if (hirelingProfession == null || hirelingProfession == "")
-        hirelingProfession = "Torch-bearer";
+        hirelingProfession = "Torch_bearer";
 
     let userName = LimitStringLength(document.getElementById('modalPlayerName').textContent);
     if (userName == null || userName == "" || userName == "party")
@@ -1616,7 +1637,7 @@ function OpenCharacterSelectScreen(titleText) {
 
         const section = `
             <div class="character-section ${type === 'Hireling' ? 'hirelings' : ''}">
-                <h3>${i18next.t("type_" + (type.toLowerCase() + "_title"))}</h3>
+                <h3>${i18next.t("type_" + (type.toLowerCase() + "_title", { count: 1 }))}</h3>
                 ${items.join("")}
             </div>
         `;
@@ -1784,22 +1805,14 @@ function SaveEdittedSpell() {
     var spellLevel = SafeParseInt(document.getElementById("inspectSpellLevel").textContent);
     itemList[itemIDInspecting]['Spells'][spellInspecting]['SpellLevel'] = spellLevel
 
-
-    //TODO: Continue here
-    //TODO: Continue here
-    //TODO: Continue here
-    //TODO: Continue here
-    //TODO: Continue here
-
-
     if (spellLevel > 0) {
         if (lastKnownVariables['Gold'] - (spellLevel * 200) >= 0)
-            ConfirmWindowPopup("Writing down a spell costs 200GP per spell level, do you wish to pay " + (spellLevel * 200) + "gp?", function () {
+            ConfirmWindowPopup(i18next.t('popups.confirm_spell_cost', { spellCost: (spellLevel * 200) }), function () {
                 UpdateCharacterElement("Gold", SafeParseInt(lastKnownVariables['Gold'] - (spellLevel * 200)));
-                InformationAlert(lastKnownVariables['CharacterName'] + " paid " + (spellLevel * 200) + "gp to write down the spell " + spellName + " into " + itemList[itemIDInspecting]['ItemName']);
+                InformationAlert(i18next.t('popups.spell_cost_success', { characterName: lastKnownVariables['CharacterName'], spellCost: (spellLevel * 200), spellName: spellName, spellHoldingItem: itemList[itemIDInspecting]['ItemName'] }));
             });
         else
-            NegativeAlert("Writing down a spell costs 200GP per spell level but you don't have enough (" + lastKnownVariables['Gold'] + "gp). The spell is still updated.");
+            NegativeAlert(i18next.t('Spell_cost_failed', { spellCost: lastKnownVariables['Gold'] }));
     }
 
     spellInspecting = -1;
@@ -1807,7 +1820,6 @@ function SaveEdittedSpell() {
 }
 
 function SavePresetTrait(newPresetTraitIndex) {
-
     var traitEffect = i18next.t('character_generation.character_traits.trait_' + newPresetTraitIndex + '_description');
     var traitName = i18next.t('character_generation.character_traits.trait_' + newPresetTraitIndex + '_title');
     document.getElementById("inspectTraitName").textContent = traitName;
@@ -1840,7 +1852,7 @@ function SaveEdittedTrait() {
         hasChanges = true;
     }
     if (hasChanges) {
-        AddToLog(lastKnownVariables['CharacterName'] + " updated their " + traitList[traitInspecting]['TraitName'] + " trait.");
+        AddToLog(i18next.t('trait_updated_title', { characterName: lastKnownVariables['CharacterName'], traitName: traitList[traitInspecting]['TraitName'] }));
         UpdateCharacterElement("Traits/" + traitInspecting, traitList[traitInspecting]);
     }
 
@@ -1896,10 +1908,9 @@ function GetSpellEffectWithX(stringToConvert, currentWil) {
     return stringToConvert.replace('$', "<i>$(" + convertedWil + "</i>)");
 }
 
-
 document.getElementById("createNewItemButton").addEventListener("click", function (event) {
     var emptyItem = {};
-    emptyItem['ItemName'] = "Custom item";
+    emptyItem['ItemName'] = i18next.t('custom_item_title');
     emptyItem['ExtraInfo'] = "";
     emptyItem['BoxSize'] = 1;
     emptyItem['IsBroken'] = false;
@@ -1928,7 +1939,7 @@ function UpdatePresetItemList() {
         var li = document.createElement("li");
         li.appendChild(document.createTextNode(''));
         var completeItemName = "";
-        var presetItem = GetPresetItemByKey(presetItemKey);
+        let presetItem = GetPresetItemByKey(presetItemKey);
         //Item name
         completeItemName = '<a nohref><div class = "SearchRowWide"> <b class="BoldTitle">' + presetItem.ItemName + '</b></div>';
 
@@ -1991,41 +2002,40 @@ function UpdatePresetItemList() {
                     const costInfo = document.getElementById('cost-info');
                     const confirmBtn = Swal.getConfirmButton();
                     const actionRadios = document.querySelectorAll('input[name="swal-action"]');
-                    const purchaseText = document.getElementById('PurchaseItemText');  // still used for plural
 
                     const updateUI = () => {
                         const amount = +numberSel.value;
                         const amountText = amount > 1 ? amount : '';
-                        const action = document.querySelector('input[name="swal-action"]:checked').value;
+                        const paymentAction = document.querySelector('input[name="swal-action"]:checked').value;
                         const totalCost = amount * SafeParseInt(presetItem.ItemValue);
                         const totalBoxSz = amount * SafeParseInt(presetItem.BoxSize);
-                        const canFit = totalBoxSz <= (OpenInventorySlots + (action === 'supply' ? 1 : 0)); //Add one to carryingcapacity if changing supply as the supply takes up one slot
+                        const canFit = totalBoxSz <= (OpenInventorySlots + (paymentAction === 'supply' ? 1 : 0)); //Add one to carryingcapacity if changing supply as the supply takes up one slot
                         const titleEl = Swal.getTitle();
 
                         /* ---- Dynamic title ---- */
                         if (titleEl) {
-                            if (action === 'buy') {
-                                titleEl.textContent = `Buying ${amountText} ${presetItem.ItemName}`;
-                            } else if (action === 'supply') {
-                                titleEl.textContent = `Converting supply ➜ ${amountText} ${presetItem.ItemName}`;
+                            if (paymentAction === 'buy') {
+                                titleEl.textContent = i18next.t('buying_item_paying_title', { amount: amountText, itemName: presetItem.ItemName });
+                            } else if (paymentAction === 'supply') {
+                                titleEl.textContent = i18next.t('buying_item_supply_title', { amount: amountText, itemName: presetItem.ItemName });
                             } else {
-                                titleEl.textContent = `Adding ${amountText} ${presetItem.ItemName}`;
+                                titleEl.textContent = i18next.t('buying_item_free_title', { amount: amountText, itemName: presetItem.ItemName });
                             }
                         }
 
-                        /* ---- Cost / info message ---- */
-                        costInfo.style.color = '';   // reset
-                        if (action === 'buy') {
+                        costInfo.style.color = '';
+                        if (paymentAction === 'buy') {
                             const canAfford = totalCost <= lastKnownVariables.Gold;
-                            costInfo.textContent = `This will cost ${totalCost} gold.${canAfford ? '' : " You can't afford this."}`;
+                            costInfo.textContent = i18next.t('item_buy_cost_title', { totalCost: totalCost });
+                            if (!canAfford)
+                                costInfo.textContent += i18next.t('item_buy_cannot_afford_title');
                             costInfo.style.color = canAfford ? '' : 'red';
                             confirmBtn.textContent = 'BUY';
                             confirmBtn.style.display = canAfford && canFit ? '' : 'none';
-                        } else if (action === 'supply') {
-
+                        } else if (paymentAction === 'supply') {
                             var supplyToRemove = null;
                             for (const [key, value] of Object.entries(itemList)) {
-                                if (value['ItemName'] == "Supply" || value['ItemName'] == "supply")
+                                if (value['SpecialItemTag'] == "supply")
                                     supplyToRemove = key;
                             }
                             if (supplyToRemove != null)
@@ -2064,7 +2074,7 @@ function UpdatePresetItemList() {
                 if (value.action == 'supply') {
                     var supplyToRemove = null;
                     for (const [key, value] of Object.entries(itemList)) {
-                        if (value['ItemName'] == "Supply" || value['ItemName'] == "supply")
+                        if (value['SpecialItemTag'] == "supply")
                             supplyToRemove = key;
                     }
                     if (supplyToRemove == null) {
@@ -2073,8 +2083,7 @@ function UpdatePresetItemList() {
                     }
                     RemoveItem(supplyToRemove);
                 }
-                var itemToAdd = databasePresetItems[i];
-                AddItem(itemToAdd, value.amount, /*purchase?*/isBuying, false, true);
+                AddItem(presetItem, value.amount, /*purchase?*/isBuying, false, true);
             }
         });
 
@@ -2088,22 +2097,24 @@ function UpdatePresetItemList() {
 //This rebuilds the list of preset spells
 function UpdatePresetEnemyList() {
     //Add all preset items to the search list
-    var searchEnemyList = Object.keys(databasePresetEnemies);
 
     var ul = document.getElementById("searchEnemyList");
     while (ul.firstChild) {
         ul.removeChild(ul.firstChild);
     }
 
-    for (let i = 0; i < searchEnemyList.length; i++) {
+    for (const [presetItemKey, presetItemData] of Object.entries(databasePresetEnemies)) {
         var li = document.createElement("li");
         li.appendChild(document.createTextNode(''));
         var completeEnemyName = "";
-        var enemyName = databasePresetEnemies[i]['EnemyName'];
-        var hd = SafeParseInt(databasePresetEnemies[i]['HD']);
-        var armor = SafeParseInt(databasePresetEnemies[i]['Armor']);
-        var skillLevel = SafeParseInt(databasePresetEnemies[i]['Skill']);
-        var morale = SafeParseInt(databasePresetEnemies[i]['Morale']);
+        var enemyName = i18next.t('preset_enemies.' + presetItemKey + "_name");
+
+        console.log("presetItemKey: " + presetItemKey);
+        console.log("enemyName: " + enemyName);
+        var hd = SafeParseInt(databasePresetEnemies[presetItemKey]['HD']);
+        var armor = SafeParseInt(databasePresetEnemies[presetItemKey]['Armor']);
+        var skillLevel = SafeParseInt(databasePresetEnemies[presetItemKey]['Skill']);
+        var morale = SafeParseInt(databasePresetEnemies[presetItemKey]['Morale']);
 
         completeEnemyName = '<a nohref><div class = "SearchRowWide">' + enemyName + '</div>';
         completeEnemyName += '<div class= "SearchRowNarrow">' + hd + ' HD</div>';
@@ -2114,7 +2125,7 @@ function UpdatePresetEnemyList() {
         li.innerHTML = completeEnemyName;
 
         li.addEventListener("click", function () {
-            AddEnemyFromDatabase(i);
+            AddEnemyFromDatabase(presetItemKey);
         });
 
         ul.appendChild(li);
@@ -2205,22 +2216,23 @@ document.getElementById("SellInspectingItemButton").addEventListener("click", fu
     SellCurrentItem();
 });
 
+
 async function SellCurrentItem() {
     var itemName = itemList[itemIDInspecting]['ItemName'];
 
     var sellValue = 0;
     const { value: url } = await Swal.fire({
         input: "number",
-        inputLabel: "Sell " + itemName + " for how much?",
-        inputPlaceholder: "How much?"
+        inputLabel: i18next.t('popups.sell_amount_confirm', { itemName: itemName }),
+        inputPlaceholder: i18next.t('popups.sell_cost_confirm')
     });
     if (url) {
         sellValue = SafeParseInt(url);
         if (sellValue > 0) {
-            UpdateCharacterElement("Gold", SafeParseInt(lastKnownVariables['Gold'] + (sellValue * sellAmount), 0, 9999999));
+            UpdateCharacterElement("Gold", SafeParseInt(lastKnownVariables['Gold'] + sellValue, 0, 9999999));
             inspectItemModal.style.display = "none";
             RemoveItem(itemIDInspecting);
-            AddToLog(lastKnownVariables['CharacterName'] + " sold " + itemName + " for " + sellValue + "gp" + (sellAmount > 1 ? " each" : "") + ".");
+            AddToLog(i18next.t('popups.sold_item_success', { characterName: lastKnownVariables['CharacterName'], itemName: itemName, sellValue: sellValue }));
         }
     }
 }
@@ -2229,11 +2241,11 @@ document.getElementById("AddToTreasurePileButton").addEventListener("click", fun
     if (itemIDInspecting == -1)
         return;
     var itemName = itemList[itemIDInspecting]['ItemName'];
-    ConfirmWindowPopup("Are you sure you wish to add " + itemName + " to the treasure pile?", function () {
+    ConfirmWindowPopup(i18next.t('popups.confirm_add_treasurepile', { itemName: itemName }), function () {
         push(ref(db, 'Parties/' + currentPartyID + '/GameMaster/Session/Treasure'), itemList[itemIDInspecting]);
         inspectItemModal.style.display = "none";
         RemoveItem(itemIDInspecting);
-        AddToLog(lastKnownVariables['CharacterName'] + " added " + itemName + " to the treasure pile.");
+        AddToLog(i18next.t('popups.add_treasurepile_success', { characterName: lastKnownVariables['CharacterName'], itemName: itemName }));
     });
 });
 
@@ -2241,23 +2253,23 @@ document.getElementById("DuplicateItemButton").addEventListener("click", functio
     if (itemIDInspecting == -1)
         return;
     var itemName = itemList[itemIDInspecting]['ItemName'];
-    ConfirmWindowPopup("Are you sure you wish to add another " + itemName + " to your inventory?", function () {
+    ConfirmWindowPopup(i18next.t('popups.duplicate_item_confirm', { itemName: itemName }), function () {
         if (AddItem(itemList[itemIDInspecting], 1, false, false, false)) {
-            AddToLog(lastKnownVariables['CharacterName'] + " added another " + itemName + " to their inventory.");
+            AddToLog(i18next.t('popups.duplicate_item_success', { characterName: lastKnownVariables['CharacterName'], itemName: itemName }));
             inspectItemModal.style.display = "none";
         }
         else
-            NegativeAlert("Not enough space to duplicate this item");
+            NegativeAlert(i18next.t('popups.duplicate_not_enough_space'));
     });
 });
 
 async function ConfirmDestroyInspectingItem() {
     var itemName = itemList[itemIDInspecting]['ItemName'];
 
-    ConfirmWindowPopup("Do you want to drop " + itemName + " and lose it forever?", function () {
+    ConfirmWindowPopup(i18next.t('popups.destroy_item_confirm', { itemName: itemName }), function () {
         inspectItemModal.style.display = "none";
         RemoveItem(itemIDInspecting);
-        AddToLog(lastKnownVariables['CharacterName'] + " removed " + itemName + " from their inventory.");
+        AddToLog(i18next.t('popups.destroy_item_success'), { characterName: lastKnownVariables['CharacterName'], itemName: itemName });
     });
 }
 
@@ -2268,13 +2280,13 @@ function AddItem(itemToAdd, amountToAdd, deduceFromGold, inspectItemAfter, addTo
     var combinedItemSizes = amountToAdd * SafeParseInt(itemToAdd['BoxSize']);
 
     if (deduceFromGold && lastKnownVariables['Gold'] < combinedItemValue) {
-        NegativeAlert("You need " + (combinedItemValue - lastKnownVariables['Gold']) + " more gold to purchase " + (amountToAdd > 1 ? "these items." : "this item"), "Not enough gold");
+        NegativeAlert(i18next.t('popups.adding_item_failed_gold', { moreGold: (combinedItemValue - lastKnownVariables['Gold']), count: amountToAdd }));
         return false;
     }
 
     //Check if there is a spot to add a new item else display alert      
     if (OpenInventorySlots < combinedItemSizes) {
-        NegativeAlert("Drop or sell items to make room for more.", "Inventory too full");
+        NegativeAlert(i18next.t('popups.adding_item_failed_space'));
         return false;
     }
     else {
@@ -2282,7 +2294,6 @@ function AddItem(itemToAdd, amountToAdd, deduceFromGold, inspectItemAfter, addTo
             var newGoldAmount = lastKnownVariables['Gold'] - combinedItemValue;
             UpdateCharacterElement("Gold", SafeParseInt(newGoldAmount, 0, 9999999));
         }
-
 
         var itemID;
         for (let index = 0; index < amountToAdd; index++) {
@@ -2292,9 +2303,9 @@ function AddItem(itemToAdd, amountToAdd, deduceFromGold, inspectItemAfter, addTo
 
         if (addToLog) {
             if (deduceFromGold)
-                AddToLog(lastKnownVariables['CharacterName'] + " bought " + (amountToAdd > 1 ? (amountToAdd + " ") : "") + itemToAdd['ItemName']);
+                AddToLog(i18next.t('popups.adding_item_succeeded_buy', { characterName: lastKnownVariables['CharacterName'], itemName: itemToAdd['ItemName'], count: amountToAdd }));
             else
-                AddToLog(lastKnownVariables['CharacterName'] + " added " + (amountToAdd > 1 ? (amountToAdd + " ") : "") + itemToAdd['ItemName'] + " to their inventory.");
+                AddToLog(i18next.t('popups.adding_item_succeeded_free', { characterName: lastKnownVariables['CharacterName'], itemName: itemToAdd['ItemName'], count: amountToAdd }));
         }
         //Inspect the item is inspect item is ticked    
         if (inspectItemAfter)
@@ -2311,84 +2322,13 @@ function RemoveItem(itemToRemove) {
         itemIDInspecting = -1;
 }
 
-var intItemStatsDict = {
-    BoxSize: {
-        Title: "Item size",
-        Description: "Size of the box in the inventory."
-    },
-    WeaponValue: {
-        Title: "Damage",
-        Description: "The base power or effectiveness of the character's weapon."
-    },
-    ArmorValue: {
-        Title: "Armor",
-        Description: "The character's ability to reduce incoming damage."
-    },
-    DamageReduction: {
-        Title: "Damage reduction",
-        Description: "Lowers incoming damage."
-    },
-    DepletableLightDice: {
-        Title: "Light Dice",
-        Description: "Number of light dice available that can be depleted during use."
-    },
-    PermanentLightDice: {
-        Title: "Permanent light",
-        Description: "Light dice that persist and don’t get consumed after use."
-    },
-    ArcaneBlocks: {
-        Title: "Arcane blocks",
-        Description: "Block an attack completely."
-    },
-    ArcaneStrikes: {
-        Title: "Arcane strikes",
-        Description: "Guaranteed hit."
-    }
-};
-
-var boolItemStatsDict = {
-    IsMagical: {
-        Title: "Magical item",
-        Description: "Is this item magical? Gives it a glowing effect."
-    },
-    IsBroken: {
-        Title: "Broken/worn",
-        Description: "Broken or worn items need to be repaired first. Weapons get set to 1 damage."
-    },
-    IsEquipped: {
-        Title: "Item equipped",
-        Description: "Equip items to use them while adventuring."
-    }
-};
-
-var statTippies = [];
-Object.keys(intItemStatsDict).forEach(key => {
-    const button = document.getElementById("inspectItem" + key);
-    if (button && button.parentElement) {
-        button.parentElement.addEventListener("click", function () {
-            EditStat(key, "int");
-        });
-        statTippies[key] = tippy(button.parentElement, { content: intItemStatsDict[key].Description, })[0];
-    }
-});
-
-Object.keys(boolItemStatsDict).forEach(key => {
-    const button = document.getElementById("inspectItem" + key);
-    if (button && button.parentElement) {
-        button.parentElement.addEventListener("click", function () {
-            EditStat(key, "bool");
-        });
-    }
-    statTippies[key] = tippy(button.parentElement, { content: boolItemStatsDict[key].Description, })[0];
-});
-
 async function EditStat(statName, type) {
 
     var typeResult = null;
     if (type == 'int') {
         const { value: url } = await Swal.fire({
             input: "number",
-            inputLabel: intItemStatsDict[statName].Title,
+            inputLabel: i18next.t('stat_boxes.' + statName + "_name"),
             inputPlaceholder: "Enter new value"
         });
         if (url)
@@ -2397,7 +2337,7 @@ async function EditStat(statName, type) {
     if (type == 'bool') {
         console.log("Bool");
         await Swal.fire({
-            title: boolItemStatsDict[statName].Title,
+            title: i18next.t('stat_boxes.' + statName + "_name"),
             showCancelButton: true,
             cancelButtonText: "No",
             confirmButtonText: "Yes"
@@ -2417,26 +2357,37 @@ async function EditStat(statName, type) {
     }
 }
 
+
 //Save the information on the modal to the item and push to database
 function SaveItem() {
-    var itemName = LimitStringLength(document.getElementById("inspectItemName").textContent);
-    var itemExtraInfo = LimitStringLength(document.getElementById("inspectItemExtraInfo").textContent, 300);
 
-    if (itemName.length < 1) {
-        NegativeAlert("Item doesn't have a name.", "No name");
-        return;
-    }
-
+    //Check item size
     var newTotalBoxSize = 0;
     for (const [key, value] of Object.entries(itemList)) {
         newTotalBoxSize += SafeParseInt(value['BoxSize']);
     }
     console.log("newTotalBoxSize: " + newTotalBoxSize + " and CarryingCapacity: " + CarryingCapacity);
     if (newTotalBoxSize > CarryingCapacity) {
-        NegativeAlert("With the new item size you've entered, this item will not fit in your inventory.", "New item too large");
+        NegativeAlert(i18next.t('popups.edit_item_size_failed'));
         return;
     }
-    inspectItemModal.style.display = "none";
+
+    //Check if special item, if so, just close the item and not change anything
+    if (itemList[itemIDInspecting].SpecialItemTag == "stress" || itemList[itemIDInspecting].SpecialItemTag == "supply") {
+        inspectItemModal.style.display = "none";
+        itemIDInspecting = -1;
+        return;
+    }
+
+    //Set name
+    var itemName = LimitStringLength(document.getElementById("inspectItemName").textContent);
+    var itemExtraInfo = LimitStringLength(document.getElementById("inspectItemExtraInfo").textContent, 300);
+    if (itemName.length < 1) {
+        NegativeAlert(i18next.t('popups.edit_item_no_name'));
+        return;
+    }
+
+    //Save new data
     if (itemIDInspecting != null) {
         var oldItemName = itemList[itemIDInspecting]['ItemName'];
         itemList[itemIDInspecting]['ItemName'] = itemName;
@@ -2444,12 +2395,13 @@ function SaveItem() {
 
         if (oldItemName != itemList[itemIDInspecting]['ItemName']) {
             if (oldItemName == "Custom item")
-                AddToLog(lastKnownVariables['CharacterName'] + " added " + itemList[itemIDInspecting]['ItemName'] + " to their inventory.");
+                AddToLog(i18next.t('popups.adding_item_succeeded_free', { characterName: lastKnownVariables['CharacterName'], itemName: itemList[itemIDInspecting]['ItemName'] }));
             else
-                AddToLog(lastKnownVariables['CharacterName'] + " changed " + oldItemName + " into " + itemList[itemIDInspecting]['ItemName'] + ".");
+                AddToLog(i18next.t('popups.change_item_succeeded', { characterName: lastKnownVariables['CharacterName'], oldItemName: oldItemName, itemName: itemList[itemIDInspecting]['ItemName'] }));
         }
         UpdateCharacterElement("Items/" + itemIDInspecting, itemList[itemIDInspecting]);
     }
+    inspectItemModal.style.display = "none";
     itemIDInspecting = -1;
 }
 
@@ -2493,6 +2445,29 @@ function InspectItem(itemToInspect) {
     itemIDInspecting = itemToInspect;
 
     if (itemList[itemIDInspecting] != null) {
+
+        var specialTag = itemList[itemIDInspecting].SpecialItemTag;
+        inspectItemModal.style.display = "block";
+
+        document.querySelectorAll('.hideOnSpecialItems').forEach(el => {
+            el.style.display = (specialTag == null) ? '' : 'none';
+        });
+        document.querySelectorAll('.showOnSpecialItems').forEach(el => {
+            el.style.display = (specialTag != null) ? '' : 'none';
+        });
+
+
+        if (itemList[itemIDInspecting].SpecialItemTag == "stress") {
+            document.getElementById("specialItemName").textContent = itemList[itemIDInspecting]['ItemName'] != null ? itemList[itemIDInspecting]['ItemName'] : "Item name";
+            document.getElementById("specialItemExplain").textContent = i18next.t('explain_stress_item_title');
+            return;
+        }
+        if (itemList[itemIDInspecting].SpecialItemTag == "supply") {
+            document.getElementById("specialItemName").textContent = itemList[itemIDInspecting]['ItemName'] != null ? itemList[itemIDInspecting]['ItemName'] : "Item name";
+            document.getElementById("specialItemExplain").textContent = i18next.t('explain_supply_item_title');
+            return;
+        }
+
         document.getElementById("inspectItemName").textContent = itemList[itemIDInspecting]['ItemName'] != null ? itemList[itemIDInspecting]['ItemName'] : "Item name";
         document.getElementById("inspectItemExtraInfo").textContent = itemList[itemIDInspecting]['ExtraInfo'] != null ? itemList[itemIDInspecting]['ExtraInfo'] : "";
 
@@ -2505,13 +2480,10 @@ function InspectItem(itemToInspect) {
         SetItemStatBlockInt('PermanentLightDice');
         SetItemStatBlockInt('ArcaneBlocks');
         SetItemStatBlockInt('ArcaneStrikes');
-
         SetItemStatBlockBool('IsBroken');
         SetItemStatBlockBool('IsMagical');
         SetItemStatBlockBool('IsEquipped');
-
         RebuildItemSpellList();
-        inspectItemModal.style.display = "block";
     }
 }
 
@@ -2519,7 +2491,7 @@ function SetItemStatBlockBool(elementID) {
 
     var boolValue = SafeParseBool(itemList[itemIDInspecting][elementID]);
     itemList[itemIDInspecting][elementID] = boolValue;
-    document.getElementById("inspectItem" + elementID).textContent = boolValue ? "yes" : "no";
+    document.getElementById("inspectItem" + elementID).textContent = boolValue ? i18next.t('short_words.yes') : i18next.t('short_words.no');
     document.getElementById("inspectItem" + elementID).parentElement.style = "opacity: " + (boolValue ? "1" : ".4");
 }
 
@@ -2533,62 +2505,34 @@ function SetItemStatBlockInt(elementID, minAmount = 0) {
     document.getElementById("inspectItem" + elementID).parentElement.style = "opacity: " + (intValue > 0 ? "1" : ".4");
 }
 
-var enemyStatblocks = {
-    Wounds: {
-        Title: "Wounds",
-        Description: "How many wounds this enemy has currently."
-    },
-    HD: {
-        Title: "HD",
-        Description: "How many Hit Dice this enemy has."
-    },
-    Armor: {
-        Title: "Armor",
-        Description: "How much armor this enemy has currently."
-    },
-    DamageReduction: {
-        Title: "Armor",
-        Description: "The character's ability to reduce incoming damage."
-    },
-    Skill: {
-        Title: "Skill",
-        Description: "The skill of this enemy."
-    },
-    Morale: {
-        Title: "Morale",
-        Description: "How likely this enemy is to skedaddle."
-    }
-};
-
-Object.keys(enemyStatblocks).forEach(key => {
+for (const key of enemyStatblocks) {
     const button = document.getElementById("inspectEnemyStat" + key);
     if (button && button.parentElement) {
         button.parentElement.addEventListener("click", function () {
             EditEnemyStat(key);
         });
     }
-});
+};
 
 async function EditEnemyStat(statName) {
-    const stat = enemyStatblocks[statName];
     if (!stat)
         return;
 
     const { value: url } = await Swal.fire({
         input: "number",
-        inputLabel: stat.Title,
-        inputPlaceholder: "Enter new value"
+        inputLabel: i18next.t('enemy_stat_boxes.' + statName + "_name"),
+        inputPlaceholder: i18next.t('popups.enter_new_value')
     });
     if (url) {
         activeEnemies[selectedEnemy][statName] = parseInt(url);
         SetEnemyStatBlock(statName, parseInt(url));
         UpdateEnemy(selectedEnemy, activeEnemies[selectedEnemy]);
         if (statName == "Wounds") {
-            ConfirmWindowPopup("You've changed this enemy's wounds. Do you wish to roll to see if it dies?", function () {
+            ConfirmWindowPopup(i18next.t('popups.want_to_deathroll_enemy'), function () {
 
                 var diceResult = d20.roll(SafeParseInt(activeEnemies[selectedEnemy]['HD']) + "d6");
                 var enemyIsDead = diceResult < activeEnemies[selectedEnemy]['Wounds'];
-                InformationAlert(enemyIsDead ? "The GM rolled a death check for " + activeEnemies[selectedEnemy]['EnemyName'] + " and it died!." : "The GM rolled a death check for " + activeEnemies[selectedEnemy]['EnemyName'] + " but it survived..", "Death check", true);
+                InformationAlert(enemyIsDead ? i18next.t('popups.enemy_death_roll_died', { enemyName: activeEnemies[selectedEnemy]['EnemyName'] }) : i18next.t('popups.enemy_death_roll_survived', { enemyName: activeEnemies[selectedEnemy]['EnemyName'] }), i18next.t('popups.enemy_death_roll_title'), true);
                 if (enemyIsDead) {
                     activeEnemies[selectedEnemy]['IsDead'] = true;
                     UpdateEnemy(selectedEnemy, activeEnemies[selectedEnemy]);
@@ -2605,9 +2549,9 @@ function ToggledEnemyDead() {
         activeEnemies[selectedEnemy]['IsDead'] = newEnemyDeadState;
         UpdateEnemy(selectedEnemy, activeEnemies[selectedEnemy]);
         if (newEnemyDeadState)
-            AddToLog(activeEnemies[selectedEnemy]['EnemyName'] + " died!");
+            AddToLog(i18next.t('popups.enemy_died_title', { enemyName: activeEnemies[selectedEnemy]['EnemyName'] }));
         else
-            AddToLog(activeEnemies[selectedEnemy]['EnemyName'] + " came back to life!");
+            AddToLog(i18next.t('popups.enemy_resurrected_title', { enemyName: activeEnemies[selectedEnemy]['EnemyName'] }));
     }
 }
 
@@ -2631,31 +2575,32 @@ var levelupModal = document.getElementById("levelUpModal");
 document.getElementById("LevelupButton").addEventListener("click", function (event) {
 
     if (lastKnownVariables['HD'] >= 10) {
-        ConfirmWindowPopup("You're about to level up to your 11th hit die, this will make your character retire! You can still find your character under the 'retired' characters.", function () {
+        ConfirmWindowPopup(i18next.t('popups.level_up_max_reached'), function () {
 
             var newXP = lastKnownVariables['XP'] - GetNextLevelXP(lastKnownVariables['HD']);
             UpdateCharacterElement("XP", newXP);
             UpdateCharacterElement("HD", 11, true);
             UpdateCharacterElement("characterState", "Retired", true);
-            AddToLog(lastKnownVariables['CharacterName'] + " leveled up to 11 HD and retired!");
+            AddToLog(i18next.t('popups.character_retired_title', { characterName: lastKnownVariables['CharacterName'] }));
         });
         return;
     }
 
     if (lastKnownVariables['Stats']['STRDrain'] > 0 || lastKnownVariables['Stats']['DEXDrain'] > 0 || lastKnownVariables['Stats']['WILDrain'] > 0) {
-        NegativeAlert("You've got stat drains, please take care of those before leveling up.", "You're drained...");
+        NegativeAlert(i18next.t('popups.stat_drain_cannot_level'));
         return;
     }
 
     levelupModal.style.display = "block";
 
-    document.getElementById("IncreaseSTRButtonLabel").textContent = (lastKnownVariables['Stats']['STR'] >= 8) ? "STR MAX" : "STR " + lastKnownVariables['Stats']['STR'] + " > " + (lastKnownVariables['Stats']['STR'] + 1);
-    document.getElementById("IncreaseDEXButtonLabel").textContent = (lastKnownVariables['Stats']['DEX'] >= 8) ? "DEX MAX" : "DEX " + lastKnownVariables['Stats']['DEX'] + " > " + (lastKnownVariables['Stats']['DEX'] + 1);
-    document.getElementById("IncreaseWILButtonLabel").textContent = (lastKnownVariables['Stats']['WIL'] >= 8) ? "WIL MAX" : "WIL " + lastKnownVariables['Stats']['WIL'] + " > " + (lastKnownVariables['Stats']['WIL'] + 1);
+    document.getElementById("IncreaseSTRButtonLabel").textContent = (lastKnownVariables['Stats']['STR'] >= 8) ? i18next.t('str_max_title') : i18next.t('str_title') + " " + lastKnownVariables['Stats']['STR'] + " > " + (lastKnownVariables['Stats']['STR'] + 1);
+    document.getElementById("IncreaseDEXButtonLabel").textContent = (lastKnownVariables['Stats']['DEX'] >= 8) ? i18next.t('dex_max_title') : i18next.t('dex_title') + " " + lastKnownVariables['Stats']['DEX'] + " > " + (lastKnownVariables['Stats']['DEX'] + 1);
+    document.getElementById("IncreaseWILButtonLabel").textContent = (lastKnownVariables['Stats']['WIL'] >= 8) ? i18next.t('wil_max_title') : i18next.t('wil_title') + " " + lastKnownVariables['Stats']['WIL'] + " > " + (lastKnownVariables['Stats']['WIL'] + 1);
 
     var xpToSpend = GetNextLevelXP(lastKnownVariables['HD']);
-    document.getElementById("XPToSpendText").textContent = "Spend " + xpToSpend + " xp to go from " + lastKnownVariables['HD'] + " HD to " + (lastKnownVariables['HD'] + 1) + "!";
+    document.getElementById("XPToSpendText").textContent = i18next.t('xp_to_spend_level_up', { xpToSpend: xpToSpend, currentHD: lastKnownVariables['HD'], newHD: (lastKnownVariables['HD'] + 1) })
 });
+
 
 //Confirm levelup    
 document.getElementById("ConfirmLevelupButton").addEventListener("click", function (event) {
@@ -2664,30 +2609,30 @@ document.getElementById("ConfirmLevelupButton").addEventListener("click", functi
 
     if (document.getElementById('IncreaseSTRButton').checked) {
         if (lastKnownVariables['Stats']['STR'] >= 8) {
-            NegativeAlert("You cannot go higher than 8 STR.", "Max level reached");
+            NegativeAlert(i18next.t('popups.increase_str_failed'));
             return;
         }
         var newStr = lastKnownVariables['Stats']['STR'] + 1;
         UpdateCharacterElement("Stats/STR", newStr);
-        AddToLog(lastKnownVariables['CharacterName'] + " leveled up and increase STR to " + newStr + "! They now have " + newHD + " HD.");
+        AddToLog(i18next.t('popups.character_levelup_str', { characterName: lastKnownVariables['CharacterName'], newStr: newStr, newHD: newHD }));
     }
     if (document.getElementById('IncreaseDEXButton').checked) {
         if (lastKnownVariables['Stats']['DEX'] >= 8) {
-            NegativeAlert("You cannot go higher than 8 DEX.", "Max level reached");
+            NegativeAlert(i18next.t('popups.increase_dex_failed'));
             return;
         }
         var newDex = lastKnownVariables['Stats']['DEX'] + 1;
         UpdateCharacterElement("Stats/DEX", newDex);
-        AddToLog(lastKnownVariables['CharacterName'] + " leveled up and increase DEX to " + newDex + "! They now have " + newHD + " HD.");
+        AddToLog(i18next.t('popups.character_levelup_dex', { characterName: lastKnownVariables['CharacterName'], newDex: newDex, newHD: newHD }));
     }
     if (document.getElementById('IncreaseWILButton').checked) {
         if (lastKnownVariables['Stats']['WIL'] >= 8) {
-            NegativeAlert("You cannot go higher than 8 WIL.", "Max level reached");
+            NegativeAlert(i18next.t('popups.increase_wil_failed'));
             return;
         }
         var newWil = lastKnownVariables['Stats']['WIL'] + 1;
         UpdateCharacterElement("Stats/WIL", newWil);
-        AddToLog(lastKnownVariables['CharacterName'] + " leveled up and increase WIL to " + newWil + "! They now have " + newHD + " HD.");
+        AddToLog(i18next.t('popups.character_levelup_wil', { characterName: lastKnownVariables['CharacterName'], newWil: newWil, newHD: newHD }));
     }
 
     levelupModal.style.display = "none";
@@ -2781,7 +2726,10 @@ function addCharacterButton(id, characterInfo) {
         newTypeDiv.id = "Type" + charType + "Parent";
         partyList.appendChild(newTypeDiv);
         var newTitle = document.createElement("H3");
-        newTitle.textContent = charType + ((charType != "Dead" && charType != "Retired") ? "s" : "");
+        if (charType == "Retired" || charType == "Dead")
+            newTitle.textContent = i18next.t('status_' + (charType.toLowerCase()));
+        else
+            newTitle.textContent = i18next.t('type_' + (charType.toLowerCase() + '_title_other'));
         newTypeDiv.appendChild(newTitle);
         var newTypeListDiv = document.createElement("Div");
         newTypeListDiv.id = "Type" + charType;
@@ -3091,7 +3039,7 @@ function FirebaseUpdateHD() {
         onValue(HDChangesRef, (snapshot) => {
             if (snapshot.exists()) {
                 lastKnownVariables['HD'] = SafeParseInt(snapshot.val());
-                document.getElementById("TaxCostText").textContent = `The GM may ask you to pay for taxes and lifestyle expenses, which is 30 GP X your HD (${(lastKnownVariables['HD'] * 30)}).`
+                document.getElementById("TaxCostText").textContent = i18next.t('tax_pay_explain', { cost: (lastKnownVariables['HD'] * 30) });
             }
             else
                 lastKnownVariables['HD'] = 0;
@@ -3163,10 +3111,10 @@ function FirebaseUpdateXP() {
                 if (lastKnownVariables['HDDrain'] > 0) {
                     document.getElementById('XPBar').style.display = "none";
                     document.getElementById('XPBarBackground').style.display = "none";
-                    document.getElementById('XPToNextLevelText').textContent = "Your HD are drained!";
+                    document.getElementById('XPToNextLevelText').textContent = i18next.t('hd_drain_error');
                 }
                 else
-                    document.getElementById('XPToNextLevelText').textContent = lastKnownVariables['CharacterName'] + " needs " + XPLeft + " more XP to gain a new hit die.";
+                    document.getElementById('XPToNextLevelText').textContent = i18next.t('xp_to_next_level', { characterName: lastKnownVariables['CharacterName'], XPLeft: XPLeft });
             }
 
             document.getElementById('XPBar').style.width = nextLevelPercent + "%";
@@ -3183,7 +3131,7 @@ function FirebaseUpdateTraits() {
         onValue(TraitChangesRef, (snapshot) => {
             traitList = [];
             if (snapshot.val() == null)
-                document.getElementById('TraitListID').innerHTML = "<p class = 'BlueFont smallMargin'>No traits</p>";
+                document.getElementById('TraitListID').innerHTML = "<p class = 'BlueFont smallMargin'>" + i18next.t('no_traits_error') + "</p>";
             else {
                 document.getElementById("TraitListID").innerHTML = "";
 
@@ -3305,7 +3253,7 @@ function UpdateArmorInfo() {
     }
     if (lastKnownVariables['Armor']['Max'] != undefined)
         if (lastKnownVariables['Armor']['Current'] > lastKnownVariables['Armor']['Max']) {
-            InformationAlert("The new total armor value (" + lastKnownVariables['Armor']['Max'] + ") is lower than your current armor (" + lastKnownVariables['Armor']['Current'] + "), it has been adjusted.");
+            InformationAlert(i18next.t('popups.new_armor_corrected', { newTotal: lastKnownVariables['Armor']['Max'], currentArmor: lastKnownVariables['Armor']['Current'] }));
             lastKnownVariables['Armor']['Current'] = lastKnownVariables['Armor']['Max'];
             UpdateCharacterElement("CurrentArmor", lastKnownVariables['Armor']['Current'], true);
         }
@@ -3334,13 +3282,13 @@ function UpdateLightDiceInfo() {
         if (itemList[EquippedLightItems[index]] != null) {
             depletableLightDiceActive += SafeParseInt(itemList[EquippedLightItems[index]]['DepletableLightDice']);
             permanentLightDiceActive += SafeParseInt(itemList[EquippedLightItems[index]]['PermanentLightDice']);
-            combinedLightItemString += itemList[EquippedLightItems[index]]['ItemName'] + (index < (EquippedLightItems.length - 1) ? " and " : "");
+            combinedLightItemString += itemList[EquippedLightItems[index]]['ItemName'] + (index < (EquippedLightItems.length - 1) ? " " + i18next.t('short_words.and') + " " : "");
         }
     }
     UpdateCharacterElement("DepletableLightDiceActive", depletableLightDiceActive, true);
     UpdateCharacterElement("PermanentLightDiceActive", permanentLightDiceActive, true);
     if (combinedLightItemString == "") {
-        document.getElementById('LightDiesString').innerHTML = '<i class="fa-solid fa-eye-low-vision"></i> None';
+        document.getElementById('LightDiesString').innerHTML = '<i class="fa-solid fa-eye-low-vision"></i> ' + i18next.t('short_words.none');
     }
     else {
         document.getElementById('LightDiesString').innerHTML = ('<i class="fa-solid fa-sun"></i> ' + (depletableLightDiceActive + permanentLightDiceActive));
@@ -3533,6 +3481,7 @@ function UpdateItemSlots(itemToFill) {
         var thisItemEquipped = SafeParseBool(itemData['IsEquipped'])
         var thisItemMagical = SafeParseBool(itemData['IsMagical']);
         var thisItemName = itemData['ItemName'];
+        var thisSpecialItemTag = itemData['SpecialItemTag'];
         var thisArcBlocks = SafeParseInt(itemData['ArcaneBlocks']);
         var thisArcStrikes = SafeParseInt(itemData['ArcaneStrikes']);
         var thisItemArmorValue = SafeParseInt(itemData['ArmorValue']);
@@ -3556,7 +3505,7 @@ function UpdateItemSlots(itemToFill) {
         //Add special colorings        
         var boxColorEffect = "";
         var textColorEffect = "";
-        if (thisItemName == "Stress") { textColorEffect = "StressText"; boxColorEffect = "ItemBoxStressed"; }
+        if (thisSpecialItemTag == "stress") { textColorEffect = "StressText"; boxColorEffect = "ItemBoxStressed"; }
         if (thisItemEquipped) { boxColorEffect = "ItemBoxEquipped"; }
         if (thisItemBroken) { textColorEffect = "BrokenText"; boxColorEffect = "ItemBoxBroken"; }
         if (thisItemMagical) { textColorEffect = "SparklyText"; }
@@ -3670,7 +3619,7 @@ function UpdateItemSlots(itemToFill) {
                 var traitEffect = value['SpellEffect'];
 
                 var spellLevel = SafeParseInt(value['SpellLevel']);
-                var spellLevelText = spellLevel > 0 ? " (lvl " + spellLevel + ")" : "";
+                var spellLevelText = spellLevel > 0 ? " (" + i18next.t('short_words.level_condensed') + " " + spellLevel + ")" : "";
                 var canCastSpell = false;
                 if (spellLevel > 0)
                     if (Math.ceil(lastKnownVariables['Stats']['WIL'] / 2) < spellLevel)
@@ -3719,7 +3668,7 @@ function UpdateItemSlots(itemToFill) {
 
     if (itemThatDoesntFit != null) {
 
-        ConfirmWindowPopup("You are carrying more stuf than you are allowed somehow. Do you wish to remove: " + itemList[itemThatDoesntFit]['ItemName'] + "?", function () {
+        ConfirmWindowPopup(i18next.t('popups.inventory_full_fallback_error', { itemName: itemList[itemThatDoesntFit]['ItemName'] }), function () {
             delete itemList[itemThatDoesntFit];
             UpdateCharacterElement("Items", itemList);
         });
@@ -3747,7 +3696,7 @@ function UpdateItemSlots(itemToFill) {
 
     //Setup spells
     if (document.getElementById("SpellListID").innerHTML == "") {
-        document.getElementById("SpellListID").innerHTML = '<p class="BlueFont smallMargin">No spells</p>';
+        document.getElementById("SpellListID").innerHTML = '<p class="BlueFont smallMargin">' + i18next.t('no_spells_error') + '</p>';
     }
 
     //Enter new total arcane stuff
@@ -3790,8 +3739,8 @@ document.getElementById("LightDieBox").addEventListener("click", function (event
 
 document.getElementById("traitsTitle").addEventListener("click", function (event) {
     let newTrait = [];
-    newTrait["TraitName"] = "Trait name";
-    newTrait["TraitEffect"] = "Trait effect";
+    newTrait["TraitName"] = i18next.t('trait_name_title');
+    newTrait["TraitEffect"] = i18next.t('trait_effect_title');
     AddTrait(newTrait, true);
 });
 
@@ -3847,24 +3796,24 @@ function CollapseAllToolTabs() {
 //EDIT CONTENT BUTTONS
 document.getElementById("CharacterNameButton").addEventListener("click", inputEvt => {
     let text;
-    let person = prompt("Character name:", lastKnownVariables['CharacterName']);
+    let person = prompt(i18next.t('character_name_title'), lastKnownVariables['CharacterName']);
     if (person == null || person == "" || person == lastKnownVariables['CharacterName']) {
         //text = "User cancelled the prompt.";
     } else {
         person = LimitStringLength(person);
-        AddToLog(lastKnownVariables['CharacterName'] + " is now called " + person);
+        AddToLog(i18next.t('character_new_name', { oldName: lastKnownVariables['CharacterName'], newName: person }));
         UpdateCharacterElement("CharacterName", person, true);
     }
 });
 
 document.getElementById("UserNameButton").addEventListener("click", inputEvt => {
     let text;
-    let person = prompt("User name:", lastKnownVariables['PlayerName']);
+    let person = prompt(i18next.t('user_name_title'), lastKnownVariables['PlayerName']);
     if (person == null || person == "" || person == lastKnownVariables['CharacterName']) {
         //text = "User cancelled the prompt.";
     } else {
         person = LimitStringLength(person);
-        AddToLog(lastKnownVariables['CharacterName'] + " is now played by " + person);
+        AddToLog(i18next.t('character_new_user', { characterName: lastKnownVariables['CharacterName'], newUser: person }));
         UpdateCharacterElement("User", person);
     }
 });
@@ -3890,7 +3839,7 @@ dropdownsCharTypes.forEach(function (characterType) {
 
 function SetNewCharacterType(characterType) {
     document.getElementById('DropdownTypeNewCharacterString').dataset.typeReference = characterType;
-    document.getElementById('DropdownTypeNewCharacterString').textContent = i18next.t('type_' + characterType.toLowerCase() + '_title');
+    document.getElementById('DropdownTypeNewCharacterString').textContent = i18next.t('type_' + characterType.toLowerCase() + '_title_other');
     document.getElementById('NewHirelingProfession').style.display = characterType == "Hireling" ? "block" : "none";
     document.getElementById('NewCharacterStartingWeapon').style.display = characterType == "Player" ? "block" : "none";
 }
@@ -3920,7 +3869,7 @@ function ChangeCharacterState(newCharacterState) {
 }
 
 //Hireling proffesions
-const dropdownsHirlingProfessions = ["Torch-bearer", "Warrior", "Magic_user"];
+const dropdownsHirlingProfessions = ["Torch_bearer", "Warrior", "Magic_user"];
 document.getElementById('DropdownNewHirelingTypeString').dataset.typeReference = dropdownsHirlingProfessions[0];
 dropdownsHirlingProfessions.forEach(function (professionType) {
     document.getElementById(`DropdownHirelingType${professionType}`).addEventListener("click", function () {
@@ -3949,7 +3898,7 @@ document.getElementById("SKILLString").addEventListener("click", inputEvt => {
 
 document.getElementById("strDrainButton").addEventListener("click", inputEvt => {
     if (OpenInventorySlots < 1) {
-        NegativeAlert("Draining your strength will limit your inventory, please drop an item to make some room.", "STR not drained!");
+        NegativeAlert(i18next.t('popup.cannot_drain_str_error'));
         return;
     }
     DrainStat('STR');
@@ -3966,15 +3915,16 @@ document.getElementById("wilDrainButton").addEventListener("click", inputEvt => 
 function DrainStat(statToDrain) {
     var possibleStats = ['STR', 'DEX', 'WIL'];
     var newStats = []; newStats['Stats'] = [];
+    var translatedStatString = i18next.t(statToDrain + '_title');
     newStats['Stats'][statToDrain] = (lastKnownVariables['Stats'][statToDrain] - 1);
     newStats['Stats'][statToDrain + 'Drain'] = SafeParseInt(lastKnownVariables['Stats'][statToDrain + 'Drain']);
     if (newStats['Stats'][statToDrain] < 0) {
         newStats['Stats'][statToDrain] = 0;
-        AddToLog(lastKnownVariables['CharacterName'] + " had their " + statToDrain + " drained so much they collapse... " + lastKnownVariables['CharacterName'] + " DIED!");
+        AddToLog(i18next.t('stat_drain_fatal', { characterName: lastKnownVariables['CharacterName'], drainedStat: translatedStatString, }));
     }
     else {
         newStats['Stats'][statToDrain + 'Drain']++;
-        AddToLog(lastKnownVariables['CharacterName'] + " had their " + statToDrain + " drained to " + newStats['Stats'][statToDrain]);
+        AddToLog(i18next.t('stat_drain_success', { characterName: lastKnownVariables['CharacterName'], drainedStat: translatedStatString, newStatLevel: newStats['Stats'][statToDrain] }));
     }
 
     var isPlayer = lastKnownVariables['CharacterType'] == "Player";
@@ -3993,11 +3943,11 @@ document.getElementById("hdDrainButton").addEventListener("click", inputEvt => {
     lastKnownVariables['HD']--;
     if (lastKnownVariables['HD'] < 0) {
         lastKnownVariables['HD'] = 0;
-        AddToLog(lastKnownVariables['CharacterName'] + " had their HD drained so much they dropped dead... " + lastKnownVariables['CharacterName'] + " DIED!");
+        AddToLog(i18next.t('hd_drain_fatal', { characterName: lastKnownVariables['CharacterName'] }));
     }
     else {
         lastKnownVariables['HDDrain']++;
-        AddToLog(lastKnownVariables['CharacterName'] + " had their HD drained to " + lastKnownVariables['HD']);
+        AddToLog(i18next.t('hd_drain_success', { characterName: lastKnownVariables['CharacterName'], newHD: lastKnownVariables['HD'] }));
     }
     UpdateCharacterElement("HDDrain", lastKnownVariables['HDDrain']);
     UpdateCharacterElement("HD", lastKnownVariables['HD'], true);
@@ -4005,12 +3955,12 @@ document.getElementById("hdDrainButton").addEventListener("click", inputEvt => {
 
 document.getElementById("STRString").addEventListener("click", inputEvt => {
     let text;
-    let person = prompt("Enter STR level. Editing STR this way also resets stat drain.", lastKnownVariables['Stats']['STR']);
+    let person = prompt(i18next.t('popups.edit_str_confirm'), lastKnownVariables['Stats']['STR']);
 
     var slotsChanged = lastKnownVariables['Stats']['STR'] - person;
 
     if (slotsChanged > OpenInventorySlots) {
-        NegativeAlert("Lowering your strength by " + slotsChanged + " will limit your inventory, please drop item(s) to make " + (slotsChanged - OpenInventorySlots) + " more slot(s) of room.", "STR not changed!");
+        NegativeAlert(i18next.t('popups.change_str_inventory_error', { strChange: slotsChanged, moreSlots: (slotsChanged - OpenInventorySlots) }));
         return;
     }
 
@@ -4024,7 +3974,7 @@ document.getElementById("STRString").addEventListener("click", inputEvt => {
 
 document.getElementById("DEXString").addEventListener("click", inputEvt => {
     let text;
-    let person = prompt("Enter DEX level.  Editing DEX this way also resets stat drain.", lastKnownVariables['Stats']['DEX']);
+    let person = prompt(i18next.t('popups.edit_dex_confirm'), lastKnownVariables['Stats']['DEX']);
     if (person == null || person == "" || isNaN(person)) {
         //text = "User cancelled the prompt.";
     } else {
@@ -4035,7 +3985,7 @@ document.getElementById("DEXString").addEventListener("click", inputEvt => {
 
 document.getElementById("WILString").addEventListener("click", inputEvt => {
     let text;
-    let person = prompt("Enter WIL level.  Editing WIL this way also resets stat drain.", lastKnownVariables['Stats']['WIL']);
+    let person = prompt(i18next.t('popups.edit_wil_confirm'), lastKnownVariables['Stats']['WIL']);
     if (person == null || person == "" || isNaN(person)) {
         //text = "User cancelled the prompt.";
     } else {
@@ -4046,7 +3996,7 @@ document.getElementById("WILString").addEventListener("click", inputEvt => {
 
 document.getElementById("CurrentHDString").addEventListener("click", inputEvt => {
     let text;
-    let person = prompt("Enter your current HD. Note, you can use the 'Level up' button when you have enough XP to automatically increase HD.", lastKnownVariables['HD']);
+    let person = prompt(i18next.t('popups.edit_hd_confirm'), lastKnownVariables['HD']);
     if (person == null || person == "" || isNaN(person)) {
         //text = "User cancelled the prompt.";
     } else {
@@ -4057,7 +4007,7 @@ document.getElementById("CurrentHDString").addEventListener("click", inputEvt =>
 
 document.getElementById("WoundsString").addEventListener("click", inputEvt => {
     let text;
-    let person = prompt("Enter your current wounds. Note: You can use tools like 'take damage' and 'rest' below.", lastKnownVariables['Wounds']);
+    let person = prompt(i18next.t('popups.edit_wounds_confirm'), lastKnownVariables['Wounds']);
     if (person == null || person == "" || isNaN(person)) {
         //text = "User cancelled the prompt.";
     } else {
@@ -4092,16 +4042,16 @@ document.getElementById('imageInput').addEventListener('change', function (event
         if (returnInfo != null) {
             console.log("returnInfo.url: " + returnInfo.url);
             UpdateCharacterElement("CharacterImageLink", returnInfo, true);
-            InformationAlert("Your image has been updated!", "New image", false);
+            InformationAlert(i18next.t('popups.upload_image_success'), "New image", false);
         }
         else
-            NegativeAlert(confirm, "Error uploading image");
+            NegativeAlert(i18next.t('popups.upload_image_error'));
     });
 });
 document.getElementById('DeleteImageButton').addEventListener('click', function () {
     if (selectedCharacter == -1)
         return;
-    ConfirmWindowPopup("Are you sure you wish to revert to the default image? The one you uploaded is deleted.", function () {
+    ConfirmWindowPopup(i18next.t('popups.upload_image_revert_default'), function () {
         DeleteCurrentCharacterImage();
         RemoveCharacterElement("CharacterImageLink", true);
     });
@@ -4110,11 +4060,11 @@ document.getElementById('DeleteImageButton').addEventListener('click', function 
 const IMGUR_CLIENT_ID = 'bf5edc870b2235b';
 async function UploadImageToImgur(file, callback) {
     if (!file) {
-        alert("Please select a file.");
+        alert(i18next.t('popups.select_file_confirm'));
         return;
     }
     if (file.size > 3 * 1024 * 1024) {
-        NegativeAlert("The file you've selected is too large");
+        alert(i18next.t('popups.select_file_size_error'));
         return;
     }
 
@@ -4160,7 +4110,7 @@ async function DeleteCurrentCharacterImage() {
                 });
 
                 if (res.ok) {
-                    alert("Deleted from Imgur!");
+                    alert(i18next.t('popups.upload_image_deleted'));
                 }
             }
         }
@@ -4230,24 +4180,24 @@ function toolkitDamageAmountChanged() {
 
     //Set the info string
     if (currentArmor == 0 && damageAmount > 0)
-        document.getElementById('takeDamageButton').value = "Take " + currentWoundDamage + " wound" + (currentWoundDamage > 1 ? "s" : "");
+        document.getElementById('takeDamageButton').value = i18next.t('take_wounds_button', { count: currentWoundDamage });
     if (currentArmor > 0 && currentWoundDamage < 1)
-        document.getElementById('takeDamageButton').value = "Damage " + currentArmorDamage + " armor";
+        document.getElementById('takeDamageButton').value = i18next.t('damage_armor_button', { armorDamage: currentArmorDamage });
     if (currentArmor > 0 && currentWoundDamage > 0)
-        document.getElementById('takeDamageButton').value = "Take " + currentWoundDamage + " wound" + (currentWoundDamage > 1 ? "s" : "") + " and damage " + currentArmorDamage + " armor";
+        document.getElementById('takeDamageButton').value = i18next.t('take_wounds_and_damage_armor_button', { count: currentWoundDamage, armorDamage: currentArmorDamage });
 
     //Calculate chance of death
-    var deathString = damageReduced > 0 ? ("Damage reduced by " + damageReduced) + " from your item(s)." : "";
+    var deathString = damageReduced > 0 ? i18next.t('damage_reduced_title', { damageReduced: damageReduced }) : "";
     var totalDamage = lastKnownVariables['Wounds'] + currentWoundDamage;
     var percentChanceOfDying = calculateProbability(totalDamage, lastKnownVariables['HD'], lastKnownVariables['HD'] * 6);
     if (currentWoundDamage < 1)
         percentChanceOfDying = 0;
     if (percentChanceOfDying <= 0)
-        deathString += "<br>You will not die to this damage.";
+        deathString += "<br>" + i18next.t('take_damage_no_danger_title');
     else if (percentChanceOfDying < 100)
-        deathString += "<br>If you take this damage you wil have a " + percentChanceOfDying + "% chance of dying from your wounds.";
+        deathString += "<br>" + i18next.t('take_damage_percent_danger_title', { percentChanceOfDying: percentChanceOfDying })
     else
-        deathString += "<p style = 'color:red' >If you take this damage YOU WIL DIE!</p>";
+        deathString += "<p style = 'color:red' >" + i18next.t('take_damage_dead_title') + "</p>";
 
     //Output info to html
     document.getElementById('ToolkitTakeDamageInfo').innerHTML = deathString;
@@ -4275,7 +4225,7 @@ function TakePlayerDamage() {
         checkIfDead = false;
 
     if (checkIfDead) {
-        RollDice([lastKnownVariables['HD'] + "d6"], "death check", lastKnownVariables['CharacterName'] + " took damage and is rolling to see if they die from their wounds...", function (rollResult) {
+        RollDice([lastKnownVariables['HD'] + "d6"], i18next.t('popups.enemy_death_roll_title'), i18next.t('popups.character_death_roll_check', { characterName: lastKnownVariables['CharacterName'] }), function (rollResult) {
             var total = 0;
             rollResult.forEach(element => {
                 element['rolls'].forEach(val => {
@@ -4286,7 +4236,7 @@ function TakePlayerDamage() {
                 //Saved by relax status, roll again
                 UpdateCharacterElement("IsRelaxed", false);
                 lastKnownVariables['IsRelaxed'] = false;
-                RollDice([lastKnownVariables['HD'] + "d6"], "death check", lastKnownVariables['CharacterName'] + " survived the first death by being relaxed and is rolling again...", function (rollResult) {
+                RollDice([lastKnownVariables['HD'] + "d6"], i18next.t('popups.enemy_death_roll_title'), i18next.t('popups.character_death_roll_survived', { characterName: lastKnownVariables['CharacterName'] }), function (rollResult) {
                     var total = 0;
                     rollResult.forEach(element => {
                         element['rolls'].forEach(val => {
@@ -4304,23 +4254,25 @@ function TakePlayerDamage() {
 
 function PlayerDamageResult(checkIfDead, deathRoll) {
 
-    var resultstring = lastKnownVariables['CharacterName'];
+    var resultstring;
     var characterDied = checkIfDead && (deathRoll <= (lastKnownVariables['Wounds'] + currentWoundDamage));
 
     if (characterDied && SafeParseBool(lastKnownVariables['IsRelaxed']))
         return false;
 
-    if (currentArmorDamage > 0) {
-        resultstring += " lost " + currentArmorDamage + " armor"
-        if (currentWoundDamage > 0)
-            resultstring += " and"
+    if (currentArmorDamage > 0 && currentWoundDamage < 1)
+        resultstring = i18next.t('popups.character_damage_armor', { characterName: lastKnownVariables['CharacterName'], armorDamage: currentArmorDamage });
+    else if (currentArmorDamage < 1 && currentWoundDamage > 0)
+        resultstring = i18next.t('popups.character_took_wounds', { characterName: lastKnownVariables['CharacterName'], armorDamage: currentArmorDamage, count: currentWoundDamage });
+    else
+        resultstring = i18next.t('popups.character_took_wounds_and_damage_armor', { characterName: lastKnownVariables['CharacterName'], armorDamage: currentArmorDamage, count: currentWoundDamage });
+
+    if (checkIfDead) {
+        characterDied += " ";
+        characterDied += characterDied ?
+            i18next.t('popups.character_death_check_result_success', { deathRoll: deathRoll, rollNeeded: ((lastKnownVariables['Wounds'] + currentWoundDamage) + 1) }) :
+            i18next.t('popups.character_death_check_result_failed', { deathRoll: deathRoll, rollNeeded: ((lastKnownVariables['Wounds'] + currentWoundDamage) + 1) });
     }
-
-    if (currentWoundDamage > 0)
-        resultstring += " gained " + currentWoundDamage + " wound" + (currentWoundDamage > 1 ? "s" : "") + "."
-
-    if (checkIfDead)
-        resultstring += " A death check was made and they... " + (characterDied ? "DIED!" : 'SURVIVED!') + " (Rolled " + deathRoll + ", needed: " + ((lastKnownVariables['Wounds'] + currentWoundDamage) + 1) + " or higher)";
 
     if (currentArmorDamage > 0)
         UpdateCharacterElement("CurrentArmor", SafeParseInt(lastKnownVariables['Armor']['Current'] - currentArmorDamage), true);
@@ -4329,7 +4281,7 @@ function PlayerDamageResult(checkIfDead, deathRoll) {
     if (characterDied)
         UpdateCharacterElement("characterState", "Dead", true);
 
-    InformationAlert(resultstring, "Ouch!");
+    InformationAlert(resultstring);
     document.getElementById('toolkitDamageAmount').value = 0;
     toolkitDamageAmountChanged();
     return true;
@@ -4347,38 +4299,43 @@ function toolkitSpellResearchLevelChanged() {
     if (spellLevelToResearch > 5)
         spellLevelToResearch = 5;
     document.getElementById('toolkitSpellResearchLevel').value = spellLevelToResearch;
-    document.getElementById('researchSpellButton').value = "Research a level " + spellLevelToResearch + " spell for " + (spellLevelToResearch * 1000) + " gold";
+    document.getElementById('researchSpellButton').value = i18next.t('research_spell_button', { spellLevelToResearch: spellLevelToResearch, researchCost: (spellLevelToResearch * 1000) });
 }
 
 document.getElementById('researchSpellButton').addEventListener('click', (event) => {
     var spellLevelToResearch = SafeParseInt(document.getElementById('toolkitSpellResearchLevel').value);
 
     if (lastKnownVariables['Gold'] < spellLevelToResearch * 600) {
-        NegativeAlert("You don't have enough gold to research this level " + spellLevelToResearch + " spell.");
+        NegativeAlert(i18next.t('popups.popups.research_spell_failed', { spellLevelToResearch: spellLevelToResearch }));
         return;
     }
 
-    ConfirmWindowPopup("Are you sure you wish to spend " + (spellLevelToResearch * 600) + " to research a level " + spellLevelToResearch + " spell? (A d6 will be rolled, on a 6 you will encounter a random event)", function () {
+    ConfirmWindowPopup(i18next.t('popups.research_spell_confirm', { researchCost: (spellLevelToResearch * 600), spellLevelToResearch: spellLevelToResearch }), function () {
         var eventHappened = false;
-        RollDice(["1d6"], "Spell research event", lastKnownVariables['CharacterName'] + " is rolling to see if they have a spell research event...", function (rollResult) {
+        RollDice(["1d6"], i18next.t('research_spell_event_title'), i18next.t('popups.research_spell_event_roll_title', { characterName: lastKnownVariables['CharacterName'] }), function (rollResult) {
             rollResult.forEach(element => {
                 element['rolls'].forEach(val => {
                     eventHappened = val['value'] == 6;
                 })
             });
 
-            var randomResearchEvent = null;
+            var randomResearchEventName = null;
+            var randomResearchEventEffect = null;
             if (databasePresetResearchEvents == null)
                 eventHappened = false;
-            else if (databasePresetResearchEvents.length > 0)
-                randomResearchEvent = databasePresetResearchEvents[Math.floor(Math.random() * Object.keys(databasePresetResearchEvents).length)];
+            else if (databasePresetResearchEvents.length > 0) {
+                randomResearchEventName = i18next.t('research_events.event_' + Math.floor(Math.random() * researchEventsAmount + "_name"));
+                randomResearchEventEffect = i18next.t('research_events.event_' + Math.floor(Math.random() * researchEventsAmount + "_effect"));
+            }
             else
                 eventHappened = false;
 
             var spellResult = GetRandomSpell(spellLevelToResearch);
             UpdateCharacterElement("Gold", lastKnownVariables['Gold'] - (spellLevelToResearch * 600));
 
-            InformationAlert(lastKnownVariables['CharacterName'] + " researched and discovered the " + spellResult['SpellName'] + " spell; " + spellResult['SpellEffect'] + " " + (eventHappened ? "Also, the research event " + randomResearchEvent['ResearchName'] + " happened; " + randomResearchEvent['ResearchEffect'] : ""), "Researched!");
+            var resultString = i18next.t('popups.character_researched_spell', { characterName: lastKnownVariables['CharacterName'], spellName: spellResult['SpellName'], spellEffect: spellResult['SpellEffect'] });
+
+            InformationAlert(resultString + " " + (eventHappened ? i18next.t('popups.research_event_happened', { researchEventTitle: randomResearchEvent['ResearchName'], researchEventEffect: randomResearchEvent['ResearchEffect'] }) : ""));
 
         })
     });
@@ -4423,9 +4380,9 @@ function toolkitXPAmountChanged() {
         document.getElementById('gainXPButton').style = "display:none";
 
     if (lastKnownVariables['XP'] >= GetNextLevelXP(lastKnownVariables['HD']))
-        document.getElementById('ToolkitXPGainInfo').innerHTML = "You can already level up!";
+        document.getElementById('ToolkitXPGainInfo').innerHTML = i18next.t('xp_gain_info_levelup');
     else if (xpGainAmount + lastKnownVariables['XP'] >= (lastKnownVariables['HD'] + 1) * 1000)
-        document.getElementById('ToolkitXPGainInfo').innerHTML = "This will give you enough xp to level up!";
+        document.getElementById('ToolkitXPGainInfo').innerHTML = i18next.t('xp_gain_info_levelup_reached');
     else
         document.getElementById('ToolkitXPGainInfo').innerHTML = "";
 
@@ -4443,12 +4400,12 @@ document.getElementById('gainXPButton').addEventListener('click', (event) => {
 
     if (xpAmount + lastKnownVariables['XP'] > GetNextLevelXP(lastKnownVariables['HD'])) {
         if ((lastKnownVariables['HD'] + 1) >= 11)
-            InformationAlert(lastKnownVariables['CharacterName'] + " gained " + xpAmount + " XP and can retire!", "Gained XP");
+            InformationAlert(i18next.t('popups.xp_gained_retire', { characterName: lastKnownVariables['CharacterName'], xpAmount: xpAmount }));
         else
-            InformationAlert(lastKnownVariables['CharacterName'] + " gained " + xpAmount + " XP and can level up!", "Gained XP");
+            InformationAlert(i18next.t('popups.xp_gained_level_up', { characterName: lastKnownVariables['CharacterName'], xpAmount: xpAmount }));
     }
     else {
-        InformationAlert(lastKnownVariables['CharacterName'] + " gained " + xpAmount + " XP.", "Gained XP");
+        InformationAlert(i18next.t('popups.xp_gained_regular', { characterName: lastKnownVariables['CharacterName'], xpAmount: xpAmount }));
     }
 
     document.getElementById('toolkitXPGainAmount').value = 0;
@@ -4460,7 +4417,7 @@ document.getElementById('loseXPButton').addEventListener('click', (event) => {
 
     UpdateCharacterElement("XP", SafeParseInt(lastKnownVariables['XP'] - xpAmount));
 
-    InformationAlert(lastKnownVariables['CharacterName'] + " lost " + xpAmount + " XP.", "Lost XP");
+    InformationAlert(i18next.t('popups.xp_lost', { characterName: lastKnownVariables['CharacterName'], xpAmount: xpAmount }));
 
     document.getElementById('toolkitXPLoseAmount').value = 0;
     toolkitXPAmountChanged();
@@ -4473,8 +4430,6 @@ document.getElementById('loseXPButton').addEventListener('click', (event) => {
 document.getElementById('toolkitGoldGain').addEventListener('input', toolkitGoldAmountChanged);
 document.getElementById('toolkitGoldSpend').addEventListener('input', toolkitGoldAmountChanged);
 document.getElementById('goldGainAlsoGainXP').addEventListener('input', toolkitGoldAmountChanged);
-
-var XPToAdd = 0;
 
 function toolkitGoldAmountChanged() {
     var goldGainedText = document.getElementById('toolkitGoldGain').value;
@@ -4509,15 +4464,15 @@ function toolkitGoldAmountChanged() {
 
         if (document.getElementById('goldGainAlsoGainXP').checked) {
             if (lastKnownVariables['XP'] > GetNextLevelXP(lastKnownVariables['HD']))
-                document.getElementById('ToolkitTakeGoldGainInfo').innerHTML = "This will also give you " + goldGainedAmount + " XP, but you can already level up!";
+                document.getElementById('ToolkitTakeGoldGainInfo').innerHTML = i18next.t('gold_as_xp_gained_excess', { goldGainedAmount: goldGainedAmount });
             else if (goldGainedAmount + lastKnownVariables['XP'] > GetNextLevelXP(lastKnownVariables['HD'])) {
                 if ((lastKnownVariables['HD'] + 1) >= 11)
-                    document.getElementById('ToolkitTakeGoldGainInfo').innerHTML = "This will also give you " + goldGainedAmount + " XP, which will make you have enough xp to retire!";
+                    document.getElementById('ToolkitTakeGoldGainInfo').innerHTML = i18next.t('gold_as_xp_gained_retire', { goldGainedAmount: goldGainedAmount });
                 else
-                    document.getElementById('ToolkitTakeGoldGainInfo').innerHTML = "This will also give you " + goldGainedAmount + " XP, which will make you have enough xp to level up!";
+                    document.getElementById('ToolkitTakeGoldGainInfo').innerHTML = i18next.t('gold_as_xp_gained_level_up', { goldGainedAmount: goldGainedAmount });
             }
             else {
-                document.getElementById('ToolkitTakeGoldGainInfo').innerHTML = "This will also give you " + goldGainedAmount + " XP.";
+                document.getElementById('ToolkitTakeGoldGainInfo').innerHTML = i18next.t('gold_as_xp_gained_regular', { goldGainedAmount: goldGainedAmount });
             }
         }
         else {
@@ -4530,7 +4485,7 @@ function toolkitGoldAmountChanged() {
             document.getElementById('transferGoldButton').style = "display:block";
         }
         else {
-            document.getElementById('ToolkitSpendInfo').innerHTML = "You don't have enough to spend so much.";
+            document.getElementById('ToolkitSpendInfo').innerHTML = i18next.t('spend_gold_failed');
             document.getElementById('spendGoldButton').style = "display:none";
             document.getElementById('transferGoldButton').style = "display:none";
         }
@@ -4546,15 +4501,15 @@ document.getElementById('gainGoldButton').addEventListener('click', (event) => {
         UpdateCharacterElement("XP", SafeParseInt(goldIncreaseAmount + lastKnownVariables['XP']));
         if (goldIncreaseAmount + lastKnownVariables['XP'] > GetNextLevelXP(lastKnownVariables['HD'])) {
             if ((lastKnownVariables['HD'] + 1) >= 11)
-                InformationAlert(lastKnownVariables['CharacterName'] + " gained " + goldIncreaseAmount + " gold and xp, and can retire!", "Gained gold");
+                InformationAlert(i18next.t('popups.gained_gold_and_xp_retire', { characterName: lastKnownVariables['CharacterName'], goldGained: goldIncreaseAmount }));
             else
-                InformationAlert(lastKnownVariables['CharacterName'] + " gained " + goldIncreaseAmount + " gold and xp, and can level up!", "Gained gold");
+                InformationAlert(i18next.t('popups.gained_gold_and_xp_level_up', { characterName: lastKnownVariables['CharacterName'], goldGained: goldIncreaseAmount }));
         }
         else
-            InformationAlert(lastKnownVariables['CharacterName'] + " gained " + goldIncreaseAmount + " gold and xp.", "Gained gold");
+            InformationAlert(i18next.t('popups.gained_gold_and_xp_regular', { characterName: lastKnownVariables['CharacterName'], goldGained: goldIncreaseAmount }));
     }
     else
-        InformationAlert(lastKnownVariables['CharacterName'] + " gained " + goldIncreaseAmount + " gold", "Gained gold");
+        InformationAlert(i18next.t('popups.gained_gold', { characterName: lastKnownVariables['CharacterName'], goldGained: goldIncreaseAmount }));
     document.getElementById('toolkitGoldGain').value = 0;
     toolkitGoldAmountChanged();
 });
@@ -4565,15 +4520,16 @@ document.getElementById('spendGoldButton').addEventListener('click', (event) => 
     var newGoldAmount = lastKnownVariables['Gold'] - goldAmount;
     UpdateCharacterElement("Gold", SafeParseInt(newGoldAmount, 0, 9999999));
 
-    InformationAlert(lastKnownVariables['CharacterName'] + " spend " + goldAmount + " gold. They have " + (newGoldAmount > 0 ? newGoldAmount : "no gold") + " remaining.", "You spend gold");
+    InformationAlert(i18next.t('popups.spend_gold', { characterName: lastKnownVariables['CharacterName'], goldAmount: goldAmount, count: newGoldAmount }));
     document.getElementById('toolkitGoldSpend').value = 0;
     document.getElementById('toolkitGoldGain').value = 0;
     toolkitGoldAmountChanged();
 });
 
 document.getElementById('payTaxesButton').addEventListener('click', (event) => {
-    ConfirmWindowPopup("Are you sure you wish to spend " + (30 * lastKnownVariables['HD']) + " gold on taxes and lifestyle expenses?", function () {
-        var newGoldAmount = lastKnownVariables['Gold'] - (30 * lastKnownVariables['HD']);
+    var taxAmount = 30 * lastKnownVariables['HD'];
+    ConfirmWindowPopup(i18next.t('popups.pay_taxes_confirm', { goldAmount: taxAmount }), function () {
+        var newGoldAmount = lastKnownVariables['Gold'] - taxAmount;
         var xpSpend = 0;
         if (newGoldAmount < 0) {
             xpSpend = Math.abs(newGoldAmount);
@@ -4582,7 +4538,13 @@ document.getElementById('payTaxesButton').addEventListener('click', (event) => {
         }
         UpdateCharacterElement("Gold", SafeParseInt(newGoldAmount, 0, 9999999));
 
-        AddToLog(lastKnownVariables['CharacterName'] + " spend " + ((30 * lastKnownVariables['HD']) - xpSpend) + " gold on taxes lifestyle expenses and now has " + (newGoldAmount > 0 ? newGoldAmount : "no") + " gold remaining." + (xpSpend > 0 ? (" They also had to lose " + xpSpend + " xp, as they did not have enough gold.") : ""));
+        var taxMessage = i18next.t('popups.tax_spend_message', { characterName: lastKnownVariables['CharacterName'], taxCost: (taxAmount - xpSpend), });
+
+        if (xpSpend > 0) {
+            taxMessage += " ";
+            taxMessage += i18next.t('popups.tax_spend_xp', { xpSpend: xpSpend });
+        }
+        AddToLog(taxMessage);
         document.getElementById('toolkitGoldSpend').value = 0;
         document.getElementById('toolkitGoldGain').value = 0;
         toolkitGoldAmountChanged();
@@ -4592,7 +4554,13 @@ document.getElementById('payTaxesButton').addEventListener('click', (event) => {
 document.getElementById('carouseButton').addEventListener('click', (event) => {
     var carousingMinCost = lastKnownVariables['HD'] * 100;
     var carousingMaxCost = (6 + lastKnownVariables['HD']) * 100;
-    ConfirmWindowPopup("Are you sure you wish to spend a week carousing? This will cost between " + carousingMinCost + " and " + carousingMaxCost + " GP." + (lastKnownVariables['Gold'] < carousingMaxCost ? " There is a chance this will put you in debt!" : " You have enough to pay for it regardless."), function () {
+    var carousingPromt = "";
+    if (lastKnownVariables['Gold'] < carousingMaxCost)
+        carousingPromt = i18next.t('popups.carousing_confirm_debt', { carousingMinCost: carousingMinCost, carousingMaxCost: carousingMaxCost });
+    else
+        carousingPromt = i18next.t('popups.carousing_confirm_can_pay', { carousingMinCost: carousingMinCost, carousingMaxCost: carousingMaxCost });
+
+    ConfirmWindowPopup(carousingPromt, function () {
         var actualCarousingCost = (d20.roll("1d6") + lastKnownVariables['HD']) * 100;
         var debt = actualCarousingCost - lastKnownVariables['Gold'];
         if (debt < 0) debt = 0;
@@ -4606,16 +4574,20 @@ document.getElementById('carouseButton').addEventListener('click', (event) => {
 
         var carousingResult = "";
         if (debt > 0)
-            carousingResult += lastKnownVariables['CharacterName'] + " spend everything they had carousing and are now " + debt + "gp in debt. They gained " + xpGained + "XP for this.";
+            carousingResult = i18next.t('popups.carousing_success_debt', { characterName: lastKnownVariables['CharacterName'], debt: debt, xpGained: xpGained });
         else
-            carousingResult += lastKnownVariables['CharacterName'] + " spend " + actualCarousingCost + "gp carousing. They gained " + xpGained + "XP for this.";
+            carousingResult = i18next.t('popups.carousing_success', { characterName: lastKnownVariables['CharacterName'], actualCarousingCost: actualCarousingCost, xpGained: xpGained });
 
+        carousingResult += " ";
         if (d20.roll("1d6") == 1 && databasePresetCarousing != null) {
-            var randomCarousing = databasePresetCarousing[Math.floor(Math.random() * Object.keys(databasePresetCarousing).length)];
-            carousingResult += " Something happened: " + randomCarousing['carousingEffect'] + " (" + randomCarousing['carousingTitle'] + ")";
+
+            randomCarousingEventName = i18next.t('carousing_events.carousing_' + Math.floor(Math.random() * carousingEventsAmount + "_name"));
+            randomCarousingEventEffect = i18next.t('carousing_events.carousing_' + Math.floor(Math.random() * carousingEventsAmount + "_effect"));
+
+            carousingResult += i18next.t('popups.carousing_event_happened', { randomCarousingEventEffect: randomCarousingEventEffect, randomCarousingEventName: randomCarousingEventName });
         }
         else
-            carousingResult += " No special carousing event happened.";
+            carousingResult += i18next.t('popups.carousing_no_event_happened');
 
         InformationAlert(carousingResult, "Carousing");
     });
@@ -4627,9 +4599,9 @@ document.getElementById('relaxButton').addEventListener('click', (event) => {
 
 function CheckRelaxStatus() {
     var isRelaxed = SafeParseBool(lastKnownVariables['IsRelaxed']);
-    document.getElementById("relaxButton").value = isRelaxed ? "X Remove relax status" : "Relax";
-    document.getElementById("RelaxStatus").textContent = isRelaxed ? "You're relaxed. This is removed when it saves you from death, otherwise remove at next downtime period." : "";
-    document.getElementById("RelaxSavingInfo").innerHTML = isRelaxed ? "<br><br>You're relaxed. When you would die, you roll again instead. Remember to remove this at the next downtime if unused." : "";
+    document.getElementById("relaxButton").value = isRelaxed ? i18next.t('relax_status_active') : i18next.t('relax_status_inactive');
+    document.getElementById("RelaxStatus").textContent = isRelaxed ? i18next.t('relax_status_explain') : "";
+    document.getElementById("RelaxSavingInfo").innerHTML = isRelaxed ? ("<br><br>" + i18next.t('relax_status_explain')) : "";
 }
 
 
@@ -4663,7 +4635,7 @@ document.getElementById('restButton').addEventListener('click', (event) => {
             hadABrokenItem++;
         value['IsBroken'] = false;
 
-        if (value['ItemName'] == "Stress" || value['ItemName'] == "stress")
+        if (value['SpecialItemTag'] == "stress")
             stressItemsToRemove.push(key);
     }
     stressItemsToRemove.forEach(element => {
@@ -4672,23 +4644,34 @@ document.getElementById('restButton').addEventListener('click', (event) => {
 
     UpdateCharacterElement("Items", itemList);
 
-    var restedResult = "";
-    if (lastKnownVariables['Wounds'] > 0)
-        restedResult += " healed " + lastKnownVariables['Wounds'] + " wounds.";
-    if ((lastKnownVariables['Armor']['Max'] - lastKnownVariables['Armor']['Current']) > 0)
-        restedResult += " repaired " + (lastKnownVariables['Armor']['Max'] - lastKnownVariables['Armor']['Current']) + " armor.";
-    if (hadABrokenItem > 0)
-        restedResult += " fixed " + hadABrokenItem + " broken items.";
-    if (stressItemsToRemove.length > 0)
-        restedResult += " released " + stressItemsToRemove.length + " stress.";
-    if (lastKnownVariables['Stats']['STRDrain'] > 0)
-        restedResult += " regained a drained STR point.";
-    if (lastKnownVariables['Stats']['DEXDrain'] > 0)
-        restedResult += " regained a drained DEX point.";
-    if (lastKnownVariables['Stats']['WILDrain'] > 0)
-        restedResult += " regained a drained WIL point.";
 
-    InformationAlert(lastKnownVariables['CharacterName'] + " took a full rest. " + restedResult, "You've rested...");
+    var restedResult = "";
+    if (lastKnownVariables['Wounds'] > 0) {
+        restedResult += " ";
+        restedResult += i18next.t('popups.rested_healing_value', { count: lastKnownVariables['Wounds'] });
+    }
+    if ((lastKnownVariables['Armor']['Max'] - lastKnownVariables['Armor']['Current']) > 0) {
+        restedResult += " ";
+        restedResult += i18next.t('popups.rested_restore_armor_value', { armorRestored: (lastKnownVariables['Armor']['Max'] - lastKnownVariables['Armor']['Current']) });
+    }
+    if (hadABrokenItem > 0) {
+        restedResult += " ";
+        restedResult += i18next.t('popups.rested_fixing_item_value', { count: hadABrokenItem });
+    }
+    if (stressItemsToRemove.length > 0) {
+        restedResult += " ";
+        restedResult += i18next.t('popups.rested_released_stress_value', { stressHealed: stressItemsToRemove.length });
+    }
+
+    const statKeys = ['STR', 'DEX', 'WIL'];
+    for (const key of statKeys) {
+        if (lastKnownVariables['Stats'][`${key}Drain`] > 0) {
+            const statName = i18next.t(`${key.toLowerCase()}_title`);
+            restedResult += " " + i18next.t('popups.rested_regained_stat_value', { statName });
+        }
+    }
+
+    InformationAlert(i18next.t('popups.rested_result_text', { characterName: lastKnownVariables['CharacterName'], restedResult: restedResult }));
 });
 
 document.getElementById('nightRestButton').addEventListener('click', (event) => {
@@ -4698,7 +4681,7 @@ document.getElementById('nightRestButton').addEventListener('click', (event) => 
     var stressToHeal = d20.roll("d6");
     var stressItemsToRemove = [];
     for (const [key, value] of Object.entries(itemList)) {
-        if (value['ItemName'] == "Stress" || value['ItemName'] == "stress") {
+        if (value['SpecialItemTag'] == "stress") {
             stressItemsToRemove.push(key);
             break;
         }
@@ -4716,12 +4699,16 @@ document.getElementById('nightRestButton').addEventListener('click', (event) => 
     UpdateCharacterElement("Items", itemList);
 
     var restedResult = "";
-    if (lastKnownVariables['Wounds'] > 0)
-        restedResult += " healed a wound.";
-    if (stressAmountRemoved > 0)
-        restedResult += " released " + stressAmountRemoved + " stress. (D6 result was " + stressToHeal + ")";
+    if (lastKnownVariables['Wounds'] > 0) {
+        restedResult += " ";
+        restedResult += i18next.t('popups.rested_healing_value', { count: 1 });
+    }
+    if (stressAmountRemoved > 0) {
+        restedResult += " ";
+        restedResult += i18next.t('popups.rested_released_stress_value', { stressHealed: stressAmountRemoved });
+    }
 
-    InformationAlert(lastKnownVariables['CharacterName'] + " took a night's rest. " + restedResult, "You've rested...");
+    InformationAlert(i18next.t('popups.night_rest_result_text', { characterName: lastKnownVariables['CharacterName'], restedResult: restedResult }));
 });
 
 document.getElementById('toolkitRepairArmorAmount').addEventListener('input', repairArmourAmountChanged);
@@ -4744,32 +4731,33 @@ document.getElementById('repairArmorButton').addEventListener('click', (event) =
     if (repairAmount > 0)
         RepairArmor(repairAmount);
     else
-        NegativeAlert("No armor to repair.");
+        NegativeAlert(i18next.t('popups.repair_armor_failed'));
 });
 
 function RepairArmor(amountToRepair) {
     if (lastKnownVariables['Armor']['Max'] == 0) {
-        NegativeAlert("You don't have any equipped armor to repair!");
+        NegativeAlert(i18next.t('popups.repair_armor_nothing_equiped_error'));
         return;
     }
 
     if (lastKnownVariables['Armor']['Max'] == lastKnownVariables['Armor']['Current']) {
-        NegativeAlert("You can't repair your armor any further.");
+        NegativeAlert(i18next.t('popups.repair_armor_maxed_error'));
         return;
     }
 
     if (lastKnownVariables['Armor']['Current'] + amountToRepair > lastKnownVariables['Armor']['Max'])
         amountToRepair = lastKnownVariables['Armor']['Max'] - lastKnownVariables['Armor']['Current'];
     var useSupply = document.getElementById('useSupplyForRepair').checked;
-    ConfirmWindowPopup("Do you want to " + (useSupply ? "use a supply to " : "") + "repair " + amountToRepair + " armor?", function () {
+
+    ConfirmWindowPopup(useSupply ? i18next.t('repair_armor_confirm', { amountToRepair: amountToRepair }) : i18next.t('repair_armor_use_supply_confirm', { amountToRepair: amountToRepair }), function () {
         var supplyToRemove = null;
         if (useSupply) {
             for (const [key, value] of Object.entries(itemList)) {
-                if (value['ItemName'] == "Supply" || value['ItemName'] == "supply")
+                if (value['SpecialItemTag'] == "supply")
                     supplyToRemove = key;
             }
             if (supplyToRemove == null) {
-                NegativeAlert("You don't have any supplies to use!");
+                NegativeAlert(i18next.t('popups.no_supplies_error'));
                 return;
             }
 
@@ -4778,7 +4766,9 @@ function RepairArmor(amountToRepair) {
         }
 
         UpdateCharacterElement("CurrentArmor", lastKnownVariables['Armor']['Current'] + amountToRepair, true);
-        var repairResult = lastKnownVariables['CharacterName'] + ((supplyToRemove != null) ? " used a supply to repair " : " repaired ") + amountToRepair + " armor."
+        var repairResult = (supplyToRemove != null) ?
+            i18next.t('popups.repair_armor_used_supply_success', { characterName: lastKnownVariables['CharacterName'], amountToRepair: amountToRepair }) :
+            i18next.t('popups.repair_armor_success', { characterName: lastKnownVariables['CharacterName'], amountToRepair: amountToRepair });
         InformationAlert(repairResult, "Repaired armor");
     });
 }
@@ -4788,20 +4778,20 @@ function RepairArmor(amountToRepair) {
 //===================================================================================================
 document.getElementById('stressButton').addEventListener('click', (event) => {
     if (AddStress())
-        InformationAlert(lastKnownVariables['CharacterName'] + " got stressed!");
+        InformationAlert(i18next.t('popups.character_got_stressed', { characterName: lastKnownVariables['CharacterName'] }));
 });
 document.getElementById('stressButtonWillRoll').addEventListener('click', (event) => {
     if (AddStress())
-        InformationAlert(lastKnownVariables['CharacterName'] + " got stressed!");
+        InformationAlert(i18next.t('popups.character_got_stressed', { characterName: lastKnownVariables['CharacterName'] }));
 });
 
 function AddStress() {
-    return AddItem(GetDefaultItemClass("Stress", "Rest to get rid of this"), 1, false, false, false);
+    return AddItem(GetDefaultItemClass(i18next.t('stress_title'), i18next.t('explain_stress_item_title'), "stress"), 1, false, false, false);
 }
 
 //===================================================================================================
 
-function GetDefaultItemClass(itemName = "New item", ExtraInfo = "") {
+function GetDefaultItemClass(itemName = "New item", ExtraInfo = "", SpecialItemTag = "") {
     var itemClass = {};
     itemClass['ItemName'] = itemName;
     itemClass['ExtraInfo'] = ExtraInfo;
@@ -4813,6 +4803,8 @@ function GetDefaultItemClass(itemName = "New item", ExtraInfo = "") {
     itemClass['ArmorValue'] = 0;
     itemClass['DepletableLightDice'] = 0;
     itemClass['PermanentLightDice'] = 0;
+    if (SpecialItemTag != "")
+        itemClass['SpecialItemTag'] = SpecialItemTag;
     return itemClass;
 }
 
@@ -4829,6 +4821,7 @@ function GetPresetItemByKey(itemReference) {
         if (presetItem.ArmorValue != null) returnItem['ArmorValue'] = presetItem.ArmorValue;
         if (presetItem.DepletableLightDice != null) returnItem['DepletableLightDice'] = presetItem.DepletableLightDice;
         if (presetItem.PermanentLightDice != null) returnItem['PermanentLightDice'] = presetItem.PermanentLightDice;
+        if (presetItem.SpecialItemTag != null) returnItem['SpecialItemTag'] = presetItem.SpecialItemTag;
         return returnItem;
     }
 
@@ -4839,22 +4832,7 @@ function GetPresetItemByKey(itemReference) {
 //Blunder table
 //===================================================================================================    
 document.getElementById('blunderButton').addEventListener('click', (event) => {
-    var blunder = blunderTableList[Math.round((Math.random() * 20) + 1)];
-    var diceAmount = 0;
-    var diceFaces = 0;
-    var dieResult = -1;
-    var signIndex = blunder.indexOf("$");
-    if (signIndex != -1) {
-        diceAmount = SafeParseInt(blunder.charAt(signIndex - 1));
-        diceFaces = SafeParseInt(blunder.charAt(signIndex + 1));
-        for (var i = 0; i < diceAmount; i++) {
-            dieResult += Math.round(Math.random() * diceFaces) + 1;
-        }
-        blunder = [blunder.slice(0, signIndex + 2), ' (result: ' + dieResult + ') ', blunder.slice(signIndex + 2)].join('');
-        blunder = blunder.substring(0, signIndex) + 'd' + blunder.substring(signIndex + 1);
-    }
-
-    InformationAlert(lastKnownVariables['CharacterName'] + " Rolled for a spell blunder: " + blunder, "Blunder!");
+    InformationAlert(i18next.t('popups.spell_blunder_result', { characterName: lastKnownVariables['CharacterName'], spellBlunder: i18next.t('blunder_table.blunder_' + Math.floor(Math.random() * blunderTableAmount)) }));
 });
 //===================================================================================================
 
@@ -4867,8 +4845,10 @@ document.getElementById('toolkitDiceBreaks').addEventListener('input', diceRollC
 
 let currentSelectedRadioDiceCheck;
 var buffBreakText = "";
-diceRollChanged();
 function diceRollChanged() {
+
+    //TODO: This gets called too soon
+
     document.getElementById('BuffAndBreakValues').style.display = 'none';
     document.getElementById('dieButton').style = 'Display:none';
     document.getElementById('customDiceToRollDiv').style.display = 'none';
@@ -4890,15 +4870,24 @@ function diceRollChanged() {
     var diceBreak = SafeParseInt(document.getElementById("toolkitDiceBreaks").value);
     document.getElementById("toolkitDiceBreaks").value = diceBreak;
     var buffbreaktotal = diceBuff - diceBreak;
-    buffBreakText = "";
-    if (buffbreaktotal < 0)
-        buffBreakText = Math.abs(buffbreaktotal) + " break" + ((buffbreaktotal < -1) ? "s" : "");
+    var buffAmount = 0;
     if (buffbreaktotal > 0)
-        buffBreakText = Math.abs(buffbreaktotal) + " buff" + ((buffbreaktotal > 1) ? "s" : "");
+        buffAmount = Math.abs(buffbreaktotal);
+    var breakAmount = 0;
+    if (buffbreaktotal < 0)
+        breakAmount = Math.abs(buffbreaktotal);
+
+    if (buffAmount > 0)
+        buffBreakText = i18next.t('buff_amount_title', { count: buffAmount })
+    if (breakAmount > 0)
+        buffBreakText = i18next.t('break_amount_title', { count: breakAmount })
+
+    var skillTranslation = i18next.t(document.getElementById('diceRollRadioLabel' + currentSelectedRadioDiceCheck).getAttribute('static-i18n'));
+
     if (buffBreakText != "")
-        document.getElementById('dieButton').innerHTML = "Make " + document.getElementById('diceRollRadioLabel' + currentSelectedRadioDiceCheck).innerHTML + " check with " + buffBreakText;
+        document.getElementById('dieButton').innerHTML = i18next.t('make_skill_check_buffbreak_button', { checkName: skillTranslation, buffBreakText: buffBreakText })
     else
-        document.getElementById('dieButton').innerHTML = "Make " + document.getElementById('diceRollRadioLabel' + currentSelectedRadioDiceCheck).innerHTML + " check";
+        document.getElementById('dieButton').innerHTML = i18next.t('make_skill_check_button', { checkName: skillTranslation })
 
     document.getElementById('dieButton').style = 'Display:unset';
     document.getElementById('BuffAndBreakValues').style.display = 'flex';
@@ -4928,18 +4917,18 @@ document.getElementById('dieButton').addEventListener('click', (event) => {
         case 3:
             var diceToRoll = document.getElementById('customDiceToRoll').textContent;
             if (!CheckIfDiceInput(diceToRoll)) {
-                NegativeAlert("Enter which dice you wish to roll");
+                NegativeAlert(i18next.t('popups.skill_check_enter_dice_error'));
                 return;
             }
-            RollDice([document.getElementById('customDiceToRoll').textContent], "Rolling " + diceToRoll, lastKnownVariables['CharacterName'] + " is rolling " + diceToRoll, CustomRollComplete);
+            RollDice([document.getElementById('customDiceToRoll').textContent], i18next.t('popups.character_rolling_custom', { characterName: lastKnownVariables['CharacterName'], diceToRoll: diceToRoll }), CustomRollComplete);
 
             return;
     }
     stressRoll = false;
     if (BuffBreakTotal == 0)
-        RollDice(['1d20'], "Skill check", lastKnownVariables['CharacterName'] + " is rolling for a skill check...", SkillCheckComplete);
+        RollDice(['1d20'], i18next.t('skill_check_title'), i18next.t('popups.character_rolling_skillcheck', { characterName: lastKnownVariables['CharacterName'] }), SkillCheckComplete);
     else
-        RollDice(['1d20', Math.abs(BuffBreakTotal) + 'd6'], "Skill check", lastKnownVariables['CharacterName'] + " is rolling for a skill check...", SkillCheckComplete);
+        RollDice(['1d20', Math.abs(BuffBreakTotal) + 'd6'], i18next.t('skill_check_title'), i18next.t('popups.character_rolling_skillcheck', { characterName: lastKnownVariables['CharacterName'] }), SkillCheckComplete);
 });
 
 function SkillCheckComplete(rollResult) {
@@ -4970,7 +4959,7 @@ function CustomRollComplete(rollResult) {
             allDice += val['value'] + ", ";
         })
     });
-    AddToLog(lastKnownVariables['CharacterName'] + " rolled " + allDice + " highest: " + highest + ", total: " + total);
+    AddToLog(i18next.t('popups.custom_diceroll_results', { characterName: lastKnownVariables['CharacterName'], allDice: allDice, highest: highest, total: total }));
 }
 
 var lastSkillCheckTotalValue;
@@ -4980,19 +4969,20 @@ var skillCheckSkillLevel = 1;
 var skillCheckBuffs = [];
 var stressRoll = false;
 
+
 document.getElementById('pushForStressButton').addEventListener('click', (event) => {
 
     if (BuffBreakTotal > 0 && skillCheckBuffs.includes(6)) {
-        NegativeAlert("You won't get any higher results by pushing yourself.", "Pushed to the limits!");
+        NegativeAlert(i18next.t('popups.push_limit_reached_error'), i18next.t('popups.push_limit_reached_title'));
         return;
     }
     if (!AddStress()) {
-        NegativeAlert("You don't have any space for the stress.", "Pushed to the limits!");
+        NegativeAlert(i18next.t('popups.push_no_space_error'), i18next.t('popups.push_limit_reached_title'));
         return;
     }
     stressRoll = true;
     if (BuffBreakTotal >= 0)
-        RollDice(["1d6"], "Pushed skill check", lastKnownVariables['CharacterName'] + " is rolling for a pushed skill check...", StressRollComplete, true);
+        RollDice(["1d6"], i18next.t('skill_check_pushed_title'), i18next.t('popups.character_rolling_pushed_skillcheck', { characterName: lastKnownVariables['CharacterName'] }), StressRollComplete, true);
     else if (skillCheckBuffs.length > 0) {
         skillCheckBuffs.pop();
         BuffBreakTotal++;
@@ -5013,28 +5003,29 @@ function SkillCheckActivate(isPushed) {
     var BuffsExplain = "";
     var HighestBuffText = "";
     var D6Highest = 0;
-    var skillCheckString = document.getElementById('diceRollRadioLabel' + currentSelectedRadioDiceCheck).innerHTML;
+    var skillCheckString = document.getElementById('diceRollRadioLabel' + currentSelectedRadioDiceCheck).getAttribute('static-i18n');
+    var skillCheckTranslation = i18next.t(skillCheckString + "_title");
 
     for (var i = 0; i < skillCheckBuffs.length; i++) {
         if (skillCheckBuffs[i] > D6Highest)
             D6Highest = skillCheckBuffs[i];
-        BuffsExplain += ((BuffBreakTotal > 0) ? "Buff roll " : "Break roll ") + (i + 1) + ": " + skillCheckBuffs[i] + "<br>";
+        BuffsExplain += ((BuffBreakTotal > 0) ? i18next.t('buff_roll') : i18next.t('break_roll')) + " " + (i + 1) + ": " + skillCheckBuffs[i] + "<br>";
     }
 
     if (D6Highest != 0)
         if ((BuffBreakTotal > 0))
-            HighestBuffText = "Highest buff roll: " + D6Highest;
+            HighestBuffText = i18next.t('highest_buff_roll', { D6Highest, D6Highest });
         else
-            HighestBuffText = "Highest break roll: " + D6Highest;
+            HighestBuffText = i18next.t('highest_break_roll', { D6Highest, D6Highest });
 
     lastSkillCheckTotalValue = skillCheckD20result + SafeParseInt(skillCheckSkillLevel) + (BuffBreakTotal > 0 ? D6Highest : -D6Highest);
 
     document.getElementById("pushForStressButton").style.display = "Block";
 
     var statIcon = '<i class="fa-solid fa-chart-simple"></i>';
-    if (skillCheckString.includes("STR")) statIcon = '<i class="fa-solid fa-hand-fist"></i>';
-    if (skillCheckString.includes("DEX")) statIcon = '<i class="fa-solid fa-person-running"></i>';
-    if (skillCheckString.includes("WIL")) statIcon = '<i class="fa-solid fa-hat-wizard"></i>';
+    if (skillCheckString.includes("str")) statIcon = '<i class="fa-solid fa-hand-fist"></i>';
+    if (skillCheckString.includes("dex")) statIcon = '<i class="fa-solid fa-person-running"></i>';
+    if (skillCheckString.includes("wil")) statIcon = '<i class="fa-solid fa-hat-wizard"></i>';
 
     document.getElementById('RollResults').style = 'Display:unset';
     var combineBuffBreakText = ((D6Highest != 0) ? ((BuffBreakTotal > 0 ? " + " : " - ") + D6Highest + '<i class="fa-solid fa-dice-d6"></i>') : "");
@@ -5042,19 +5033,27 @@ function SkillCheckActivate(isPushed) {
 
 
     document.getElementById('RollResult2').innerHTML = "<p id= 'RollResult2'><p>" + BuffsExplain + "</p>";
-    var logResult = lastKnownVariables['CharacterName'] + (isPushed ? " pushed themself for their " : " made a ") + skillCheckString + " check with a result of " + lastSkillCheckTotalValue + ".";
+    var logResult = "";
+
+    if (isPushed)
+        logResult = i18next.t('popups.skill_check_result_pushed', { characterName: lastKnownVariables['CharacterName'], skillCheckTranslation: skillCheckTranslation, lastSkillCheckTotalValue: lastSkillCheckTotalValue })
+    else
+        logResult = i18next.t('popups.skill_check_result_regular', { characterName: lastKnownVariables['CharacterName'], skillCheckTranslation: skillCheckTranslation, lastSkillCheckTotalValue: lastSkillCheckTotalValue })
+
     if (skillCheckD20result == 20) {
         document.getElementById('RollResult4').innerHTML = "<p style = 'color:green' id= 'RollResult4'>Rolled a 20 on the D20! If this roll was for an attack, your attack deals double damage.</p>";
-        logResult += " The D20 roll was a natural 20!";
+        logResult += " ";
+        logResult += i18next.t('popups.skill_check_result_20');
     }
     else if (skillCheckD20result == 1) {
         document.getElementById('RollResult4').innerHTML = "<p style = 'color:red' id= 'RollResult4'>Rolled a 1 on the D20! If this roll was for an attack, your weapon is now worn.</p>";
-        logResult += " The D20 roll was a natural 1!";
+        logResult += " ";
+        logResult += i18next.t('popups.skill_check_result_1');
     }
     else
         document.getElementById('RollResult4').innerHTML = "<p id= 'RollResult4'></p>";
 
-    InformationAlert(logResult, skillCheckString + " check!");
+    InformationAlert(logResult, i18next.t('popups.made_skill_check_title', { skillCheckTranslation: skillCheckTranslation }));
 }
 
 //===================================================================================================
@@ -5064,7 +5063,6 @@ document.getElementById('diceRollType1').addEventListener('change', UpdateCurren
 document.getElementById('diceRollType2').addEventListener('change', UpdateCurrentSelectedRadioDiceCheck);
 document.getElementById('diceRollType3').addEventListener('change', UpdateCurrentSelectedRadioDiceCheck);
 
-UpdateCurrentSelectedRadioDiceCheck();
 function UpdateCurrentSelectedRadioDiceCheck() {
     const rbs = document.querySelectorAll('input[name="skillcheck"]');
     for (var i = 0; i < rbs.length; i++) {
@@ -5080,8 +5078,8 @@ function AddToLog(change) {
     var newLogEntree = {};
     newLogEntree['Change'] = change;
     var today = new Date();
-    newLogEntree['Timestamp'] = "On " + today.toLocaleDateString() + " at " + today.getHours() + ":" + today.getMinutes();
-    newLogEntree['user'] = user != null ? user.displayName : "Unknown user";
+    newLogEntree['Timestamp'] = i18next.t('timestamp_log', { date: today.toLocaleDateString(), hour: today.getHours().toString().padStart(2, '0'), minute: today.getMinutes().toString().padStart(2, '0') });
+    newLogEntree['user'] = user != null ? user.displayName : i18next.t('unknown_user');
     const REF = ref(db, "Parties/" + currentPartyID + "/Log/");
     push(REF, newLogEntree).then(() => {
         // Ensure only the last 50 items remain
@@ -5100,7 +5098,7 @@ function AddRecap(change) {
     var newRecapEntree = {};
     newRecapEntree['Change'] = change;
     var today = new Date();
-    newRecapEntree['Timestamp'] = "On " + today.toLocaleDateString() + " at " + today.getHours() + ":" + today.getMinutes();
+    newRecapEntree['Timestamp'] = i18next.t('timestamp_log', { date: today.toLocaleDateString(), hour: today.getHours().toString().padStart(2, '0'), minute: today.getMinutes().toString().padStart(2, '0') });
     const REF = ref(db, "Parties/" + currentPartyID + "/SessionRecaps/");
     push(REF, newRecapEntree).then(() => {
         // Ensure only the last 50 items remain
@@ -5119,7 +5117,7 @@ function InformationAlert(alertText, title, addToLog = true) {
         title: title,
         html: alertText,
         icon: 'info',
-        confirmButtonText: 'Got it'
+        confirmButtonText: i18next.t('popup.accept_info')
     })
     if (addToLog)
         AddToLog(alertText);
@@ -5129,7 +5127,7 @@ document.getElementById('CopyPartyID').addEventListener("click", function (event
 
     // Copy the text inside the text field
     navigator.clipboard.writeText(currentPartyID);
-    LogUpdateToast("Copied party-ID " + currentPartyID + " to clipboard.");
+    LogUpdateToast(i18next.t('popup.copied_party_id', { currentPartyID: currentPartyID }));
 });
 
 document.getElementById('ChangePartyName').addEventListener("click", async function (event) {
@@ -5139,8 +5137,8 @@ document.getElementById('ChangePartyName').addEventListener("click", async funct
 
     const { value: itemName } = await Swal.fire({
         input: "text",
-        inputLabel: "Party name",
-        inputPlaceholder: "Party name"
+        inputLabel: i18next.t('party_name_title'),
+        inputPlaceholder: i18next.t('party_name_title')
     });
     if (itemName) {
         if (itemName.length > 0) {
@@ -5148,7 +5146,7 @@ document.getElementById('ChangePartyName').addEventListener("click", async funct
             set(ref(db, 'Parties/' + currentPartyID + '/PartyName'), itemName);
         }
         else
-            NegativeAlert("Name too short.");
+            NegativeAlert(i18next.t('popup.party_name_too_short_error'));
     }
 });
 
@@ -5168,7 +5166,7 @@ document.getElementById('playerDamageEnemyButton').addEventListener("click", fun
     }
 
     if (!CheckIfNumber(document.getElementById('playerDamageEnemyAmount').value)) {
-        NegativeAlert("Please enter a valid number or dice roll formation.");
+        NegativeAlert(i18next.t('popup.damage_enemy_valid_number_error'));
         return;
     }
 
@@ -5190,12 +5188,12 @@ function HandleDamageEnemyAmount(rollResult) {
     var damageReduce = SafeParseInt(activeEnemies[selectedEnemy]['DamageReduction']);
     playerDamageAmount -= damageReduce;
     if (playerDamageAmount < 1) {
-        AddToLog(lastKnownVariables['CharacterName'] + " tried to attack but did no damage to " + activeEnemies[selectedEnemy]['EnemyName']);
+        AddToLog(i18next.t('popup.damage_enemy_no_damage_error', { characterName: lastKnownVariables['CharacterName'], enemyName: activeEnemies[selectedEnemy]['EnemyName'] }));
         return;
     }
 
     if (SafeParseBool(activeEnemies[selectedEnemy]['IsDead'])) {
-        NegativeAlert("Stop it, it's already dead!", "You monster");
+        NegativeAlert(i18next.t('popups.damage_enemy_pointless_error'));
         return;
     }
 
@@ -5224,30 +5222,36 @@ function HandleDamageEnemyAmount(rollResult) {
     if (woundDamage <= 0)
         enemyIsDead = false;
 
-    var logText = lastKnownVariables['CharacterName'] + " dealt " + (playerDamageAmount + damageReduce) + " damage " + (damageReduce > 0 ? " (reduced to " + playerDamageAmount + ") " : "") + "to " + activeEnemies[selectedEnemy]['EnemyName'];
-
-    if (activeEnemies[selectedEnemy]['Armor'] == 0 && woundDamage == 0 && armorDamage > 0)
-        logText += " and depleted their armor.";
-    else if (woundDamage > 0 && armorDamage)
-        logText += ", depleted their armor and inflicted " + woundDamage + " wounds.";
-    else if (armorDamage > 0)
-        logText += ", and removed some armor.";
+    var logText = "";
+    if (damageReduce > 0)
+        logText = i18next.t('popups.player_damage_to_enemy_reduced', { characterName: lastKnownVariables['CharacterName'], damageAmount: (playerDamageAmount + damageReduce), reducedDamage: playerDamageAmount, enemyName: activeEnemies[selectedEnemy]['EnemyName'] });
     else
-        logText += ".";
+        logText = i18next.t('popups.player_damage_to_enemy', { characterName: lastKnownVariables['CharacterName'], damageAmount: (playerDamageAmount + damageReduce), enemyName: activeEnemies[selectedEnemy]['EnemyName'] });
+
+    if (activeEnemies[selectedEnemy]['Armor'] == 0 && woundDamage == 0 && armorDamage > 0) {
+        logText += " ";
+        logText += i18next.t('popups.player_damage_enemy_armor_depleted');
+    }
+    else if (woundDamage > 0 && armorDamage)
+        logText += i18next.t('popups.player_damage_enemy_armor_depleted_and_wounded', { woundDamage: woundDamage });
+    else if (armorDamage > 0)
+        logText += i18next.t('popups.player_damage_enemy_armor_damaged');
+    else
+        logText += i18next.t('popups.player_damage_enemy_wounded', { woundDamage: woundDamage });
 
     if (enemyIsDead) {
-        logText += " It died! (Rolled " + diceResult + ", wounds: " + activeEnemies[selectedEnemy]['Wounds'] + ")";
+        logText += " ";
+        logText += i18next.t('popups.player_damage_enemy_died', { diceResult: diceResult, wounds: activeEnemies[selectedEnemy]['Wounds'] });
         activeEnemies[selectedEnemy]['IsDead'] = true;
     }
     else {
-        if (woundDamage > 0)
-            logText += " It survived.";
+        if (woundDamage > 0) {
+            logText += " ";
+            logText += i18next.t('popups.player_damage_enemy_survived');
+        }
     }
     UpdateEnemy(selectedEnemy, activeEnemies[selectedEnemy]);
-
-
     AddToLog(logText);
-
     InspectEnemy(-1);
 }
 
@@ -5263,11 +5267,41 @@ enemyExtraInfoNoteQuill.on('text-change', function (delta, oldDelta, source) {
     if (source === 'user') {
         clearTimeout(enemyExtraInfoNoteQuillNameSaveTimeout);
         enemyExtraInfoNoteQuillNameSaveTimeout = setTimeout(() => {
-            if (selectedEnemy != -1)
-                set(ref(db, "Parties/" + currentPartyID + "/ActiveEnemies/" + selectedEnemy + "/Notes"), enemyExtraInfoNoteQuill.getContents());
+            if (selectedEnemy != -1) {
+                var markdownText = deltaToMarkdownSingleLine(enemyExtraInfoNoteQuill.getContents());
+                console.log("Saved as: " + markdownText);
+                set(ref(db, "Parties/" + currentPartyID + "/ActiveEnemies/" + selectedEnemy + "/Notes"), markdownText);
+            }
         }, 300); // Save .3 second after user stops typing
     }
 });
+
+function deltaToMarkdownSingleLine(delta) {
+    return delta.ops.map(op => {
+        let text = op.insert;
+        text = text.replace(/(\r\n|\n|\r)/gm, "<br>");
+        console.log("Testing " + text);
+
+        if (op.attributes) {
+            if (op.attributes.bold) text = `**${text}**`;
+            if (op.attributes.italic) text = `*${text}*`;
+            if (op.attributes.underline) text = `__${text}__`;
+        }
+
+        return text;
+    }).join('');
+}
+
+function setMarkdownAsHtml(markdown, quillInstance) {
+    if (typeof markdown === 'string' || markdown instanceof String) {
+        const html = marked.parse(markdown);
+        const htmlWithNewlines = html.replace(/\n/g, '<br>');
+        quillInstance.clipboard.dangerouslyPasteHTML(htmlWithNewlines);
+        return;
+    }
+    enemyExtraInfoNoteQuill.setSelection(null);
+    enemyExtraInfoNoteQuill.setText(i18next.t('enter_notes_here_explain'));
+}
 
 function UpdateActiveEnemylist() {
     document.getElementById('GMEnemyList').innerHTML = "";
@@ -5298,7 +5332,7 @@ function UpdateActiveEnemylist() {
         selectedEnemy = -1;
 
     if (!hasEnemys)
-        document.getElementById('GMEnemyList').innerHTML = "<p>No active enemies.</p>";
+        document.getElementById('GMEnemyList').innerHTML = "<p>" + i18next.t('no_active_enemies_title') + "</p>";
 
     document.getElementById('ActiveEnemiesButtons').style.display = hasEnemys && (selectedEnemy == -1) ? "block" : "none";
     document.getElementById('PlayerEnemyPanel').style.display = hasEnemys ? "block" : "none";
@@ -5316,12 +5350,13 @@ function InspectEnemy(enemyID) {
 
     //Update the enemy notes
     enemyExtraInfoNoteQuill.setSelection(null);
-    enemyExtraInfoNoteQuill.setText("Enter extra info like (special) attacks and notes here!");
+    enemyExtraInfoNoteQuill.setText(i18next.t('enter_notes_here_explain_enemies'));
 
     if (selectedEnemy != -1) {
         get(ref(db, "Parties/" + currentPartyID + "/ActiveEnemies/" + selectedEnemy + "/Notes")).then((snapshot) => {
-            if (snapshot.exists())
-                enemyExtraInfoNoteQuill.setContents(snapshot.val());
+            if (snapshot.exists()) {
+                setMarkdownAsHtml(snapshot.val(), enemyExtraInfoNoteQuill);
+            }
             UpdateInspectEnemyPanel();
         });
 
@@ -5352,10 +5387,8 @@ function UpdateInspectEnemyPanel() {
             if (enemyButtonPlayer != null)
                 enemyButtonPlayer.className = "ModuleButton" + (isSelected ? " selectedButton" : "");
             if (isSelected) {
-
                 if (value['EnemyName'] != document.getElementById('spawnEnemyName').textContent)
                     document.getElementById('spawnEnemyName').textContent = value['EnemyName'];
-
                 SetEnemyStatBlock('Wounds', value['Wounds']);
                 SetEnemyStatBlock('HD', value['HD']);
                 SetEnemyStatBlock('Armor', value['Armor']);
@@ -5363,13 +5396,10 @@ function UpdateInspectEnemyPanel() {
                 SetEnemyStatBlock('Skill', value['Skill']);
                 SetEnemyStatBlock('Morale', value['Morale']);
                 document.getElementById("inspectEnemyStatIsKilled").checked = SafeParseBool(value['IsDead']);
-                document.getElementById('playerDamageEnemyButton').value = "Damage " + value['EnemyName'];
-
-
+                document.getElementById('playerDamageEnemyButton').value = i18next.t('damage_enemy_button', { enemyName: value['EnemyName'] });
             }
             hasEnemy = true;
         }
-
     document.getElementById('ActiveEnemiesButtons').style.display = hasEnemy && (selectedEnemy == -1) ? "block" : "none";
 }
 
@@ -5414,7 +5444,7 @@ function CreateEnemyButton(value, showHD) {
     var enemyStateP = document.createElement("p");
     enemyStateP.className = "ShortStats";
     if (SafeParseBool(value['IsDead'])) {
-        enemyStateP.innerHTML = "dead";
+        enemyStateP.innerHTML = i18next.t('status_dead');
         returnButton.style = "display: flex; background-color: black; color: white;";
     }
     else if (showHD) {
@@ -5436,17 +5466,17 @@ function CreateEnemyButton(value, showHD) {
 function GetWellnessState(armor, hd, wounds, damage, getColor) {
 
     if (armor > 0)
-        return getColor ? "rgb(84, 109, 119,.7)" : "Armored" + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
+        return getColor ? "rgb(84, 109, 119,.7)" : i18next.t('wellnessstate_armored') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
 
     if (wounds <= 0)
-        return getColor ? "rgb(1,1,1,.4)" : "Uninjured" + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
+        return getColor ? "rgb(1,1,1,.4)" : i18next.t('wellnessstate_5') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
 
     var currentState = wounds / (hd * 6);
-    if (currentState < 0.2) return getColor ? "rgba(102, 89, 42, 0.5)" : "Scratched" + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
-    if (currentState >= 0.2 && currentState < 0.4) return getColor ? "rgba(155, 79, 42, 0.7)" : "Barely Injured" + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
-    if (currentState >= 0.4 && currentState < 0.6) return getColor ? "rgba(161, 114, 40, 0.92)" : "Injured" + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
-    if (currentState >= 0.6 && currentState < 0.8) return getColor ? "rgb(229, 75, 15)" : "Badly Injured" + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
-    if (currentState >= 0.8) return getColor ? "rgb(248, 5, 5)" : "Near Death" + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
+    if (currentState < 0.2) return getColor ? "rgba(102, 89, 42, 0.5)" : i18next.t('wellnessstate_4') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
+    if (currentState >= 0.2 && currentState < 0.4) return getColor ? "rgba(155, 79, 42, 0.7)" : i18next.t('wellnessstate_3') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
+    if (currentState >= 0.4 && currentState < 0.6) return getColor ? "rgba(161, 114, 40, 0.92)" : i18next.t('wellnessstate_2') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
+    if (currentState >= 0.6 && currentState < 0.8) return getColor ? "rgb(229, 75, 15)" : i18next.t('wellnessstate_1') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
+    if (currentState >= 0.8) return getColor ? "rgb(248, 5, 5)" : i18next.t('wellnessstate_0') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
     return getColor ? "#A41C1C" : "??";
 }
 
@@ -5454,11 +5484,11 @@ document.querySelectorAll('.rollCombatOrder').forEach(button => {
     button.addEventListener('click', function () {
 
         if (lightDiceTotal <= 0) {
-            InformationAlert("The party has no light, they go last.", "Combat order", true);
+            InformationAlert(i18next.t('popups.combat_order_no_light'), i18next.t('popups.combat_order_title'), true);
             return;
         }
         if (lightDiceTotal >= uniquePlayersThatNeedLight) {
-            InformationAlert("The party is in bright light, they go first.", "Combat order", true);
+            InformationAlert(i18next.t('popups.combat_order_bright_light'), i18next.t('popups.combat_order_title'), true);
             return;
         }
 
@@ -5473,10 +5503,10 @@ document.querySelectorAll('.rollCombatOrder').forEach(button => {
                 sides: 6,
                 themeColor: "#3d34eb"
             },
-        ], "Rolling for combat order...<br>Red: Enemies<br>Blue: Players", "Rolling for combat order...", function (rollResult) {
+        ], i18next.t('popups.rolling_combat_order_explain'), i18next.t('popups.rolling_combat_order_title'), function (rollResult) {
             var pcRoll = 0;
             var enemyRoll = 0;
-            var result = "Combat order: ";
+            var result = "";
             rollResult.forEach((result) => {
                 if (result.id === 0) {
                     enemyRoll = result.value;
@@ -5486,24 +5516,23 @@ document.querySelectorAll('.rollCombatOrder').forEach(button => {
             });
 
             if (enemyRoll > pcRoll)
-                result += " Enemies go first!";
+                result += i18next.t('popups.combat_order_result_enemies', { pcRoll: pcRoll, enemyRoll: enemyRoll });
             else
-                result += " Players go first!";
+                result += i18next.t('popups.combat_order_result_players', { pcRoll: pcRoll, enemyRoll: enemyRoll });
 
-            result += " (Players: " + pcRoll + ", enemy: " + enemyRoll + ")";
             AddToLog(result);
         });
     });
 });
 
 document.getElementById("removeAllEnemies").addEventListener("click", function (event) {
-    ConfirmWindowPopup("Are you sure you wish to remove all enemies at once?", function () {
+    ConfirmWindowPopup(i18next.t('popups.remove_all_enemies_confirm'), function () {
         for (const [key, value] of Object.entries(activeEnemies)) {
             if (value != null)
                 push(ref(db, "Parties/" + currentPartyID + "/GameMaster/Session/DefeatedEnemies"), value);
         }
         set(ref(db, "Parties/" + currentPartyID + "/ActiveEnemies"), []);
-        InformationAlert("All purged enemies have been added to the 'enemies defeated' list in current session.", "Purged", false);
+        InformationAlert(i18next.t('popups.remove_all_enemies_success'), i18next.t('popups.remove_all_enemies_title'), false);
     });
 });
 
@@ -5516,10 +5545,10 @@ document.getElementById("OpenEnemyMenu").addEventListener("click", function (eve
 });
 
 document.getElementById("addCustomMonster").addEventListener("click", function (event) {
-    UpdateEnemy(GetUniqueID(), GetCustomMonster());
+    UpdateEnemy(GetUniqueID(), GetCustomMonster(i18next.t('unknown_enemy')));
 });
 
-function GetCustomMonster(enemyName = "Unknown enemy") {
+function GetCustomMonster(enemyName) {
     var newEnemy = [];
     newEnemy['EnemyName'] = enemyName;
     newEnemy['HD'] = 1;
@@ -5527,17 +5556,20 @@ function GetCustomMonster(enemyName = "Unknown enemy") {
     newEnemy['Skill'] = 1;
     newEnemy['Morale'] = 10;
     newEnemy['Wounds'] = 0;
-    newEnemy['Attacks'] = "";
-    newEnemy['Abilities'] = "";
+    newEnemy['Notes'] = "";
     newEnemy['IsDead'] = false;
     return newEnemy;
 }
 
-function AddEnemyFromDatabase(presetListID) {
-    if (databasePresetEnemies[presetListID] != null) {
-        var copiedEnemy = { ...databasePresetEnemies[presetListID] }
-        copiedEnemy['Wounds'] = 0;
-        UpdateEnemy(GetUniqueID(), copiedEnemy);
+function AddEnemyFromDatabase(presetEnemyKey) {
+    if (databasePresetEnemies[presetEnemyKey] != null) {
+        var newEnemy = GetCustomMonster(i18next.t('preset_enemies.' + presetEnemyKey + "_name"));
+        newEnemy['HD'] = SafeParseInt(databasePresetEnemies[presetEnemyKey]['HD']);
+        newEnemy['Armor'] = SafeParseInt(databasePresetEnemies[presetEnemyKey]['Armor']);
+        newEnemy['Skill'] = SafeParseInt(databasePresetEnemies[presetEnemyKey]['Skill']);
+        newEnemy['Morale'] = SafeParseInt(databasePresetEnemies[presetEnemyKey]['Morale']);
+        newEnemy['Notes'] = i18next.t('preset_enemies.' + presetEnemyKey + "_md_description");
+        UpdateEnemy(GetUniqueID(), newEnemy);
     }
 }
 
@@ -5561,7 +5593,7 @@ function UpdateEnemy(id, enemyToAdd) {
 document.getElementById("moraleRollButton").addEventListener("click", function (event) {
     if (selectedEnemy != -1) {
         if (activeEnemies[selectedEnemy] != null) {
-            RollDice(["2d6"], "Morale check", "The GM is rolling for a morale...", function (rollResult) {
+            RollDice(["2d6"], i18next.t('morale_check_title'), i18next.t('gm_roll_morale_title'), function (rollResult) {
 
                 var total = 0;
                 rollResult.forEach(element => {
@@ -5572,9 +5604,9 @@ document.getElementById("moraleRollButton").addEventListener("click", function (
 
                 var morale = SafeParseInt(activeEnemies[selectedEnemy]['Morale']);
                 if (total > morale)
-                    AddToLog("The GM rolled morale for " + activeEnemies[selectedEnemy]['EnemyName'] + " and it FAILED! (Morale: " + morale + ", rolled: " + total + ")");
+                    AddToLog(i18next.t('gm_roll_morale_result_failed', { enemyName: activeEnemies[selectedEnemy]['EnemyName'], morale: morale, total: total }));
                 else
-                    AddToLog("The GM rolled morale for " + activeEnemies[selectedEnemy]['EnemyName'] + " and it SUCCEEDED! (Morale: " + morale + ", rolled: " + total + ")");
+                    AddToLog(i18next.t('gm_roll_morale_result_success', { enemyName: activeEnemies[selectedEnemy]['EnemyName'], morale: morale, total: total }));
             });
         }
     }
@@ -5586,11 +5618,15 @@ document.querySelectorAll('.enemyAttackCheck').forEach(button => {
             if (activeEnemies[selectedEnemy] != null) {
                 var roll = d20.roll("1d20");
                 var skillValue = SafeParseInt(activeEnemies[selectedEnemy]['Skill']);
-                var resultText = "The GM made an attack roll for " + activeEnemies[selectedEnemy]['EnemyName'] + " (" + activeEnemies[selectedEnemy]['EnemyNumber'] + ") with a result of " + (roll + skillValue) + ".";
-                if (roll == 20)
-                    resultText += " The D20 roll was a natural 20!";
-                if (roll == 1)
-                    resultText += " The D20 roll was a natural 1!";
+                var resultText = i18next.t('', { enemyName: activeEnemies[selectedEnemy]['EnemyName'], enemyNumber: activeEnemies[selectedEnemy]['EnemyNumber'], result: (roll + skillValue) })
+                if (roll == 20) {
+                    resultText += " "
+                    resultText += i18next.t('popups.skill_check_result_20');
+                }
+                if (roll == 1) {
+                    resultText += " "
+                    resultText += i18next.t('popups.skill_check_result_1');
+                }
                 AddToLog(resultText);
             }
         }
@@ -5612,7 +5648,7 @@ document.getElementById("removeMonsterButton").addEventListener("click", functio
         if (activeEnemies[selectedEnemy]['IsDead'])
             RemoveEnemy(selectedEnemy);
         else {
-            ConfirmWindowPopup("Are you sure you wish to remove this enemy? It's not dead yet.", function () {
+            ConfirmWindowPopup(i18next.t('popups.remove_enemy_not_dead_confirm'), function () {
                 RemoveEnemy(selectedEnemy);
             });
         }
@@ -5630,7 +5666,7 @@ function RemoveEnemy(id) {
     remove(ref(db, "Parties/" + currentPartyID + "/ActiveEnemies/" + id));
     UpdateActiveEnemylist();
 
-    InformationAlert(enemyName + " is removed from active enemies and added to the 'enemies defeated' list in current session.", "Removed enemy", false);
+    InformationAlert(i18next.t('popups.remove_enemy_success', { enemyName: enemyName }), i18next.t('removed_enemy_title'), false);
 }
 
 var GMToolsModal = document.getElementById("GMToolsModal");
@@ -5641,7 +5677,7 @@ document.getElementById("GMToolsButton").addEventListener("click", function (eve
 
 function TryOpenGMTools() {
     if (!validParty) {
-        NegativeAlert("Please enter a party first.", "No active party...");
+        NegativeAlert(i18next.t('popups.no_party_entered_error'));
         return;
     }
 
@@ -5651,16 +5687,16 @@ function TryOpenGMTools() {
             if (snapshot.val() == user.uid)
                 OpenGMTools();
             else {
-                ConfirmWindowPopup("You are not the game master of this party. Do you want to replace the active game master?", function () {
-                    AddToLog(user.displayName + " is now the new game master.");
+                ConfirmWindowPopup(i18next.t('popups.replace_gamemaster_confirm'), function () {
+                    AddToLog(i18next.t('popups.user_replaced_success', { userName: user.displayName }));
                     set(ref(db, "Parties/" + currentPartyID + "/GameMaster/GMID"), user.uid);
                     OpenGMTools();
                 });
             }
 
         } else {
-            ConfirmWindowPopup("This party doesn't have a game master, are you the game master of this party?", function () {
-                AddToLog(user.displayName + " is the game master.");
+            ConfirmWindowPopup(i18next.t('popups.set_gamemaster_confirm'), function () {
+                AddToLog(i18next.t('popups.user_replaced_success'));
                 set(ref(db, "Parties/" + currentPartyID + "/GameMaster/GMID"), user.uid);
                 OpenGMTools();
             });
@@ -5690,12 +5726,15 @@ function OpenGMTools() {
             if (value['HirelingProffesion'] == null || value['HirelingProffesion'] === dropdownsHirlingProfessions[0]) continue;
         }
 
-        let stateSuffix = characterState === "Away" ? " (" + characterState + ")" : "";
+        let stateSuffix = "";
+        if (characterState === "Away") {
+            stateSuffix = " (" + i18next.t('status_away') + ")";
+        }
+        else if (characterType === "Hireling") {
+            stateSuffix = ` (${i18next.t('profession_' + value['HirelingProffesion'].toLowerCase() + "_title")})`;
+        }
         let characterName = value['CharacterName'] + stateSuffix;
 
-        if (characterType === "Hireling") {
-            characterName += ` (${value['HirelingProffesion']})`;
-        }
 
         const isChecked = characterState !== "Away" ? 'checked="true"' : '';
         const checkboxHTML = `
@@ -5740,7 +5779,7 @@ function gmToolRewardChanged() {
     document.getElementById('gmToolXPRewardAmount').value = SafeParseInt(document.getElementById('gmToolXPRewardAmount').value);
 
     if (document.getElementById('manualRewardEnter').checked)
-        document.getElementById("gmGiveRewardButton").value = "End session and share " + SafeParseInt(document.getElementById('gmToolGoldRewardAmount').value) + " gold and " + SafeParseInt(document.getElementById('gmToolXPRewardAmount').value) + " xp.";
+        document.getElementById("gmGiveRewardButton").value = i18next.t('gamemaster_end_session_button', { goldAmount: SafeParseInt(document.getElementById('gmToolGoldRewardAmount').value), xpAmount: SafeParseInt(document.getElementById('gmToolXPRewardAmount').value) });
 }
 
 document.getElementById("gmGiveRewardButton").addEventListener("click", function () {
@@ -5749,20 +5788,19 @@ document.getElementById("gmGiveRewardButton").addEventListener("click", function
     var xpRewardAmount = isManual ? SafeParseInt(document.getElementById('gmToolXPRewardAmount').value) : sessionTotalXP;
 
     if (document.getElementById('sessionRecap').textContent == "Session recap text") {
-        NegativeAlert("Please enter a recap text for this session.");
+        NegativeAlert(i18next.t('popups.enter_session_recap_error'));
         return;
     }
 
     if (goldRewardAmount < 1 && xpRewardAmount < 1) {
-        ConfirmWindowPopup("Are you sure you want to end the session without any rewards?", function () {
-            AddToLog("The GM ended the session without any rewards. ");
+        ConfirmWindowPopup(i18next.t('popups.gamemaster_end_session_confirm_no_rewards'), function () {
+            AddToLog(i18next.t('popups.gamemaster_end_session_no_rewards_success'));
             AddRecap(document.getElementById('sessionRecap').textContent);
             remove(ref(db, 'Parties/' + currentPartyID + '/GameMaster/Session'));
         });
         return;
     }
 
-    var allCharacters = "";
     const checkboxes = document.querySelectorAll('#SelectCharacterList input[type="checkbox"]');
     let selectedCheckboxes = [];
     let goldShares = [];
@@ -5775,24 +5813,26 @@ document.getElementById("gmGiveRewardButton").addEventListener("click", function
         }
     });
     if (selectedCheckboxes.length < 1) {
-        NegativeAlert("No characters selected.");
+        NegativeAlert(i18next.t('popups.no_character_selected'));
         return;
     }
 
     let goldResult = distributeAmount(goldRewardAmount, goldShares);
     let xpResult = distributeAmount(xpRewardAmount, xpShares);
     var currentShare = 0;
-    for (let index = 0; index < selectedCheckboxes.length; index++) {
-        allCharacters += lastKnownCharacterList[selectedCheckboxes[index]]['CharacterName'] + (lastKnownCharacterList[selectedCheckboxes[index]]['characterType'] == "Hireling" ? " (half share)" : "");
-        if (index < selectedCheckboxes.length - 2)
-            allCharacters += ", ";
-        else if (index < selectedCheckboxes.length - 1)
-            allCharacters += " and ";
+    const formatter = new Intl.ListFormat(i18next.language, {
+        style: 'long',
+        type: 'conjunction'
+    });
+    const characterLabels = selectedCheckboxes.map(index => {
+        const character = lastKnownCharacterList[index];
+        const isHireling = character['characterType'] === 'Hireling';
         currentShare++;
-    }
-    //allCharacters is not used for now but keep the code, maybe i'll put it back one day.
-
-    ConfirmWindowPopup("Are you sure you want to end the session and split " + goldRewardAmount + " gold and " + xpRewardAmount + " xp between " + allCharacters + "?", function () {
+        return isHireling
+            ? `${character['CharacterName']} (${i18next.t('half_share')})`
+            : character['CharacterName'];
+    });
+    ConfirmWindowPopup(i18next.t('popups.gamemaster_end_session_confirm', { goldAmount: goldRewardAmount, xpAmount: xpRewardAmount, characterList: formatter.format(characterLabels) }), function () {
 
         var currentShare = 0;
         for (let index = 0; index < selectedCheckboxes.length; index++) {
@@ -5819,7 +5859,7 @@ document.getElementById("gmGiveRewardButton").addEventListener("click", function
                         else
                             defeatedEnemyList[value['EnemyName']] = 1;
                     }
-                    sessionProgress += "The party defeated " + FormatDictionaryToReadable(defeatedEnemyList);
+                    sessionProgress += i18next.t('popups.gamemaster_end_session_enemy_result', { defeatedEnemies: FormatDictionaryToReadable(defeatedEnemyList) });
                 }
 
                 var collectedTreasureObject = snapshot.val()['Treasure'];
@@ -5831,18 +5871,14 @@ document.getElementById("gmGiveRewardButton").addEventListener("click", function
                         else
                             treasureList[value['ItemName']] = 1;
                     }
-                    if (sessionProgress == "")
-                        sessionProgress += "The party collected " + FormatDictionaryToReadable(treasureList);
-                    else
-                        sessionProgress += " and collected " + FormatDictionaryToReadable(treasureList);
+                    if (sessionProgress != "")
+                        sessionProgress += " ";
+                    sessionProgress += i18next.t('popups.gamemaster_end_session_treasure_result', { collectedTreasure: FormatDictionaryToReadable(treasureList) })
                 }
             }
-            if (sessionProgress != "")
-                sessionProgress += ". ";
 
-            var resultText = "The GM ended the session. " + sessionProgress;
-            if (goldRewardAmount > 0 || xpRewardAmount > 0)
-                resultText += goldRewardAmount + " gold and " + xpRewardAmount + " xp is split between the party.";
+            var resultText = "";
+            i18next.t('popups.gamemaster_end_sesion_result', { sessionProgress, sessionProgress, goldRewardAmount: goldRewardAmount, xpRewardAmount: xpRewardAmount })
             AddToLog(resultText);
             AddRecap(document.getElementById('sessionRecap').textContent);
             remove(ref(db, 'Parties/' + currentPartyID + '/GameMaster/Session'));
@@ -5853,8 +5889,8 @@ document.getElementById("gmGiveRewardButton").addEventListener("click", function
 document.getElementById("addCustomSessionTreasure").addEventListener("click", async function () {
     const { value: itemName } = await Swal.fire({
         input: "text",
-        inputLabel: "Item name",
-        inputPlaceholder: "What's the item called"
+        inputLabel: i18next.t('item_name_title'),
+        inputPlaceholder: i18next.t('item_name_title')
     });
     if (itemName) {
         if (itemName.length > 0) {
@@ -5862,8 +5898,8 @@ document.getElementById("addCustomSessionTreasure").addEventListener("click", as
 
             const { value: itemValue } = await Swal.fire({
                 input: "number",
-                inputLabel: "Item value",
-                inputPlaceholder: "What's it worth?"
+                inputLabel: i18next.t('item_value_title'),
+                inputPlaceholder: i18next.t('item_value_title')
             });
             if (itemValue) {
                 var number = SafeParseInt(itemValue);
@@ -5872,15 +5908,15 @@ document.getElementById("addCustomSessionTreasure").addEventListener("click", as
             }
         }
         else
-            NegativeAlert("Name too short.");
+            NegativeAlert(i18next.t('popups.item_name_too_short_error'));
     }
 });
 
 document.getElementById("addCustomSessionEnemy").addEventListener("click", async function () {
     const { value: enemyName } = await Swal.fire({
         input: "text",
-        inputLabel: "Enemy name",
-        inputPlaceholder: "What enemy?"
+        inputLabel: i18next.t('enemy_name_title'),
+        inputPlaceholder: i18next.t('enemy_name_title')
     });
     if (enemyName) {
         if (enemyName.length > 0) {
@@ -5888,8 +5924,8 @@ document.getElementById("addCustomSessionEnemy").addEventListener("click", async
 
             const { value: enemyHD } = await Swal.fire({
                 input: "number",
-                inputLabel: "Enemy HD",
-                inputPlaceholder: "How many hit die does this enemy have?"
+                inputLabel: i18next.t('enemy_hd_title'),
+                inputPlaceholder: i18next.t('enemy_hd_title')
             });
             if (enemyHD) {
                 var number = SafeParseInt(enemyHD);
@@ -5898,7 +5934,7 @@ document.getElementById("addCustomSessionEnemy").addEventListener("click", async
             }
         }
         else
-            NegativeAlert("Name too short.");
+            NegativeAlert(i18next.t('popups.enemy_name_too_short_error'));
     }
 });
 
@@ -5906,40 +5942,36 @@ document.getElementById("addCustomSessionEnemy").addEventListener("click", async
 ///Supplies
 ///
 document.getElementById("SuppliesVillageButton").addEventListener("click", function () {
-    RollDice(["1d6"], "Rolling for village supplies", "The gm is rolling to see how many supplies there are in this village...", function (rollResult) {
-        var total = 0;
-        rollResult.forEach(element => {
-            element['rolls'].forEach(val => {
-                total += val['value'];
-            })
-        });
-        AddToLog("The GM rolled to see how many supplies are in stock in the village: " + total);
-    })
+    rollForSupplies("1d6", "village");
 });
-
 document.getElementById("SuppliesTownButton").addEventListener("click", function () {
-    RollDice(["2d6"], "Rolling for town supplies", "The gm is rolling to see how many supplies there are in this town...", function (rollResult) {
-        var total = 0;
-        rollResult.forEach(element => {
-            element['rolls'].forEach(val => {
-                total += val['value'];
-            })
-        });
-        AddToLog("The GM rolled to see how many supplies are in stock in the town: " + total);
-    })
+    rollForSupplies("2d6", "town");
+});
+document.getElementById("SuppliesCityButton").addEventListener("click", function () {
+    rollForSupplies("4d6", "city");
 });
 
-document.getElementById("SuppliesCityButton").addEventListener("click", function () {
-    RollDice(["4d6"], "Rolling for city supplies", "The gm is rolling to see how many supplies there are in this city...", function (rollResult) {
-        var total = 0;
+function rollForSupplies(dice, locationKey) {
+    const title = i18next.t(`popups.supplies.${locationKey}.title`);
+    const message = i18next.t(`popups.supplies.${locationKey}.message`);
+
+    RollDice([dice], title, message, function (rollResult) {
+        let total = 0;
         rollResult.forEach(element => {
             element['rolls'].forEach(val => {
                 total += val['value'];
-            })
+            });
         });
-        AddToLog("The GM rolled to see how many supplies are in stock in the ciy: " + total);
-    })
-});
+
+        const logMessage = i18next.t('popups.supplies.result_log', {
+            location: i18next.t(`popups.supplies.${locationKey}.label`),
+            total
+        });
+
+        AddToLog(logMessage);
+    });
+}
+
 ///
 ///
 ///
@@ -5959,43 +5991,51 @@ document.getElementById("HirelingsCityButton").addEventListener("click", functio
     RollForHirelings("city", "2d6", "4d6", 2);
 });
 
-function RollForHirelings(settlementName, normalRoll, doubleRoll, amountOfDice = 1, resultMultiplier = 1) {
-    var diceAmount = document.getElementById('doubleHirelingRoll').checked ? doubleRoll : normalRoll;
-    RollDice([diceAmount], "Rolling for hirelings in " + settlementName, "The gm is rolling to see which hirelings there are in this " + settlementName + "...", function (rollResult) {
-        var total = 0;
-        var result = [];
+function RollForHirelings(settlementKey, normalRoll, doubleRoll, amountOfDice = 1, resultMultiplier = 1) {
+    const diceAmount = document.getElementById('doubleHirelingRoll').checked ? doubleRoll : normalRoll;
+
+    const title = i18next.t(`popups.hirelings.${settlementKey}.title`);
+    const message = i18next.t(`popups.hirelings.${settlementKey}.message`);
+    const locationLabel = i18next.t(`popups.hirelings.${settlementKey}.label`);
+
+    RollDice([diceAmount], title, message, function (rollResult) {
+        let result = [];
         rollResult.forEach(element => {
-            element['rolls'].forEach(element => {
-                result.push(element['value']);
+            element['rolls'].forEach(val => {
+                result.push(val['value']);
             });
-            total = result.sort((a, b) => b - a).slice(0, amountOfDice).reduce((a, b) => a + b, 0);
         });
 
+        let total = result.sort((a, b) => b - a).slice(0, amountOfDice).reduce((a, b) => a + b, 0);
         total = Math.ceil(total * resultMultiplier);
 
-        var hirelingsForHire = [];
-        hirelingsForHire['Torch-bearer'] = 0;
-        hirelingsForHire['Warior'] = 0;
-        hirelingsForHire['Magic_user'] = 0;
+        var torch = i18next.t('profession_torch_bearer_title');
+        var warior = i18next.t('profession_warrior_title');
+        var magic = i18next.t('profession_magic_user_title');
 
-        for (let index = 0; index < total; index++) {
-            var typeRoll = d20.roll("1d6");
-            if (typeRoll >= 1 && typeRoll <= 3)
-                hirelingsForHire['Torch-bearer']++;
-            else if (typeRoll >= 4 && typeRoll <= 5)
-                hirelingsForHire['Warior']++;
+        const hirelingsForHire = {};
+        hirelingsForHire[torch] = 0;
+        hirelingsForHire[warior] = 0;
+        hirelingsForHire[magic] = 0;
+
+        for (let i = 0; i < total; i++) {
+            const typeRoll = d20.roll("1d6");
+            if (typeRoll <= 3)
+                hirelingsForHire[torch]++;
+            else if (typeRoll <= 5)
+                hirelingsForHire[warior]++;
             else
-                hirelingsForHire['Magic_user']++;
+                hirelingsForHire[magic]++;
         }
-        var resultString = "The GM rolled to see which hirelings there are in the " + settlementName + ": ";
-        resultString += FormatDictionaryToReadable(hirelingsForHire);
+
+        const resultString = i18next.t('popups.hirelings.result_log', {
+            location: locationLabel,
+            result: FormatDictionaryToReadable(hirelingsForHire)
+        });
 
         AddToLog(resultString + ".");
-    })
+    });
 }
-///
-///
-///
 
 function ToggleGMTab(tabToActivate) {
     CollapseAllGMTabs();

@@ -34,6 +34,7 @@
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
     <script src="https://unpkg.com/i18next@23.4.6/i18next.min.js"></script>
     <script src="https://unpkg.com/i18next-http-backend@1.4.2/i18nextHttpBackend.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 </head>
 
 <body>
@@ -82,20 +83,23 @@
                     <div>
                         <div style="display: flex; gap: 40px;">
                             <div style="margin-bottom: 30px; max-width: 280px">
-                                <h3 id="SessionTreasureCollectedTitle"  static-i18n="treasure_collected_title">Treasure collected</h3>
+                                <h3 id="SessionTreasureCollectedTitle" static-i18n="treasure_collected_title">Treasure
+                                    collected</h3>
                                 <div id="TreasureCollectedList"></div>
                                 <input style="min-height: 30px;" class="ModuleButton" id="addCustomSessionTreasure"
                                     type="button" value="Add custom item">
                             </div>
                             <div style="margin-bottom: 30px; max-width: 280px">
-                                <h3 id="SessionEnemiesDefeatedTitle"  static-i18n="enemies_defeated_title">Enemies defeated</h3>
+                                <h3 id="SessionEnemiesDefeatedTitle" static-i18n="enemies_defeated_title">Enemies
+                                    defeated</h3>
                                 <div id="SessionEnemiesDefeatedList"></div>
                                 <input style="min-height: 30px;" class="ModuleButton" id="addCustomSessionEnemy"
                                     type="button" value="Add custom enemy">
                             </div>
 
                             <div style="margin-bottom: 30px; max-width: 280px;">
-                                <h3 id="SessionTotalTitle" static-i18n="total_session_reward_title">Total session rewards</h3>
+                                <h3 id="SessionTotalTitle" static-i18n="total_session_reward_title">Total session
+                                    rewards</h3>
                                 <p id="SessionTotalRewards">0xp and 0 gold</p>
                             </div>
                         </div>
@@ -110,12 +114,13 @@
                     <br>
                     <div>
                         <input type="checkbox" id="manualRewardEnter" name="manualRewardEnter">
-                        <label for="manualRewardEnter" id="manualRewardEnterLabel"  static-i18n="reward_manually_toggle_text">Toggle to enter rewards
+                        <label for="manualRewardEnter" id="manualRewardEnterLabel"
+                            static-i18n="reward_manually_toggle_text">Toggle to enter rewards
                             manually</label>
                     </div>
                     <div id="ManualSessionRewards" style="display: none;">
                         <br>
-                        <h3  static-i18n="gold_reward_title">Gold reward</h3>
+                        <h3 static-i18n="gold_reward_title">Gold reward</h3>
                         <button class="ModuleButton" onclick="dec('gmToolGoldRewardAmount')">-</button>
                         <input value=0 type="text" id="gmToolGoldRewardAmount" name="gmToolGoldRewardAmount"
                             class="NumberBox BlueFont single-line">
@@ -133,7 +138,7 @@
 
                     </form>
                     <br><br>
-                    <button class="ModuleButton" id="gmGiveRewardButton" >End session</button>
+                    <button class="ModuleButton" id="gmGiveRewardButton">End session</button>
                 </div>
                 <div style="display:none;" class="ToolkitPage" id="gmKitEnemies">
                     <h2 static-i18n="active_enemy_title">Active enemies</h2>
@@ -157,7 +162,7 @@
                                     <h3 static-i18n="enemy_name_title">Enemy name</h3>
                                 </div>
                                 <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
-                                    id="spawnEnemyName" data-dashlane-rid="487a6070825767ec">Giant rat</div>
+                                    id="spawnEnemyName">Giant rat</div>
                             </div>
                             <div style="display: flex; gap: 30px; width: 100%;">
                                 <div style="border:none">
@@ -178,12 +183,12 @@
                                         </div>
                                         <div class="StatBorder HoverEffect">
                                             <i class="fa-solid fa-shield"></i>
-                                            <h4 class="StatBorderText" static-i18n="armor_title" > Armor: </h4>
+                                            <h4 class="StatBorderText" static-i18n="armor_title"> Armor: </h4>
                                             <p id="inspectEnemyStatArmor">?</p>
                                         </div>
                                         <div class="StatBorder HoverEffect">
                                             <i class="fa-solid fa-circle-minus"></i>
-                                            <h4 class="StatBorderText" static-i18n="damage_title" > Damage
+                                            <h4 class="StatBorderText" static-i18n="damage_title"> Damage
                                                 reduction: </h4>
                                             <p id="inspectEnemyStatDamageReduction">?</p>
                                         </div>
@@ -194,7 +199,7 @@
                                             <p id="inspectEnemyStatSkill">?</p>
                                         </div>
                                         <div class="StatBorder HoverEffect">
-                                            <i class="fa-solid fa-face-smile"></i> 
+                                            <i class="fa-solid fa-face-smile"></i>
                                             <h4 class="StatBorderText" static-i18n="morale_title">Morale:
                                             </h4>
                                             <p id="inspectEnemyStatMorale">?</p>
@@ -239,7 +244,8 @@
 
                     <div id="AddEnemyPanel">
                         <h2 static-i18n="add_enemies_title">Add enemies</h2>
-                        <button id="addCustomMonster" class="ModuleButton" style="width: 200px;" static-i18n="add_custom_enemy_title">Add custom
+                        <button id="addCustomMonster" class="ModuleButton" style="width: 200px;"
+                            static-i18n="add_custom_enemy_title">Add custom
                             enemy</button>
                         <br><br>
                         <input class=BarSearchInput type="text" id="searchEnemyInput"
@@ -253,7 +259,8 @@
                 <div style="display:none;" class="ToolkitPage" id="gmKitDowntime">
                     <div style="margin-bottom: 50px;">
                         <h2 static-i18n="supply_roll_title">Generate supplies for settlements</h2>
-                        <p static-i18n="supply_roll_explain">A settlement’s size determines how many Supplies are available. These Supplies are
+                        <p static-i18n="supply_roll_explain">A settlement’s size determines how many Supplies are
+                            available. These Supplies are
                             replenished
                             each time the PCs return from their expeditions.<br><br>Press a button to announce to the
                             players.</p><br>
@@ -272,12 +279,14 @@
                     </div>
                     <div>
                         <h2 static-i18n="hireling_roll_title">Generate hirelings for settlements</h2>
-                        <p static-i18n="hireling_roll_explain">A settlement’s size determines how many hirelings are available. Re-roll each time the PCs
+                        <p static-i18n="hireling_roll_explain">A settlement’s size determines how many hirelings are
+                            available. Re-roll each time the PCs
                             return from their expeditions.<br><br>Press a button to announce to the players. (This
                             doesn't create characters)</p><br>
                         <div>
                             <input type="checkbox" id="doubleHirelingRoll" name="doubleHirelingRoll">
-                            <label for="doubleHirelingRoll" static-i18n="hireling_roll_advertise_title">Players have spend 25gp advertising (double roll)</label>
+                            <label for="doubleHirelingRoll" static-i18n="hireling_roll_advertise_title">Players have
+                                spend 25gp advertising (double roll)</label>
                         </div>
                         <br><br>
                         <button id="HirelingsVillageButton" class="ModuleButton">
@@ -297,7 +306,7 @@
 
 
                 <div style="display:none;" class="ToolkitPage" id="gmKitNotes">
-                    <p  static-i18n="gm_notes_explain">Only the active GM can see these notes</p>
+                    <p static-i18n="gm_notes_explain">Only the active GM can see these notes</p>
                     <br><br>
                     <div id="GMnote-editor-container"></div>
                 </div>
@@ -325,35 +334,46 @@
                     class="editable ItemInspectRightText BlueFont single-line" id="modalPlayerName">Party</div>
             </div>
             <div class="dropdown BoxMaxSize" style="border:none; display: block;">
-                <h1 class="CharacterNameText"  static-i18n="type_title">Type</h1>
+                <h1 class="CharacterNameText" static-i18n="type_title">Type</h1>
                 <p class="CharacterNameText BlueFont" id="DropdownTypeNewCharacterString">Player</p>
                 <div class="dropdown-content">
-                    <button class="ModuleButton" id="DropdownTypeNewCharacterPlayer" static-i18n="type_player_title">Player</button>
-                    <button class="ModuleButton" id="DropdownTypeNewCharacterHireling" static-i18n="type_hireling_title">Hireling</button>
-                    <button class="ModuleButton" id="DropdownTypeNewCharacterPet" static-i18n="type_pet_title">Pet</button>
-                    <button class="ModuleButton" id="DropdownTypeNewCharacterVehicle" static-i18n="type_vehicle_title">Vehicle</button>
-                    <button class="ModuleButton" id="DropdownTypeNewCharacterStorage" static-i18n="type_storage_title">Storage</button>
+                    <button class="ModuleButton" id="DropdownTypeNewCharacterPlayer"
+                        static-i18n="type_player_title_one">Player</button>
+                    <button class="ModuleButton" id="DropdownTypeNewCharacterHireling"
+                        static-i18n="type_hireling_title_one">Hireling</button>
+                    <button class="ModuleButton" id="DropdownTypeNewCharacterPet"
+                        static-i18n="type_pet_title_one">Pet</button>
+                    <button class="ModuleButton" id="DropdownTypeNewCharacterVehicle"
+                        static-i18n="type_vehicle_title_one">Vehicle</button>
+                    <button class="ModuleButton" id="DropdownTypeNewCharacterStorage"
+                        static-i18n="type_storage_title_one">Storage</button>
                 </div>
             </div>
             <div id="NewHirelingProfession" class="dropdown BoxMaxSize" style="border:none;">
                 <h1 class="CharacterNameText" static-i18n="profesion_title">Profession</h1>
-                <p class="CharacterNameText BlueFont" id="DropdownNewHirelingTypeString">Torch-bearer</p>
+                <p class="CharacterNameText BlueFont" id="DropdownNewHirelingTypeString">Torch_bearer</p>
                 <div class="dropdown-content">
-                    <button class="ModuleButton" id="DropdownNewHirelingTypeTorch-bearer" static-i18n="profession_torch_bearer_title">Torch-bearer</button>
-                    <button class="ModuleButton" id="DropdownNewHirelingTypeWarrior" static-i18n="profession_warrior_title">Warrior</button>
-                    <button class="ModuleButton" id="DropdownNewHirelingTypeMagic_user" static-i18n="profession_magic_user_title">Magic-user</button>
+                    <button class="ModuleButton" id="DropdownNewHirelingTypeTorch_bearer"
+                        static-i18n="profession_torch_bearer_title">Torch_bearer</button>
+                    <button class="ModuleButton" id="DropdownNewHirelingTypeWarrior"
+                        static-i18n="profession_warrior_title">Warrior</button>
+                    <button class="ModuleButton" id="DropdownNewHirelingTypeMagic_user"
+                        static-i18n="profession_magic_user_title">Magic-user</button>
                 </div>
             </div>
             <div id="NewCharacterStartingWeapon" class="dropdown BoxMaxSize" style="border:none;">
                 <h1 class="CharacterNameText" static-i18n="starting_weapon_title">Starting weapon</h1>
                 <p class="CharacterNameText BlueFont" id="DropdownNewCharacterStartingWeapon">Dagger</p>
                 <div class="dropdown-content">
-                    <button class="ModuleButton" id="NewCharacterStartingWeaponDagger" static-i18n="item_dagger_title">Dagger</button>
-                    <button class="ModuleButton" id="NewCharacterStartingWeaponStaff" static-i18n="item_staff_title">Staff</button>
+                    <button class="ModuleButton" id="NewCharacterStartingWeaponDagger"
+                        static-i18n="item_dagger_title">Dagger</button>
+                    <button class="ModuleButton" id="NewCharacterStartingWeaponStaff"
+                        static-i18n="item_staff_title">Staff</button>
                 </div>
             </div>
             <div class="BoxFullWidth" style="border:none">
-                <button id="ActuallyCreateCharacterButton" class="ModuleButton" static-i18n="create_character_button">Create character</button>
+                <button id="ActuallyCreateCharacterButton" class="ModuleButton"
+                    static-i18n="create_character_button">Create character</button>
             </div>
         </div>
     </div>
@@ -466,21 +486,28 @@
 
         <!-- Modal content -->
         <div class="modal-content">
-            <div class="BoxFullWidth" style="border:none">
+
+            <div class="BoxFullWidth showOnSpecialItems" style="border:none">
+                <h1 static-i18n="item_name_title">Special item</h1>
+                <h3 id="specialItemName">Title</h3>
+                <p style="margin-top: 50px;" id="specialItemExplain"></p>
+                <div style="height: 50px;"></div>
+            </div>
+            <div class="BoxFullWidth hideOnSpecialItems" style="border:none">
                 <div class="ItemInspectLeftTitle">
                     <h1 static-i18n="item_name_title">Item name</h1>
                 </div>
                 <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
                     id="inspectItemName">Item name</div>
             </div>
-            <div class="BoxFullWidth" style="border:none">
+            <div class="BoxFullWidth hideOnSpecialItems" style="border:none">
                 <div class="ItemInspectLeftTitle">
                     <h1 static-i18n="description_title">Description</h1>
                 </div>
                 <div contenteditable="true" class="editable ItemInspectRightText BlueFont multi-line"
                     id="inspectItemExtraInfo"></div>
             </div>
-            <div class="BoxFullWidth" style="border:none">
+            <div class="BoxFullWidth hideOnSpecialItems" style="border:none">
                 <div class="ItemInspectLeftTitle">
                     <h1 static-i18n="stats_title">Stats</h1>
                 </div>
@@ -542,28 +569,30 @@
                     </div>
                 </div>
             </div>
-            <div id="SpellsOnItemList" class="BoxFullWidth">
+            <div id="SpellsOnItemList" class="BoxFullWidth hideOnSpecialItems">
             </div>
             <div style="width:100%">
                 <button id="DestroyInspectingItemButton" class="ModuleButton">
                     <img src="SVG/spiky-explosion.svg" alt="">
                     <h3 static-i18n="destroy_item_button">Destory<br>Item</h3>
                 </button>
-                <button id="SellInspectingItemButton" class="ModuleButton"> <img src="SVG/cash.svg" alt="">
+                <button id="SellInspectingItemButton" class="ModuleButton hideOnSpecialItems"> <img src="SVG/cash.svg"
+                        alt="">
                     <h3 static-i18n="sell_item_button">Sell<br>Item</h3>
                 </button>
                 <button id="DuplicateItemButton" class="ModuleButton">
                     <img src="SVG/stack.svg" alt="">
                     <h3 static-i18n="duplicate_item_button">Duplicate<br>Item</h3>
                 </button>
-                <button id="AddToTreasurePileButton" class="ModuleButton"> <img src="SVG/open-treasure-chest.svg"
-                        alt="">
+                <button id="AddToTreasurePileButton" class="ModuleButton hideOnSpecialItems"> <img
+                        src="SVG/open-treasure-chest.svg" alt="">
                     <h3 static-i18n="add_to_treasurepile_button">Add to<br>Treasure pile</h3>
                 </button>
                 <button id="MoveItemButton" class="ModuleButton"> <img src="SVG/expense.svg" alt="">
                     <h3 static-i18n="move_item_button">Move<br>Item</h3>
                 </button>
-                <button id="AddSpellButton" class="ModuleButton"> <img src="SVG/book-aura.svg" alt="">
+                <button id="AddSpellButton" class="ModuleButton hideOnSpecialItems"> <img src="SVG/book-aura.svg"
+                        alt="">
                     <h3 static-i18n="add_spell_button">Add<br>Spell</h3>
                 </button>
             </div>
@@ -710,13 +739,16 @@
                 <div style="display:flex; gap: 30px;">
                     <div>
                         <h3 static-i18n="roll_for_attack_title">Roll for attack</h3>
-                        <p static-i18n="roll_for_attack_explain">You can roll for attack using the<br>skill check tool to see if you hit!</p>
+                        <p static-i18n="roll_for_attack_explain">You can roll for attack using the<br>skill check tool
+                            to see if you hit!</p>
                         <br>
-                        <button class="ModuleButton" id="OpenSkillCheckButton" static-i18n="open_skill_check_button">Open skill check</button>
+                        <button class="ModuleButton" id="OpenSkillCheckButton"
+                            static-i18n="open_skill_check_button">Open skill check</button>
                     </div>
                     <div>
                         <h3 static-i18n="damage_enemy_explain">Deal damage to enemy</h3>
-                        <p  static-i18n="damage_enemy_damagetype_explain">Numbers or dice connotations (2d6, 3d12 etc)</p>
+                        <p static-i18n="damage_enemy_damagetype_explain">Numbers or dice connotations (2d6, 3d12 etc)
+                        </p>
                         <button class="ModuleButton" onclick="dec('playerDamageEnemyAmount')">-</button>
                         <input value=1 type="text" id="playerDamageEnemyAmount" name="playerDamageEnemyAmount"
                             class="NumberBox BlueFont single-line">
@@ -754,11 +786,11 @@
                         <h3 class="CharacterNameText" static-i18n="type_title">Type:</h3>
                         <p class="CharacterNameText BlueFont" id="DropdownPlayerTypeString">Player</p>
                         <div class="dropdown-content">
-                            <button class="ModuleButton" id="DropdownTypePlayer">Player</button>
-                            <button class="ModuleButton" id="DropdownTypeHireling">Hireling</button>
-                            <button class="ModuleButton" id="DropdownTypePet">Pet</button>
-                            <button class="ModuleButton" id="DropdownTypeVehicle">Vehicle</button>
-                            <button class="ModuleButton" id="DropdownTypeStorage">Storage</button>
+                            <button class="ModuleButton" id="DropdownTypePlayer" static-i18n="type_player_title_one">Player</button>
+                            <button class="ModuleButton" id="DropdownTypeHireling" static-i18n="type_hireling_title_one">Hireling</button>
+                            <button class="ModuleButton" id="DropdownTypePet" static-i18n="type_pet_title_one">Pet</button>
+                            <button class="ModuleButton" id="DropdownTypeVehicle" static-i18n="type_vehicle_title_one">Vehicle</button>
+                            <button class="ModuleButton" id="DropdownTypeStorage" static-i18n="type_storage_title_one">Storage</button>
                         </div>
                     </div>
 
@@ -766,9 +798,9 @@
                         <h3 class="CharacterNameText" static-i18n="profesion_title">Profession:</h3>
                         <p class="CharacterNameText BlueFont" id="DropdownHirelingTypeString">Unknown</p>
                         <div class="dropdown-content">
-                            <button class="ModuleButton" id="DropdownHirelingTypeTorch-bearer">Torch-bearer</button>
-                            <button class="ModuleButton" id="DropdownHirelingTypeWarrior">Warrior</button>
-                            <button class="ModuleButton" id="DropdownHirelingTypeMagic_user">Magic-user</button>
+                            <button class="ModuleButton" id="DropdownHirelingTypeTorch_bearer" static-i18n="profession_torch_bearer_title">Torch_bearer</button>
+                            <button class="ModuleButton" id="DropdownHirelingTypeWarrior" static-i18n="profession_warrior_title">Warior</button>
+                            <button class="ModuleButton" id="DropdownHirelingTypeMagic_user" static-i18n="profession_magic_user_title">Magic-user</button>
                         </div>
                     </div>
 
@@ -850,7 +882,8 @@
                         </div>
                         <div class="XPToNextLevel" id="XPToNextLevel">
                             <p id="XPToNextLevelText">XP</p>
-                            <button id="LevelupButton" class="ModuleButton" style="width:100%" static-i18n="level_up_button">Level up!</button>
+                            <button id="LevelupButton" class="ModuleButton" style="width:100%"
+                                static-i18n="level_up_button">Level up!</button>
                         </div>
                     </div>
                     <div id="Inventory">
@@ -907,91 +940,90 @@
 
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabHD">
-                <form>
-                    <h2 static-i18n="take_damage_title">Take damage</h2>
-                    <button class="ModuleButton" onclick="dec('toolkitDamageAmount')">-</button>
-                    <input value=0 id="toolkitDamageAmount" name="toolkitDamageAmount"
-                        class="NumberBox BlueFont single-line">
-                    <button class="ModuleButton" onclick="inc('toolkitDamageAmount')">+</button>
-                    <p id="RelaxSavingInfo" style="color:green"></p>
-                    <br>
+                <h2 static-i18n="take_damage_title">Take damage</h2>
+                <button class="ModuleButton" onclick="dec('toolkitDamageAmount')">-</button>
+                <input value=0 id="toolkitDamageAmount" name="toolkitDamageAmount"
+                    class="NumberBox BlueFont single-line">
+                <button class="ModuleButton" onclick="inc('toolkitDamageAmount')">+</button>
+                <p id="RelaxSavingInfo" style="color:green"></p>
+                <br>
 
-                    <div id="ignoreArmorCheckboxDiv">
-                        <input type="checkbox" id="ignoreArmorCheckbox">
-                        <label for="ignoreArmorCheckbox" static-i18n="ignore_armor_label">Ignore armor</label>
-                    </div>
-                    <div id="ignoreShieldsCheckboxDiv">
-                        <input type="checkbox" id="ignoreShieldsCheckbox">
-                        <label for="ignoreShieldsCheckbox" static-i18n="ignore_shields_label">Ignore shield(s)</label>
-                    </div>
+                <div id="ignoreArmorCheckboxDiv">
+                    <input type="checkbox" id="ignoreArmorCheckbox">
+                    <label for="ignoreArmorCheckbox" static-i18n="ignore_armor_label">Ignore armor</label>
+                </div>
+                <div id="ignoreShieldsCheckboxDiv">
+                    <input type="checkbox" id="ignoreShieldsCheckbox">
+                    <label for="ignoreShieldsCheckbox" static-i18n="ignore_shields_label">Ignore shield(s)</label>
+                </div>
 
-                    <br>
-                    <p id="ToolkitTakeDamageInfo"></p>
-                    <input class="ModuleButton" style="display:none" id="takeDamageButton" type="button"
-                        value="Take damage">
-                    <br><br>
-                    <h2 static-i18n="drain_stats_title">Drain stats</h2>
-                    <p static-i18n="drain_stats_explain">Some monsters or events can drain your stats. You can regain
-                        one statpoint per rest.</p>
-                    <br>
-                    <button class="ModuleButton" id="strDrainButton" static-i18n="drain_str_button">Drain 1 STR</button>
-                    <button class="ModuleButton" id="dexDrainButton" static-i18n="drain_dex_button">Drain 1 DEX</button>
-                    <button class="ModuleButton" id="wilDrainButton" static-i18n="drain_wil_button">Drain 1 WIL</button>
-                    <button class="ModuleButton" id="hdDrainButton" static-i18n="drain_hd_button">Drain 1 HD</button>
-                    <br><br>
-                    <h2 static-i18n="take_stress_button">Take stress</h2>
-                    <p static-i18n="take_stress_explain">Press the stress button to add a single stress to your
-                        inventory if there is space for it.</p>
-                    <br>
-                    <button class="ModuleButton" id="stressButton" static-i18n="take_stress_button">Drain 1 STR</button>
-                </form>
+                <br>
+                <p id="ToolkitTakeDamageInfo"></p>
+                <input class="ModuleButton" style="display:none" id="takeDamageButton" type="button"
+                    value="Take damage">
+                <br><br>
+                <h2 static-i18n="drain_stats_title">Drain stats</h2>
+                <p static-i18n="drain_stats_explain">Some monsters or events can drain your stats. You can regain
+                    one statpoint per rest.</p>
+                <br>
+                <button class="ModuleButton" id="strDrainButton" static-i18n="drain_str_button">Drain 1 STR</button>
+                <button class="ModuleButton" id="dexDrainButton" static-i18n="drain_dex_button">Drain 1 DEX</button>
+                <button class="ModuleButton" id="wilDrainButton" static-i18n="drain_wil_button">Drain 1 WIL</button>
+                <button class="ModuleButton" id="hdDrainButton" static-i18n="drain_hd_button">Drain 1 HD</button>
+                <br><br>
+                <h2 static-i18n="take_stress_button">Take stress</h2>
+                <p static-i18n="take_stress_explain">Press the stress button to add a single stress to your
+                    inventory if there is space for it.</p>
+                <br>
+                <button class="ModuleButton" id="stressButton" static-i18n="take_stress_button">Drain 1 STR</button>
+
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabDownTime">
-                <form>
-                    <p static-i18n="down_time_explain"><i>The following options are only available when you're in a safe
-                            haven.</i></p>
-                    <br><br>
-                    <h2 static-i18n="full_rest_button">Full rest</h2>
-                    <p static-i18n="full_rest_explain">Taking a full rest wil restore all wounds, hit dies, repairs
-                        broken items and
-                        release all stress. It also restores up to 1 level of drained stats.</p>
-                    <button class="ModuleButton" id="restButton" static-i18n="full_rest_button">Full rest</button>
 
-                    <br>
-                    <br>
-                    <h2 static-i18n="taxes_title">Pay for taxes and lifestyle expenses</h2>
-                    <p id="TaxCostText">The GM may ask you to pay for taxes and lifestyle expenses, which is 30 GP X
-                        your HD.</p>
-                    <button class="ModuleButton" id="payTaxesButton" static-i18n="pay_taxes_button">Pay taxes</button>
-                    <br><br>
-                    <h2 static-i18n="carousing_title">Carousing</h2>
-                    <p static-i18n="carousing_explain">You can spend a week carousing, this costs d6 + your HD X 100 GP,
-                        for which you get 1xp for every
-                        2gp you spend!</p>
-                    </p>
-                    <button class="ModuleButton" id="carouseButton" static-i18n="pay_carousing_button">Pay for
-                        carousing</button>
-                    <br>
-                    <br>
-                    <h2 static-i18n="relaxing_title">Relaxing</h2>
-                    <p static-i18n="relaxing_explaing">Spending a whole week relaxing, you may re-roll the first Hit
-                        Dice roll that would kill you.</p>
-                    <p id="RelaxStatus"></p>
-                    <button class="ModuleButton" id="relaxButton" static-i18n="relax_button">Relax</button>
-                    <br>
-                    <br>
-                    <h2 static-i18n="research_spell_title">Research a spell</h2>
-                    <p static-i18n="research_spell_explain">You may choose to spend gold and a week of time to research
-                        new spells. To do so, you must pay
-                        600 gold for each level of the spell you would like to research.</p>
-                    <br>
-                    <button class="ModuleButton" onclick="dec('toolkitSpellResearchLevel')">-</button>
-                    <input value=0 id="toolkitSpellResearchLevel" name="toolkitSpellResearchLevel"
-                        class="NumberBox BlueFont single-line">
-                    <button class="ModuleButton" onclick="inc('toolkitSpellResearchLevel')">+</button>
-                    <br><br>
-                    <input class="ModuleButton" id="researchSpellButton" type="button"
-                        value="Research level X spell for Y gold">
+                <p static-i18n="down_time_explain"><i>The following options are only available when you're in a safe
+                        haven.</i></p>
+                <br><br>
+                <h2 static-i18n="full_rest_button">Full rest</h2>
+                <p static-i18n="full_rest_explain">Taking a full rest wil restore all wounds, hit dies, repairs
+                    broken items and
+                    release all stress. It also restores up to 1 level of drained stats.</p>
+                <button class="ModuleButton" id="restButton" static-i18n="full_rest_button">Full rest</button>
+
+                <br>
+                <br>
+                <h2 static-i18n="taxes_title">Pay for taxes and lifestyle expenses</h2>
+                <p id="TaxCostText">The GM may ask you to pay for taxes and lifestyle expenses, which is 30 GP X
+                    your HD.</p>
+                <button class="ModuleButton" id="payTaxesButton" static-i18n="pay_taxes_button">Pay taxes</button>
+                <br><br>
+                <h2 static-i18n="carousing_title">Carousing</h2>
+                <p static-i18n="carousing_explain">You can spend a week carousing, this costs d6 + your HD X 100 GP,
+                    for which you get 1xp for every
+                    2gp you spend!</p>
+                </p>
+                <button class="ModuleButton" id="carouseButton" static-i18n="pay_carousing_button">Pay for
+                    carousing</button>
+                <br>
+                <br>
+                <h2 static-i18n="relaxing_title">Relaxing</h2>
+                <p static-i18n="relaxing_explaing">Spending a whole week relaxing, you may re-roll the first Hit
+                    Dice roll that would kill you.</p>
+                <p id="RelaxStatus"></p>
+                <button class="ModuleButton" id="relaxButton" static-i18n="relax_button">Relax</button>
+                <br>
+                <br>
+                <h2 static-i18n="research_spell_title">Research a spell</h2>
+                <p static-i18n="research_spell_explain">You may choose to spend gold and a week of time to research
+                    new spells. To do so, you must pay
+                    600 gold for each level of the spell you would like to research.</p>
+                <br>
+                <button class="ModuleButton" onclick="dec('toolkitSpellResearchLevel')">-</button>
+                <input value=0 id="toolkitSpellResearchLevel" name="toolkitSpellResearchLevel"
+                    class="NumberBox BlueFont single-line">
+                <button class="ModuleButton" onclick="inc('toolkitSpellResearchLevel')">+</button>
+                <br><br>
+                <input class="ModuleButton" id="researchSpellButton" type="button"
+                    value="Research level X spell for Y gold">
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabXP">
                 <h2 static-i18n="gain_xp_button">Gain XP</h2>

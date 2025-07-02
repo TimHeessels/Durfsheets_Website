@@ -100,8 +100,7 @@ function GetNextLevelXP(currentLevel) {
 
 function LimitStringLength(stringText, stringLength = 45) {
     if (stringText.length > stringLength) {
-        console.log("Too long: " + stringText);
-        NegativeAlert("The text you entered was too long and has been shortened.");
+        NegativeAlert(i18next.t('popups.text_too_long_corrected_error'));
         return stringText.substring(0, stringLength);
     }
     return stringText;
@@ -125,7 +124,7 @@ function ConfirmWindowPopup(textToDisplay, confirmedFunction) {
         showCancelButton: true,
         confirmButtonColor: "#3085d6",
         cancelButtonColor: "#d33",
-        confirmButtonText: "Yes"
+        confirmButtonText: i18next.t('short_words.yes')
     }).then((result) => {
 
         if (result.isConfirmed)
@@ -159,21 +158,6 @@ function LogUpdateToast(toastText) {
     }).showToast();
 }
 
-/*
-function getColor(value) {
-    value = Math.max(0, Math.min(100, value)) / 100; // Normalize to 0–1
-
-    const startColor = { r: 43, g: 174, b: 43 };
-    const endColor = { r: 238, g: 35, b: 35 };
-
-    const r = Math.round(startColor.r + (endColor.r - startColor.r) * value);
-    const g = Math.round(startColor.g + (endColor.g - startColor.g) * value);
-    const b = Math.round(startColor.b + (endColor.b - startColor.b) * value);
-
-    return `rgb(${r}, ${g}, ${b})`;
-}
-    */
-
 function CheckIfNumber(input) {
     input = input.trim();
     return (/^\d+$/.test(input));
@@ -187,29 +171,24 @@ function CheckIfDiceInput(input) {
 }
 
 function FormatDictionaryToReadable(listToFormat) {
-    var returnVal = "";
-    var current = 0;
+    const items = [];
     for (const [key, value] of Object.entries(listToFormat)) {
-        returnVal += value == 1 ? ("a " + key) : (value + " " + key + "s");
-        if (current < Object.entries(listToFormat).length - 2)
-            returnVal += ", ";
-        else if (current < Object.entries(listToFormat).length - 1)
-            returnVal += " and ";
-        current++;
+        items.push(i18next.t('item_plural_description', { count: value, key }));
     }
-    return returnVal == "" ? "none" : returnVal;
+    if (items.length === 0) return i18next.t('short_words.none'); // fallback for empty list
+    const formatter = new Intl.ListFormat(i18next.language, {
+        style: 'long',
+        type: 'conjunction'
+    });
+    return formatter.format(items);
 }
 
 function FormatListToReadable(listToFormat) {
-    var returnText = "";
-    for (let index = 0; index < listToFormat.length; index++) {
-        returnText += listToFormat[index];
-        if (index < listToFormat.length - 2)
-            returnText += ", ";
-        else if (index < listToFormat.length - 1)
-            returnText += " and ";
-    }
-    return returnText;
+    const formatter = new Intl.ListFormat(i18next.language, {
+        style: 'long',
+        type: 'conjunction'
+    });
+    return formatter.format(listToFormat);
 }
 
 function generateDistinctColors(count) {

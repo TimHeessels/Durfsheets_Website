@@ -1,6 +1,7 @@
 {
     "supply":{
-        "ItemValue": 10
+        "ItemValue": 10,
+        "SpecialItemTag": "supply"
     },
     "leather_armor":{
         "ArmorValue": 3,
