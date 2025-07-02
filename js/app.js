@@ -119,18 +119,12 @@ i18next.t = function (key) {
 //TESTING
 
 //Changing language
-document.getElementById('ChangeLangEnglish').addEventListener('click', (e) => {
-    changeLang('en');
-});
-document.getElementById('ChangeLangDutch').addEventListener('click', (e) => {
-    changeLang('nl');
-});
 function changeLang(lang) {
     i18next.changeLanguage(lang, (err, t) => {
         if (err) return console.error(err);
         console.log("lang set to " + lang);
         //TODO: Save to localstorage and reload instead?
-        //updateStaticText();
+        updateStaticText();
     });
 }
 function updateStaticText() {
@@ -883,15 +877,7 @@ document.getElementById('gmToolXPRewardAmount').value = 0;
 document.getElementById('manualRewardEnter').addEventListener('change', (event) => {
     document.getElementById('ManualSessionRewards').style.display = document.getElementById('manualRewardEnter').checked ? "block" : "none";
     document.getElementById('manualRewardEnterLabel').innerHTML = document.getElementById('manualRewardEnter').checked ? "Disable toggle to use session rewards" : "Toggle to enter rewards manually";
-
-    if (document.getElementById('manualRewardEnter').checked) {
-        resultGold = SafeParseInt(document.getElementById('gmToolGoldRewardAmount').value);
-        resultXp = SafeParseInt(document.getElementById('gmToolXPRewardAmount').value);
-    }
-    if (resultGold < 1 && resultXp < 1)
-        document.getElementById("gmGiveRewardButton").value = i18next.t('end_session_button');
-    else
-        document.getElementById("gmGiveRewardButton").value = i18next.t('end_session_button_with_share', { sessionTotalGold: sessionTotalGold, sessionTotalXP: sessionTotalXP });
+    gmToolRewardChanged();
 });
 
 function RemoveTreasureFromPile(name, key) {
@@ -1609,6 +1595,8 @@ function OpenCharacterSelectScreen(titleText) {
         let characterType = value['characterType'] ?? "Player";
         let characterState = value['characterState'];
 
+        console.log("prof: "+ value['HirelingProffesion']);
+
         if (characterState === "Dead") continue;
         if (characterType === "Hireling") {
             if (value['HirelingProffesion'] == null || value['HirelingProffesion'] === dropdownsHirlingProfessions[0]) continue;
@@ -1628,16 +1616,17 @@ function OpenCharacterSelectScreen(titleText) {
                 <label for="${characterID}">${characterName}</label>
             </div>
         `;
-
         groupedCharacters[characterType].push(checkboxHTML);
     }
 
     for (const [type, items] of Object.entries(groupedCharacters)) {
         if (items.length === 0) continue;
 
+        console.log("type: "+type);
+
         const section = `
             <div class="character-section ${type === 'Hireling' ? 'hirelings' : ''}">
-                <h3>${i18next.t("type_" + (type.toLowerCase() + "_title", { count: 1 }))}</h3>
+                <h3>${i18next.t("type_" + type.toLowerCase() + "_title", { count: 1 })}</h3>
                 ${items.join("")}
             </div>
         `;
@@ -2669,7 +2658,7 @@ function addCharacterButton(id, characterInfo) {
     if (charState == "Active") {
         if (charType != "Vehicle" && charType != "Storage") {
             var characterLightDice = SafeParseInt(characterInfo['DepletableLightDiceActive']) + SafeParseInt(characterInfo['PermanentLightDiceActive']);
-            var lightDiceText = '<div style="opacity:' + (characterLightDice > 0 ? 1 : .2) + '"><i class="fa-solid fa-sun"></i> ' + characterLightDice + "</div>";
+            var lightDiceText = '<div style="opacity:' + (characterLightDice > 0 ? 1 : .2) + ';"><i class="fa-solid fa-sun"></i> ' + characterLightDice + "</div>";
             lightDiceTotal += characterLightDice;
             if (characterLightDice > 0)
                 uniquePlayersWithLightItems[id] = characterInfo;
@@ -2680,10 +2669,13 @@ function addCharacterButton(id, characterInfo) {
 
             var woundCurAmount = SafeParseInt(characterInfo['Wounds'], 0, 999);
 
-            var woundsText = '<div style="opacity:' + (woundCurAmount > 0 ? 1 : .2) + '"><i class="fa-solid fa-droplet"></i> ' + woundCurAmount + "</div>";
+            var woundColor = '#fff';
+            if (woundCurAmount > 0) {
+                woundColor = GetWellnessState(armorCurAmount, hdAmount, woundCurAmount, woundCurAmount, true)
+            }
+            var woundsText = '<div style="opacity:' + (woundCurAmount > 0 ? 1 : .2) + '; color:' + woundColor + '"><i class="fa-solid fa-droplet"></i> ' + woundCurAmount + "</div>";
             shortStatsHTML = hdText + woundsText + armorText + lightDiceText;
 
-            buttonElement.style = "background-color: " + GetWellnessState(armorCurAmount, hdAmount, woundCurAmount, woundCurAmount, true);
         }
     }
     else
@@ -2891,7 +2883,7 @@ function FirebaseUpdateCharacterType() {
 
             if (snapshot.val() != null) {
                 lastKnownVariables['CharacterType'] = snapshot?.val() || "Player";
-                document.getElementById('DropdownPlayerTypeString').textContent = lastKnownVariables['CharacterType'];
+                document.getElementById('DropdownPlayerTypeString').textContent =   i18next.t('type_' + lastKnownVariables['CharacterType'].toLowerCase() + "_title_one") ;
 
                 //Hide or show specific elements on sheet
                 var showSkill = lastKnownVariables['CharacterType'] != "Player" && lastKnownVariables['CharacterType'] != "Vehicle" && lastKnownVariables['CharacterType'] != "Storage";
@@ -2930,7 +2922,7 @@ function FirebaseUpdateHirelingProffesion() {
             if (snapshot.val() != null) {
                 lastKnownVariables['HirelingProffesion'] = snapshot.val();
                 if (lastKnownVariables['CharacterType'] == "Hireling") {
-                    document.getElementById('DropdownHirelingTypeString').textContent = lastKnownVariables['HirelingProffesion'];
+                    document.getElementById('DropdownHirelingTypeString').textContent =  i18next.t('profession_' + lastKnownVariables['HirelingProffesion'].toLowerCase() + "_title") ;
                     document.getElementById('dropDownOnlyOnHireling').style.display = "inline";
                 }
                 else
@@ -2948,7 +2940,7 @@ function FirebaseUpdateCharacterState() {
         characterStateChangesRef = ref(db, 'Parties/' + currentPartyID + '/CharactersBasic/' + selectedCharacter + "/characterState");
         onValue(characterStateChangesRef, (snapshot) => {
             lastKnownVariables['CharacterState'] = snapshot?.val() || "Active";
-            document.getElementById('DropdownPlayerStateString').textContent = lastKnownVariables['CharacterState'];
+            document.getElementById('DropdownPlayerStateString').textContent =   i18next.t('status_' + lastKnownVariables['CharacterState'].toLowerCase() ) ;
             resolve();
         });
     });
@@ -5421,7 +5413,7 @@ function inspectEnemyChanged() {
 
 function CreateEnemyButton(value, showHD) {
     var returnButton = document.createElement("button");
-    returnButton.style = "display: flex; background-color:" + GetWellnessState(SafeParseInt(value['Armor']), SafeParseInt(value['HD']), SafeParseInt(value['Wounds']), SafeParseInt(value['Damage']), true) + ";";
+    returnButton.style = "display: flex; ";
     returnButton.className = "ModuleButton";
 
     var numberDiv = document.createElement("div");
@@ -5443,6 +5435,7 @@ function CreateEnemyButton(value, showHD) {
 
     var enemyStateP = document.createElement("p");
     enemyStateP.className = "ShortStats";
+    enemyStateP.style = "margin-right:10%;width:100%; color:" + GetWellnessState(SafeParseInt(value['Armor']), SafeParseInt(value['HD']), SafeParseInt(value['Wounds']), SafeParseInt(value['Damage']), true) + ";";
     if (SafeParseBool(value['IsDead'])) {
         enemyStateP.innerHTML = i18next.t('status_dead');
         returnButton.style = "display: flex; background-color: black; color: white;";
@@ -5466,17 +5459,17 @@ function CreateEnemyButton(value, showHD) {
 function GetWellnessState(armor, hd, wounds, damage, getColor) {
 
     if (armor > 0)
-        return getColor ? "rgb(84, 109, 119,.7)" : i18next.t('wellnessstate_armored') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
+        return getColor ? "rgba(40, 48, 51, 0.85)" : i18next.t('wellnessstate_armored') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
 
     if (wounds <= 0)
-        return getColor ? "rgb(1,1,1,.4)" : i18next.t('wellnessstate_5') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
+        return getColor ? "rgb(255, 255, 0)" : i18next.t('wellnessstate_5') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
 
     var currentState = wounds / (hd * 6);
-    if (currentState < 0.2) return getColor ? "rgba(102, 89, 42, 0.5)" : i18next.t('wellnessstate_4') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
-    if (currentState >= 0.2 && currentState < 0.4) return getColor ? "rgba(155, 79, 42, 0.7)" : i18next.t('wellnessstate_3') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
-    if (currentState >= 0.4 && currentState < 0.6) return getColor ? "rgba(161, 114, 40, 0.92)" : i18next.t('wellnessstate_2') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
-    if (currentState >= 0.6 && currentState < 0.8) return getColor ? "rgb(229, 75, 15)" : i18next.t('wellnessstate_1') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
-    if (currentState >= 0.8) return getColor ? "rgb(248, 5, 5)" : i18next.t('wellnessstate_0') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
+    if (currentState < 0.2) return getColor ? "rgb(255, 200, 0)" : i18next.t('wellnessstate_4') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
+    if (currentState >= 0.2 && currentState < 0.4) return getColor ? "rgb(255, 150, 0)" : i18next.t('wellnessstate_3') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
+    if (currentState >= 0.4 && currentState < 0.6) return getColor ? "rgb(255, 100, 0)" : i18next.t('wellnessstate_2') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
+    if (currentState >= 0.6 && currentState < 0.8) return getColor ? "rgb(255, 50, 0)" : i18next.t('wellnessstate_1') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
+    if (currentState >= 0.8) return getColor ? "rgb(255, 0, 0)" : i18next.t('wellnessstate_0') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
     return getColor ? "#A41C1C" : "??";
 }
 
@@ -5777,6 +5770,8 @@ document.getElementById('gmToolXPRewardAmount').addEventListener('input', gmTool
 function gmToolRewardChanged() {
     document.getElementById('gmToolGoldRewardAmount').value = SafeParseInt(document.getElementById('gmToolGoldRewardAmount').value);
     document.getElementById('gmToolXPRewardAmount').value = SafeParseInt(document.getElementById('gmToolXPRewardAmount').value);
+
+    console.log("Update button");
 
     if (document.getElementById('manualRewardEnter').checked)
         document.getElementById("gmGiveRewardButton").value = i18next.t('gamemaster_end_session_button', { goldAmount: SafeParseInt(document.getElementById('gmToolGoldRewardAmount').value), xpAmount: SafeParseInt(document.getElementById('gmToolXPRewardAmount').value) });
