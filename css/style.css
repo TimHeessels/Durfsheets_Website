@@ -260,6 +260,17 @@ a.close-button {
     font-style: italic !important;
 }
 
+.action-group-panel{
+           display: flex;
+       flex-direction: column;
+       gap: 0.25rem;
+       margin-top: 0.75rem;
+       width: max-content;
+       text-align: left;
+       margin-left: auto;
+       margin-right: auto;
+}
+
 .StatBorder {
     Display: flex;
     margin: 5px 0px;
@@ -804,6 +815,19 @@ div.OverflowScroll {
 
 .ItemInspectLeftTitle {
     font-size: .8em;
+}
+
+.CustomItemText {
+  margin-bottom: 20px;
+  font-size: 1.5em;
+  border-bottom: solid 1px black;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  min-width: 150px;
+  text-align: left;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .ItemInspectRightText {

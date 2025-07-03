@@ -702,7 +702,7 @@ document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
                 count++;
             }
 
-            RollDice(diceList, i18next.t('popups.light_dice_rolling_title', { listofcharacters: FormatListToReadable(charNames) }), i18next.t('popups.light_dice_roll_title', { listofcharacters: FormatListToReadable(charNames) }), async function (rollResult) {
+            RollDice(diceList, i18next.t('popups.light_dice_rolling_title', { listofcharacters: FormatListToReadable(charNames) }), i18next.t('popups.light_dice_check_title', { listofcharacters: FormatListToReadable(charNames) }), async function (rollResult) {
                 rollResult.forEach((result) => {
                     result['rolls'].forEach(val => {
                         if (val['value'] == 1) {
@@ -1307,7 +1307,7 @@ document.getElementById("RemoveCharacterButton").addEventListener("click", funct
         return;
 
     var charName = lastKnownVariables['CharacterName'];
-    ConfirmWindowPopup(i18next.t('confirm_remove_character', { charName: charName }), function () {
+    ConfirmWindowPopup(i18next.t('popups.confirm_remove_character', { charName: charName }), function () {
         DeleteAllCharacterImages();
         InformationAlert(i18next.t('remove_character_success', { charName: charName }));
         remove(ref(db, "Parties/" + currentPartyID + "/Characters/" + selectedCharacter));
@@ -1551,7 +1551,7 @@ document.getElementById("ConfirmPlayerButton").addEventListener("click", async f
                 var newGoldAmount = lastKnownVariables['Gold'] - goldSpendAmount;
                 UpdateCharacterElement("Gold", SafeParseInt(newGoldAmount, 0, 9999999));
                 set(ref(db, "Parties/" + currentPartyID + "/Characters/" + currentSelectedRadioPlayer + "/Gold"), increment(goldSpendAmount));
-                AddToLog(i18next.t('popups.give_gold_success'), { oldOwnerCharacterName: oldOwnerCharacterName, goldSpendAmount: goldSpendAmount, newOwnerCharacterName: newOwnerCharacterName });
+                AddToLog(i18next.t('popups.give_gold_success', { oldOwnerCharacterName: oldOwnerCharacterName, goldSpendAmount: goldSpendAmount, newOwnerCharacterName: newOwnerCharacterName }));
                 playerSelectModal.style.display = "none";
             });
         }
@@ -1595,7 +1595,7 @@ function OpenCharacterSelectScreen(titleText) {
         let characterType = value['characterType'] ?? "Player";
         let characterState = value['characterState'];
 
-        console.log("prof: "+ value['HirelingProffesion']);
+        console.log("prof: " + value['HirelingProffesion']);
 
         if (characterState === "Dead") continue;
         if (characterType === "Hireling") {
@@ -1622,7 +1622,7 @@ function OpenCharacterSelectScreen(titleText) {
     for (const [type, items] of Object.entries(groupedCharacters)) {
         if (items.length === 0) continue;
 
-        console.log("type: "+type);
+        console.log("type: " + type);
 
         const section = `
             <div class="character-section ${type === 'Hireling' ? 'hirelings' : ''}">
@@ -1765,7 +1765,7 @@ document.getElementById("RemoveSpellButton").addEventListener("click", function 
         return;
     if (itemList[itemIDInspecting]['Spells'][spellInspecting] == null)
         return;
-    ConfirmWindowPopup(i18next.t("remove_spell_confirm", { spellName: itemList[itemIDInspecting]['Spells'][spellInspecting]['SpellName'] }), function () {
+    ConfirmWindowPopup(i18next.t("popups.remove_spell_confirm", { spellName: itemList[itemIDInspecting]['Spells'][spellInspecting]['SpellName'] }), function () {
         delete itemList[itemIDInspecting]['Spells'][spellInspecting];
         editSpellModal.style.display = "none";
         RebuildItemSpellList();
@@ -1898,6 +1898,7 @@ function GetSpellEffectWithX(stringToConvert, currentWil) {
 }
 
 document.getElementById("createNewItemButton").addEventListener("click", function (event) {
+
     var emptyItem = {};
     emptyItem['ItemName'] = i18next.t('custom_item_title');
     emptyItem['ExtraInfo'] = "";
@@ -1912,7 +1913,8 @@ document.getElementById("createNewItemButton").addEventListener("click", functio
     emptyItem['ArcaneStrikes'] = 0;
     emptyItem['IsMagical'] = false;
     emptyItem['IsEquipped'] = false;
-    AddItem(emptyItem, false, true, false);
+    AddItemPopup(emptyItem, true);
+    //AddItem(emptyItem, 1, false, true, true);
 });
 
 
@@ -1947,133 +1949,10 @@ function UpdatePresetItemList() {
         var itemPrice = SafeParseInt(presetItem.ItemValue);
         completeItemName += '<div class= "SearchRowNarrow">' + itemPrice + ' gold</div></a>';
 
-
         li.innerHTML = completeItemName;
 
         li.addEventListener("click", async function (event) {
-
-            const { isConfirmed, value } = await Swal.fire({
-                title: 'Buy items',
-                showCancelButton: true,
-                confirmButtonText: 'OK',              // overwritten dynamically
-                cancelButtonText: 'Cancel',
-
-                html: `
-    <label for="swal-number">Amount (1–10)</label>
-    <select id="swal-number" class="swal2-input">
-      ${[...Array(10)].map((_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('')}
-    </select>
-
-    <!-- === Action radio group === -->
-<div id="action-group"
-     style="
-       display: flex;
-       flex-direction: column;
-       gap: 0.25rem;
-       margin-top: 0.75rem;
-       width: max-content;
-       text-align: left;
-       margin-left: auto;
-       margin-right: auto;
-     ">
-      <label><input type="radio" name="swal-action" value="add"    checked> Add</label>
-      <label><input type="radio" name="swal-action" value="buy">   Buy</label>
-      <label><input type="radio" name="swal-action" value="supply"> Use supply from inventory</label>
-    </div>
-
-    <p id="cost-info" style="font-style: italic;margin-top:2.25rem;"></p>
-  `,
-
-                focusConfirm: false,
-
-                didOpen: () => {
-                    const numberSel = document.getElementById('swal-number');
-                    const costInfo = document.getElementById('cost-info');
-                    const confirmBtn = Swal.getConfirmButton();
-                    const actionRadios = document.querySelectorAll('input[name="swal-action"]');
-
-                    const updateUI = () => {
-                        const amount = +numberSel.value;
-                        const amountText = amount > 1 ? amount : '';
-                        const paymentAction = document.querySelector('input[name="swal-action"]:checked').value;
-                        const totalCost = amount * SafeParseInt(presetItem.ItemValue);
-                        const totalBoxSz = amount * SafeParseInt(presetItem.BoxSize);
-                        const canFit = totalBoxSz <= (OpenInventorySlots + (paymentAction === 'supply' ? 1 : 0)); //Add one to carryingcapacity if changing supply as the supply takes up one slot
-                        const titleEl = Swal.getTitle();
-
-                        /* ---- Dynamic title ---- */
-                        if (titleEl) {
-                            if (paymentAction === 'buy') {
-                                titleEl.textContent = i18next.t('buying_item_paying_title', { amount: amountText, itemName: presetItem.ItemName });
-                            } else if (paymentAction === 'supply') {
-                                titleEl.textContent = i18next.t('buying_item_supply_title', { amount: amountText, itemName: presetItem.ItemName });
-                            } else {
-                                titleEl.textContent = i18next.t('buying_item_free_title', { amount: amountText, itemName: presetItem.ItemName });
-                            }
-                        }
-
-                        costInfo.style.color = '';
-                        if (paymentAction === 'buy') {
-                            const canAfford = totalCost <= lastKnownVariables.Gold;
-                            costInfo.textContent = i18next.t('item_buy_cost_title', { totalCost: totalCost });
-                            if (!canAfford)
-                                costInfo.textContent += i18next.t('item_buy_cannot_afford_title');
-                            costInfo.style.color = canAfford ? '' : 'red';
-                            confirmBtn.textContent = 'BUY';
-                            confirmBtn.style.display = canAfford && canFit ? '' : 'none';
-                        } else if (paymentAction === 'supply') {
-                            var supplyToRemove = null;
-                            for (const [key, value] of Object.entries(itemList)) {
-                                if (value['SpecialItemTag'] == "supply")
-                                    supplyToRemove = key;
-                            }
-                            if (supplyToRemove != null)
-                                costInfo.innerHTML = `A supply will be consumed to create a ${presetItem.ItemName}.<br>(Confirm with your DM if this item is allowed).${canFit ? '' : " This won't fit in your inventory."}`;
-                            else
-                                costInfo.innerHTML = `You don't have a supply in your inventory to turn into ${presetItem.ItemName}.`;
-
-                            costInfo.style.color = (supplyToRemove != null) ? '' : 'red';
-                            confirmBtn.textContent = 'SUPPLY';
-                            confirmBtn.style.display = canFit && (supplyToRemove != null) ? '' : 'none';
-                        } else { // add
-                            costInfo.textContent = `You aren't paying for this item.${canFit ? '' : " This won't fit in your inventory."}`;
-                            confirmBtn.textContent = 'ADD';
-                            confirmBtn.style.display = canFit ? '' : 'none';
-                        }
-                    };
-
-                    /* Listeners */
-                    numberSel.addEventListener('change', updateUI);
-                    actionRadios.forEach(r => r.addEventListener('change', updateUI));
-
-                    updateUI(); // first paint
-                },
-
-                preConfirm: () => ({
-                    amount: +document.getElementById('swal-number').value,
-                    action: document.querySelector('input[name="swal-action"]:checked').value
-                })
-            });
-
-            if (isConfirmed && value) {
-                // value.action is "add" | "supply" | "buy"
-                var isBuying = false;
-                if (value.action == 'buy')
-                    isBuying = true;
-                if (value.action == 'supply') {
-                    var supplyToRemove = null;
-                    for (const [key, value] of Object.entries(itemList)) {
-                        if (value['SpecialItemTag'] == "supply")
-                            supplyToRemove = key;
-                    }
-                    if (supplyToRemove == null) {
-                        NegativeAlert("You don't have any supplies to use!");
-                        return;
-                    }
-                    RemoveItem(supplyToRemove);
-                }
-                AddItem(presetItem, value.amount, /*purchase?*/isBuying, false, true);
-            }
+            AddItemPopup(presetItem, false);
         });
 
         ul.appendChild(li);
@@ -2081,6 +1960,154 @@ function UpdatePresetItemList() {
 
     //Update the list for the first time
     updateSearchList("searchItemInput", "searchItemList");
+}
+
+async function AddItemPopup(presetItem, showItemEditName) {
+    const { isConfirmed, value } = await Swal.fire({
+        title: 'Buy items',
+        showCancelButton: true,
+        confirmButtonText: i18next.t('short_words.ok'),              // overwritten dynamically
+        cancelButtonText: i18next.t('short_words.cancel'),
+
+        html: `
+                <div ${showItemEditName ? "" : "style=display:none;"} id="customItemPreTitle" class="ItemInspectLeftTitle">
+                    <h1 static-i18n="item_name_title">Item name</h1>
+                </div>
+                <div ${showItemEditName ? "" : "style=display:none;"} contenteditable="true" class="editable CustomItemText BlueFont single-line" id="customItemPreName">${i18next.t('custom_item_title')}</div>
+    <label for="swal-number">${i18next.t('short_words.amount')} (1–10)</label>
+    <select id="swal-number" class="swal2-input">
+      ${[...Array(10)].map((_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('')}
+    </select>
+
+    <!-- === Action radio group === -->
+<div class="action-group-panel" id="action-group">
+      <label><input type="radio" name="swal-action" value="add"    checked> ${i18next.t('short_words.add')}</label>
+      <label ${showItemEditName ? "style=display:none;" : ""}><input   type="radio" name="swal-action" value="buy">   ${i18next.t('short_words.buy')}</label>
+      <label  id="supply_action_tag"><input type="radio" name="swal-action" value="supply">SUPPLY</label>
+    </div>
+
+    <p id="cost-info" style="font-style: italic;margin-top:2.25rem;"></p>
+  `,
+
+        focusConfirm: false,
+
+        didOpen: () => {
+            const numberSel = document.getElementById('swal-number');
+            const costInfo = document.getElementById('cost-info');
+            const confirmBtn = Swal.getConfirmButton();
+            const actionRadios = document.querySelectorAll('input[name="swal-action"]');
+
+            document.getElementById('customItemPreName').textContent = presetItem.ItemName;
+            document.getElementById('supply_action_tag').lastChild.nodeValue = " " + i18next.t('use_supply_from_inventory', { count: 1, remaining: CountSpecialItems("supply") });
+
+
+            const updateUI = () => {
+                const amount = +numberSel.value;
+                const amountText = amount > 1 ? amount : '';
+                const paymentAction = document.querySelector('input[name="swal-action"]:checked').value;
+                const totalCost = amount * SafeParseInt(presetItem.ItemValue);
+                const totalBoxSz = amount * SafeParseInt(presetItem.BoxSize);
+                const canFit = totalBoxSz <= (OpenInventorySlots + (paymentAction === 'supply' ? 1 : 0)); //Add one to carryingcapacity if changing supply as the supply takes up one slot
+                const titleEl = Swal.getTitle();
+                const itemName = document.getElementById('customItemPreName').textContent;
+                document.getElementById('supply_action_tag').lastChild.nodeValue = " " + i18next.t('use_supply_from_inventory', { count: amount, remaining: CountSpecialItems("supply") });
+                if (itemName.length < 1) itemName = "???";
+
+                /* ---- Dynamic title ---- */
+                if (titleEl) {
+                    if (paymentAction === 'buy') {
+                        titleEl.textContent = i18next.t('buying_item_paying_title', { amount: amountText, itemName: itemName });
+                    } else if (paymentAction === 'supply') {
+                        titleEl.textContent = i18next.t('buying_item_supply_title', { amount: amountText, itemName: itemName });
+                    } else {
+                        titleEl.textContent = i18next.t('buying_item_free_title', { amount: amountText, itemName: itemName });
+                    }
+                }
+
+                costInfo.style.color = '';
+                if (paymentAction === 'buy') {
+                    const canAfford = totalCost <= lastKnownVariables.Gold;
+                    costInfo.textContent = i18next.t('item_buy_cost_title', { totalCost: totalCost });
+                    if (!canAfford)
+                        costInfo.textContent += i18next.t('item_buy_cannot_afford_title');
+                    costInfo.style.color = canAfford ? '' : 'red';
+                    confirmBtn.textContent = i18next.t('short_words.buy');
+                    confirmBtn.style.display = canAfford && canFit ? '' : 'none';
+                } else if (paymentAction === 'supply') {
+                    var suppliesRemainingToRemove = amount - CountSpecialItems("supply");
+
+                    if (suppliesRemainingToRemove < 1)
+                        costInfo.innerHTML = i18next.t('item_add_use_supply', { count: amount, itemName: itemName });
+                    else
+                        costInfo.innerHTML = i18next.t('item_add_use_supply_error', { count: suppliesRemainingToRemove, itemName: itemName });
+
+                    costInfo.style.color = (suppliesRemainingToRemove < 1) ? '' : 'red';
+                    confirmBtn.textContent = 'SUPPLY';
+                    confirmBtn.style.display = canFit && (suppliesRemainingToRemove < 1) ? '' : 'none';
+                } else { // add
+                    costInfo.textContent = `You aren't paying for this item.`;
+                    confirmBtn.textContent = i18next.t('short_words.add');
+                    confirmBtn.style.display = canFit ? '' : 'none';
+                }
+                if (!canFit) {
+                    costInfo.style.color = 'red';
+                    costInfo.textContent = " This won't fit in your inventory.";
+                }
+            };
+
+            /* Listeners */
+            numberSel.addEventListener('change', updateUI);
+            document.getElementById('customItemPreName').addEventListener('input', updateUI);
+            actionRadios.forEach(r => r.addEventListener('change', updateUI));
+
+            updateUI(); // first paint
+        },
+
+        preConfirm: () => ({
+            amount: +document.getElementById('swal-number').value,
+            action: document.querySelector('input[name="swal-action"]:checked').value
+        })
+    });
+
+    if (isConfirmed && value) {
+
+        var newItemName = document.getElementById('customItemPreName').textContent;
+        if (newItemName == i18next.t('custom_item_title')) {
+            NegativeAlert(i18next.t('popups.name_item_error'));
+            return;
+        }
+
+        var isBuying = false;
+        var suppliesToRemoveAmount = value.amount;
+        if (value.action == 'buy')
+            isBuying = true;
+        if (value.action == 'supply') {
+            var suppiesToRemove = [];
+            for (const [key, value] of Object.entries(itemList)) {
+                if (value['SpecialItemTag'] == "supply" && suppliesToRemoveAmount > 0) {
+                    suppiesToRemove.push(key);
+                    suppliesToRemoveAmount--;
+                }
+            }
+            if (suppliesToRemoveAmount > 0) {
+                NegativeAlert("You don't have enough supplies to use!");
+                return;
+            }
+            RemoveItems(suppiesToRemove);
+        }
+        presetItem.ItemName = newItemName;
+        if (presetItem.ItemName.length < 1) presetItem.ItemName = i18next.t('custom_item_title');
+        AddItem(presetItem, value.amount, /*purchase?*/isBuying, false, true);
+    }
+}
+
+function CountSpecialItems(specialItemTag) {
+    var count = 0;
+    for (const [key, value] of Object.entries(itemList)) {
+        if (value['SpecialItemTag'] == specialItemTag)
+            count++;
+    }
+    return count;
 }
 
 //This rebuilds the list of preset spells
@@ -2258,7 +2285,7 @@ async function ConfirmDestroyInspectingItem() {
     ConfirmWindowPopup(i18next.t('popups.destroy_item_confirm', { itemName: itemName }), function () {
         inspectItemModal.style.display = "none";
         RemoveItem(itemIDInspecting);
-        AddToLog(i18next.t('popups.destroy_item_success'), { characterName: lastKnownVariables['CharacterName'], itemName: itemName });
+        AddToLog(i18next.t('popups.destroy_item_success', { characterName: lastKnownVariables['CharacterName'], itemName: itemName }));
     });
 }
 
@@ -2292,9 +2319,9 @@ function AddItem(itemToAdd, amountToAdd, deduceFromGold, inspectItemAfter, addTo
 
         if (addToLog) {
             if (deduceFromGold)
-                AddToLog(i18next.t('popups.adding_item_succeeded_buy', { characterName: lastKnownVariables['CharacterName'], itemName: itemToAdd['ItemName'], count: amountToAdd }));
+                AddToLog(i18next.t('popups.adding_item_succeeded_buy', { count: amountToAdd, characterName: lastKnownVariables['CharacterName'], itemName: itemToAdd['ItemName'], count: amountToAdd }));
             else
-                AddToLog(i18next.t('popups.adding_item_succeeded_free', { characterName: lastKnownVariables['CharacterName'], itemName: itemToAdd['ItemName'], count: amountToAdd }));
+                AddToLog(i18next.t('popups.adding_item_succeeded_free', { count: amountToAdd, characterName: lastKnownVariables['CharacterName'], itemName: itemToAdd['ItemName'], count: amountToAdd }));
         }
         //Inspect the item is inspect item is ticked    
         if (inspectItemAfter)
@@ -2303,7 +2330,15 @@ function AddItem(itemToAdd, amountToAdd, deduceFromGold, inspectItemAfter, addTo
     }
 }
 
-//Instantly remove an item (Use -1 amount to remove all)
+function RemoveItems(itemsToRemove) {
+    for (let index = 0; index < itemsToRemove.length; index++) {
+        delete itemList[itemsToRemove[index]];
+    }
+    UpdateCharacterElement("Items", itemList);
+    if (itemIDInspecting == itemToRemove)
+        itemIDInspecting = -1;
+}
+
 function RemoveItem(itemToRemove) {
     delete itemList[itemToRemove];
     UpdateCharacterElement("Items", itemList);
@@ -2383,10 +2418,7 @@ function SaveItem() {
         itemList[itemIDInspecting]['ExtraInfo'] = itemExtraInfo;
 
         if (oldItemName != itemList[itemIDInspecting]['ItemName']) {
-            if (oldItemName == "Custom item")
-                AddToLog(i18next.t('popups.adding_item_succeeded_free', { characterName: lastKnownVariables['CharacterName'], itemName: itemList[itemIDInspecting]['ItemName'] }));
-            else
-                AddToLog(i18next.t('popups.change_item_succeeded', { characterName: lastKnownVariables['CharacterName'], oldItemName: oldItemName, itemName: itemList[itemIDInspecting]['ItemName'] }));
+            AddToLog(i18next.t('popups.change_item_succeeded', { characterName: lastKnownVariables['CharacterName'], oldItemName: oldItemName, itemName: itemList[itemIDInspecting]['ItemName'] }));
         }
         UpdateCharacterElement("Items/" + itemIDInspecting, itemList[itemIDInspecting]);
     }
@@ -2883,7 +2915,7 @@ function FirebaseUpdateCharacterType() {
 
             if (snapshot.val() != null) {
                 lastKnownVariables['CharacterType'] = snapshot?.val() || "Player";
-                document.getElementById('DropdownPlayerTypeString').textContent =   i18next.t('type_' + lastKnownVariables['CharacterType'].toLowerCase() + "_title_one") ;
+                document.getElementById('DropdownPlayerTypeString').textContent = i18next.t('type_' + lastKnownVariables['CharacterType'].toLowerCase() + "_title_one");
 
                 //Hide or show specific elements on sheet
                 var showSkill = lastKnownVariables['CharacterType'] != "Player" && lastKnownVariables['CharacterType'] != "Vehicle" && lastKnownVariables['CharacterType'] != "Storage";
@@ -2922,7 +2954,7 @@ function FirebaseUpdateHirelingProffesion() {
             if (snapshot.val() != null) {
                 lastKnownVariables['HirelingProffesion'] = snapshot.val();
                 if (lastKnownVariables['CharacterType'] == "Hireling") {
-                    document.getElementById('DropdownHirelingTypeString').textContent =  i18next.t('profession_' + lastKnownVariables['HirelingProffesion'].toLowerCase() + "_title") ;
+                    document.getElementById('DropdownHirelingTypeString').textContent = i18next.t('profession_' + lastKnownVariables['HirelingProffesion'].toLowerCase() + "_title");
                     document.getElementById('dropDownOnlyOnHireling').style.display = "inline";
                 }
                 else
@@ -2940,7 +2972,7 @@ function FirebaseUpdateCharacterState() {
         characterStateChangesRef = ref(db, 'Parties/' + currentPartyID + '/CharactersBasic/' + selectedCharacter + "/characterState");
         onValue(characterStateChangesRef, (snapshot) => {
             lastKnownVariables['CharacterState'] = snapshot?.val() || "Active";
-            document.getElementById('DropdownPlayerStateString').textContent =   i18next.t('status_' + lastKnownVariables['CharacterState'].toLowerCase() ) ;
+            document.getElementById('DropdownPlayerStateString').textContent = i18next.t('status_' + lastKnownVariables['CharacterState'].toLowerCase());
             resolve();
         });
     });
@@ -3737,9 +3769,9 @@ document.getElementById("traitsTitle").addEventListener("click", function (event
 });
 
 
-function ToggleTab(tabToActivate, scrollTo = false) {
+function ToggleTab(tabToActivate, forceOpenAndScroll = false) {
     CollapseAllToolTabs();
-    if (activeTab != tabToActivate) {
+    if (activeTab != tabToActivate || forceOpenAndScroll) {
         document.getElementById('toolkitTabButton' + tabToActivate).className = "ModuleButton selectedButton";
         activeTab = tabToActivate;
         document.getElementById('toolkitTab' + tabToActivate).style = "display:block";
@@ -3747,7 +3779,7 @@ function ToggleTab(tabToActivate, scrollTo = false) {
     else
         activeTab = -1;
 
-    if (scrollTo)
+    if (forceOpenAndScroll)
         document.getElementById('toolkitTab' + tabToActivate).scrollIntoView({ block: 'end', behavior: 'smooth' });
 
     //Reset all content to stock
@@ -3890,7 +3922,7 @@ document.getElementById("SKILLString").addEventListener("click", inputEvt => {
 
 document.getElementById("strDrainButton").addEventListener("click", inputEvt => {
     if (OpenInventorySlots < 1) {
-        NegativeAlert(i18next.t('popup.cannot_drain_str_error'));
+        NegativeAlert(i18next.t('popups.cannot_drain_str_error'));
         return;
     }
     DrainStat('STR');
@@ -3907,7 +3939,7 @@ document.getElementById("wilDrainButton").addEventListener("click", inputEvt => 
 function DrainStat(statToDrain) {
     var possibleStats = ['STR', 'DEX', 'WIL'];
     var newStats = []; newStats['Stats'] = [];
-    var translatedStatString = i18next.t(statToDrain + '_title');
+    var translatedStatString = i18next.t(statToDrain.toLowerCase() + '_title');
     newStats['Stats'][statToDrain] = (lastKnownVariables['Stats'][statToDrain] - 1);
     newStats['Stats'][statToDrain + 'Drain'] = SafeParseInt(lastKnownVariables['Stats'][statToDrain + 'Drain']);
     if (newStats['Stats'][statToDrain] < 0) {
@@ -4224,7 +4256,7 @@ function TakePlayerDamage() {
                     total += val['value'];
                 })
             });
-            if (!PlayerDamageResult(ignoreArmor, true, total)) {
+            if (!PlayerDamageResult(true, total)) {
                 //Saved by relax status, roll again
                 UpdateCharacterElement("IsRelaxed", false);
                 lastKnownVariables['IsRelaxed'] = false;
@@ -4260,10 +4292,10 @@ function PlayerDamageResult(checkIfDead, deathRoll) {
         resultstring = i18next.t('popups.character_took_wounds_and_damage_armor', { characterName: lastKnownVariables['CharacterName'], armorDamage: currentArmorDamage, count: currentWoundDamage });
 
     if (checkIfDead) {
-        characterDied += " ";
-        characterDied += characterDied ?
-            i18next.t('popups.character_death_check_result_success', { deathRoll: deathRoll, rollNeeded: ((lastKnownVariables['Wounds'] + currentWoundDamage) + 1) }) :
-            i18next.t('popups.character_death_check_result_failed', { deathRoll: deathRoll, rollNeeded: ((lastKnownVariables['Wounds'] + currentWoundDamage) + 1) });
+        resultstring += " ";
+        resultstring += characterDied ?
+            i18next.t('popups.character_death_check_result_failed', { deathRoll: deathRoll, rollNeeded: ((lastKnownVariables['Wounds'] + currentWoundDamage) + 1) }) :
+            i18next.t('popups.character_death_check_result_success', { deathRoll: deathRoll, rollNeeded: ((lastKnownVariables['Wounds'] + currentWoundDamage) + 1) });
     }
 
     if (currentArmorDamage > 0)
@@ -4298,7 +4330,7 @@ document.getElementById('researchSpellButton').addEventListener('click', (event)
     var spellLevelToResearch = SafeParseInt(document.getElementById('toolkitSpellResearchLevel').value);
 
     if (lastKnownVariables['Gold'] < spellLevelToResearch * 600) {
-        NegativeAlert(i18next.t('popups.popups.research_spell_failed', { spellLevelToResearch: spellLevelToResearch }));
+        NegativeAlert(i18next.t('popups.research_spell_failed', { spellLevelToResearch: spellLevelToResearch }));
         return;
     }
 
@@ -4409,7 +4441,7 @@ document.getElementById('loseXPButton').addEventListener('click', (event) => {
 
     UpdateCharacterElement("XP", SafeParseInt(lastKnownVariables['XP'] - xpAmount));
 
-    InformationAlert(i18next.t('popups.xp_lost', { characterName: lastKnownVariables['CharacterName'], xpAmount: xpAmount }));
+    InformationAlert(i18next.t('popups.xp_lost_title', { characterName: lastKnownVariables['CharacterName'], xpAmount: xpAmount }));
 
     document.getElementById('toolkitXPLoseAmount').value = 0;
     toolkitXPAmountChanged();
@@ -4996,7 +5028,7 @@ function SkillCheckActivate(isPushed) {
     var HighestBuffText = "";
     var D6Highest = 0;
     var skillCheckString = document.getElementById('diceRollRadioLabel' + currentSelectedRadioDiceCheck).getAttribute('static-i18n');
-    var skillCheckTranslation = i18next.t(skillCheckString + "_title");
+    var skillCheckTranslation = i18next.t(skillCheckString);
 
     for (var i = 0; i < skillCheckBuffs.length; i++) {
         if (skillCheckBuffs[i] > D6Highest)
@@ -5109,7 +5141,7 @@ function InformationAlert(alertText, title, addToLog = true) {
         title: title,
         html: alertText,
         icon: 'info',
-        confirmButtonText: i18next.t('popup.accept_info')
+        confirmButtonText: i18next.t('popups.accept_info')
     })
     if (addToLog)
         AddToLog(alertText);
@@ -5119,7 +5151,7 @@ document.getElementById('CopyPartyID').addEventListener("click", function (event
 
     // Copy the text inside the text field
     navigator.clipboard.writeText(currentPartyID);
-    LogUpdateToast(i18next.t('popup.copied_party_id', { currentPartyID: currentPartyID }));
+    LogUpdateToast(i18next.t('popups.copied_party_id', { currentPartyID: currentPartyID }));
 });
 
 document.getElementById('ChangePartyName').addEventListener("click", async function (event) {
@@ -5138,7 +5170,7 @@ document.getElementById('ChangePartyName').addEventListener("click", async funct
             set(ref(db, 'Parties/' + currentPartyID + '/PartyName'), itemName);
         }
         else
-            NegativeAlert(i18next.t('popup.party_name_too_short_error'));
+            NegativeAlert(i18next.t('popups.party_name_too_short_error'));
     }
 });
 
@@ -5158,7 +5190,7 @@ document.getElementById('playerDamageEnemyButton').addEventListener("click", fun
     }
 
     if (!CheckIfNumber(document.getElementById('playerDamageEnemyAmount').value)) {
-        NegativeAlert(i18next.t('popup.damage_enemy_valid_number_error'));
+        NegativeAlert(i18next.t('popups.damage_enemy_valid_number_error'));
         return;
     }
 
@@ -5180,7 +5212,7 @@ function HandleDamageEnemyAmount(rollResult) {
     var damageReduce = SafeParseInt(activeEnemies[selectedEnemy]['DamageReduction']);
     playerDamageAmount -= damageReduce;
     if (playerDamageAmount < 1) {
-        AddToLog(i18next.t('popup.damage_enemy_no_damage_error', { characterName: lastKnownVariables['CharacterName'], enemyName: activeEnemies[selectedEnemy]['EnemyName'] }));
+        AddToLog(i18next.t('popups.damage_enemy_no_damage_error', { characterName: lastKnownVariables['CharacterName'], enemyName: activeEnemies[selectedEnemy]['EnemyName'] }));
         return;
     }
 
