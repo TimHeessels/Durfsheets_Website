@@ -431,7 +431,8 @@
                 <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
                     id="inspectSpellLevel">0</div>
             </div>
-            <button style="margin-bottom: 30px;" id="RemoveSpellButton" class="ModuleButton" static-i18n="remove_spell_button">Remove this
+            <button style="margin-bottom: 30px;" id="RemoveSpellButton" class="ModuleButton"
+                static-i18n="remove_spell_button">Remove this
                 spell</button>
             <p class="BoxFullWidth" static-i18n="spell_modifier_explain">Tip: The $ in spell effects represents your X
                 value, which is half of your WIL</p>
@@ -588,6 +589,9 @@
                 <button id="MoveItemButton" class="ModuleButton"> <img src="SVG/expense.svg" alt="">
                     <h3 static-i18n="move_item_button">Move<br>Item</h3>
                 </button>
+                <button id="ConvertItem" class="ModuleButton"> <img src="SVG/recycle.svg" alt="">
+                    <h3 static-i18n="convert_supply_button">Convert<br>Supply</h3>
+                </button>
                 <button id="AddSpellButton" class="ModuleButton hideOnSpecialItems"> <img src="SVG/book-aura.svg"
                         alt="">
                     <h3 static-i18n="add_spell_button">Add<br>Spell</h3>
@@ -616,7 +620,7 @@
     <div id="SideBar">
         <div id="SideBarPartyInfo" class="FlexAlign">
             <img id="DurfSheetLogo" src="img/DurfSheetsLogo.png" alt="">
-            <p style="margin-top: -30px; margin-bottom: 20px;" static-i18n="beta_title">INTERNAL BETA</p>
+            <p id="betaTitle" style="margin-top: -30px; margin-bottom: 20px;">INTERNAL BETA</p>
             <div id="LoggedIn" class="FlexAlign" style="display: none;">
                 <div id="BasicPartyInfo" class="FlexAlign" style="Display:none;">
                     <div id="ChangePartyName" class="HoverEffect basicPartyInfoPanel">
@@ -698,9 +702,8 @@
             </button>
         </div>
         <div id="PartyOverviewBox" style="margin-bottom: 40px; display: none;">
-            <button id="PartyOverviewButton" class="ModuleButton" style="width: 200px; margin-bottom:5px"
-                static-i18n="party_overview_title">Party
-                overview</button>
+            <button id="PartyOverviewButton" class="ModuleButton" style="width: 200px; margin-bottom:5px"><div static-i18n="party_overview_title" class="NamePanel">Party
+                overview</div></button>
         </div>
         <div id="PartyList" class="FlexAlign">
         </div>
@@ -725,7 +728,8 @@
     </div>
 
     <div id="CenterPageContent">
-        <button id="PartyOverviewButtonMobile" class="ModuleButton">Party overview</button>
+        <button id="PartyOverviewButtonMobile" class="ModuleButton"><div static-i18n="party_overview_title" class="NamePanel">Party
+                overview</div></button>
         <div class="WhitePage" id="PlayerEnemyPanel">
             <h2 static-i18n="current_encounter_title">Current encounter</h2>
             <p static-i18n="encounter_explain_text">Select an opponent to deal damage to it.</p><br>
@@ -783,11 +787,16 @@
                         <h3 class="CharacterNameText" static-i18n="type_title">Type:</h3>
                         <p class="CharacterNameText BlueFont" id="DropdownPlayerTypeString">Player</p>
                         <div class="dropdown-content">
-                            <button class="ModuleButton" id="DropdownTypePlayer" static-i18n="type_player_title_one">Player</button>
-                            <button class="ModuleButton" id="DropdownTypeHireling" static-i18n="type_hireling_title_one">Hireling</button>
-                            <button class="ModuleButton" id="DropdownTypePet" static-i18n="type_pet_title_one">Pet</button>
-                            <button class="ModuleButton" id="DropdownTypeVehicle" static-i18n="type_vehicle_title_one">Vehicle</button>
-                            <button class="ModuleButton" id="DropdownTypeStorage" static-i18n="type_storage_title_one">Storage</button>
+                            <button class="ModuleButton" id="DropdownTypePlayer"
+                                static-i18n="type_player_title_one">Player</button>
+                            <button class="ModuleButton" id="DropdownTypeHireling"
+                                static-i18n="type_hireling_title_one">Hireling</button>
+                            <button class="ModuleButton" id="DropdownTypePet"
+                                static-i18n="type_pet_title_one">Pet</button>
+                            <button class="ModuleButton" id="DropdownTypeVehicle"
+                                static-i18n="type_vehicle_title_one">Vehicle</button>
+                            <button class="ModuleButton" id="DropdownTypeStorage"
+                                static-i18n="type_storage_title_one">Storage</button>
                         </div>
                     </div>
 
@@ -795,9 +804,12 @@
                         <h3 class="CharacterNameText" static-i18n="profesion_title">Profession:</h3>
                         <p class="CharacterNameText BlueFont" id="DropdownHirelingTypeString">Unknown</p>
                         <div class="dropdown-content">
-                            <button class="ModuleButton" id="DropdownHirelingTypeTorch_bearer" static-i18n="profession_torch_bearer_title">Torch_bearer</button>
-                            <button class="ModuleButton" id="DropdownHirelingTypeWarrior" static-i18n="profession_warrior_title">Warior</button>
-                            <button class="ModuleButton" id="DropdownHirelingTypeMagic_user" static-i18n="profession_magic_user_title">Magic-user</button>
+                            <button class="ModuleButton" id="DropdownHirelingTypeTorch_bearer"
+                                static-i18n="profession_torch_bearer_title">Torch_bearer</button>
+                            <button class="ModuleButton" id="DropdownHirelingTypeWarrior"
+                                static-i18n="profession_warrior_title">Warior</button>
+                            <button class="ModuleButton" id="DropdownHirelingTypeMagic_user"
+                                static-i18n="profession_magic_user_title">Magic-user</button>
                         </div>
                     </div>
 

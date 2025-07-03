@@ -260,15 +260,15 @@ a.close-button {
     font-style: italic !important;
 }
 
-.action-group-panel{
-           display: flex;
-       flex-direction: column;
-       gap: 0.25rem;
-       margin-top: 0.75rem;
-       width: max-content;
-       text-align: left;
-       margin-left: auto;
-       margin-right: auto;
+.action-group-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-top: 0.75rem;
+    width: max-content;
+    text-align: left;
+    margin-left: auto;
+    margin-right: auto;
 }
 
 .StatBorder {
@@ -571,6 +571,7 @@ body {
     color: white;
     background-color: rgba(1, 1, 1, 0.4);
     border: none;
+    position: relative;
 }
 
 .ModuleButton img {
@@ -673,6 +674,10 @@ div.OverflowScroll {
     background-color: rgb(229, 229, 229)
 }
 
+.ItemBoxSupply {
+    background-color: #D6C59A;
+}
+
 .ItemBoxStressed {
     background-color: rgba(255, 95, 95, 0.53);
 }
@@ -683,6 +688,14 @@ div.OverflowScroll {
 
 .SVGEquiped {
     filter: brightness(0) saturate(100%) invert(20%) sepia(100%) saturate(3639%) hue-rotate(216deg) brightness(86%) contrast(87%);
+}
+
+.SVGSupply {
+    filter: brightness(0) saturate(100%) invert(14%) sepia(8%) saturate(3636%) hue-rotate(360deg) brightness(87%) contrast(82%);
+}
+
+.SVGStress {
+    filter: brightness(0) saturate(100%) invert(15%) sepia(75%) saturate(3306%) hue-rotate(348deg) brightness(95%) contrast(91%);
 }
 
 .SVGBroken {
@@ -818,16 +831,16 @@ div.OverflowScroll {
 }
 
 .CustomItemText {
-  margin-bottom: 20px;
-  font-size: 1.5em;
-  border-bottom: solid 1px black;
-  display: flex;
-  flex-direction: column;
-  width: max-content;
-  min-width: 150px;
-  text-align: left;
-  margin-left: auto;
-  margin-right: auto;
+    margin-bottom: 20px;
+    font-size: 1.5em;
+    border-bottom: solid 1px black;
+    display: flex;
+    flex-direction: column;
+    width: max-content;
+    min-width: 150px;
+    text-align: left;
+    margin-left: auto;
+    margin-right: auto;
 }
 
 .ItemInspectRightText {
@@ -846,6 +859,20 @@ div.OverflowScroll {
 
 .DoubleBoxLeftSize {
     flex-grow: 1;
+}
+
+.user-overflow-label {
+    position: absolute;
+    right: -4px;
+    top: 2px;
+    background-color: #ccc;
+    padding: 2px 4px;
+    border-radius: 4px;
+    font-size: 10px;
+    color: #000;
+    font-weight: bold;
+    pointer-events: none;
+    z-index: 1;
 }
 
 .BlackBox {
@@ -1035,7 +1062,7 @@ div.OverflowScroll {
         flex-wrap: wrap;
     }
 
-    .WhitePage{
+    .WhitePage {
         width: 894px;
     }
 
@@ -1181,6 +1208,10 @@ div.OverflowScroll {
         margin-left: 10px;
         margin-right: 10px;
     }
+}
+
+.SupplyText {
+    color: #3A2F1B
 }
 
 .StressText {

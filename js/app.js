@@ -90,7 +90,6 @@ var applicationVersion = 9;
 i18next
     .use(i18nextHttpBackend)
     .init({
-        debug: true,
         lng: 'en',
         fallbackLng: 'en',
         backend: {
@@ -207,8 +206,12 @@ const firebaseConfigPrivate = {
 };
 function SetupApp() {
 
+    var betaType = "internal"; //interal or external
+
+    document.getElementById("betaTitle").innerHTML = i18next.t(betaType + '_beta_title');
+
     // Initialize Firebase
-    app = initializeApp(firebaseConfigPrivate);
+    app = initializeApp(betaType == "internal" ? firebaseConfigPrivate : firebaseConfigBeta);
     db = getDatabase(app);
     auth = getAuth(app);
     provider = new GoogleAuthProvider();
@@ -410,6 +413,7 @@ function SetupApp() {
             if (!snapshot.exists())
                 return;
             activeUserList = snapshot.val();
+
             UpdateActiveUserList();
         });
 
@@ -929,7 +933,7 @@ function UpdateActiveUserList() {
 
         // Create icon
         const icon = document.createElement("img");
-        icon.src = userData.ImageURL || "https://example.com/default-avatar.png";
+        icon.src = userData.ImageURL || "./img/DurfFavIcon.png";
         icon.className = "user-icon-static active-user-icon";
         wrapper.appendChild(icon);
 
@@ -1134,40 +1138,71 @@ function UpdateCharacterButtons() {
         }
     }
 
-
+    //TODO: only animate if not at same location
     //Clear all user icons
     document.querySelectorAll(".user-icon").forEach(icon => {
         icon.classList.add("removing");
         setTimeout(() => icon.remove(), 200); // matches pop-out duration
     });
     const iconOffsets = {}; // To offset multiple users on the same button
+    const iconCounts = {};  // Track how many icons per character
 
     for (const [uid, userData] of Object.entries(activeUserList)) {
-        if (uid == user.uid)
-            continue;
+        if (uid == user.uid) continue;
+
         const character = userData.SelectedCharacter;
-        const imgUrl = userData.ImageURL;
+        const imgUrl = userData.ImageURL || "./img/DurfFavIcon.png";
+        const userName = userData.userName;
 
-        const button = characterButtons[character];
-        if (!button) continue;
+        // Skip if no character assigned
+        if (!character) continue;
 
-        // Create user icon
-        const icon = document.createElement("img");
-        icon.src = imgUrl;
-        icon.className = "user-icon";
-        icon.title = userData['userName'];
-        if (uid == activeGMIDID)
-            icon.style = "border: 2px solid gold;";
-
-        // Offset if multiple users on the same character
+        // Init tracking
         if (!iconOffsets[character]) iconOffsets[character] = 0;
-        const offset = iconOffsets[character];
-        icon.style.right = `${-15 + offset * 10}px`;
-        iconOffsets[character]++;
+        if (!iconCounts[character]) iconCounts[character] = 0;
 
-        // Position properly
-        button.style.position = "relative";
-        button.appendChild(icon);
+        var button = characterButtons[character];
+        var userInOverview = false;
+        if (!button) {
+            button = document.getElementById('PartyOverviewButton');
+            userInOverview = true;
+        }
+
+        if (iconCounts[character] < 3) {
+            // Create user icon
+            const icon = document.createElement("img");
+            icon.src = imgUrl;
+            icon.className = "user-icon";
+            icon.title = userName;
+            if (uid == activeGMIDID)
+                icon.style.border = "2px solid gold";
+
+            // Offset position
+            const offset = iconOffsets[character];
+            icon.style.position = "absolute";
+            icon.style.right = `${-17 + offset * 8}px`;
+            icon.style.top = "2px";
+            if (userInOverview) icon.style.marginTop = "5px";
+
+            iconOffsets[character]++;
+            iconCounts[character]++;
+
+            button.appendChild(icon);
+        } else {
+            // Check if +X label already exists
+            let label = button.querySelector(".user-overflow-label");
+            if (!label) {
+                label = document.createElement("span");
+                label.className = "user-overflow-label";
+                label.className = "user-overflow-label";
+                button.appendChild(label);
+            }
+
+            // Count overflow
+            const extra = (iconCounts[character] - 2) + 1;
+            label.textContent = `+${extra}`;
+            iconCounts[character]++;
+        }
     }
 }
 
@@ -1569,6 +1604,13 @@ document.getElementById("transferGoldButton").addEventListener("click", function
 
 document.getElementById("MoveItemButton").addEventListener("click", function (event) {
     OpenCharacterSelectScreen(i18next.t('popups.pick_trading_character_item', { itemName: itemList[itemIDInspecting]['ItemName'] }));
+});
+
+document.getElementById("ConvertItem").addEventListener("click", function (event) {
+    itemList[itemIDInspecting].ItemName = i18next.t('preset_items.converted_supply_name');
+    itemList[itemIDInspecting].ExtraInfo = i18next.t('preset_items.converted_supply_info');
+    itemList[itemIDInspecting].SpecialItemTag = null;
+    InspectItem(itemIDInspecting);
 });
 
 var playerSelectModal = document.getElementById("playerSelectModal");
@@ -2476,6 +2518,7 @@ function InspectItem(itemToInspect) {
         document.querySelectorAll('.showOnSpecialItems').forEach(el => {
             el.style.display = (specialTag != null) ? '' : 'none';
         });
+        document.getElementById('ConvertItem').style.display = (specialTag == "supply") ? '' : 'none';
 
 
         if (itemList[itemIDInspecting].SpecialItemTag == "stress") {
@@ -2485,7 +2528,7 @@ function InspectItem(itemToInspect) {
         }
         if (itemList[itemIDInspecting].SpecialItemTag == "supply") {
             document.getElementById("specialItemName").textContent = itemList[itemIDInspecting]['ItemName'] != null ? itemList[itemIDInspecting]['ItemName'] : "Item name";
-            document.getElementById("specialItemExplain").textContent = i18next.t('explain_supply_item_title');
+            document.getElementById("specialItemExplain").innerHTML = i18next.t('explain_supply_item_title');
             return;
         }
 
@@ -3529,6 +3572,7 @@ function UpdateItemSlots(itemToFill) {
         //Add special colorings        
         var boxColorEffect = "";
         var textColorEffect = "";
+        if (thisSpecialItemTag == "supply") { textColorEffect = "SupplyText"; boxColorEffect = "ItemBoxSupply"; }
         if (thisSpecialItemTag == "stress") { textColorEffect = "StressText"; boxColorEffect = "ItemBoxStressed"; }
         if (thisItemEquipped) { boxColorEffect = "ItemBoxEquipped"; }
         if (thisItemBroken) { textColorEffect = "BrokenText"; boxColorEffect = "ItemBoxBroken"; }
@@ -3547,6 +3591,7 @@ function UpdateItemSlots(itemToFill) {
         var dynamicFontSize = 2.2 - (thisItemName.length * .013);
         dynamicFontSize = Math.min(Math.max(dynamicFontSize, .2), .7);
         itemNameText.style.fontSize = dynamicFontSize + 'em';
+        itemNameText.style.maxWidth = "75%";
         itemNameText.textContent = thisItemName;
         if (textColorEffect != "")
             itemNameText.classList.add(textColorEffect);
@@ -3564,17 +3609,24 @@ function UpdateItemSlots(itemToFill) {
         //Status p
         const statusText = document.createElement("img");
         item.appendChild(statusText);
-        statusText.style.width = "15px";
-        statusText.style.top = "5px";
+        statusText.style.width = "30px";
         statusText.style.right = "5px";
         statusText.style.position = "absolute";
         if (thisItemEquipped) {
-            statusText.src = "../SVG/battle-gear.svg";
+            statusText.src = "./SVG/mailed-fist.svg";
             statusText.classList.add("SVGEquiped");
         }
         if (thisItemBroken) {
-            statusText.src = "../SVG/broken-axe.svg";
+            statusText.src = "./SVG/broken-axe.svg";
             statusText.classList.add("SVGBroken");
+        }
+        if (thisSpecialItemTag == "supply") {
+            statusText.src = "./SVG/swap-bag.svg";
+            statusText.classList.add("SVGSupply");
+        }
+        if (thisSpecialItemTag == "stress") {
+            statusText.src = "./SVG/surprised.svg";
+            statusText.classList.add("SVGStress");
         }
 
         if (textColorEffect != "")
@@ -3664,8 +3716,8 @@ function UpdateItemSlots(itemToFill) {
             const itemSizeText = document.createElement("p");
             item.appendChild(itemSizeText);
             itemSizeText.style.fontSize = .4 + 'em';
-            itemSizeText.style.bottom = "5px";
-            itemSizeText.style.right = "5px";
+            itemSizeText.style.top = "5px";
+            itemSizeText.style.left = "5px";
             itemSizeText.style.position = "absolute";
             itemSizeText.innerHTML = thisIndividualItemSize + " slots";
         }
