@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-app.js";
 import { getDatabase, set, remove, get, ref, push, onValue, onChildAdded, onChildRemoved, off, increment, serverTimestamp, onDisconnect } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-database.js";
-import { getAuth, updateProfile, signInWithPopup, GoogleAuthProvider, signOut, deleteUser } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-auth.js";
+import { getAuth, updateProfile, signInWithPopup, GoogleAuthProvider, signOut, deleteUser, fetchSignInMethodsForEmail, signInWithEmailAndPassword, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-auth.js";
 
 //VARIABLES
 const itemTipInstances = [];
@@ -214,7 +214,6 @@ function SetupApp() {
     app = initializeApp(betaType == "internal" ? firebaseConfigPrivate : firebaseConfigBeta);
     db = getDatabase(app);
     auth = getAuth(app);
-    provider = new GoogleAuthProvider();
     const overlay = document.getElementById('overlay');
 
     //Setup authentication
@@ -607,20 +606,83 @@ function updateTitle() {
     }
 }
 
-document.getElementById("LoginButton").addEventListener("click", function (event) {
-    handleSignIn();
-});
-const handleSignIn = async () => {
+document.getElementById("GoogleLoginButton").addEventListener("click", async function (event) {
+    provider = new GoogleAuthProvider();
     try {
         const result = await signInWithPopup(auth, provider);
         user = result.user;
-        document.getElementById('UserNameString').innerHTML = user.displayName;
-
         console.log("User signed in:", user);
     } catch (error) {
         console.error("Sign-in error:", error);
     }
-};
+});
+
+document.getElementById("EmailLoginButton").addEventListener("click", () => {
+    DisplayEmailLogin();
+});
+
+document.getElementById("closeLoginButton").addEventListener("click", () => {
+    document.getElementById("EmailBackground").style.display = "none";
+});
+
+function DisplayEmailLogin() {
+    document.getElementById("usernameInput").value = "";
+    document.getElementById('emailInput').style.display = "";
+    document.getElementById('passwordInput').style.display = "";
+    document.getElementById('usernameInput').style.display = "none";
+    document.getElementById("EmailBackground").style.display = "block";
+}
+
+document.getElementById("submitEmailLogin").addEventListener("click", async () => {
+    const email = document.getElementById("emailInput").value.trim();
+    const password = document.getElementById("passwordInput").value;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+        alert("Please enter a valid email address.");
+        return;
+    }
+
+    if (!password) {
+        alert("Password required.");
+        return;
+    }
+
+    try {
+        const methods = await fetchSignInMethodsForEmail(auth, email);
+        let user;
+
+        if (methods.includes("google.com")) {
+            alert("This email is registered with Google. Please use the 'Login with Google' button.");
+            return;
+        }
+
+        if (methods.length > 0) {
+            const result = await signInWithEmailAndPassword(auth, email, password);
+            user = result.user;
+        } else {
+            //Show displayname panel
+            document.getElementById('emailInput').style.display = "none";
+            document.getElementById('passwordInput').style.display = "none";
+            document.getElementById('usernameInput').style.display = "";
+
+            var username = document.getElementById("usernameInput").value.trim();
+            if (!username) {
+                alert("Welcome, please enter a username.");
+                return;
+            }
+            const result = await createUserWithEmailAndPassword(auth, email, password);
+            user = result.user;
+            await updateProfile(user, { displayName: username });
+        }
+        document.getElementById("EmailBackground").style.display = "none";
+        console.log("User signed in:", user);
+
+    } catch (error) {
+        console.error("Email sign-in error:", error);
+        alert(error.message);
+        DisplayEmailLogin();
+    }
+});
 
 document.getElementById("LogoutButton").addEventListener("click", function (event) {
     handleSignOut();
@@ -1344,7 +1406,7 @@ document.getElementById("RemoveCharacterButton").addEventListener("click", funct
     var charName = lastKnownVariables['CharacterName'];
     ConfirmWindowPopup(i18next.t('popups.confirm_remove_character', { charName: charName }), function () {
         DeleteAllCharacterImages();
-        InformationAlert(i18next.t('remove_character_success', { charName: charName }));
+        InformationAlert(i18next.t('popups.remove_character_success', { charName: charName }));
         remove(ref(db, "Parties/" + currentPartyID + "/Characters/" + selectedCharacter));
         remove(ref(db, "Parties/" + currentPartyID + "/CharactersBasic/" + selectedCharacter));
         SelectCharacter(-1);

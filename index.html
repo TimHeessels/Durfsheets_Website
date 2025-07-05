@@ -38,6 +38,17 @@
 </head>
 
 <body>
+    <div id="EmailBackground">
+        <div id="EmailModal">
+            <p id="closeLoginButton">close</p>
+            <h2>Login</h2>
+            <input type="email" id="emailInput" placeholder="Email">
+            <input type="password" id="passwordInput" placeholder="Password">
+            <input type="text" id="usernameInput" placeholder="Username (only for new users)">
+            <button class="ModuleButton" id="submitEmailLogin">Join / login</button>
+        </div>
+    </div>
+
     <!-- Page content -->
     <div id="overlay">
         <a href="#" class="close-button">Close</a>
@@ -672,7 +683,9 @@
                 </div>
             </div>
             <div id="LoggedOut" style="display: none;">
-                <button id="LoginButton" class="ModuleButton" static-i18n="login_google">Login using google</button>
+                <button id="GoogleLoginButton" class="ModuleButton" static-i18n="login_google">Login using
+                    google</button>
+                <button id="EmailLoginButton" class="ModuleButton" static-i18n="login_email">Login using email</button>
                 <button
                     onclick="location.href='https://www.freeprivacypolicy.com/live/b26a4a2a-4206-4e3d-817c-efada216f9b0';"
                     class="ModuleButton" static-i18n="privacy_statement_button">Privacy statement</button>
@@ -702,8 +715,10 @@
             </button>
         </div>
         <div id="PartyOverviewBox" style="margin-bottom: 40px; display: none;">
-            <button id="PartyOverviewButton" class="ModuleButton" style="width: 200px; margin-bottom:5px"><div static-i18n="party_overview_title" class="NamePanel">Party
-                overview</div></button>
+            <button id="PartyOverviewButton" class="ModuleButton" style="width: 200px; margin-bottom:5px">
+                <div static-i18n="party_overview_title" class="NamePanel">Party
+                    overview</div>
+            </button>
         </div>
         <div id="PartyList" class="FlexAlign">
         </div>
@@ -728,8 +743,10 @@
     </div>
 
     <div id="CenterPageContent">
-        <button id="PartyOverviewButtonMobile" class="ModuleButton"><div static-i18n="party_overview_title" class="NamePanel">Party
-                overview</div></button>
+        <button id="PartyOverviewButtonMobile" class="ModuleButton">
+            <div static-i18n="party_overview_title" class="NamePanel">Party
+                overview</div>
+        </button>
         <div class="WhitePage" id="PlayerEnemyPanel">
             <h2 static-i18n="current_encounter_title">Current encounter</h2>
             <p static-i18n="encounter_explain_text">Select an opponent to deal damage to it.</p><br>

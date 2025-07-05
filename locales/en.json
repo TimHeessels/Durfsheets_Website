@@ -14,6 +14,7 @@
   "use_supply_from_inventory_one" : "Use a supply from inventory ({{remaining}})",
   "use_supply_from_inventory_other" : "Use {{count}} supplies from inventory ({{remaining}})",
   "login_google": "Log in with Google",
+  "login_email": "Log in with Email",  
   "welcome_message_new_character": "Welcome {{characterName}} to the party!",
   "durf_made_by": "Durf is made by <a href='{{url}}' target='blank'>Emiel Boven</a>",
   "durf_sheets_version": "Durf sheets version {{applicationVersion}}",
