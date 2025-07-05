@@ -262,6 +262,17 @@ function SetupApp() {
         statTippies[key] = tippy(button.parentElement, { content: i18next.t('stat_boxes.' + key + "_description"), })[0];
     };
 
+    var enemyStatTippies = [];
+for (const key of enemyStatblocks) {
+    const button = document.getElementById("inspectEnemyStat" + key);
+    if (button && button.parentElement) {
+        button.parentElement.addEventListener("click", function () {
+            EditEnemyStat(key);
+        });
+        enemyStatTippies[key] = tippy(button.parentElement, { content: i18next.t('enemy_stat_boxes.' + key + "_description"), })[0];
+    }
+};
+
     //Set static tooltips
     tippy('#CharacterNameButton', { content: i18next.t('tooltips.editCharacterName') });
     tippy('#SkillTitleBox', { content: i18next.t('tooltips.skillTitle') });
@@ -998,7 +1009,7 @@ function UpdateActiveUserList() {
         icon.src = userData.ImageURL || "";
         icon.className = "user-icon-static active-user-icon";
         if (userData.ImageURL == null) {
-            icon.style = "background-color:black";
+            icon.style.backgroundColor = "black";
             const nameText = document.createElement("div");
             nameText.className = "nameTagIcon";
             nameText.innerHTML = userData.userName.substr(0, 2).toUpperCase();
@@ -1011,7 +1022,7 @@ function UpdateActiveUserList() {
             const badge = document.createElement("div");
             badge.className = "gm-badge";
             badge.textContent = i18next.t('game_master_abbreviation');
-            icon.style = "border: 2px solid gold;";
+            icon.style.border = "2px solid gold";
             wrapper.appendChild(badge);
         }
         container.appendChild(wrapper);
@@ -2651,17 +2662,8 @@ function SetItemStatBlockInt(elementID, minAmount = 0) {
     document.getElementById("inspectItem" + elementID).parentElement.style = "opacity: " + (intValue > 0 ? "1" : ".4");
 }
 
-for (const key of enemyStatblocks) {
-    const button = document.getElementById("inspectEnemyStat" + key);
-    if (button && button.parentElement) {
-        button.parentElement.addEventListener("click", function () {
-            EditEnemyStat(key);
-        });
-    }
-};
-
 async function EditEnemyStat(statName) {
-    if (!stat)
+    if (!statName)
         return;
 
     const { value: url } = await Swal.fire({
@@ -5698,7 +5700,7 @@ document.getElementById("removeAllEnemies").addEventListener("click", function (
 document.getElementById("OpenEnemyMenu").addEventListener("click", function (event) {
 
     SelectCharacter(-1);
-    OpenGMTools();
+    TryOpenGMTools();
     activeTab = -1;
     ToggleGMTab("Enemies");
 });
