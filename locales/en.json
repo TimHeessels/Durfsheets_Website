@@ -1,5 +1,6 @@
 {
   "short_words": {
+    "close" : "close",
     "add": "Add",
     "buy": "Buy",
     "ok": "OK",
@@ -11,6 +12,7 @@
     "level_condensed": "lvl",
     "amount" : "Amount"
   },
+  "join_login_email_button" : "Login / Sign up",
   "use_supply_from_inventory_one" : "Use a supply from inventory ({{remaining}})",
   "use_supply_from_inventory_other" : "Use {{count}} supplies from inventory ({{remaining}})",
   "login_google": "Log in with Google",

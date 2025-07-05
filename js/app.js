@@ -995,8 +995,15 @@ function UpdateActiveUserList() {
 
         // Create icon
         const icon = document.createElement("img");
-        icon.src = userData.ImageURL || "./img/DurfFavIcon.png";
+        icon.src = userData.ImageURL || "";
         icon.className = "user-icon-static active-user-icon";
+        if (userData.ImageURL == null) {
+            icon.style = "background-color:black";
+            const nameText = document.createElement("div");
+            nameText.className = "nameTagIcon";
+            nameText.innerHTML = userData.userName.substr(0, 2).toUpperCase();
+            wrapper.appendChild(nameText);
+        }
         wrapper.appendChild(icon);
 
         // Add GM badge if this is the GM
@@ -1206,6 +1213,10 @@ function UpdateCharacterButtons() {
         icon.classList.add("removing");
         setTimeout(() => icon.remove(), 200); // matches pop-out duration
     });
+    document.querySelectorAll(".nameTagClass").forEach(icon => {
+        icon.classList.add("removing");
+        setTimeout(() => icon.remove(), 200); // matches pop-out duration
+    });
     const iconOffsets = {}; // To offset multiple users on the same button
     const iconCounts = {};  // Track how many icons per character
 
@@ -1213,7 +1224,7 @@ function UpdateCharacterButtons() {
         if (uid == user.uid) continue;
 
         const character = userData.SelectedCharacter;
-        const imgUrl = userData.ImageURL || "./img/DurfFavIcon.png";
+        const imgUrl = userData.ImageURL || "";
         const userName = userData.userName;
 
         // Skip if no character assigned
@@ -1234,6 +1245,7 @@ function UpdateCharacterButtons() {
             // Create user icon
             const icon = document.createElement("img");
             icon.src = imgUrl;
+
             icon.className = "user-icon";
             icon.title = userName;
             if (uid == activeGMIDID)
@@ -1250,6 +1262,16 @@ function UpdateCharacterButtons() {
             iconCounts[character]++;
 
             button.appendChild(icon);
+            if (userData.ImageURL == null) {
+                icon.style.backgroundColor = "black";
+                const nameText = document.createElement("div");
+                nameText.className = "nameTagClass";
+                nameText.style.position = "absolute";
+                nameText.style.right = `${-7 + offset * 8}px`;
+                nameText.style.top = (userInOverview) ? '17px' : '21px';
+                nameText.innerHTML = userData.userName.substr(0, 2).toUpperCase();
+                button.appendChild(nameText);
+            }
         } else {
             // Check if +X label already exists
             let label = button.querySelector(".user-overflow-label");
@@ -2229,8 +2251,6 @@ function UpdatePresetEnemyList() {
         var completeEnemyName = "";
         var enemyName = i18next.t('preset_enemies.' + presetItemKey + "_name");
 
-        console.log("presetItemKey: " + presetItemKey);
-        console.log("enemyName: " + enemyName);
         var hd = SafeParseInt(databasePresetEnemies[presetItemKey]['HD']);
         var armor = SafeParseInt(databasePresetEnemies[presetItemKey]['Armor']);
         var skillLevel = SafeParseInt(databasePresetEnemies[presetItemKey]['Skill']);

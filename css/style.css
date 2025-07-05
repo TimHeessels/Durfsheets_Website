@@ -188,6 +188,16 @@ h3 {
     margin: 2px;
 }
 
+.nameTagIcon {
+    position: absolute;
+    margin: 10px 7px;
+    -moz-user-select: -moz-none;
+    -khtml-user-select: none;
+    -webkit-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+}
+
 .user-icon-static {
     width: 32px !important;
     height: 32px !important;
