@@ -12,9 +12,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kalam&family=Roboto:wght@100;400;500&display=swap"
         rel="stylesheet">
-    <link type="text/css" rel="stylesheet" href="css/cssReset.css?v=8.1">
-    <link type="text/css" rel="stylesheet" href="css/style.css?v=8.1">
-    <link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=8.1">
+    <link type="text/css" rel="stylesheet" href="css/cssReset.css?v=9.1">
+    <link type="text/css" rel="stylesheet" href="css/style.css?v=9.1">
+    <link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=9.1">
     <link type="text/css" rel="stylesheet" href="css/toastify.min.css">
     <link type="text/css" rel="stylesheet" href="https://www.gstatic.com/firebasejs/ui/6.0.1/firebase-ui-auth.css" />
     <link type="text/css" rel="stylesheet" href="css/fireworkCSS.css" />
@@ -45,7 +45,8 @@
             <input type="email" id="emailInput" placeholder="Email">
             <input type="password" id="passwordInput" placeholder="Password">
             <input type="text" id="usernameInput" placeholder="Username (only for new users)">
-            <button class="ModuleButton" id="submitEmailLogin" static-i18n="join_login_email_button">Join / login</button>
+            <button class="ModuleButton" id="submitEmailLogin" static-i18n="join_login_email_button">Join /
+                login</button>
         </div>
     </div>
 
@@ -55,7 +56,7 @@
         <br><br>
         <h1 static-i18n="changelog_title">Changelog</h1>
         <br>
-        <div id="ScrollContent"></div>
+        <div style="margin-bottom: 50px;" id="ScrollContent"></div>
     </div>
 
     <!-- Dice rolling window -->
@@ -181,7 +182,8 @@
                                     <div style="margin-bottom: 40px">
                                         <div class="StatBorder HoverEffect">
                                             <i class="fa-solid fa-droplet"></i>
-                                            <h4 class="StatBorderText" static-i18n="enemy_stat_boxes.Wounds_name"> Wounds:</h4>
+                                            <h4 class="StatBorderText" static-i18n="enemy_stat_boxes.Wounds_name">
+                                                Wounds:</h4>
                                             <p id="inspectEnemyStatWounds">?</p>
                                         </div>
                                         <div class="StatBorder HoverEffect">
@@ -192,12 +194,14 @@
                                         </div>
                                         <div class="StatBorder HoverEffect">
                                             <i class="fa-solid fa-shield"></i>
-                                            <h4 class="StatBorderText" static-i18n="enemy_stat_boxes.Armor_name"> Armor: </h4>
+                                            <h4 class="StatBorderText" static-i18n="enemy_stat_boxes.Armor_name"> Armor:
+                                            </h4>
                                             <p id="inspectEnemyStatArmor">?</p>
                                         </div>
                                         <div class="StatBorder HoverEffect">
                                             <i class="fa-solid fa-circle-minus"></i>
-                                            <h4 class="StatBorderText" static-i18n="enemy_stat_boxes.DamageReduction_name"> Damage
+                                            <h4 class="StatBorderText"
+                                                static-i18n="enemy_stat_boxes.DamageReduction_name"> Damage
                                                 reduction: </h4>
                                             <p id="inspectEnemyStatDamageReduction">?</p>
                                         </div>
@@ -209,7 +213,8 @@
                                         </div>
                                         <div class="StatBorder HoverEffect">
                                             <i class="fa-solid fa-face-smile"></i>
-                                            <h4 class="StatBorderText" static-i18n="enemy_stat_boxes.Morale_name">Morale:
+                                            <h4 class="StatBorderText" static-i18n="enemy_stat_boxes.Morale_name">
+                                                Morale:
                                             </h4>
                                             <p id="inspectEnemyStatMorale">?</p>
                                         </div>
@@ -659,9 +664,7 @@
                     <h2 static-i18n="account_settings_title">Account settings</h2>
                     <div class="FlexAlign" style="flex-direction: column;">
                         <button id="LogoutButton" class="ModuleButton">Log out</button>
-                        <button
-                            onclick="location.href='https://www.freeprivacypolicy.com/live/b26a4a2a-4206-4e3d-817c-efada216f9b0';"
-                            ; class="ModuleButton" static-i18n="privacy_statement_button">Privacy statement</button>
+                        <button id="PrivacyButton" class="ModuleButton">Privacy statement</button>
                         <button id="DeleteAccount" class="ModuleButton" static-i18n="delete_account_button">Delete my
                             account</button>
                     </div>
@@ -686,9 +689,7 @@
                 <button id="GoogleLoginButton" class="ModuleButton" static-i18n="login_google">Login using
                     google</button>
                 <button id="EmailLoginButton" class="ModuleButton" static-i18n="login_email">Login using email</button>
-                <button
-                    onclick="location.href='https://www.freeprivacypolicy.com/live/b26a4a2a-4206-4e3d-817c-efada216f9b0';"
-                    class="ModuleButton" static-i18n="privacy_statement_button">Privacy statement</button>
+                <button id="PrivacyButton2" class="ModuleButton">Privacy statement</button>
             </div>
         </div>
         <div id="ActivePartyButtons" style="margin-bottom: 40px; display:none;">
@@ -1251,8 +1252,8 @@
             </div>
         </div>
     </div>
-    <script src="js/app.js?v=8.1" type="module"></script>
-    <script src="js/functions.js?v=8.1"></script>
+    <script src="js/app.js?v=9.1" type="module"></script>
+    <script src="js/functions.js?v=9.1"></script>
 </body>
 
 </html>

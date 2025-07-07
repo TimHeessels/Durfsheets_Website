@@ -84,7 +84,7 @@ var enemyStatblocks = [
 ];
 
 //Version numbering
-var applicationVersion = 9;
+var applicationVersion = 10;
 
 //Localization
 i18next
@@ -93,7 +93,7 @@ i18next
         lng: 'en',
         fallbackLng: 'en',
         backend: {
-            loadPath: '/locales/{{lng}}.json'
+            loadPath: './localisation/{{lng}}.json?v=' + applicationVersion
         },
         returnNull: false,
         parseMissingKeyHandler: function (key) {
@@ -155,6 +155,7 @@ window.onload = function () {
     });
     diceBox.init();
 }
+
 function RollDice(diceToRoll, reason, logReason, callback, addToExistingRoll = false) {
 
     AddToLog(logReason);
@@ -224,7 +225,7 @@ function SetupApp() {
 
     //Set credits and changelog
     document.getElementById("CreditsDurfVersion").innerHTML = i18next.t('durf_sheets_version', { applicationVersion: applicationVersion }) + '<a href="#" id="changeLogView">(' + i18next.t('see_changelog_link') + ')</a>';
-    for (let index = 0; index < applicationVersion; index++) {
+    for (let index = 0; index < applicationVersion + 1; index++) {
         var isCurrent = (applicationVersion == index) ? "[Current version]" : "";
         var changelogText = i18next.t("changelog_" + index);
         document.getElementById("ScrollContent").innerHTML += "<h3>V" + index + isCurrent + "</h3><p>" + changelogText.replace(/\n/g, "<br>") + "</p><br><br>";
@@ -263,15 +264,15 @@ function SetupApp() {
     };
 
     var enemyStatTippies = [];
-for (const key of enemyStatblocks) {
-    const button = document.getElementById("inspectEnemyStat" + key);
-    if (button && button.parentElement) {
-        button.parentElement.addEventListener("click", function () {
-            EditEnemyStat(key);
-        });
-        enemyStatTippies[key] = tippy(button.parentElement, { content: i18next.t('enemy_stat_boxes.' + key + "_description"), })[0];
-    }
-};
+    for (const key of enemyStatblocks) {
+        const button = document.getElementById("inspectEnemyStat" + key);
+        if (button && button.parentElement) {
+            button.parentElement.addEventListener("click", function () {
+                EditEnemyStat(key);
+            });
+            enemyStatTippies[key] = tippy(button.parentElement, { content: i18next.t('enemy_stat_boxes.' + key + "_description"), })[0];
+        }
+    };
 
     //Set static tooltips
     tippy('#CharacterNameButton', { content: i18next.t('tooltips.editCharacterName') });
@@ -592,7 +593,7 @@ for (const key of enemyStatblocks) {
                 if (sessionTotalGold < 1 && sessionTotalXP < 1)
                     document.getElementById("gmGiveRewardButton").innerHTML = i18next.t('end_session_button');
                 else
-                    document.getElementById("gmGiveRewardButton").innerHTML = i18next.t('end_session_button_with_share', { sessionTotalGold: sessionTotalGold, sessionTotalXP: sessionTotalXP });
+                    document.getElementById("gmGiveRewardButton").innerHTML = i18next.t('end_session_button_with_share', { goldAmount: sessionTotalGold, xpAmount: sessionTotalXP });
             }
         });
 
@@ -1455,7 +1456,8 @@ document.getElementById("AddNewCharacterButton").addEventListener("click", funct
     }
     SetNewCharacterType("Player");
     createCharacterModal.style.display = "block";
-    document.getElementById('modalCharacterName').textContent = i18next.t('character_generation.character_names.character_name_' + Math.floor(Math.random() * character_possible_names) + '_title');
+    var randomInt = Math.floor(Math.random() * character_possible_names);
+    document.getElementById('modalCharacterName').textContent = i18next.t('character_generation.character_names.character_name_' + randomInt + '_title');
 
 });
 
@@ -2119,11 +2121,14 @@ async function AddItemPopup(presetItem, showItemEditName) {
     <!-- === Action radio group === -->
 <div class="action-group-panel" id="action-group">
       <label><input type="radio" name="swal-action" value="add"    checked> ${i18next.t('short_words.add')}</label>
-      <label ${showItemEditName ? "style=display:none;" : ""}><input   type="radio" name="swal-action" value="buy">   ${i18next.t('short_words.buy')}</label>
+      <label><input   type="radio" name="swal-action" value="buy">   ${i18next.t('short_words.buy')}</label>
       <label  id="supply_action_tag"><input type="radio" name="swal-action" value="supply">SUPPLY</label>
     </div>
-
-    <p id="cost-info" style="font-style: italic;margin-top:2.25rem;"></p>
+    <div id="buyItemCostDiv" style="margin-top:2rem;":>
+  <label id="buyItemCostLabel" for="buyItemCostInputField">Cost ?x:</label>
+<input type="number" id="buyItemCostInputField" name="quantity" min="1" max="9999" style="width: 55px; height: 30px;">
+    </div>
+    <p id="cost-info" style="font-style: italic;margin-top:2rem;"></p>
   `,
 
         focusConfirm: false,
@@ -2136,19 +2141,24 @@ async function AddItemPopup(presetItem, showItemEditName) {
 
             document.getElementById('customItemPreName').textContent = presetItem.ItemName;
             document.getElementById('supply_action_tag').lastChild.nodeValue = " " + i18next.t('use_supply_from_inventory', { count: 1, remaining: CountSpecialItems("supply") });
-
+            document.getElementById('buyItemCostInputField').value = SafeParseInt(presetItem.ItemValue,1,99999);
 
             const updateUI = () => {
                 const amount = +numberSel.value;
                 const amountText = amount > 1 ? amount : '';
                 const paymentAction = document.querySelector('input[name="swal-action"]:checked').value;
-                const totalCost = amount * SafeParseInt(presetItem.ItemValue);
                 const totalBoxSz = amount * SafeParseInt(presetItem.BoxSize);
                 const canFit = totalBoxSz <= (OpenInventorySlots + (paymentAction === 'supply' ? 1 : 0)); //Add one to carryingcapacity if changing supply as the supply takes up one slot
                 const titleEl = Swal.getTitle();
                 const itemName = document.getElementById('customItemPreName').textContent;
                 document.getElementById('supply_action_tag').lastChild.nodeValue = " " + i18next.t('use_supply_from_inventory', { count: amount, remaining: CountSpecialItems("supply") });
                 if (itemName.length < 1) itemName = "???";
+
+                document.getElementById("buyItemCostDiv").style.display = paymentAction === 'buy' ? "" : "none";
+
+
+                document.getElementById('buyItemCostLabel').textContent = i18next.t('add_item_cost_label', { amount: amount });
+                const totalCost = amount * SafeParseInt(document.getElementById('buyItemCostInputField').value);
 
                 /* ---- Dynamic title ---- */
                 if (titleEl) {
@@ -2195,6 +2205,7 @@ async function AddItemPopup(presetItem, showItemEditName) {
             /* Listeners */
             numberSel.addEventListener('change', updateUI);
             document.getElementById('customItemPreName').addEventListener('input', updateUI);
+            document.getElementById('buyItemCostInputField').addEventListener('input', updateUI);
             actionRadios.forEach(r => r.addEventListener('change', updateUI));
 
             updateUI(); // first paint
@@ -2467,11 +2478,11 @@ function AddItem(itemToAdd, amountToAdd, deduceFromGold, inspectItemAfter, addTo
 
 function RemoveItems(itemsToRemove) {
     for (let index = 0; index < itemsToRemove.length; index++) {
+        if (itemIDInspecting == itemList[itemsToRemove[index]])
+            itemIDInspecting = -1;
         delete itemList[itemsToRemove[index]];
     }
     UpdateCharacterElement("Items", itemList);
-    if (itemIDInspecting == itemToRemove)
-        itemIDInspecting = -1;
 }
 
 function RemoveItem(itemToRemove) {
@@ -3524,6 +3535,7 @@ function updateSlotUsability() {
     for (const slot of slots) {
         if (slot.hasChildNodes()) {
             slot.classList.remove("unusable");
+            slot.classList.remove("addItemSlot");
             continue;
         }
         if (count < remaining) {
@@ -3531,6 +3543,7 @@ function updateSlotUsability() {
             count++;
         } else {
             slot.classList.add("unusable");
+            slot.classList.remove("addItemSlot");
         }
     }
 }
@@ -3571,6 +3584,7 @@ function UpdateItemSlots(itemToFill) {
     for (let i = 0; i < totalSlots; i++) {
         const slot = document.createElement("div");
         slot.classList.add("slot");
+        slot.classList.add("addItemSlot");
         slot.dataset.index = i;
         inventory.appendChild(slot);
         slots.push(slot);
@@ -3862,6 +3876,12 @@ function UpdateItemSlots(itemToFill) {
     //Enter new total arcane stuff
     lastKnownVariables['Arcane']['TotalBlocks'] = newTotalBlocks;
     lastKnownVariables['Arcane']['TotalStrikes'] = newTotalStrikes;
+
+    //Set to open the 'add item' tab on empty item clicks
+    const boxes = document.querySelectorAll('.addItemSlot');
+    boxes.forEach(box => {
+        box.addEventListener('click', function () { ToggleTab("Items", true) });
+    });
 }
 
 function removeElementsByClass(className) {
@@ -3893,17 +3913,12 @@ toolkitTabButtons.forEach(element => {
     });
 });
 
-document.getElementById("LightDieBox").addEventListener("click", function (event) {
-    ToggleTab("LightDice", true);
-});
-
 document.getElementById("traitsTitle").addEventListener("click", function (event) {
     let newTrait = [];
     newTrait["TraitName"] = i18next.t('trait_name_title');
     newTrait["TraitEffect"] = i18next.t('trait_effect_title');
     AddTrait(newTrait, true);
 });
-
 
 function ToggleTab(tabToActivate, forceOpenAndScroll = false) {
     CollapseAllToolTabs();
@@ -3916,7 +3931,7 @@ function ToggleTab(tabToActivate, forceOpenAndScroll = false) {
         activeTab = -1;
 
     if (forceOpenAndScroll)
-        document.getElementById('toolkitTab' + tabToActivate).scrollIntoView({ block: 'end', behavior: 'smooth' });
+        document.getElementById('toolkitTabButton' + tabToActivate).scrollIntoView({ top: 0, behavior: 'smooth' });
 
     //Reset all content to stock
     //Wounds, xp and gold
@@ -4459,7 +4474,7 @@ function toolkitSpellResearchLevelChanged() {
     if (spellLevelToResearch > 5)
         spellLevelToResearch = 5;
     document.getElementById('toolkitSpellResearchLevel').value = spellLevelToResearch;
-    document.getElementById('researchSpellButton').value = i18next.t('research_spell_button', { spellLevelToResearch: spellLevelToResearch, researchCost: (spellLevelToResearch * 1000) });
+    document.getElementById('researchSpellButton').value = i18next.t('research_spell_button', { spellLevelToResearch: spellLevelToResearch, researchCost: (spellLevelToResearch * 600) });
 }
 
 document.getElementById('researchSpellButton').addEventListener('click', (event) => {
@@ -4481,21 +4496,20 @@ document.getElementById('researchSpellButton').addEventListener('click', (event)
 
             var randomResearchEventName = null;
             var randomResearchEventEffect = null;
-            if (databasePresetResearchEvents == null)
+            if (researchEventsAmount < 1)
                 eventHappened = false;
-            else if (databasePresetResearchEvents.length > 0) {
-                randomResearchEventName = i18next.t('research_events.event_' + Math.floor(Math.random() * researchEventsAmount + "_name"));
-                randomResearchEventEffect = i18next.t('research_events.event_' + Math.floor(Math.random() * researchEventsAmount + "_effect"));
+            else {
+                var randomEventInt = (Math.floor(Math.random() * researchEventsAmount));
+                randomResearchEventName = i18next.t('research_events.event_' + randomEventInt + "_name");
+                randomResearchEventEffect = i18next.t('research_events.event_' + randomEventInt + "_effect");
             }
-            else
-                eventHappened = false;
 
             var spellResult = GetRandomSpell(spellLevelToResearch);
             UpdateCharacterElement("Gold", lastKnownVariables['Gold'] - (spellLevelToResearch * 600));
 
             var resultString = i18next.t('popups.character_researched_spell', { characterName: lastKnownVariables['CharacterName'], spellName: spellResult['SpellName'], spellEffect: spellResult['SpellEffect'] });
 
-            InformationAlert(resultString + " " + (eventHappened ? i18next.t('popups.research_event_happened', { researchEventTitle: randomResearchEvent['ResearchName'], researchEventEffect: randomResearchEvent['ResearchEffect'] }) : ""));
+            InformationAlert(resultString + " " + (eventHappened ? i18next.t('popups.research_event_happened', { researchEventTitle: randomResearchEventName, researchEventEffect: randomResearchEventEffect }) : ""));
 
         })
     });
@@ -4698,7 +4712,7 @@ document.getElementById('payTaxesButton').addEventListener('click', (event) => {
         }
         UpdateCharacterElement("Gold", SafeParseInt(newGoldAmount, 0, 9999999));
 
-        var taxMessage = i18next.t('popups.tax_spend_message', { characterName: lastKnownVariables['CharacterName'], taxCost: (taxAmount - xpSpend), });
+        var taxMessage = i18next.t('popups.tax_spend_message', { characterName: lastKnownVariables['CharacterName'], count: (taxAmount - xpSpend), newGoldAmount: newGoldAmount });
 
         if (xpSpend > 0) {
             taxMessage += " ";
@@ -4741,8 +4755,9 @@ document.getElementById('carouseButton').addEventListener('click', (event) => {
         carousingResult += " ";
         if (d20.roll("1d6") == 1 && databasePresetCarousing != null) {
 
-            randomCarousingEventName = i18next.t('carousing_events.carousing_' + Math.floor(Math.random() * carousingEventsAmount + "_name"));
-            randomCarousingEventEffect = i18next.t('carousing_events.carousing_' + Math.floor(Math.random() * carousingEventsAmount + "_effect"));
+            var randomEventInt = Math.floor(Math.random() * carousingEventsAmount);
+            randomCarousingEventName = i18next.t('carousing_events.carousing_' + randomEventInt + "_name");
+            randomCarousingEventEffect = i18next.t('carousing_events.carousing_' + randomEventInt + "_effect");
 
             carousingResult += i18next.t('popups.carousing_event_happened', { randomCarousingEventEffect: randomCarousingEventEffect, randomCarousingEventName: randomCarousingEventName });
         }
@@ -4790,17 +4805,18 @@ document.getElementById('restButton').addEventListener('click', (event) => {
     UpdateCharacterElement("Stats", lastKnownVariables['Stats']);
 
     var stressItemsToRemove = [];
+    var stressAmountRemoved = 0;
     for (const [key, value] of Object.entries(itemList)) {
         if (value['IsBroken'])
             hadABrokenItem++;
         value['IsBroken'] = false;
 
-        if (value['SpecialItemTag'] == "stress")
+        if (value['SpecialItemTag'] == "stress") {
             stressItemsToRemove.push(key);
+            stressAmountRemoved++;
+        }
     }
-    stressItemsToRemove.forEach(element => {
-        RemoveItem(element);
-    });
+    RemoveItems(stressItemsToRemove);
 
     UpdateCharacterElement("Items", itemList);
 
@@ -4818,9 +4834,9 @@ document.getElementById('restButton').addEventListener('click', (event) => {
         restedResult += " ";
         restedResult += i18next.t('popups.rested_fixing_item_value', { count: hadABrokenItem });
     }
-    if (stressItemsToRemove.length > 0) {
+    if (stressAmountRemoved > 0) {
         restedResult += " ";
-        restedResult += i18next.t('popups.rested_released_stress_value', { stressHealed: stressItemsToRemove.length });
+        restedResult += i18next.t('popups.rested_released_stress_value', { stressHealed: stressAmountRemoved });
     }
 
     const statKeys = ['STR', 'DEX', 'WIL'];
@@ -4839,24 +4855,19 @@ document.getElementById('nightRestButton').addEventListener('click', (event) => 
 
     //TODO: Use dicebox (if stressItemsToRemove is more than 0)
     var stressToHeal = d20.roll("d6");
+    console.log("stressToHeal: " + stressToHeal);
     var stressItemsToRemove = [];
-    for (const [key, value] of Object.entries(itemList)) {
-        if (value['SpecialItemTag'] == "stress") {
-            stressItemsToRemove.push(key);
-            break;
-        }
-    }
     var stressAmountRemoved = 0;
-
-    stressItemsToRemove.forEach(element => {
-        if (stressToHeal > 0) {
+    for (const [key, value] of Object.entries(itemList)) {
+        if (value['SpecialItemTag'] == "stress" && stressToHeal > 0) {
+            stressItemsToRemove.push(key);
             stressToHeal--;
             stressAmountRemoved++;
-            RemoveItem(element);
         }
-    });
+    }
 
-    UpdateCharacterElement("Items", itemList);
+    if (stressItemsToRemove.length > 0)
+        RemoveItems(stressItemsToRemove);
 
     var restedResult = "";
     if (lastKnownVariables['Wounds'] > 0) {
@@ -4992,7 +5003,8 @@ function GetPresetItemByKey(itemReference) {
 //Blunder table
 //===================================================================================================    
 document.getElementById('blunderButton').addEventListener('click', (event) => {
-    InformationAlert(i18next.t('popups.spell_blunder_result', { characterName: lastKnownVariables['CharacterName'], spellBlunder: i18next.t('blunder_table.blunder_' + Math.floor(Math.random() * blunderTableAmount)) }));
+    var randomInt = Math.floor(Math.random() * blunderTableAmount);
+    InformationAlert(i18next.t('popups.spell_blunder_result', { characterName: lastKnownVariables['CharacterName'], spellBlunder: i18next.t('blunder_table.blunder_' + randomInt) }));
 });
 //===================================================================================================
 
@@ -5080,7 +5092,7 @@ document.getElementById('dieButton').addEventListener('click', (event) => {
                 NegativeAlert(i18next.t('popups.skill_check_enter_dice_error'));
                 return;
             }
-            RollDice([document.getElementById('customDiceToRoll').textContent], i18next.t('popups.character_rolling_custom', { characterName: lastKnownVariables['CharacterName'], diceToRoll: diceToRoll }), CustomRollComplete);
+            RollDice([document.getElementById('customDiceToRoll').textContent], i18next.t('popups.character_rolling_custom', { characterName: lastKnownVariables['CharacterName'], diceToRoll: diceToRoll }), i18next.t('popups.character_rolling_custom', { characterName: lastKnownVariables['CharacterName'], diceToRoll: diceToRoll }), CustomRollComplete);
 
             return;
     }
@@ -6040,8 +6052,7 @@ document.getElementById("gmGiveRewardButton").addEventListener("click", function
                 }
             }
 
-            var resultText = "";
-            i18next.t('popups.gamemaster_end_sesion_result', { sessionProgress, sessionProgress, goldRewardAmount: goldRewardAmount, xpRewardAmount: xpRewardAmount })
+            var resultText = i18next.t('popups.gamemaster_end_sesion_result', { sessionProgress, sessionProgress, goldRewardAmount: goldRewardAmount, xpRewardAmount: xpRewardAmount })
             AddToLog(resultText);
             AddRecap(document.getElementById('sessionRecap').textContent);
             remove(ref(db, 'Parties/' + currentPartyID + '/GameMaster/Session'));
@@ -6226,6 +6237,25 @@ function reportWindowSize() {
         isMobile = mobileVersion;
         SetPanelScale();
     }
+}
+
+document.getElementById("PrivacyButton").addEventListener("click", function () {
+    ShowPrivacyNotification();
+});
+document.getElementById("PrivacyButton2").addEventListener("click", function () {
+    ShowPrivacyNotification();
+});
+
+function ShowPrivacyNotification() {
+    const paras = i18next.t("privacy_statement.paragraphs", { returnObjects: true });
+    if (paras == null)
+        return;
+    var totalString = "";
+    paras.forEach(text => {
+        totalString += text + "<br>";
+    });
+
+    InformationAlert(totalString);
 }
 
 window.onresize = reportWindowSize;

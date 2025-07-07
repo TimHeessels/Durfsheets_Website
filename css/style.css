@@ -168,6 +168,27 @@ h3 {
     margin: 0.4em 0;
 }
 
+.addItemSlot{
+    cursor: pointer;
+}
+
+.addItemSlot::after {
+  content: "+"; /* This is the plus icon */
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  font-size: 30px;
+  color: green;
+}
+
+.addItemSlot:hover::after {
+  opacity: 1;
+}
+
 .character-item input[type="checkbox"] {
     margin-right: 0.5em;
     transform: scale(1.2);
