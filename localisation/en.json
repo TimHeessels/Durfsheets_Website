@@ -53,7 +53,7 @@
   "changelog_7": "Traits button removed from toolbar. Can now pick from the list of traits when editing trait.<br><br> Added more styling to selection of characters on end session screen for GM.<br><br>Design change for character button indications.<br><br>Added icons to show which user is active on what character, also changed 'Users active' to have icons instead of text.<br><br>Added an alert when there are somehow more items added than character has space for.<br><br>Fixed: Stats could not be set to 0.<br><br>Lowered the threshold when the site takes on mobile style from 1200 to 900px to accommodate smaller (laptop)screens.<br><br>Updated skillcheck icons<br><br>Added damage reduction stat to items (Reduces damage by X when taking damage) Useful for shields.<br><br>Enemies in game master tool now use same styling as items for their stats and have a note panel for attacks and abilities. Added option to set the 'Dead' state manually. Added damage reduction stat (useful is enemy has a shield that reduces damage). Enemies now get added to the 'defeated enemies' list only when removed/purged instead of when they die.<br><br>Fixed: HD drain didn't restore on full rest.<br><br>Taxes is now called 'taxes and lifestyle expenses'<br><br>Cleaned up some CSS styling (especially for mobile)",
   "changelog_8": "Revamped inventory system. All blocks are now the same size and you can drag items to rearange the order.<br><br>Added toggles to 'take damage' to ignore armor and or shields and removed the 'direct damage' button.<br><br>'Take Damage' toolkit tab is now 'Negative effects' and now houses the 'Take stress' button. <br><br>Added stress button after will roll (so you can easily add stress after casting spells). <br><br>Changed layout for giving items/gold to other characters (split per type and more clear). <br><br> Image uploading changed to host on Imgur.<br><br>Cleanup some CSS styling.",
   "changelog_9": "Added translation support.<br><br>Refactored a lot of code.<br><br>Certain items (like supplies and stress) are now special items to more reliably check for these items.<br><br>Adding custom items now has more options.<br><br>You can now use multiple suppies to create multiple items at once.<br><br>Updated styling for inventory.<br><br>Small bug fixed where you could access game master tools without being a game master.<br><br>Added option to login using email/password.",
-  "changelog_10": "Click on empty item slot to go to add item menu<br><br>Added option to set custom amount when buying items (starting with the value stated in the durf manual, if there is any). This also allows you to pay for custom items.<br><br>Fixed some dead buttons and missing text.",
+  "changelog_10": "Click on empty item slot to go to add item menu<br><br>Added option to set custom amount when buying items (starting with the value stated in the durf manual, if there is any). This also allows you to pay for custom items.<br><br>Fixed some dead buttons and missing text.<br><br>Added tooltips to more elements.<br><br>Skill checks and custom dice rolls are no longer cleared when switching toolkit tabs, only when making a new roll.",
   "party_name_title": "Party name",
   "item_plural_description_zero": "no {{key}}s",
   "item_plural_description_one": "a {{key}}",
@@ -167,7 +167,6 @@
   "stress_title": "Stress",
   "take_stress_button": "Take stress",
   "take_stress_explain": "Press the stress button to add a single stress to your inventory if there is space for it.",
-  "down_time_explain": "The following options are only available when you're in a safe haven.",
   "full_rest_button": "Full rest",
   "full_rest_explain": "Taking a full rest wil restore all wounds, hit dies, repairs broken items and release all stress. It also restores up to 1 level of drained stats.",
   "taxes_title": "Pay for taxes and lifestyle expenses",
@@ -201,7 +200,6 @@
   "spend_gold_failed": "You don't have enough to spend so much.",
   "give_to_character_gold_button": "Give to other character",
   "transfer_to_player_button": "Transfer to {{characterName}}",
-  "camp_rest_explain": "The following options are available while out adventuring.",
   "short_rest_title": "Short rest",
   "short_rest_explain": "A PC who spends a Turn catching their breath may spend a single Supply to repair weapons and armor.",
   "night_rest_button": "Nights rest",
@@ -633,7 +631,16 @@
     "sessionEnemies": "Defeated enemies during this session appear here. You can add more by pressing the \"Add custom enemy\" button.",
     "sessionTotal": "The total gold and XP of both collected treasure and defeated monsters can be viewed here.",
     "rollLightDice": "Click to roll light dice for all active characters holding light sources.",
-    "storedGold": "This is your stored gold, click to spend/gain your wealth. You can also give to other players."
+    "storedGold": "This is your stored gold, click to spend/gain your wealth. You can also give to other players.",
+    "toolkitTabButtonHD" : "Manage taking damage, draining stats and taking stress here.",
+    "toolkitTabButtonRestore" : "Has all the options that are available while out adventuring, like short rests and restoring armor.",
+    "toolkitTabButtonDownTime" : "Has all the options that are available when you're in a safe haven, like full rests and downtime activities.",
+    "toolkitTabButtonXP" : "Gaining or losing XP.",
+    "toolkitTabButtonGold" : "Gaing, spending or giving away gold.",
+    "toolkitTabButtonItems" : "Adding new items, or create custom ones.",
+    "toolkitTabButtonSkillCheck" : "Make STR, DEX or WIL skill checks or roll custom dice.",
+    "toolkitTabButtonCharacterSettings" : "Manage settings related to this character.",
+    "toolkitTabButtonNotes" : "Write down notes for this character."
   },
   "character_generation": {
     "character_traits": {

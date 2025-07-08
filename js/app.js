@@ -305,6 +305,17 @@ function SetupApp() {
     tippy('#SessionTotalTitle', { content: i18next.t('tooltips.sessionTotal') });
     tippy('#RollAllLightDice', { content: i18next.t('tooltips.rollLightDice') });
     tippy('#StoredGoldBox', { content: i18next.t('tooltips.storedGold') });
+    tippy('#toolkitTabButtonHD', { content: i18next.t('tooltips.toolkitTabButtonHD') });
+    tippy('#toolkitTabButtonRestore', { content: i18next.t('tooltips.toolkitTabButtonRestore') });
+    tippy('#toolkitTabButtonDownTime', { content: i18next.t('tooltips.toolkitTabButtonDownTime') });
+    tippy('#toolkitTabButtonXP', { content: i18next.t('tooltips.toolkitTabButtonXP') });
+    tippy('#toolkitTabButtonGold', { content: i18next.t('tooltips.toolkitTabButtonGold') });
+    tippy('#toolkitTabButtonItems', { content: i18next.t('tooltips.toolkitTabButtonItems') });
+    tippy('#toolkitTabButtonSkillCheck', { content: i18next.t('tooltips.toolkitTabButtonSkillCheck') });
+    tippy('#toolkitTabButtonCharacterSettings', { content: i18next.t('tooltips.toolkitTabButtonCharacterSettings') });
+    tippy('#toolkitTabButtonNotes', { content: i18next.t('tooltips.toolkitTabButtonNotes') });
+
+    ResetDiceRollInfo(true);
 
     var captured = /partyID=([^&]+)/.exec(window.location.href);
     if (captured != null)
@@ -847,7 +858,7 @@ document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
 
                 sleep(100);
                 console.log("Done rolling");
-                InformationAlert(totalResultText, i18next.t('popups.light_dice_check_title'), true);
+                InformationAlert(totalResultText, i18next.t('popups.light_dice_check_title'));
                 set(ref(db, 'Parties/' + currentPartyID + '/LDRollActive'), false);
             });
         });
@@ -888,15 +899,15 @@ function UserUpdated() {
             if (snapshot.exists()) {
 
                 var userLastSeen = SafeParseInt(snapshot.val());
-                for (let index = 0; index < applicationVersion; index++) {
+                for (let index = 0; index < applicationVersion + 1; index++) {
                     if (userLastSeen < index)
                         updates += "<h5>" + i18next.t('new_in_version', { versionNumber: index }) + "</h5><br>" + i18next.t("changelog_" + index) + "<br><br>";
                 }
             }
             if (updates != "") {
-                set(ref(db, 'Users/' + user.uid + "/LastSeenVersion"), applicationVersion);
-                InformationAlert(updates + i18next.t('view_entire_log_explain'), i18next.t('durfsheets_updated_title', { versionNumber, applicationVersion }), false);
+                InformationAlert(updates + i18next.t('view_entire_log_explain'), i18next.t('durfsheets_updated_title', { versionNumber: applicationVersion }), false);
             }
+            set(ref(db, 'Users/' + user.uid + "/LastSeenVersion"), applicationVersion);
         });
     } else {
         console.log("Disabled");
@@ -2141,7 +2152,7 @@ async function AddItemPopup(presetItem, showItemEditName) {
 
             document.getElementById('customItemPreName').textContent = presetItem.ItemName;
             document.getElementById('supply_action_tag').lastChild.nodeValue = " " + i18next.t('use_supply_from_inventory', { count: 1, remaining: CountSpecialItems("supply") });
-            document.getElementById('buyItemCostInputField').value = SafeParseInt(presetItem.ItemValue,1,99999);
+            document.getElementById('buyItemCostInputField').value = SafeParseInt(presetItem.ItemValue, 1, 99999);
 
             const updateUI = () => {
                 const amount = +numberSel.value;
@@ -3945,17 +3956,21 @@ function ToggleTab(tabToActivate, forceOpenAndScroll = false) {
     document.getElementById('toolkitGoldGain').value = 0;
     document.getElementById('toolkitGoldSpend').value = 0;
     toolkitGoldAmountChanged();
+}
 
+function ResetDiceRollInfo(hideResults) {
     //Reset roll info
     const rbs = document.querySelectorAll('input[name="skillcheck"]');
     for (var i = 0; i < rbs.length; i++) {
         rbs[i].checked = false;
     }
     currentSelectedRadioDiceCheck = null;
-    document.getElementById('RollResults').style = 'display:none;';
-    document.getElementById("blunderButton").style.display = "none";
-    document.getElementById("stressButtonWillRoll").style.display = "none";
-    document.getElementById("pushForStressButton").style.display = "none";
+    if (hideResults) {
+        document.getElementById('RollResults').style = 'display:none;';
+        document.getElementById("blunderButton").style.display = "none";
+        document.getElementById("stressButtonWillRoll").style.display = "none";
+        document.getElementById("pushForStressButton").style.display = "none";
+    }
     document.getElementById('toolkitDiceBuff').value = 0;
     document.getElementById('toolkitDiceBreaks').value = 0;
     diceRollChanged();
@@ -5101,6 +5116,7 @@ document.getElementById('dieButton').addEventListener('click', (event) => {
         RollDice(['1d20'], i18next.t('skill_check_title'), i18next.t('popups.character_rolling_skillcheck', { characterName: lastKnownVariables['CharacterName'] }), SkillCheckComplete);
     else
         RollDice(['1d20', Math.abs(BuffBreakTotal) + 'd6'], i18next.t('skill_check_title'), i18next.t('popups.character_rolling_skillcheck', { characterName: lastKnownVariables['CharacterName'] }), SkillCheckComplete);
+
 });
 
 function SkillCheckComplete(rollResult) {
@@ -5132,6 +5148,7 @@ function CustomRollComplete(rollResult) {
         })
     });
     AddToLog(i18next.t('popups.custom_diceroll_results', { characterName: lastKnownVariables['CharacterName'], allDice: allDice, highest: highest, total: total }));
+    ResetDiceRollInfo(false);
 }
 
 var lastSkillCheckTotalValue;
@@ -5226,6 +5243,7 @@ function SkillCheckActivate(isPushed) {
         document.getElementById('RollResult4').innerHTML = "<p id= 'RollResult4'></p>";
 
     InformationAlert(logResult, i18next.t('popups.made_skill_check_title', { skillCheckTranslation: skillCheckTranslation }));
+    ResetDiceRollInfo(false);
 }
 
 //===================================================================================================
@@ -5247,6 +5265,8 @@ function UpdateCurrentSelectedRadioDiceCheck() {
 
 ///LOG
 function AddToLog(change) {
+    if (currentPartyID == -1)
+        return;
     var newLogEntree = {};
     newLogEntree['Change'] = change;
     var today = new Date();
@@ -6255,7 +6275,7 @@ function ShowPrivacyNotification() {
         totalString += text + "<br>";
     });
 
-    InformationAlert(totalString);
+    InformationAlert(totalString, "", false);
 }
 
 window.onresize = reportWindowSize;
