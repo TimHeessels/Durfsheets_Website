@@ -1241,6 +1241,7 @@ div.OverflowScroll {
 
     #LightDieBox {
         width: 100%;
+        cursor: help;
     }
 
     .slot {

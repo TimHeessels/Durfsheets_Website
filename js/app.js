@@ -24,7 +24,8 @@ var db;
 var auth;
 var provider;
 var activeGMIDID = "";
-var lastKnownCharacterList = [];
+var firebaseCharacterBasicLastData = {};
+var firebaseCharacterBasic = [];
 var currentPartyID;
 var logList = [];
 var sessionRecapList = [];
@@ -334,8 +335,11 @@ function SetupApp() {
 
         //Check entire party list
         onValue(ref(db, 'Parties/' + currentPartyID + '/CharactersBasic'), (snapshot) => {
-            lastKnownCharacterList = snapshot.val();
+
             if (snapshot != null) {
+                if (firebaseCharacterBasic != null)
+                    firebaseCharacterBasicLastData = firebaseCharacterBasic;
+                firebaseCharacterBasic = snapshot.val();
                 validParty = true;
                 if (user != null) {
                     const REF = ref(db, "Users/" + user.uid + "/PreviousParties/" + currentPartyID);
@@ -349,8 +353,11 @@ function SetupApp() {
                 UpdateCharacterList(snapshot);
                 SetActiveClasses();
             }
-            else
+            else {
+                firebaseCharacterBasic = [];
+                firebaseCharacterBasicLastData = {};
                 NoPartyFound();
+            }
         });
 
         //Log
@@ -1637,8 +1644,8 @@ function ArcaneStrikesTicksChanged() {
 document.getElementById("ConfirmPlayerButton").addEventListener("click", async function (event) {
     if (currentSelectedRadioPlayer != null) {
         var oldOwnerCharacterName = lastKnownVariables['CharacterName'];
-        var newOwnerCharacterName = lastKnownCharacterList[currentSelectedRadioPlayer]['CharacterName'];
-        var newOwnerCharacterType = lastKnownCharacterList[currentSelectedRadioPlayer]['characterType'];
+        var newOwnerCharacterName = firebaseCharacterBasic[currentSelectedRadioPlayer]['CharacterName'];
+        var newOwnerCharacterType = firebaseCharacterBasic[currentSelectedRadioPlayer]['characterType'];
         //Item transfer
         if (itemIDInspecting != -1) {
 
@@ -1738,7 +1745,7 @@ function OpenCharacterSelectScreen(titleText) {
         Vehicle: []
     };
 
-    for (const [key, value] of Object.entries(lastKnownCharacterList)) {
+    for (const [key, value] of Object.entries(firebaseCharacterBasic)) {
         if (key == selectedCharacter)
             continue;
         let characterID = key;
@@ -1852,7 +1859,7 @@ function UpdateCurrentSelectedRadioPlayer() {
     }
     if (currentSelectedRadioPlayer != null) {
         document.getElementById('ConfirmPlayerButton').style = 'Display:unset; margin-top: 20px';
-        document.getElementById('ConfirmPlayerButton').innerHTML = i18next.t('transfer_to_player_button', { characterName: lastKnownCharacterList[currentSelectedRadioPlayer]['CharacterName'] });
+        document.getElementById('ConfirmPlayerButton').innerHTML = i18next.t('transfer_to_player_button', { characterName: firebaseCharacterBasic[currentSelectedRadioPlayer]['CharacterName'] });
     }
     else {
         document.getElementById('ConfirmPlayerButton').style = 'Display:none;';
@@ -2553,6 +2560,9 @@ function SaveItem() {
         return;
     }
 
+    if (itemList[itemIDInspecting] == null)
+        return;
+
     //Check if special item, if so, just close the item and not change anything
     if (itemList[itemIDInspecting].SpecialItemTag == "stress" || itemList[itemIDInspecting].SpecialItemTag == "supply") {
         inspectItemModal.style.display = "none";
@@ -2836,6 +2846,8 @@ function addCharacterButton(id, characterInfo) {
 
     //Shortstats
     var shortStatsHTML = "";
+    var woundDifference = 0;
+    var armorDifference = 0;
     if (charState == "Active") {
         if (charType != "Vehicle" && charType != "Storage") {
             var characterLightDice = SafeParseInt(characterInfo['DepletableLightDiceActive']) + SafeParseInt(characterInfo['PermanentLightDiceActive']);
@@ -2843,12 +2855,20 @@ function addCharacterButton(id, characterInfo) {
             lightDiceTotal += characterLightDice;
             if (characterLightDice > 0)
                 uniquePlayersWithLightItems[id] = characterInfo;
+
             var hdAmount = SafeParseInt(characterInfo['HD'], 1, 11);
             var hdText = '<div><i class="fa-solid fa-heart"></i> ' + hdAmount + "</div>";
             var armorCurAmount = SafeParseInt(characterInfo['CurrentArmor']);
+            if (firebaseCharacterBasicLastData[id] != null) {
+                armorDifference = armorCurAmount - SafeParseInt(firebaseCharacterBasicLastData[id]['CurrentArmor']);
+            }
+
             var armorText = '<div style="opacity:' + (armorCurAmount > 0 ? 1 : .2) + '"><i class="fa-solid fa-shield"></i> ' + armorCurAmount + "</div>";
 
             var woundCurAmount = SafeParseInt(characterInfo['Wounds'], 0, 999);
+            if (firebaseCharacterBasicLastData[id] != null) {
+                woundDifference = woundCurAmount - SafeParseInt(firebaseCharacterBasicLastData[id]['Wounds']);
+            }
 
             var woundColor = '#fff';
             if (woundCurAmount > 0) {
@@ -2864,8 +2884,35 @@ function addCharacterButton(id, characterInfo) {
 
     var charShortStats = document.createElement("P");
     namePlateElement.appendChild(charShortStats);
-    charShortStats.className = "ShortStats";
-    charShortStats.innerHTML = shortStatsHTML;
+
+    if (woundDifference != 0) {
+        if (woundDifference < 0) {
+            charShortStats.innerHTML = '<i class="fa-solid fa-briefcase-medical" aria-hidden="true">&nbsp;' + Math.abs(woundDifference) + '</i>&nbsp;';
+        }
+        else if (woundDifference > 0) {
+            charShortStats.innerHTML = ' <i class="fa-solid fa-burst"></i>'; '<i class="fa-solid fa-burst" aria-hidden="true">&nbsp;' + Math.abs(woundDifference) + '</i>&nbsp;';
+        }
+        setTimeout(() => {
+            charShortStats.innerHTML = shortStatsHTML;
+            charShortStats.className = "ShortStats";
+        }, 3000);
+    }
+    else if (armorDifference != 0) {
+        if (armorDifference < 0) {
+            charShortStats.innerHTML = '<i class="fa-solid fa-shield" aria-hidden="true">&nbsp;' + armorDifference + '</i>&nbsp;';
+        }
+        else if (armorDifference > 0) {
+            charShortStats.innerHTML = '<i class="fa-solid fa-shield" aria-hidden="true">&nbsp;' + Math.abs(armorDifference) + '</i>&nbsp;';
+        }
+        setTimeout(() => {
+            charShortStats.innerHTML = shortStatsHTML;
+            charShortStats.className = "ShortStats";
+        }, 3000);
+    }
+    else {
+        charShortStats.innerHTML = shortStatsHTML;
+        charShortStats.className = "ShortStats";
+    }
 
     if (charType == "Player" && charState == "Active")
         uniquePlayersThatNeedLight++;
@@ -3531,7 +3578,6 @@ function placeItemInFirstAvailableSlot(item) {
 
 function updateSlotUsability() {
 
-    console.log("Update visuals");
     let currentUsed = 0;
     for (const slot of slots) {
         if (slot.hasChildNodes()) {
@@ -3845,7 +3891,6 @@ function UpdateItemSlots(itemToFill) {
         if (itemTipInstances[index] != null)
             itemTipInstances[index].destroy();
         if (itemExtraInfo.length > 0) {
-            console.log("itemExtraInfo: " + itemExtraInfo);
             itemTipInstances[index] = tippy('#ItemBox' + itemID, { content: itemExtraInfo, })[0];
         }
         index++
@@ -5662,7 +5707,7 @@ function GetWellnessState(armor, hd, wounds, damage, getColor) {
         return getColor ? "rgba(40, 48, 51, 0.85)" : i18next.t('wellnessstate_armored') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
 
     if (wounds <= 0)
-        return getColor ? "rgb(255, 255, 0)" : i18next.t('wellnessstate_5') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
+        return getColor ? "rgb(255, 255, 255)" : i18next.t('wellnessstate_5') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
 
     var currentState = wounds / (hd * 6);
     if (currentState < 0.2) return getColor ? "rgb(255, 200, 0)" : i18next.t('wellnessstate_4') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
@@ -5909,7 +5954,7 @@ function OpenGMTools() {
         Hireling: []
     };
 
-    for (const [key, value] of Object.entries(lastKnownCharacterList)) {
+    for (const [key, value] of Object.entries(firebaseCharacterBasic)) {
         let characterID = key;
         let characterType = value['characterType'] ?? "Player";
         let characterState = value['characterState'];
@@ -6003,8 +6048,8 @@ document.getElementById("gmGiveRewardButton").addEventListener("click", function
     checkboxes.forEach((checkbox) => {
         if (checkbox.checked) {
             selectedCheckboxes.push(checkbox.value);
-            goldShares.push(lastKnownCharacterList[checkbox.value]['characterType'] == "Hireling" ? 0.5 : 1);
-            xpShares.push(lastKnownCharacterList[checkbox.value]['characterType'] == "Hireling" ? 0 : 1);
+            goldShares.push(firebaseCharacterBasic[checkbox.value]['characterType'] == "Hireling" ? 0.5 : 1);
+            xpShares.push(firebaseCharacterBasic[checkbox.value]['characterType'] == "Hireling" ? 0 : 1);
         }
     });
     if (selectedCheckboxes.length < 1) {
@@ -6020,7 +6065,7 @@ document.getElementById("gmGiveRewardButton").addEventListener("click", function
         type: 'conjunction'
     });
     const characterLabels = selectedCheckboxes.map(index => {
-        const character = lastKnownCharacterList[index];
+        const character = firebaseCharacterBasic[index];
         const isHireling = character['characterType'] === 'Hireling';
         currentShare++;
         return isHireling
