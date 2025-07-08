@@ -506,7 +506,10 @@
     "change_str_inventory_error": "Lowering your strength by {{strChange}} will limit your inventory, please drop item(s) to make {{moreSlots}} more slot(s) of room.",
     "edit_item_size_failed": "This item will not fit in your inventory like this. Either make it smaller or destroy it.",
     "edit_item_no_name_failed": "Item doesn't have a name.",
-    "adding_item_succeeded_buy_one": "{{characterName}} bought a {{itemName}}.",
+    "not_enough_supplies_exchange": "You don't have enough supplies to exchange!",
+    "adding_item_succeeded_supply_one": "{{characterName}} exchanged a supply for a {{itemName}}.",
+    "adding_item_succeeded_supply_other": "{{characterName}} exchanged {{count}} supplies for as many {{itemName}}.",
+    "adding_item_succeeded_buy_one": "{{characterName}} bought a {{itemName}} for {{cost}}gp.",
     "adding_item_succeeded_buy_other": "{{characterName}} bought {{count}}x {{itemName}}.",
     "adding_item_succeeded_free_one": "{{characterName}} added a {{itemName}} to their inventory.",
     "adding_item_succeeded_free_other": "{{characterName}} added {{count}}x {{itemName}} to their inventory.",
@@ -975,7 +978,7 @@
     "lantern_info": "5 light dice, but needs a flask of oil",
     "stack_100_gold_name": "Stack of 100 gold",
     "stack_100_gold_info": "Every 100 gold you carry with you fills up one inventory slot.",
-    "empty_spellbook_name": "Empty spellbook",
+    "empty_spellbook_name": "Spellbook",
     "empty_spellbook_info": "Holds up to three spells"
   },
   "preset_enemies": {

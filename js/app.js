@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-app.js";
-import { getDatabase, set, remove, get, ref, push, onValue, onChildAdded, onChildRemoved, off, increment, serverTimestamp, onDisconnect } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-database.js";
+import { getDatabase, set, update, remove, get, ref, push, onValue, onChildAdded, onChildRemoved, off, increment, serverTimestamp, onDisconnect } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-database.js";
 import { getAuth, updateProfile, signInWithPopup, GoogleAuthProvider, signOut, deleteUser, fetchSignInMethodsForEmail, signInWithEmailAndPassword, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-auth.js";
 
 //VARIABLES
@@ -2243,11 +2243,12 @@ async function AddItemPopup(presetItem, showItemEditName) {
             return;
         }
 
-        var isBuying = false;
+        var itemValue = 0;
         var suppliesToRemoveAmount = value.amount;
         if (value.action == 'buy')
-            isBuying = true;
+            itemValue = SafeParseInt(document.getElementById('buyItemCostInputField').value);
         if (value.action == 'supply') {
+            itemValue = -1;
             var suppiesToRemove = [];
             for (const [key, value] of Object.entries(itemList)) {
                 if (value['SpecialItemTag'] == "supply" && suppliesToRemoveAmount > 0) {
@@ -2256,14 +2257,14 @@ async function AddItemPopup(presetItem, showItemEditName) {
                 }
             }
             if (suppliesToRemoveAmount > 0) {
-                NegativeAlert("You don't have enough supplies to use!");
+                NegativeAlert(i18next.t('popups.not_enough_supplies_exchange'));
                 return;
             }
             RemoveItems(suppiesToRemove);
         }
         presetItem.ItemName = newItemName;
         if (presetItem.ItemName.length < 1) presetItem.ItemName = i18next.t('custom_item_title');
-        AddItem(presetItem, value.amount, /*purchase?*/isBuying, false, true);
+        AddItem(presetItem, value.amount, itemValue, false, true);
     }
 }
 
@@ -2434,7 +2435,7 @@ document.getElementById("DuplicateItemButton").addEventListener("click", functio
         return;
     var itemName = itemList[itemIDInspecting]['ItemName'];
     ConfirmWindowPopup(i18next.t('popups.duplicate_item_confirm', { itemName: itemName }), function () {
-        if (AddItem(itemList[itemIDInspecting], 1, false, false, false)) {
+        if (AddItem(itemList[itemIDInspecting], 1, 0, false, false)) {
             AddToLog(i18next.t('popups.duplicate_item_success', { characterName: lastKnownVariables['CharacterName'], itemName: itemName }));
             inspectItemModal.style.display = "none";
         }
@@ -2453,13 +2454,15 @@ async function ConfirmDestroyInspectingItem() {
     });
 }
 
-function AddItem(itemToAdd, amountToAdd, deduceFromGold, inspectItemAfter, addToLog) {
+function AddItem(itemToAdd, amountToAdd, costPerItem, inspectItemAfter, addToLog) {
+
+    //costPerItem higher than 0 = paying amount, lower than 0 means using supply
 
     //Check if need to pay and if player has enough
-    var combinedItemValue = amountToAdd * SafeParseInt(itemToAdd['ItemValue']);
+    var combinedItemValue = amountToAdd * costPerItem;
     var combinedItemSizes = amountToAdd * SafeParseInt(itemToAdd['BoxSize']);
 
-    if (deduceFromGold && lastKnownVariables['Gold'] < combinedItemValue) {
+    if (costPerItem > 0 && lastKnownVariables['Gold'] < combinedItemValue) {
         NegativeAlert(i18next.t('popups.adding_item_failed_gold', { moreGold: (combinedItemValue - lastKnownVariables['Gold']), count: amountToAdd }));
         return false;
     }
@@ -2470,7 +2473,7 @@ function AddItem(itemToAdd, amountToAdd, deduceFromGold, inspectItemAfter, addTo
         return false;
     }
     else {
-        if (deduceFromGold) {
+        if (costPerItem > 0) {
             var newGoldAmount = lastKnownVariables['Gold'] - combinedItemValue;
             UpdateCharacterElement("Gold", SafeParseInt(newGoldAmount, 0, 9999999));
         }
@@ -2482,10 +2485,12 @@ function AddItem(itemToAdd, amountToAdd, deduceFromGold, inspectItemAfter, addTo
         }
 
         if (addToLog) {
-            if (deduceFromGold)
-                AddToLog(i18next.t('popups.adding_item_succeeded_buy', { count: amountToAdd, characterName: lastKnownVariables['CharacterName'], itemName: itemToAdd['ItemName'], count: amountToAdd }));
-            else
-                AddToLog(i18next.t('popups.adding_item_succeeded_free', { count: amountToAdd, characterName: lastKnownVariables['CharacterName'], itemName: itemToAdd['ItemName'], count: amountToAdd }));
+            if (costPerItem > 0)
+                AddToLog(i18next.t('popups.adding_item_succeeded_buy', { count: amountToAdd, characterName: lastKnownVariables['CharacterName'], itemName: itemToAdd['ItemName'], count: amountToAdd, cost: combinedItemValue }));
+            else if (costPerItem < 0)
+                AddToLog(i18next.t('popups.adding_item_succeeded_supply', { count: amountToAdd, characterName: lastKnownVariables['CharacterName'], itemName: itemToAdd['ItemName'], count: amountToAdd }));
+               else
+            AddToLog(i18next.t('popups.adding_item_succeeded_free', { count: amountToAdd, characterName: lastKnownVariables['CharacterName'], itemName: itemToAdd['ItemName'], count: amountToAdd }));
         }
         //Inspect the item is inspect item is ticked    
         if (inspectItemAfter)
@@ -2758,9 +2763,13 @@ document.getElementById("LevelupButton").addEventListener("click", function (eve
         ConfirmWindowPopup(i18next.t('popups.level_up_max_reached'), function () {
 
             var newXP = lastKnownVariables['XP'] - GetNextLevelXP(lastKnownVariables['HD']);
-            UpdateCharacterElement("XP", newXP);
-            UpdateCharacterElement("HD", 11, true);
-            UpdateCharacterElement("characterState", "Retired", true);
+
+            UpdateCharacterElements([
+                { key: "XP", value: newXP, isBasic: false },
+                { key: "HD", value: 11, isBasic: true },
+                { key: "characterState", value: "Retired", isBasic: true }
+            ]);
+
             AddToLog(i18next.t('popups.character_retired_title', { characterName: lastKnownVariables['CharacterName'] }));
         });
         return;
@@ -2786,38 +2795,43 @@ document.getElementById("LevelupButton").addEventListener("click", function (eve
 document.getElementById("ConfirmLevelupButton").addEventListener("click", function (event) {
     var newXP = lastKnownVariables['XP'] - GetNextLevelXP(lastKnownVariables['HD']);
     var newHD = lastKnownVariables['HD'] + 1;
-
+    var leveledUpValue = 0;
+    var leveledUpStat = "STR";
     if (document.getElementById('IncreaseSTRButton').checked) {
         if (lastKnownVariables['Stats']['STR'] >= 8) {
             NegativeAlert(i18next.t('popups.increase_str_failed'));
             return;
         }
-        var newStr = lastKnownVariables['Stats']['STR'] + 1;
-        UpdateCharacterElement("Stats/STR", newStr);
-        AddToLog(i18next.t('popups.character_levelup_str', { characterName: lastKnownVariables['CharacterName'], newStr: newStr, newHD: newHD }));
+        leveledUpValue = lastKnownVariables['Stats']['STR'] + 1;
+        leveledUpStat = "STR";
+        AddToLog(i18next.t('popups.character_levelup_str', { characterName: lastKnownVariables['CharacterName'], newStr: leveledUpValue, newHD: newHD }));
     }
     if (document.getElementById('IncreaseDEXButton').checked) {
         if (lastKnownVariables['Stats']['DEX'] >= 8) {
             NegativeAlert(i18next.t('popups.increase_dex_failed'));
             return;
         }
-        var newDex = lastKnownVariables['Stats']['DEX'] + 1;
-        UpdateCharacterElement("Stats/DEX", newDex);
-        AddToLog(i18next.t('popups.character_levelup_dex', { characterName: lastKnownVariables['CharacterName'], newDex: newDex, newHD: newHD }));
+        leveledUpValue = lastKnownVariables['Stats']['DEX'] + 1;
+        leveledUpStat = "DEX";
+        AddToLog(i18next.t('popups.character_levelup_dex', { characterName: lastKnownVariables['CharacterName'], newDex: leveledUpValue, newHD: newHD }));
     }
     if (document.getElementById('IncreaseWILButton').checked) {
         if (lastKnownVariables['Stats']['WIL'] >= 8) {
             NegativeAlert(i18next.t('popups.increase_wil_failed'));
             return;
         }
-        var newWil = lastKnownVariables['Stats']['WIL'] + 1;
-        UpdateCharacterElement("Stats/WIL", newWil);
-        AddToLog(i18next.t('popups.character_levelup_wil', { characterName: lastKnownVariables['CharacterName'], newWil: newWil, newHD: newHD }));
+        leveledUpValue = lastKnownVariables['Stats']['WIL'] + 1;
+        leveledUpStat = "WIL";
+        AddToLog(i18next.t('popups.character_levelup_wil', { characterName: lastKnownVariables['CharacterName'], newWil: leveledUpValue, newHD: newHD }));
     }
 
     levelupModal.style.display = "none";
-    UpdateCharacterElement("XP", newXP);
-    UpdateCharacterElement("HD", newHD, true);
+
+    UpdateCharacterElements([
+        { key: "XP", value: newXP, isBasic: false },
+        { key: "HD", value: newHD, isBasic: true },
+        { key: "Stats/" + leveledUpStat, value: leveledUpValue }
+    ]);
 });
 
 //Create an character button dynamically.  
@@ -2885,34 +2899,30 @@ function addCharacterButton(id, characterInfo) {
     var charShortStats = document.createElement("P");
     namePlateElement.appendChild(charShortStats);
 
+    charShortStats.innerHTML = "";
     if (woundDifference != 0) {
+        console.log("woundDifference: " + woundDifference + ", armorDifference: " + armorDifference);
         if (woundDifference < 0) {
-            charShortStats.innerHTML = '<i class="fa-solid fa-briefcase-medical" aria-hidden="true">&nbsp;' + Math.abs(woundDifference) + '</i>&nbsp;';
+            charShortStats.innerHTML += '<i class="fa-solid fa-briefcase-medical" aria-hidden="true">&nbsp;' + Math.abs(woundDifference) + '</i>&nbsp;';
         }
         else if (woundDifference > 0) {
-            charShortStats.innerHTML = ' <i class="fa-solid fa-burst"></i>'; '<i class="fa-solid fa-burst" aria-hidden="true">&nbsp;' + Math.abs(woundDifference) + '</i>&nbsp;';
+            charShortStats.innerHTML += '<i class="fa-solid fa-burst" aria-hidden="true">&nbsp;' + Math.abs(woundDifference) + '</i>&nbsp;';
         }
-        setTimeout(() => {
-            charShortStats.innerHTML = shortStatsHTML;
-            charShortStats.className = "ShortStats";
-        }, 3000);
     }
-    else if (armorDifference != 0) {
+    if (armorDifference != 0) {
+        console.log("woundDifference: " + woundDifference + ", armorDifference: " + armorDifference);
         if (armorDifference < 0) {
-            charShortStats.innerHTML = '<i class="fa-solid fa-shield" aria-hidden="true">&nbsp;' + armorDifference + '</i>&nbsp;';
+            charShortStats.innerHTML += '<i class="fa-solid fa-shield" aria-hidden="true">&nbsp;' + armorDifference + '</i>&nbsp;';
         }
         else if (armorDifference > 0) {
-            charShortStats.innerHTML = '<i class="fa-solid fa-shield" aria-hidden="true">&nbsp;' + Math.abs(armorDifference) + '</i>&nbsp;';
+            charShortStats.innerHTML += '<i class="fa-solid fa-shield" aria-hidden="true">&nbsp;' + Math.abs(armorDifference) + '</i>&nbsp;';
         }
-        setTimeout(() => {
-            charShortStats.innerHTML = shortStatsHTML;
-            charShortStats.className = "ShortStats";
-        }, 3000);
     }
-    else {
+
+    setTimeout(() => {
         charShortStats.innerHTML = shortStatsHTML;
         charShortStats.className = "ShortStats";
-    }
+    }, (woundDifference == 0 && armorDifference == 0) ? 0 : 3000);
 
     if (charType == "Player" && charState == "Active")
         uniquePlayersThatNeedLight++;
@@ -3497,7 +3507,6 @@ function UpdateLightDiceInfo() {
     var depletableLightDiceActive = 0;
     var permanentLightDiceActive = 0;
     var combinedLightItemString = "";
-    console.log("LD CHECK " + EquippedLightItems.length);
     for (let index = 0; index < EquippedLightItems.length; index++) {
         if (itemList[EquippedLightItems[index]] != null) {
             depletableLightDiceActive += SafeParseInt(itemList[EquippedLightItems[index]]['DepletableLightDice']);
@@ -3505,8 +3514,11 @@ function UpdateLightDiceInfo() {
             combinedLightItemString += itemList[EquippedLightItems[index]]['ItemName'] + (index < (EquippedLightItems.length - 1) ? " " + i18next.t('short_words.and') + " " : "");
         }
     }
-    UpdateCharacterElement("DepletableLightDiceActive", depletableLightDiceActive, true);
-    UpdateCharacterElement("PermanentLightDiceActive", permanentLightDiceActive, true);
+    UpdateCharacterElements([
+        { key: "DepletableLightDiceActive", value: depletableLightDiceActive, isBasic: true },
+        { key: "PermanentLightDiceActive", value: permanentLightDiceActive, isBasic: true }
+    ]);
+
     if (combinedLightItemString == "") {
         document.getElementById('LightDiesString').innerHTML = '<i class="fa-solid fa-eye-low-vision"></i> ' + i18next.t('short_words.none');
     }
@@ -3955,6 +3967,27 @@ function UpdateCharacterElement(keyToChange, valueToChange, isBasicElement = fal
     set(REF, valueToChange);
 }
 
+//How to use (no arrays)
+//UpdateCharacterElements([
+//    { key: "health", value: 10, isBasic: false },
+//   { key: "stamina", value: 5, isBasic: false },
+//   { key: "name", value: "Thorne", isBasic: true }
+//]);
+function UpdateCharacterElements(updateItems) {
+    if (selectedCharacter == -1 || !Array.isArray(updateItems) || updateItems.length === 0)
+        return;
+
+    const updates = {};
+
+    for (const { key, value, isBasic } of updateItems) {
+        const basePath = "Parties/" + currentPartyID + "/Characters" + (isBasic ? "Basic" : "") + "/" + selectedCharacter + "/";
+        updates[basePath + key] = value;
+    }
+
+    const rootRef = ref(db);
+    update(rootRef, updates);
+}
+
 function RemoveCharacterElement(keyToChange, isBasicElement = false) {
     remove(ref(db, "Parties/" + currentPartyID + "/Characters" + (isBasicElement ? "Basic" : "") + "/" + selectedCharacter + "/" + keyToChange));
 }
@@ -4184,8 +4217,10 @@ document.getElementById("hdDrainButton").addEventListener("click", inputEvt => {
         lastKnownVariables['HDDrain']++;
         AddToLog(i18next.t('hd_drain_success', { characterName: lastKnownVariables['CharacterName'], newHD: lastKnownVariables['HD'] }));
     }
-    UpdateCharacterElement("HDDrain", lastKnownVariables['HDDrain']);
-    UpdateCharacterElement("HD", lastKnownVariables['HD'], true);
+    UpdateCharacterElements([
+        { key: "HDDrain", value: lastKnownVariables['HDDrain'], isBasic: false },
+        { key: "HD", value: lastKnownVariables['HD'], isBasic: true }
+    ]);
 });
 
 document.getElementById("STRString").addEventListener("click", inputEvt => {
@@ -4202,8 +4237,10 @@ document.getElementById("STRString").addEventListener("click", inputEvt => {
     if (person == null || person == "") {
         //text = "User cancelled the prompt.";
     } else {
-        UpdateCharacterElement("Stats/STR", SafeParseInt(person, 0, 8));
-        UpdateCharacterElement("Stats/STRDrain", 0);
+        UpdateCharacterElements([
+            { key: "Stats/STR", value: SafeParseInt(person, 0, 8), isBasic: false },
+            { key: "Stats/STRDrain", value: 0, isBasic: false }
+        ]);
     }
 });
 
@@ -4213,8 +4250,10 @@ document.getElementById("DEXString").addEventListener("click", inputEvt => {
     if (person == null || person == "" || isNaN(person)) {
         //text = "User cancelled the prompt.";
     } else {
-        UpdateCharacterElement("Stats/DEX", SafeParseInt(person, 0, 8));
-        UpdateCharacterElement("Stats/DEXDrain", 0);
+        UpdateCharacterElements([
+            { key: "Stats/DEX", value: SafeParseInt(person, 0, 8), isBasic: false },
+            { key: "Stats/DEXDrain", value: 0, isBasic: false }
+        ]);
     }
 });
 
@@ -4224,8 +4263,10 @@ document.getElementById("WILString").addEventListener("click", inputEvt => {
     if (person == null || person == "" || isNaN(person)) {
         //text = "User cancelled the prompt.";
     } else {
-        UpdateCharacterElement("Stats/WIL", SafeParseInt(person, 0, 8));
-        UpdateCharacterElement("Stats/WILDrain", 0);
+        UpdateCharacterElements([
+            { key: "Stats/WIL", value: SafeParseInt(person, 0, 8), isBasic: false },
+            { key: "Stats/WILDrain", value: 0, isBasic: false }
+        ]);
     }
 });
 
@@ -4235,8 +4276,10 @@ document.getElementById("CurrentHDString").addEventListener("click", inputEvt =>
     if (person == null || person == "" || isNaN(person)) {
         //text = "User cancelled the prompt.";
     } else {
-        UpdateCharacterElement("HD", SafeParseInt(person, 1, 10), true);
-        UpdateCharacterElement("HDDrain", 0);
+        UpdateCharacterElements([
+            { key: "HD", value: SafeParseInt(person, 0, 10), isBasic: true },
+            { key: "HDDrain", value: 0, isBasic: true }
+        ]);
     }
 });
 
@@ -4509,12 +4552,31 @@ function PlayerDamageResult(checkIfDead, deathRoll) {
             i18next.t('popups.character_death_check_result_success', { deathRoll: deathRoll, rollNeeded: ((lastKnownVariables['Wounds'] + currentWoundDamage) + 1) });
     }
 
-    if (currentArmorDamage > 0)
-        UpdateCharacterElement("CurrentArmor", SafeParseInt(lastKnownVariables['Armor']['Current'] - currentArmorDamage), true);
-    if (currentWoundDamage > 0)
-        UpdateCharacterElement("Wounds", SafeParseInt(lastKnownVariables['Wounds'] + currentWoundDamage), true);
-    if (characterDied)
-        UpdateCharacterElement("characterState", "Dead", true);
+    const updates = [];
+    if (currentArmorDamage > 0) {
+        updates.push({
+            key: "CurrentArmor",
+            value: SafeParseInt(lastKnownVariables['Armor']['Current'] - currentArmorDamage),
+            isBasic: true
+        });
+    }
+    if (currentWoundDamage > 0) {
+        updates.push({
+            key: "Wounds",
+            value: SafeParseInt(lastKnownVariables['Wounds'] + currentWoundDamage),
+            isBasic: true
+        });
+    }
+    if (characterDied) {
+        updates.push({
+            key: "characterState",
+            value: "Dead",
+            isBasic: true
+        });
+    }
+    if (updates.length > 0) {
+        UpdateCharacterElements(updates);
+    }
 
     InformationAlert(resultstring);
     document.getElementById('toolkitDamageAmount').value = 0;
@@ -4728,11 +4790,19 @@ function toolkitGoldAmountChanged() {
 
 document.getElementById('gainGoldButton').addEventListener('click', (event) => {
     var goldIncreaseAmount = SafeParseInt(document.getElementById('toolkitGoldGain').value);
-
-    UpdateCharacterElement("Gold", SafeParseInt(goldIncreaseAmount + lastKnownVariables['Gold']));
+    const updates = [];
+    updates.push({
+        key: "Gold",
+        value: SafeParseInt(goldIncreaseAmount + lastKnownVariables['Gold']),
+        isBasic: false
+    });
 
     if (document.getElementById('goldGainAlsoGainXP').checked) {
-        UpdateCharacterElement("XP", SafeParseInt(goldIncreaseAmount + lastKnownVariables['XP']));
+        updates.push({
+            key: "XP",
+            value: SafeParseInt(goldIncreaseAmount + lastKnownVariables['XP']),
+            isBasic: false
+        });
         if (goldIncreaseAmount + lastKnownVariables['XP'] > GetNextLevelXP(lastKnownVariables['HD'])) {
             if ((lastKnownVariables['HD'] + 1) >= 11)
                 InformationAlert(i18next.t('popups.gained_gold_and_xp_retire', { characterName: lastKnownVariables['CharacterName'], goldGained: goldIncreaseAmount }));
@@ -4745,6 +4815,8 @@ document.getElementById('gainGoldButton').addEventListener('click', (event) => {
     else
         InformationAlert(i18next.t('popups.gained_gold', { characterName: lastKnownVariables['CharacterName'], goldGained: goldIncreaseAmount }));
     document.getElementById('toolkitGoldGain').value = 0;
+
+    UpdateCharacterElements(updates);
     toolkitGoldAmountChanged();
 });
 
@@ -4765,12 +4837,22 @@ document.getElementById('payTaxesButton').addEventListener('click', (event) => {
     ConfirmWindowPopup(i18next.t('popups.pay_taxes_confirm', { goldAmount: taxAmount }), function () {
         var newGoldAmount = lastKnownVariables['Gold'] - taxAmount;
         var xpSpend = 0;
+        const updates = [];
         if (newGoldAmount < 0) {
             xpSpend = Math.abs(newGoldAmount);
-            UpdateCharacterElement("XP", SafeParseInt(lastKnownVariables['XP'] - xpSpend, 0, 9999999));
+            updates.push({
+                key: "XP",
+                value: SafeParseInt(lastKnownVariables['XP'] - xpSpend, 0, 9999999),
+                isBasic: false
+            });
             newGoldAmount = 0;
         }
-        UpdateCharacterElement("Gold", SafeParseInt(newGoldAmount, 0, 9999999));
+        updates.push({
+            key: "Gold",
+            value: SafeParseInt(newGoldAmount, 0, 9999999),
+            isBasic: false
+        });
+        UpdateCharacterElements(updates);
 
         var taxMessage = i18next.t('popups.tax_spend_message', { characterName: lastKnownVariables['CharacterName'], count: (taxAmount - xpSpend), newGoldAmount: newGoldAmount });
 
@@ -4799,12 +4881,27 @@ document.getElementById('carouseButton').addEventListener('click', (event) => {
         var debt = actualCarousingCost - lastKnownVariables['Gold'];
         if (debt < 0) debt = 0;
         var xpGained = Math.floor((actualCarousingCost - debt) * 0.5);
+        const updates = [];
         if (debt > 0)
-            UpdateCharacterElement("Gold", 0);
+            updates.push({
+                key: "Gold",
+                value: 0,
+                isBasic: false
+            });
         else
-            UpdateCharacterElement("Gold", SafeParseInt(lastKnownVariables['Gold'] - actualCarousingCost, 0, 9999999));
+            updates.push({
+                key: "Gold",
+                value: SafeParseInt(lastKnownVariables['Gold'] - actualCarousingCost, 0, 9999999),
+                isBasic: false
+            });
 
-        UpdateCharacterElement("XP", SafeParseInt(lastKnownVariables['XP'] + xpGained, 0, 9999999));
+        //XP
+        updates.push({
+            key: "XP",
+            value: SafeParseInt(lastKnownVariables['XP'] + xpGained, 0, 9999999),
+            isBasic: false
+        });
+        UpdateCharacterElements(updates);
 
         var carousingResult = "";
         if (debt > 0)
@@ -4847,8 +4944,6 @@ function CheckRelaxStatus() {
 //===================================================================================================
 document.getElementById('restButton').addEventListener('click', (event) => {
     var hadABrokenItem = 0;
-    UpdateCharacterElement("Wounds", SafeParseInt(0), true);
-    UpdateCharacterElement("CurrentArmor", SafeParseInt(lastKnownVariables['Armor']['Max']), true);
     if (lastKnownVariables['Stats']['STRDrain'] > 0) lastKnownVariables['Stats']['STR']++;
     lastKnownVariables['Stats']['STRDrain'] = SafeParseInt(lastKnownVariables['Stats']['STRDrain'] - 1);
     if (lastKnownVariables['Stats']['DEXDrain'] > 0) lastKnownVariables['Stats']['DEX']++;
@@ -4856,13 +4951,11 @@ document.getElementById('restButton').addEventListener('click', (event) => {
     if (lastKnownVariables['Stats']['WILDrain'] > 0) lastKnownVariables['Stats']['WIL']++;
     lastKnownVariables['Stats']['WILDrain'] = SafeParseInt(lastKnownVariables['Stats']['WILDrain'] - 1);
 
-    console.log("lastKnownVariables['HDDrain']: " + lastKnownVariables['HDDrain']);
     if (lastKnownVariables['HDDrain'] > 0) lastKnownVariables['HD']++;
     lastKnownVariables['HDDrain'] = SafeParseInt(lastKnownVariables['HDDrain'] - 1);
 
-    UpdateCharacterElement("HDDrain", lastKnownVariables['HDDrain']);
-    UpdateCharacterElement("HD", lastKnownVariables['HD'], true);
-    UpdateCharacterElement("Stats", lastKnownVariables['Stats']);
+    lastKnownVariables['Wounds'] = 0;
+    lastKnownVariables['CurrentArmor'] = SafeParseInt(lastKnownVariables['Armor']['Max']);
 
     var stressItemsToRemove = [];
     var stressAmountRemoved = 0;
@@ -4878,7 +4971,16 @@ document.getElementById('restButton').addEventListener('click', (event) => {
     }
     RemoveItems(stressItemsToRemove);
 
-    UpdateCharacterElement("Items", itemList);
+    UpdateCharacterElements([
+        { key: "Wounds", value: 0, isBasic: true },
+        { key: "CurrentArmor", value: SafeParseInt(lastKnownVariables['Armor']['Max']), isBasic: true },
+        { key: "HD", value: lastKnownVariables['HD'], isBasic: true },
+        { key: "HDDrain", value: lastKnownVariables['HDDrain'], isBasic: false },
+        { key: "Stats/STR", value: lastKnownVariables['Stats']['STR'], isBasic: false },
+        { key: "Stats/DEX", value: lastKnownVariables['Stats']['DEX'], isBasic: false },
+        { key: "Stats/WIL", value: lastKnownVariables['Stats']['WIL'], isBasic: false },
+    ]);
+
 
 
     var restedResult = "";
@@ -4980,8 +5082,9 @@ function RepairArmor(amountToRepair) {
         amountToRepair = lastKnownVariables['Armor']['Max'] - lastKnownVariables['Armor']['Current'];
     var useSupply = document.getElementById('useSupplyForRepair').checked;
 
-    ConfirmWindowPopup(useSupply ? i18next.t('repair_armor_confirm', { amountToRepair: amountToRepair }) : i18next.t('repair_armor_use_supply_confirm', { amountToRepair: amountToRepair }), function () {
+    ConfirmWindowPopup(useSupply ? i18next.t('popups.repair_armor_confirm', { amountToRepair: amountToRepair }) : i18next.t('popups.repair_armor_use_supply_confirm', { amountToRepair: amountToRepair }), function () {
         var supplyToRemove = null;
+        const updates = [];
         if (useSupply) {
             for (const [key, value] of Object.entries(itemList)) {
                 if (value['SpecialItemTag'] == "supply")
@@ -4991,12 +5094,14 @@ function RepairArmor(amountToRepair) {
                 NegativeAlert(i18next.t('popups.no_supplies_error'));
                 return;
             }
-
-            delete itemList[supplyToRemove];
-            UpdateCharacterElement("Items", itemList);
+            RemoveItem(supplyToRemove);
         }
-
-        UpdateCharacterElement("CurrentArmor", lastKnownVariables['Armor']['Current'] + amountToRepair, true);
+        updates.push({
+            key: "CurrentArmor",
+            value: (lastKnownVariables['Armor']['Current'] + amountToRepair),
+            isBasic: true
+        });
+        UpdateCharacterElements(updates);
         var repairResult = (supplyToRemove != null) ?
             i18next.t('popups.repair_armor_used_supply_success', { characterName: lastKnownVariables['CharacterName'], amountToRepair: amountToRepair }) :
             i18next.t('popups.repair_armor_success', { characterName: lastKnownVariables['CharacterName'], amountToRepair: amountToRepair });
@@ -5017,7 +5122,7 @@ document.getElementById('stressButtonWillRoll').addEventListener('click', (event
 });
 
 function AddStress() {
-    return AddItem(GetDefaultItemClass(i18next.t('stress_title'), i18next.t('explain_stress_item_title'), "stress"), 1, false, false, false);
+    return AddItem(GetDefaultItemClass(i18next.t('stress_title'), i18next.t('explain_stress_item_title'), "stress"), 1, 0, false, false);
 }
 
 //===================================================================================================
