@@ -1198,7 +1198,33 @@ async function UpdateCharacterList(characterList) {
     uniquePlayersWithLightItems = [];
     uniquePlayersThatNeedLight = 0;
 
+    document.getElementById('PartyList').innerHTML = "";
+    document.getElementById('PartyListOther').innerHTML = "";
+
+    const typeOrder = {
+        Player: 0,
+        Hireling: 1,
+        Pet: 2,
+        Storage: 3,
+        Vehicle: 4,
+        Other: 5
+    };
+
+    // Convert to real array
+    const sortedCharacters = [];
+
     characterList.forEach(element => {
+        sortedCharacters.push(element);
+    });
+
+    // Sort using custom order
+    sortedCharacters.sort((a, b) => {
+        const typeA = typeOrder[a.val().characterType] ?? 99;
+        const typeB = typeOrder[b.val().characterType] ?? 99;
+        return typeA - typeB;
+    });
+
+    sortedCharacters.forEach(element => {
         addCharacterButton(element.key, element.val());
     });
     UpdateCharacterButtons();
@@ -1232,7 +1258,10 @@ function UpdateCharacterButtons() {
         characterButtons[key].className = "CharacterButton ModuleButton DisableBackgroundImage";
         characterButtons[key].getElementsByClassName("NamePanel")[0].className = "NamePanel";
         if (characterButtons[key].id == selectedCharacter) {
-            characterButtons[key].className = characterButtons[key].className = "CharacterButton ModuleButton ExpandedCharacterButton";
+            if (characterButtons[key].offsetWidth === 200)
+                characterButtons[key].className = characterButtons[key].className = "CharacterButton ModuleButton ExpandedCharacterButton";
+            else
+                characterButtons[key].className = characterButtons[key].className = "CharacterButton ModuleButton ExpandedCharacterButtonSmall";
             characterButtons[key].getElementsByClassName("NamePanel")[0].className = "NamePanel selectedButton";
         }
     }
@@ -1641,13 +1670,128 @@ function ArcaneStrikesTicksChanged() {
     UpdateCharacterElement("ArcaneStrikesRemaining", checkedCount);
 }
 
+
+let currentSelectedRadioPlayer;
+let playerSelectOption = "";
+var playerSelectModal = document.getElementById("playerSelectModal");
+function UpdateCurrentSelectedRadioPlayer() {
+    const rbs = document.querySelectorAll('input[name="playerSelect"]');
+    for (var i = 0; i < rbs.length; i++) {
+        if (rbs[i].checked) {
+            currentSelectedRadioPlayer = rbs[i].id;
+        }
+    }
+    if (currentSelectedRadioPlayer != null) {
+        var characterName = i18next.t('everyone_title');
+        if (firebaseCharacterBasic[currentSelectedRadioPlayer] != null)
+            characterName = firebaseCharacterBasic[currentSelectedRadioPlayer]['CharacterName'];
+        document.getElementById('ConfirmPlayerButton').style = 'Display:unset; margin-top: 20px';
+        if (playerSelectOption == "transferItem")
+            document.getElementById('ConfirmPlayerButton').innerHTML = i18next.t('transfer_item_to_player_button', { characterName: characterName });
+        if (playerSelectOption == "transferGold")
+            document.getElementById('ConfirmPlayerButton').innerHTML = i18next.t('transfer_gold_to_player_button', { characterName: characterName });
+        if (playerSelectOption == "selectNewLoyalty")
+            document.getElementById('ConfirmPlayerButton').innerHTML = i18next.t('transfer_loyalty_to_player_button', { characterName: characterName });
+    }
+    else {
+        document.getElementById('ConfirmPlayerButton').style = 'Display:none;';
+    }
+}
+
+function OpenCharacterSelectScreen(titleText, selectionOption, playerOnlySelection = false) {
+    playerSelectModal.style.display = "block";
+    document.getElementById("PlayerSelectTitle").textContent = titleText;
+
+
+    const characterContainer = document.getElementById("PlayerSelectModal");
+    characterContainer.innerHTML = "";
+
+    const groupedCharacters = {
+        Player: [],
+        Hireling: [],
+        Pet: [],
+        Storage: [],
+        Vehicle: []
+    };
+
+    for (const [key, value] of Object.entries(firebaseCharacterBasic)) {
+        if (key == selectedCharacter)
+            continue;
+        let characterID = key;
+        let characterType = value['characterType'] ?? "Player";
+        let characterState = value['characterState'];
+
+        if (characterType != "Player" && playerOnlySelection)
+            continue;
+
+        console.log("prof: " + value['HirelingProffesion']);
+
+        if (characterState === "Dead" || characterState === "Retired") continue;
+        if (characterType === "Hireling") {
+            if (value['HirelingProffesion'] == null || value['HirelingProffesion'] === dropdownsHirlingProfessions[0]) continue;
+        }
+
+        let stateSuffix = characterState === "Away" ? " (" + characterState + ")" : "";
+        let characterName = value['CharacterName'] + stateSuffix;
+
+        if (characterType === "Hireling") {
+            characterName += ' (';
+            characterName += i18next.t("profession_" + (value['HirelingProffesion'].toLowerCase() + "_title")) + ")";
+        }
+
+        const checkboxHTML = `
+            <div class="character-item">
+                <input type="radio" id="${characterID}" name="playerSelect" value="${characterName}">
+                <label for="${characterID}">${characterName}</label>
+            </div>
+        `;
+        groupedCharacters[characterType].push(checkboxHTML);
+    }
+
+    if (playerOnlySelection) {
+        const checkboxHTML = `
+            <div class="character-item">
+                <input type="radio" id="Everyone" name="playerSelect" value="${i18next.t('everyone_title')}">
+                <label for="Everyone">${i18next.t('everyone_title')}</label>
+            </div>
+        `;
+        groupedCharacters["Other"] = [];
+        groupedCharacters["Other"].push(checkboxHTML);
+    }
+
+    for (const [type, items] of Object.entries(groupedCharacters)) {
+        if (items.length === 0) continue;
+
+        console.log("type: " + type);
+
+        const section = `
+            <div class="character-section ${type === 'Hireling' ? 'hirelings' : ''}">
+                <h3>${i18next.t("type_" + type.toLowerCase() + "_title", { count: 1 })}</h3>
+                ${items.join("")}
+            </div>
+        `;
+        characterContainer.innerHTML += section;
+    }
+
+    document.querySelectorAll('.character-item input[type="radio"]').forEach(radio => {
+        radio.addEventListener('change', function (event) {
+            UpdateCurrentSelectedRadioPlayer();
+        });
+    });
+
+    currentSelectedRadioPlayer = null;
+    playerSelectOption = selectionOption;
+    UpdateCurrentSelectedRadioPlayer();
+}
+
 document.getElementById("ConfirmPlayerButton").addEventListener("click", async function (event) {
     if (currentSelectedRadioPlayer != null) {
+        console.log("currentSelectedRadioPlayer: " + currentSelectedRadioPlayer);
         var oldOwnerCharacterName = lastKnownVariables['CharacterName'];
-        var newOwnerCharacterName = firebaseCharacterBasic[currentSelectedRadioPlayer]['CharacterName'];
-        var newOwnerCharacterType = firebaseCharacterBasic[currentSelectedRadioPlayer]['characterType'];
+        var newOwnerCharacterName = firebaseCharacterBasic[currentSelectedRadioPlayer] == null ? i18next.t('everyone_title') : firebaseCharacterBasic[currentSelectedRadioPlayer]['CharacterName'];
+        var newOwnerCharacterType = firebaseCharacterBasic[currentSelectedRadioPlayer] == null ? i18next.t('everyone_title') : firebaseCharacterBasic[currentSelectedRadioPlayer]['characterType'];
         //Item transfer
-        if (itemIDInspecting != -1) {
+        if (itemIDInspecting != -1 && playerSelectOption == 'transferItem') {
 
             var itemName = itemList[itemIDInspecting]['ItemName'];
 
@@ -1689,36 +1833,55 @@ document.getElementById("ConfirmPlayerButton").addEventListener("click", async f
                             NegativeAlert(i18next.t('popups.trader_not_enough_space', { newOwnerCharacterName: newOwnerCharacterName }));
                     });
                 });
-                playerSelectModal.style.display = "none";
+                CloseConfirmPlayerMenu();
             });
         }
 
         //Gold transfer
-        var goldSpendText = document.getElementById('toolkitGoldSpend').value;
-        var goldSpendAmount = SafeParseInt(goldSpendText, 0, 999999);
-        if (goldSpendAmount > 0) {
-            ConfirmWindowPopup(i18next.t('popups.give_gold_confirm_message', { goldSpendAmount: goldSpendAmount, newOwnerCharacterName: newOwnerCharacterName }), function () {
-                var newGoldAmount = lastKnownVariables['Gold'] - goldSpendAmount;
-                UpdateCharacterElement("Gold", SafeParseInt(newGoldAmount, 0, 9999999));
-                set(ref(db, "Parties/" + currentPartyID + "/Characters/" + currentSelectedRadioPlayer + "/Gold"), increment(goldSpendAmount));
-                AddToLog(i18next.t('popups.give_gold_success', { oldOwnerCharacterName: oldOwnerCharacterName, goldSpendAmount: goldSpendAmount, newOwnerCharacterName: newOwnerCharacterName }));
-                playerSelectModal.style.display = "none";
-            });
+        if (playerSelectOption == 'transferGold') {
+            var goldSpendText = document.getElementById('toolkitGoldSpend').value;
+            var goldSpendAmount = SafeParseInt(goldSpendText, 0, 999999);
+            if (goldSpendAmount > 0) {
+                ConfirmWindowPopup(i18next.t('popups.give_gold_confirm_message', { goldSpendAmount: goldSpendAmount, newOwnerCharacterName: newOwnerCharacterName }), function () {
+                    var newGoldAmount = lastKnownVariables['Gold'] - goldSpendAmount;
+                    UpdateCharacterElement("Gold", SafeParseInt(newGoldAmount, 0, 9999999));
+                    set(ref(db, "Parties/" + currentPartyID + "/Characters/" + currentSelectedRadioPlayer + "/Gold"), increment(goldSpendAmount));
+                    AddToLog(i18next.t('popups.give_gold_success', { oldOwnerCharacterName: oldOwnerCharacterName, goldSpendAmount: goldSpendAmount, newOwnerCharacterName: newOwnerCharacterName }));
+                    CloseConfirmPlayerMenu();
+                });
+            }
+        }
+
+        //Select new loyalty
+        if (playerSelectOption == 'selectNewLoyalty') {
+            var newLoyalty = currentSelectedRadioPlayer;
+            if (lastKnownVariables['CharacterType'] == "Vehicle" || lastKnownVariables['CharacterType'] == "Storage")
+                AddToLog(i18next.t('character_new_owner', { characterName: lastKnownVariables['CharacterName'], newUser: newLoyalty == -1 ? i18next.t('everyone_title') : newOwnerCharacterName }));
+            else
+                AddToLog(i18next.t('character_new_loyalty', { characterName: lastKnownVariables['CharacterName'], newUser: newLoyalty == -1 ? i18next.t('everyone_title') : newOwnerCharacterName }));
+            UpdateCharacterElement("CharacterLoyalty", newLoyalty, true);
+            CloseConfirmPlayerMenu();
         }
     }
     else
         NegativeAlert(i18next.t('popups.no_character_selected'));
 });
 
+function CloseConfirmPlayerMenu() {
+    playerSelectModal.style.display = "none";
+    currentSelectedRadioPlayer = -1;
+    playerSelectOption = "";
+}
+
 
 document.getElementById("transferGoldButton").addEventListener("click", function (event) {
     var goldSpendText = document.getElementById('toolkitGoldSpend').value;
     var goldSpendAmount = SafeParseInt(goldSpendText, 0, 999999);
-    OpenCharacterSelectScreen(i18next.t('popups.pick_trading_character_gold', { goldSpendAmount: goldSpendAmount }));
+    OpenCharacterSelectScreen(i18next.t('popups.pick_trading_character_gold', { goldSpendAmount: goldSpendAmount }), "transferGold");
 });
 
 document.getElementById("MoveItemButton").addEventListener("click", function (event) {
-    OpenCharacterSelectScreen(i18next.t('popups.pick_trading_character_item', { itemName: itemList[itemIDInspecting]['ItemName'] }));
+    OpenCharacterSelectScreen(i18next.t('popups.pick_trading_character_item', { itemName: itemList[itemIDInspecting]['ItemName'] }), "transferItem");
 });
 
 document.getElementById("ConvertItem").addEventListener("click", function (event) {
@@ -1727,78 +1890,6 @@ document.getElementById("ConvertItem").addEventListener("click", function (event
     itemList[itemIDInspecting].SpecialItemTag = null;
     InspectItem(itemIDInspecting);
 });
-
-var playerSelectModal = document.getElementById("playerSelectModal");
-function OpenCharacterSelectScreen(titleText) {
-    playerSelectModal.style.display = "block";
-    document.getElementById("PlayerSelectTitle").textContent = titleText;
-
-
-    const characterContainer = document.getElementById("PlayerSelectModal");
-    characterContainer.innerHTML = "";
-
-    const groupedCharacters = {
-        Player: [],
-        Hireling: [],
-        Pet: [],
-        Storage: [],
-        Vehicle: []
-    };
-
-    for (const [key, value] of Object.entries(firebaseCharacterBasic)) {
-        if (key == selectedCharacter)
-            continue;
-        let characterID = key;
-        let characterType = value['characterType'] ?? "Player";
-        let characterState = value['characterState'];
-
-        console.log("prof: " + value['HirelingProffesion']);
-
-        if (characterState === "Dead") continue;
-        if (characterType === "Hireling") {
-            if (value['HirelingProffesion'] == null || value['HirelingProffesion'] === dropdownsHirlingProfessions[0]) continue;
-        }
-
-        let stateSuffix = characterState === "Away" ? " (" + characterState + ")" : "";
-        let characterName = value['CharacterName'] + stateSuffix;
-
-        if (characterType === "Hireling") {
-            characterName += ' (';
-            characterName += i18next.t("profession_" + (value['HirelingProffesion'].toLowerCase() + "_title")) + ")";
-        }
-
-        const checkboxHTML = `
-            <div class="character-item">
-                <input type="radio" id="${characterID}" name="playerSelect" value="${characterName}">
-                <label for="${characterID}">${characterName}</label>
-            </div>
-        `;
-        groupedCharacters[characterType].push(checkboxHTML);
-    }
-
-    for (const [type, items] of Object.entries(groupedCharacters)) {
-        if (items.length === 0) continue;
-
-        console.log("type: " + type);
-
-        const section = `
-            <div class="character-section ${type === 'Hireling' ? 'hirelings' : ''}">
-                <h3>${i18next.t("type_" + type.toLowerCase() + "_title", { count: 1 })}</h3>
-                ${items.join("")}
-            </div>
-        `;
-        characterContainer.innerHTML += section;
-    }
-
-    document.querySelectorAll('.character-item input[type="radio"]').forEach(radio => {
-        radio.addEventListener('change', function (event) {
-            UpdateCurrentSelectedRadioPlayer();
-        });
-    });
-
-    currentSelectedRadioPlayer = null;
-    UpdateCurrentSelectedRadioPlayer();
-}
 
 document.getElementById("AddSpellButton").addEventListener("click", function (event) {
 
@@ -1845,25 +1936,6 @@ function AddSpellToInspectItem(spellName, spellEffect, spellLevel, spellID) {
     spelName.innerHTML = "<b class='BoldTitle'>" + spellName + spellLevelText + "</b>: " + spellEffect + "</p>";
     newDiv.appendChild(spelName);
     spellListid.appendChild(newDiv);
-
-}
-
-
-let currentSelectedRadioPlayer;
-function UpdateCurrentSelectedRadioPlayer() {
-    const rbs = document.querySelectorAll('input[name="playerSelect"]');
-    for (var i = 0; i < rbs.length; i++) {
-        if (rbs[i].checked) {
-            currentSelectedRadioPlayer = rbs[i].id;
-        }
-    }
-    if (currentSelectedRadioPlayer != null) {
-        document.getElementById('ConfirmPlayerButton').style = 'Display:unset; margin-top: 20px';
-        document.getElementById('ConfirmPlayerButton').innerHTML = i18next.t('transfer_to_player_button', { characterName: firebaseCharacterBasic[currentSelectedRadioPlayer]['CharacterName'] });
-    }
-    else {
-        document.getElementById('ConfirmPlayerButton').style = 'Display:none;';
-    }
 }
 
 var spellInspecting = -1;
@@ -2379,6 +2451,7 @@ window.addEventListener('mousedown', function (ev) {
     }
     if (event.target == playerSelectModal) {
         playerSelectModal.style.display = "none";
+        currentSelectedRadioPlayer = -1;
     }
     if (event.target == createCharacterModal) {
         createCharacterModal.style.display = "none";
@@ -2489,8 +2562,8 @@ function AddItem(itemToAdd, amountToAdd, costPerItem, inspectItemAfter, addToLog
                 AddToLog(i18next.t('popups.adding_item_succeeded_buy', { count: amountToAdd, characterName: lastKnownVariables['CharacterName'], itemName: itemToAdd['ItemName'], count: amountToAdd, cost: combinedItemValue }));
             else if (costPerItem < 0)
                 AddToLog(i18next.t('popups.adding_item_succeeded_supply', { count: amountToAdd, characterName: lastKnownVariables['CharacterName'], itemName: itemToAdd['ItemName'], count: amountToAdd }));
-               else
-            AddToLog(i18next.t('popups.adding_item_succeeded_free', { count: amountToAdd, characterName: lastKnownVariables['CharacterName'], itemName: itemToAdd['ItemName'], count: amountToAdd }));
+            else
+                AddToLog(i18next.t('popups.adding_item_succeeded_free', { count: amountToAdd, characterName: lastKnownVariables['CharacterName'], itemName: itemToAdd['ItemName'], count: amountToAdd }));
         }
         //Inspect the item is inspect item is ticked    
         if (inspectItemAfter)
@@ -2553,6 +2626,9 @@ async function EditStat(statName, type) {
 
 //Save the information on the modal to the item and push to database
 function SaveItem() {
+
+    if (user != null)
+        remove(ref(db, 'Parties/' + currentPartyID + '/activeUsers/' + user.uid + "/InspectingItem"));
 
     //Check item size
     var newTotalBoxSize = 0;
@@ -2632,9 +2708,30 @@ editableElements.forEach(editableDiv => {
 
 //Item inspect modal
 var itemIDInspecting = -1;
-var oldInspectItemArmorValue = 0;
 var inspectItemModal = document.getElementById("inspectItemModal");
-function InspectItem(itemToInspect) {
+async function InspectItem(itemToInspect) {
+
+    var lockedByUserName = "";
+    await get(ref(db, 'Parties/' + currentPartyID + '/activeUsers')).then(async (snapshot) => {
+        if (snapshot.exists()) {
+            for (const [key, value] of Object.entries(snapshot.val())) {
+                if (user.uid == key)
+                    continue; //Skip self
+                if (value['InspectingItem'] != null)
+                    if (value['InspectingItem'] == itemToInspect)
+                        lockedByUserName = value['userName'];
+            }
+        }
+    });
+
+    if (lockedByUserName != "") {
+        NegativeAlert(lockedByUserName + ' is currently editing this item. Please wait until they are done or pick a different item.');
+        return;
+    }
+
+    if (user != null)
+        set(ref(db, 'Parties/' + currentPartyID + '/activeUsers/' + user.uid + "/InspectingItem"), itemToInspect);
+
     itemIDInspecting = itemToInspect;
 
     if (itemList[itemIDInspecting] != null) {
@@ -2665,7 +2762,6 @@ function InspectItem(itemToInspect) {
         document.getElementById("inspectItemName").textContent = itemList[itemIDInspecting]['ItemName'] != null ? itemList[itemIDInspecting]['ItemName'] : "Item name";
         document.getElementById("inspectItemExtraInfo").textContent = itemList[itemIDInspecting]['ExtraInfo'] != null ? itemList[itemIDInspecting]['ExtraInfo'] : "";
 
-        oldInspectItemArmorValue = SafeParseInt(itemList[itemIDInspecting]['ArmorValue']);
         SetItemStatBlockInt('ArmorValue');
         SetItemStatBlockInt('DamageReduction');
         SetItemStatBlockInt('WeaponValue');
@@ -2852,6 +2948,10 @@ function addCharacterButton(id, characterInfo) {
     if (charType == null || charType == undefined || charType == "" || charType == "Player")
         charType = "Player";
 
+    let charLoyalty = characterInfo['CharacterLoyalty'];
+    if (charLoyalty == null || charLoyalty == undefined || charLoyalty == "")
+        charLoyalty = "Everyone";
+
     let charState = characterInfo['characterState'];
     if (charState == null || charState == undefined || charState == "")
         charState = "Active";
@@ -2948,6 +3048,58 @@ function addCharacterButton(id, characterInfo) {
     if (charState == "Dead")
         charType = "Dead";
 
+
+    var existingParent = document.getElementById("characterWrapper_" + charLoyalty);
+    console.log("existingParent: " + existingParent);
+
+    //New
+    var categoryType = charType;
+    var foo = document.getElementById("Type" + categoryType);
+    if (categoryType != "Player") {
+
+        if (existingParent != null) {
+            var arrowDiv = document.createElement("Div");
+            arrowDiv.innerHTML = '<i class="fa-solid fa-l"></i>';
+            arrowDiv.className = "characterButtonArrow";
+            buttonElement.style.width = '160px';
+            buttonElement.style.marginLeft = '40px';
+            buttonElement.appendChild(arrowDiv);
+            existingParent.appendChild(buttonElement);
+            return;
+        }
+
+        var partyList = document.getElementById("PartyListOther");
+        if (foo == null) {
+            var newTypeDiv = document.createElement("Div");
+            newTypeDiv.id = "Type" + categoryType + "Parent";
+            partyList.appendChild(newTypeDiv);
+            var newTitle = document.createElement("H3");
+
+            if (categoryType == "Retired" || categoryType == "Dead")
+                newTitle.textContent = i18next.t('status_' + (categoryType.toLowerCase()));
+            else
+                newTitle.textContent = i18next.t('type_' + (categoryType.toLowerCase() + '_title_other'));
+
+            newTypeDiv.appendChild(newTitle);
+            var newTypeListDiv = document.createElement("Div");
+            newTypeListDiv.id = "Type" + categoryType;
+            newTypeDiv.appendChild(newTypeListDiv);
+            foo = newTypeListDiv;
+        }
+        foo.appendChild(buttonElement);
+    }
+    else {
+        var partyList = document.getElementById("PartyList");
+        var characterWrapper = document.createElement("Div");
+        characterWrapper.id = "characterWrapper_" + id;
+        characterWrapper.appendChild(buttonElement);
+        partyList.appendChild(characterWrapper);
+    }
+
+
+
+    //Backup
+    return;
     var partyList = document.getElementById("PartyList");
     var foo = document.getElementById("Type" + charType);
 
@@ -2974,6 +3126,7 @@ let relaxStatusChangesRef = null;
 let notesChangesRef = null;
 let characterNameChangesRef = null;
 let characterTypeChangesRef = null;
+let characterLoyaltyChangesRef = null;
 let hirelingProffesionsChangesRef = null;
 let characterStateChangesRef = null;
 let userNameChangesRef = null;
@@ -3002,11 +3155,14 @@ function SelectCharacter(idToSelect) {
     if (idToSelect != -1 && switchingCharacter)
         return;
 
+    document.getElementById('OpenEnemyMenu').style.display = (user.uid == activeGMIDID) ? "" : "none";
+
     lastKnownVariables['Stats'] = null;
     selectedCharacter = idToSelect;
 
     //Disable all modals
     playerSelectModal.style.display = "none";
+    currentSelectedRadioPlayer = -1;
     inspectItemModal.style.display = "none";
     editSpellModal.style.display = "none";
     levelupModal.style.display = "none";
@@ -3036,6 +3192,7 @@ async function setFirebaseData() {
     await FirebaseUpdatePlayerNotes();
     await FirebaseUpdateCharacterName();
     await FirebaseUpdateCharacterType();
+    await FirebaseUpdateCharacterLoyalty();
     await FirebaseUpdateCharacterState();
     await FirebaseUpdateHirelingProffesion();
     await FirebaseUpdateUsername();
@@ -3121,6 +3278,10 @@ function FirebaseUpdateCharacterType() {
 
             if (snapshot.val() != null) {
                 lastKnownVariables['CharacterType'] = snapshot?.val() || "Player";
+
+                document.getElementById("loyalToTitle").textContent = i18next.t('loyalto_title');
+                document.getElementById("loyalToButton").style.display = lastKnownVariables['CharacterType'] != "Player" ? "block" : "none";
+
                 document.getElementById('DropdownPlayerTypeString').textContent = i18next.t('type_' + lastKnownVariables['CharacterType'].toLowerCase() + "_title_one");
 
                 //Hide or show specific elements on sheet
@@ -3129,6 +3290,8 @@ function FirebaseUpdateCharacterType() {
 
                 var isStaticCharacter = lastKnownVariables['CharacterType'] == "Vehicle" || lastKnownVariables['CharacterType'] == "Storage";
                 document.getElementById("RightSide").style.display = isStaticCharacter ? "none" : "flex";
+                if (isStaticCharacter)
+                    document.getElementById("loyalToTitle").textContent = i18next.t('ownedby_title'); //Set loyal to text to owned by for static objects
 
                 document.getElementById("PlayerSkills").style.display = lastKnownVariables['CharacterType'] == "Player" ? "inherit" : "none";
                 document.getElementById("HirelingSkills").style.display = lastKnownVariables['CharacterType'] == "Hireling" ? "inherit" : "none";
@@ -3146,6 +3309,36 @@ function FirebaseUpdateCharacterType() {
                 document.getElementById("toolkitTabButtonSkillCheck").style.display = isStaticCharacter ? "none" : "block";
             }
             resolve();
+        });
+    });
+}
+
+function FirebaseUpdateCharacterLoyalty() {
+    return new Promise((resolve, reject) => {
+        if (characterLoyaltyChangesRef)
+            off(characterLoyaltyChangesRef);
+        characterLoyaltyChangesRef = ref(db, 'Parties/' + currentPartyID + '/CharactersBasic/' + selectedCharacter + "/CharacterLoyalty");
+        onValue(characterLoyaltyChangesRef, (snapshot) => {
+            var loyalToText = "Everyone";
+            if (snapshot.val() != null) {
+                console.log("Loyalty: " + snapshot.val());
+                lastKnownVariables['CharacterLoyalty'] = snapshot?.val() || loyalToText;
+                loyalToText = lastKnownVariables['CharacterLoyalty'];
+            }
+            if (loyalToText == "Everyone") {
+                document.getElementById("loyalToString").textContent = i18next.t('everyone_title');
+                resolve();
+            }
+            else {
+                var charName = "?";
+                get(ref(db, 'Parties/' + currentPartyID + '/CharactersBasic/' + loyalToText + "/CharacterName")).then(async (snapshot) => {
+                    if (snapshot.val() != null) {
+                        charName = snapshot?.val() || "?";
+                    }
+                    document.getElementById("loyalToString").textContent = charName;
+                    resolve();
+                });
+            }
         });
     });
 }
@@ -4085,6 +4278,13 @@ document.getElementById("UserNameButton").addEventListener("click", inputEvt => 
         UpdateCharacterElement("User", person);
     }
 });
+
+document.getElementById("loyalToButton").addEventListener("click", inputEvt => {
+
+
+    OpenCharacterSelectScreen((lastKnownVariables['CharacterType'] == "Vehicle" || lastKnownVariables['CharacterType'] == "Storage") ? i18next.t('ownedby_selectnew_title', { characterName: lastKnownVariables['CharacterName'] }) : i18next.t('loyalto_selectnew_title', { characterName: lastKnownVariables['CharacterName'] }), "selectNewLoyalty", true);
+});
+
 
 //New character starting weapons
 const dropdownsStartingWeapons = ["Dagger", "Staff"];
@@ -5183,8 +5383,7 @@ document.getElementById('toolkitDiceBreaks').addEventListener('input', diceRollC
 let currentSelectedRadioDiceCheck;
 var buffBreakText = "";
 function diceRollChanged() {
-
-    //TODO: This gets called too soon
+    buffBreakText = "";
 
     document.getElementById('BuffAndBreakValues').style.display = 'none';
     document.getElementById('dieButton').style = 'Display:none';

@@ -546,6 +546,10 @@ body {
     min-height: 200px !important;
 }
 
+.ExpandedCharacterButtonSmall {
+    min-height: 160px !important;
+}
+
 .DisableBackgroundImage {
     background-image: none !important;
 }
@@ -558,6 +562,7 @@ body {
     display: flex;
     transition: .2s;
     padding: 0px !important;
+    height: 58;
 }
 
 .NamePanel {
@@ -574,6 +579,13 @@ body {
     font-family: "Roboto";
     width: 80%;
     margin: 0% 10%;
+}
+
+.characterButtonArrow{
+    position: absolute;
+  margin-left: -25px;
+  margin-top: 7px;
+  font-size: 27px;
 }
 
 #PartyList {
@@ -1078,6 +1090,10 @@ div.OverflowScroll {
     font-size: 16px;
     border: none;
     cursor: pointer;
+}
+
+.dropdown {
+    cursor: default;
 }
 
 /* Dropdown Content (Hidden by Default) */

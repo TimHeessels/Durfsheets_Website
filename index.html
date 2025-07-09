@@ -721,7 +721,10 @@
                     overview</div>
             </button>
         </div>
+        <h3>Players</h3>
         <div id="PartyList" class="FlexAlign">
+        </div>
+                <div id="PartyListOther" class="FlexAlign">
         </div>
         <div id="LogPanel" style="Display: none;">
             <h3 static-i18n="log_title">Log</h3>
@@ -794,14 +797,18 @@
                 <img class="DurfLogo" src="./img/DurfLogo.png" alt="">
                 <div class="TopBar">
                     <div class="HoverEffect TopSheetTexts" id="CharacterNameButton">
-                        <h3 class="CharacterNameText" static-i18n="character_name_title">Name:</h3>
+                        <h3 class="CharacterNameText" static-i18n="character_name_title">Name</h3>
                         <p class="CharacterNameText BlueFont" id="CharacterNameString">?</p>
                     </div>
                     <div class="HoverEffect TopSheetTexts" id="UserNameButton">
-                        <h3 class="CharacterNameText" static-i18n="player_title">Player:</h3>
+                        <h3 class="CharacterNameText" static-i18n="player_title">Player</h3>
                         <p class="CharacterNameText BlueFont" id="PlayerNameString">?</p>
                     </div>
-                    <div class="dropdown TopSheetTexts">
+                          <div class="HoverEffect TopSheetTexts" id="loyalToButton" >
+                        <h3 class="CharacterNameText" id="loyalToTitle">Loyal to</h3>
+                        <p class="CharacterNameText BlueFont" id="loyalToString">?</p>
+                    </div>
+                    <div class="dropdown TopSheetTexts" >
                         <h3 class="CharacterNameText" static-i18n="type_title">Type:</h3>
                         <p class="CharacterNameText BlueFont" id="DropdownPlayerTypeString">Player</p>
                         <div class="dropdown-content">
