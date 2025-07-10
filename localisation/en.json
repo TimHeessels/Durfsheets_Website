@@ -1136,8 +1136,8 @@
     "SpendOnitems": "Gold spend on buying items: {{value}}",
     "SpendOnCarousing": "Gold spend carousing: {{value}}",
     "TaxSpend": "Total spend on taxes: {{value}}",
-    "OtherGainedGold": "Gold gained in other ways: {{value}}",
-    "OtherSpendGold": "Gold spend in other ways: {{value}}",
+    "OtherGainedGold": "Gold gained: {{value}}",
+    "OtherSpendGold": "Gold spend manually: {{value}}",
     "Healed": "Wounds healed: {{value}}",
     "DamageTaken": "Wounds taken: {{value}}",
     "ArmorDamage": "Armor damaged: {{value}}",
@@ -1146,10 +1146,13 @@
     "XpLost": "Total XP lost: {{value}}",
     "TimesLeveledUp": "Leveled up: {{value}} times",
     "Debt": "Total debt: {{value}}",
+    "StressTaken": "Stress taken: {{value}}",
+    "ItemsAddedToTreasure" : "Items added to treasure: {{value}}",
     "HDDrained": "Times your HD got drained: {{value}}",
     "STRDrained": "Times your STR got drained: {{value}}",
     "DEXDrained": "Times your DEX got drained: {{value}}",
     "WILDrained": "Times your WIL got drained: {{value}}",
-    "SuppliesUsed": "Supplies used: {{value}}"
+    "SuppliesUsed": "Supplies used: {{value}}",
+    "EnemyDamage" : "Damage dealt to enemies: {{value}}"
   }
 }

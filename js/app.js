@@ -2475,7 +2475,6 @@ document.getElementById("SellInspectingItemButton").addEventListener("click", fu
     SellCurrentItem();
 });
 
-
 async function SellCurrentItem() {
     var itemName = itemList[itemIDInspecting]['ItemName'];
 
@@ -2488,6 +2487,7 @@ async function SellCurrentItem() {
     if (url) {
         sellValue = SafeParseInt(url);
         if (sellValue > 0) {
+            SetStatistic("OtherGainedGold", sellValue);
             UpdateCharacterElement("Gold", SafeParseInt(lastKnownVariables['Gold'] + sellValue, 0, 9999999));
             inspectItemModal.style.display = "none";
             RemoveItem(itemIDInspecting);
@@ -2501,6 +2501,7 @@ document.getElementById("AddToTreasurePileButton").addEventListener("click", fun
         return;
     var itemName = itemList[itemIDInspecting]['ItemName'];
     ConfirmWindowPopup(i18next.t('popups.confirm_add_treasurepile', { itemName: itemName }), function () {
+        SetStatistic("ItemsAddedToTreasure", 1);
         push(ref(db, 'Parties/' + currentPartyID + '/GameMaster/Session/Treasure'), itemList[itemIDInspecting]);
         inspectItemModal.style.display = "none";
         RemoveItem(itemIDInspecting);
@@ -3693,6 +3694,8 @@ function FirebaseUpdateStatistics() {
         onValue(statisticsChangesRef, (snapshot) => {
             if (snapshot.exists())
                 DisplayStatistics(snapshot?.val());
+            else
+                DisplayStatistics(null);
             resolve();
         });
     });
@@ -3700,7 +3703,13 @@ function FirebaseUpdateStatistics() {
 
 //-------------------------------------------------------------------------------------
 
-function SetStatistic(key, increase) {
+function SetStatistic(key, increase, specificCharacter = -1) {
+
+    if (specificCharacter != -1) {
+        set(ref(db, "Parties/" + currentPartyID + "/Characters/" + specificCharacter + "/Statistics/" + key), increment(increase));
+        return;
+    }
+
     if (selectedCharacter == -1)
         return;
     set(ref(db, "Parties/" + currentPartyID + "/Characters/" + selectedCharacter + "/Statistics/" + key), increment(increase));
@@ -3708,6 +3717,10 @@ function SetStatistic(key, increase) {
 
 function DisplayStatistics(statisticsList) {
     var statisticsElement = document.getElementById('statisticsList');
+    if (statisticsList == null) {
+        statisticsElement.innerHTML = i18next.t('short_words.none');
+        return;
+    }
     if (Object.entries(statisticsList).length < 1) {
         statisticsElement.innerHTML = i18next.t('short_words.none');
         return;
@@ -5420,7 +5433,10 @@ document.getElementById('stressButtonWillRoll').addEventListener('click', (event
 });
 
 function AddStress() {
-    return AddItem(GetDefaultItemClass(i18next.t('stress_title'), i18next.t('explain_stress_item_title'), "stress"), 1, 0, false, false);
+    var gotStressed = AddItem(GetDefaultItemClass(i18next.t('stress_title'), i18next.t('explain_stress_item_title'), "stress"), 1, 0, false, false);
+    if (gotStressed)
+        SetStatistic("StressTaken", 1);
+    return gotStressed;
 }
 
 //===================================================================================================
@@ -5835,6 +5851,8 @@ function HandleDamageEnemyAmount(rollResult) {
         NegativeAlert(i18next.t('popups.damage_enemy_pointless_error'));
         return;
     }
+
+    SetStatistic("EnemyDamage", playerDamageAmount);
 
     var enemyCurrentArmor = SafeParseInt(activeEnemies[selectedEnemy]['Armor']);
     var armorDamage = 0;
@@ -6480,9 +6498,11 @@ document.getElementById("gmGiveRewardButton").addEventListener("click", function
         for (let index = 0; index < selectedCheckboxes.length; index++) {
             if (goldResult[currentShare] > 0) {
                 set(ref(db, "Parties/" + currentPartyID + "/Characters/" + selectedCheckboxes[index] + "/Gold"), increment(goldResult[currentShare]));
+                SetStatistic("OtherGainedGold", goldResult[currentShare], selectedCheckboxes[index]);
             }
             if (xpResult[currentShare] > 0) {
                 set(ref(db, "Parties/" + currentPartyID + "/Characters/" + selectedCheckboxes[index] + "/XP"), increment(xpResult[currentShare]));
+                SetStatistic("XpGained", goldResult[currentShare], selectedCheckboxes[index]);
             }
             currentShare++;
         }
