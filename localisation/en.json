@@ -286,6 +286,7 @@
   "damage_enemy_explain": "Deal damage to enemy",
   "damage_enemy_damagetype_explain": "Numbers or dice connotations (2d6, 3d12 etc)",
   "open_skill_check_button": "Open skill check",
+  "open_manual_title" : "Open<br>Manual",
   "roll_for_attack_title": "Roll for attack",
   "roll_for_attack_explain": "You can roll for attack using the<br>skill check tool to see if you hit!",
   "level_up_button": "Level up!",

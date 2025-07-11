@@ -216,7 +216,7 @@ function SetupApp() {
     app = initializeApp(betaType == "internal" ? firebaseConfigPrivate : firebaseConfigBeta);
     db = getDatabase(app);
     auth = getAuth(app);
-    const overlay = document.getElementById('overlay');
+    const overlay = document.getElementById('changelogOverlay');
 
     //Setup authentication
     auth.onAuthStateChanged((changedUser) => {
@@ -1444,6 +1444,12 @@ document.getElementById("ImportButton").addEventListener("click", function (even
     input.click();
     document.body.removeChild(input);
 });
+
+document.getElementById("OpenManualButton").addEventListener("click", function (event) {
+window.open('./manual/ENManual_11_07_25.pdf');
+});
+
+
 
 function handleFileUpload(event) {
     const file = event.target.files[0];
