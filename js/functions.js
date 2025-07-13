@@ -117,7 +117,7 @@ function downloadJSON(data, filename) {
     URL.revokeObjectURL(link.href); // Free memory
 }
 
-function ConfirmWindowPopup(textToDisplay, confirmedFunction) {
+function ConfirmWindowPopup(textToDisplay, confirmedFunction, deniedAction = null) {
     Swal.fire({
         text: textToDisplay,
         icon: "warning",
@@ -129,6 +129,9 @@ function ConfirmWindowPopup(textToDisplay, confirmedFunction) {
 
         if (result.isConfirmed)
             confirmedFunction();
+        else
+            if (deniedAction != null)
+                deniedAction();
     });
 }
 

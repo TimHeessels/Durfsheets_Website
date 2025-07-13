@@ -45,9 +45,9 @@
   }
 
   .SearchRowNarrow{
-    text-align: center;
+    text-align: right;
     display: inline-block;
-    width: 15%;
+    width: 14%;
   }
 
   .canAffordEffect{

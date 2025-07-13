@@ -32,7 +32,7 @@ var sessionRecapList = [];
 var originalTitle = "Durf Sheets";
 let notificationCount = 0;
 let isPageFocused = true;
-var presetCharacterTraitAmount = 26;
+var presetCharacterTraitAmount = 56;
 var researchEventsAmount = 6;
 var carousingEventsAmount = 20;
 var blunderTableAmount = 36;
@@ -85,7 +85,7 @@ var enemyStatblocks = [
 ];
 
 //Version numbering
-var applicationVersion = 10;
+var applicationVersion = 11;
 
 //Localization
 i18next
@@ -208,7 +208,7 @@ const firebaseConfigPrivate = {
 };
 function SetupApp() {
 
-    var betaType = "internal"; //interal or external
+    var betaType = "internal"; //internal or external
 
     document.getElementById("betaTitle").innerHTML = i18next.t(betaType + '_beta_title');
 
@@ -686,6 +686,10 @@ document.getElementById("submitEmailLogin").addEventListener("click", async () =
             return;
         }
 
+        methods.forEach(element => {
+            console.log("element: " + element);
+        });
+
         if (methods.length > 0) {
             const result = await signInWithEmailAndPassword(auth, email, password);
             user = result.user;
@@ -917,7 +921,6 @@ function UserUpdated() {
             set(ref(db, 'Users/' + user.uid + "/LastSeenVersion"), applicationVersion);
         });
     } else {
-        console.log("Disabled");
         document.getElementById('LoggedOut').style.display = "block";
         document.getElementById('LoggedIn').style.display = "none";
     }
@@ -1446,7 +1449,7 @@ document.getElementById("ImportButton").addEventListener("click", function (even
 });
 
 document.getElementById("OpenManualButton").addEventListener("click", function (event) {
-window.open('./manual/ENManual_11_07_25.pdf');
+    window.open('./manual/ENManual_11_07_25.pdf');
 });
 
 
@@ -1563,8 +1566,20 @@ document.getElementById("ActuallyCreateCharacterButton").addEventListener("click
 
     if (characterType == "Player") {
         newCharacterInfo['Gold'] = 0; (d20.roll("2d6") * 2) * 5;
-        var randomTraitID = d20.roll('d20') - randomDEX - randomSTR - randomWIL; //This is max -8
-        randomTraitID = randomTraitID + 8; //Compensation for the max -8 to start at the first entry
+        var randomTraitID = 0;
+        var statSum = (randomDEX + randomSTR + randomWIL);
+        if (statSum <= 4) {
+            //Boons
+            randomTraitID = 36 + Math.floor(Math.random() * 10);
+        }
+        else if (statSum >= 8) {
+            //Banes
+            randomTraitID = 46 + Math.floor(Math.random() * 10);
+        }
+        else {
+            //Regular
+            randomTraitID = Math.floor(Math.random() * 36);
+        }
 
         newCharacterInfo['Traits'] = {};
         var newTrait = [];
@@ -2080,7 +2095,7 @@ function SaveEdittedTrait() {
         hasChanges = true;
     }
     if (hasChanges) {
-        AddToLog(i18next.t('trait_updated_title', { characterName: lastKnownVariables['CharacterName'], traitName: traitList[traitInspecting]['TraitName'] }));
+        AddToLog(i18next.t('popups.trait_updated_title', { characterName: lastKnownVariables['CharacterName'], traitName: traitList[traitInspecting]['TraitName'] }));
         UpdateCharacterElement("Traits/" + traitInspecting, traitList[traitInspecting]);
     }
 
@@ -2109,6 +2124,7 @@ function UpdatePresetTraitList() {
         var completeTraitName = "";
         var traitEffect = i18next.t('character_generation.character_traits.trait_' + i + '_description');
         var traitName = i18next.t('character_generation.character_traits.trait_' + i + '_title');
+        var traitType = i18next.t('character_generation.character_traits.trait_' + i + '_type');
         //Trait name
         completeTraitName = '<a nohref><div class = "SearchRowWide"> <b class="BoldTitle">' + traitName + '</b></div>';
 
@@ -2116,6 +2132,10 @@ function UpdatePresetTraitList() {
         if (traitEffect == null)
             traitEffect = "-";
         completeTraitName += '<div class= "SearchRowWide">' + traitEffect + '</div>';
+
+        if (traitType == null)
+            traitType = "-";
+        completeTraitName += '<div class= "SearchRowNarrow">' + traitType + '</div>';
 
         li.innerHTML = completeTraitName;
 
@@ -2191,7 +2211,16 @@ function UpdatePresetItemList() {
         li.innerHTML = completeItemName;
 
         li.addEventListener("click", async function (event) {
-            AddItemPopup(presetItem, false);
+            console.log("presetItemKey: " + presetItemKey);
+            if (presetItemKey == "empty_spellbook") {
+                ConfirmWindowPopup(i18next.t('popups.generate_spellbook_confirm'), function () {
+                    AddItemPopup(GenerateRandomSpellbook(), false);
+                }, function () {
+                    AddItemPopup(presetItem, false);
+                });
+            }
+            else
+                AddItemPopup(presetItem, false);
         });
 
         ul.appendChild(li);
@@ -2658,7 +2687,7 @@ function SaveItem() {
         return;
 
     //Check if special item, if so, just close the item and not change anything
-    if (itemList[itemIDInspecting].SpecialItemTag == "stress" || itemList[itemIDInspecting].SpecialItemTag == "supply") {
+    if (itemList[itemIDInspecting].SpecialItemTag == "stress" || itemList[itemIDInspecting].SpecialItemTag == "supply" || itemList[itemIDInspecting].SpecialItemTag == "hard_stress") {
         inspectItemModal.style.display = "none";
         itemIDInspecting = -1;
         return;
@@ -2766,11 +2795,18 @@ async function InspectItem(itemToInspect) {
             document.getElementById("specialItemExplain").textContent = i18next.t('explain_stress_item_title');
             return;
         }
+        if (itemList[itemIDInspecting].SpecialItemTag == "hard_stress") {
+            document.getElementById("specialItemName").textContent = itemList[itemIDInspecting]['ItemName'] != null ? itemList[itemIDInspecting]['ItemName'] : "Item name";
+            document.getElementById("specialItemExplain").textContent = i18next.t('explain_hard_stress_item_title');
+            return;
+        }
+
         if (itemList[itemIDInspecting].SpecialItemTag == "supply") {
             document.getElementById("specialItemName").textContent = itemList[itemIDInspecting]['ItemName'] != null ? itemList[itemIDInspecting]['ItemName'] : "Item name";
             document.getElementById("specialItemExplain").innerHTML = i18next.t('explain_supply_item_title');
             return;
         }
+
 
         document.getElementById("inspectItemName").textContent = itemList[itemIDInspecting]['ItemName'] != null ? itemList[itemIDInspecting]['ItemName'] : "Item name";
         document.getElementById("inspectItemExtraInfo").textContent = itemList[itemIDInspecting]['ExtraInfo'] != null ? itemList[itemIDInspecting]['ExtraInfo'] : "";
@@ -3074,7 +3110,6 @@ function addCharacterButton(id, characterInfo) {
 
 
     var existingParent = document.getElementById("characterWrapper_" + charLoyalty);
-    console.log("existingParent: " + existingParent);
 
     //New
     var categoryType = charType;
@@ -3119,30 +3154,6 @@ function addCharacterButton(id, characterInfo) {
         characterWrapper.appendChild(buttonElement);
         partyList.appendChild(characterWrapper);
     }
-
-
-
-    //Backup
-    return;
-    var partyList = document.getElementById("PartyList");
-    var foo = document.getElementById("Type" + charType);
-
-    if (foo == null) {
-        var newTypeDiv = document.createElement("Div");
-        newTypeDiv.id = "Type" + charType + "Parent";
-        partyList.appendChild(newTypeDiv);
-        var newTitle = document.createElement("H3");
-        if (charType == "Retired" || charType == "Dead")
-            newTitle.textContent = i18next.t('status_' + (charType.toLowerCase()));
-        else
-            newTitle.textContent = i18next.t('type_' + (charType.toLowerCase() + '_title_other'));
-        newTypeDiv.appendChild(newTitle);
-        var newTypeListDiv = document.createElement("Div");
-        newTypeListDiv.id = "Type" + charType;
-        newTypeDiv.appendChild(newTypeListDiv);
-        foo = newTypeListDiv;
-    }
-    foo.appendChild(buttonElement);
 }
 
 //References for specific characters
@@ -3304,6 +3315,8 @@ function FirebaseUpdateCharacterType() {
 
             if (snapshot.val() != null) {
                 lastKnownVariables['CharacterType'] = snapshot?.val() || "Player";
+                var showSkill = lastKnownVariables['CharacterType'] != "Player" && lastKnownVariables['CharacterType'] != "Vehicle" && lastKnownVariables['CharacterType'] != "Storage";
+                var isStaticCharacter = lastKnownVariables['CharacterType'] == "Vehicle" || lastKnownVariables['CharacterType'] == "Storage";
 
                 document.getElementById("loyalToTitle").textContent = i18next.t('loyalto_title');
                 document.getElementById("loyalToButton").style.display = lastKnownVariables['CharacterType'] != "Player" ? "block" : "none";
@@ -3311,16 +3324,13 @@ function FirebaseUpdateCharacterType() {
                 document.getElementById('DropdownPlayerTypeString').textContent = i18next.t('type_' + lastKnownVariables['CharacterType'].toLowerCase() + "_title_one");
 
                 //Hide or show specific elements on sheet
-                var showSkill = lastKnownVariables['CharacterType'] != "Player" && lastKnownVariables['CharacterType'] != "Vehicle" && lastKnownVariables['CharacterType'] != "Storage";
-                document.getElementById("skillStatBox").style.display = showSkill ? "block" : "none";
+                document.getElementById("HirelingSkills").style.display = showSkill ? "block" : "none";
+                document.getElementById("PlayerSkills").style.display = showSkill || isStaticCharacter ? "none" : "inherit";
 
-                var isStaticCharacter = lastKnownVariables['CharacterType'] == "Vehicle" || lastKnownVariables['CharacterType'] == "Storage";
                 document.getElementById("RightSide").style.display = isStaticCharacter ? "none" : "flex";
                 if (isStaticCharacter)
                     document.getElementById("loyalToTitle").textContent = i18next.t('ownedby_title'); //Set loyal to text to owned by for static objects
 
-                document.getElementById("PlayerSkills").style.display = lastKnownVariables['CharacterType'] == "Player" ? "inherit" : "none";
-                document.getElementById("HirelingSkills").style.display = lastKnownVariables['CharacterType'] == "Hireling" ? "inherit" : "none";
                 document.getElementById("LightDieBox").style.display = isStaticCharacter ? "none" : "inline";
                 document.getElementById("HDBox").style.display = isStaticCharacter ? "none" : "inherit";
 
@@ -3734,7 +3744,6 @@ function DisplayStatistics(statisticsList) {
 
     statisticsElement.innerHTML = "";
     for (const [key, value] of Object.entries(statisticsList)) {
-        console.log("Stati: key: " + key + ", value: " + value);
         statisticsElement.innerHTML += "<br>" + i18next.t('statistics.' + key, { value: value });
     }
 }
@@ -4004,6 +4013,8 @@ function UpdateItemSlots(itemToFill) {
         var textColorEffect = "";
         if (thisSpecialItemTag == "supply") { textColorEffect = "SupplyText"; boxColorEffect = "ItemBoxSupply"; }
         if (thisSpecialItemTag == "stress") { textColorEffect = "StressText"; boxColorEffect = "ItemBoxStressed"; }
+        if (thisSpecialItemTag == "hard_stress") { textColorEffect = "StressText"; boxColorEffect = "ItemBoxStressed"; }
+
         if (thisItemEquipped) { boxColorEffect = "ItemBoxEquipped"; }
         if (thisItemBroken) { textColorEffect = "BrokenText"; boxColorEffect = "ItemBoxBroken"; }
         if (thisItemMagical) { textColorEffect = "SparklyText"; }
@@ -4056,6 +4067,10 @@ function UpdateItemSlots(itemToFill) {
         }
         if (thisSpecialItemTag == "stress") {
             statusText.src = "./SVG/surprised.svg";
+            statusText.classList.add("SVGStress");
+        }
+        if (thisSpecialItemTag == "hard_stress") {
+            statusText.src = "./SVG/screaming.svg";
             statusText.classList.add("SVGStress");
         }
 
@@ -5429,6 +5444,11 @@ function RepairArmor(amountToRepair) {
 //===================================================================================================
 //STRESS
 //===================================================================================================
+
+document.getElementById('hardStressButton').addEventListener('click', (event) => {
+    if (AddHardStress())
+        InformationAlert(i18next.t('popups.character_got_hard_stressed', { characterName: lastKnownVariables['CharacterName'] }));
+});
 document.getElementById('stressButton').addEventListener('click', (event) => {
     if (AddStress())
         InformationAlert(i18next.t('popups.character_got_stressed', { characterName: lastKnownVariables['CharacterName'] }));
@@ -5443,6 +5463,27 @@ function AddStress() {
     if (gotStressed)
         SetStatistic("StressTaken", 1);
     return gotStressed;
+}
+
+function AddHardStress() {
+    var gotStressed = AddItem(GetDefaultItemClass(i18next.t('hard_stress_title'), i18next.t('explain_hard_stress_item_title'), "hard_stress"), 1, 0, false, false);
+    if (gotStressed) {
+        SetStatistic("HardStressTaken", 1);
+        diceRollChanged();
+    }
+    return gotStressed;
+}
+
+function CountHardStress() {
+    var returnValue = 0;
+    if (selectedCharacter == -1)
+        return 0;
+
+    for (const [key, value] of Object.entries(itemList)) {
+        if (value['SpecialItemTag'] == "hard_stress")
+            returnValue++;
+    }
+    return returnValue;
 }
 
 //===================================================================================================
@@ -5520,11 +5561,16 @@ function diceRollChanged() {
         return;
     }
 
-
+    var hardStressInInventory = CountHardStress();
     var diceBuff = SafeParseInt(document.getElementById("toolkitDiceBuff").value);
     document.getElementById("toolkitDiceBuff").value = diceBuff;
     var diceBreak = SafeParseInt(document.getElementById("toolkitDiceBreaks").value);
     document.getElementById("toolkitDiceBreaks").value = diceBreak;
+    diceBreak += hardStressInInventory;
+
+    document.getElementById('hardStressRollText').style.display = hardStressInInventory > 0 ? "inline" : "";
+    document.getElementById('hardStressRollText').textContent = i18next.t('breaks_skillcheck_hard_stress_roll', { breaksAdded: hardStressInInventory });
+
     var buffbreaktotal = diceBuff - diceBreak;
     var buffAmount = 0;
     if (buffbreaktotal > 0)
@@ -5556,7 +5602,7 @@ function diceRollChanged() {
 
 document.getElementById('dieButton').addEventListener('click', (event) => {
     var diceBuff = SafeParseInt(document.getElementById("toolkitDiceBuff").value);
-    var diceBreak = SafeParseInt(document.getElementById("toolkitDiceBreaks").value);
+    var diceBreak = SafeParseInt(document.getElementById("toolkitDiceBreaks").value) + CountHardStress();
     BuffBreakTotal = diceBuff - diceBreak;
     switch (currentSelectedRadioDiceCheck) {
         case 0:

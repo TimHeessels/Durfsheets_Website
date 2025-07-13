@@ -12,9 +12,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kalam&family=Roboto:wght@100;400;500&display=swap"
         rel="stylesheet">
-    <link type="text/css" rel="stylesheet" href="css/cssReset.css?v=10">
-    <link type="text/css" rel="stylesheet" href="css/style.css?v=10">
-    <link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=10">
+    <link type="text/css" rel="stylesheet" href="css/cssReset.css?v=10.2">
+    <link type="text/css" rel="stylesheet" href="css/style.css?v=10.2">
+    <link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=10.2">
     <link type="text/css" rel="stylesheet" href="css/toastify.min.css">
     <link type="text/css" rel="stylesheet" href="https://www.gstatic.com/firebasejs/ui/6.0.1/firebase-ui-auth.css" />
     <link type="text/css" rel="stylesheet" href="css/fireworkCSS.css" />
@@ -51,7 +51,7 @@
     </div>
 
     <!-- Page content -->
-    <div class = "overlay" id="changelogOverlay">
+    <div class="overlay" id="changelogOverlay">
         <a href="#" class="close-button">Close</a>
         <br><br>
         <h1 static-i18n="changelog_title">Changelog</h1>
@@ -412,11 +412,16 @@
             </div>
             <button id="RemoveTraitButton" class="ModuleButton" static-i18n="remove_trait_button">Remove this
                 trait</button>
-            <br><br>
-            <p static-i18n="trait_from_manual_explain">Search the durf manual for traits</p>
+            <p style="margin-top: 30px; width: 100%;" static-i18n="trait_from_manual_explain">Search the durf manual for
+                traits</p>
             <br><br>
             <input class=BarSearchInput type="text" id="searchTraitInput"
                 onkeyup="updateSearchList('searchTraitInput','searchTraitList')" placeholder="Search for traits..">
+                        <div class="BarSearchList">
+                    <div class="SearchRowWide BoldTitle" static-i18n="short_words.name">Name</div>
+                    <div class="SearchRowWide BoldTitle" static-i18n="short_words.effect">Effect</div>
+                    <div class="SearchRowNarrow BoldTitle" static-i18n="short_words.type">Type</div>
+                </div>
             <ul class=BarSearchList id="searchTraitList">
             </ul>
         </div>
@@ -455,6 +460,10 @@
             <br><br>
             <input class=BarSearchInput type="text" id="searchSpellInput"
                 onkeyup="updateSearchList('searchSpellInput','searchSpellList')" placeholder="Search for spells..">
+            <div class="BarSearchList" style="width: 100%;">
+                <div class="SearchRowWide BoldTitle" static-i18n="short_words.name">Name</div>
+                <div class="SearchRowWide BoldTitle" static-i18n="short_words.effect">Effect</div>
+            </div>
             <ul id="searchSpellList" class=BarSearchList>
             </ul>
         </div>
@@ -710,8 +719,9 @@
             </button>
             <button class="ModuleButton activePartyButtons" id="ImportButton"> <img src="SVG/cloud-upload.svg" alt="">
                 <h3 static-i18n="import_backup_title">Import<br>backup</h3>
-            </button>            
-            <button class="ModuleButton activePartyButtons" id="OpenManualButton"> <img src="SVG/bookmarklet.svg" alt="">
+            </button>
+            <button class="ModuleButton activePartyButtons" id="OpenManualButton"> <img src="SVG/bookmarklet.svg"
+                    alt="">
                 <h3 static-i18n="open_manual_title">Open<br>manual</h3>
             </button>
             <button class="ModuleButton activePartyButtons" id="GMToolsButton"> <img src="SVG/ringmaster.svg" alt="">
@@ -727,7 +737,7 @@
         <h3>Players</h3>
         <div id="PartyList" class="FlexAlign">
         </div>
-                <div id="PartyListOther" class="FlexAlign">
+        <div id="PartyListOther" class="FlexAlign">
         </div>
         <div id="LogPanel" style="Display: none;">
             <h3 static-i18n="log_title">Log</h3>
@@ -807,11 +817,11 @@
                         <h3 class="CharacterNameText" static-i18n="player_title">Player</h3>
                         <p class="CharacterNameText BlueFont" id="PlayerNameString">?</p>
                     </div>
-                          <div class="HoverEffect TopSheetTexts" id="loyalToButton" >
+                    <div class="HoverEffect TopSheetTexts" id="loyalToButton">
                         <h3 class="CharacterNameText" id="loyalToTitle">Loyal to</h3>
                         <p class="CharacterNameText BlueFont" id="loyalToString">?</p>
                     </div>
-                    <div class="dropdown TopSheetTexts" >
+                    <div class="dropdown TopSheetTexts">
                         <h3 class="CharacterNameText" static-i18n="type_title">Type:</h3>
                         <p class="CharacterNameText BlueFont" id="DropdownPlayerTypeString">Player</p>
                         <div class="dropdown-content">
@@ -1012,7 +1022,14 @@
                 <p static-i18n="take_stress_explain">Press the stress button to add a single stress to your
                     inventory if there is space for it.</p>
                 <br>
-                <button class="ModuleButton" id="stressButton" static-i18n="take_stress_button">Drain 1 STR</button>
+                <button class="ModuleButton" id="stressButton" static-i18n="take_stress_button">Take stress</button>
+                <br><br>
+                <h2 static-i18n="take_hard_stress_button">Take hard stress</h2>
+                <p static-i18n="take_hard_stress_explain">Press the stress button to add a single hard stress to your
+                    inventory if there is space for it.</p>
+                <br>
+                <button class="ModuleButton" id="hardStressButton" static-i18n="take_hard_stress_button">Take
+                    stress</button>
 
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabDownTime">
@@ -1155,6 +1172,12 @@
                 <h2 static-i18n="add_item_from_durf_manual_explain">Add an item from the durf manual</h2>
                 <input class=BarSearchInput type="text" id="searchItemInput"
                     onkeyup="updateSearchList('searchItemInput','searchItemList')" placeholder="Search for items..">
+                <div class="BarSearchList">
+                    <div class="SearchRowWide BoldTitle" static-i18n="short_words.name">Name</div>
+                    <div class="SearchRowWide BoldTitle" static-i18n="short_words.effect">Effect</div>
+                    <div class="SearchRowNarrow BoldTitle" static-i18n="short_words.slots">Slots</div>
+                    <div class="SearchRowNarrow BoldTitle" static-i18n="short_words.price">Price</div>
+                </div>
                 <ul class=BarSearchList id="searchItemList">
                 </ul>
             </div>
@@ -1215,6 +1238,7 @@
                     <div style="width: 150px;" contenteditable="true"
                         class="editable ItemInspectRightText BlueFont single-line" id="customDiceToRoll">1d6</div>
                 </div>
+                <p style="color:red" id="hardStressRollText"></p>
                 <br><br>
                 <button class="ModuleButton" id="dieButton" type="button">yee</button>
                 <br><br> <br> <br> <br> <br>
@@ -1260,8 +1284,8 @@
             </div>
         </div>
     </div>
-    <script src="js/app.js?v=10" type="module"></script>
-    <script src="js/functions.js?v=10"></script>
+    <script src="js/app.js?v=10.2" type="module"></script>
+    <script src="js/functions.js?v=10.2"></script>
 </body>
 
 </html>
