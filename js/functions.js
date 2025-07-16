@@ -169,8 +169,14 @@ function CheckIfNumber(input) {
 function CheckIfDiceInput(input) {
     input = input.trim();
 
-    // 2. Check if it's a valid dice expression: NdM, NdM+X, or NdM-X
-    return (input.match(/^(\d+)d(\d+)([+-]\d+)?$/i));
+    // Match expressions like '1d6', '2d8', '+3', '-5'
+    const tokenPattern = /([+-]?)(\d+d\d+|\d+)/gi;
+
+    // Ensure the full input is made of valid tokens with no extra characters
+    const matches = input.match(tokenPattern);
+    const totalLength = matches ? matches.map(m => m.trim()).join('') : '';
+
+    return matches && totalLength === input.replace(/\s+/g, '');
 }
 
 function FormatDictionaryToReadable(listToFormat) {
@@ -238,4 +244,29 @@ function reorderItemList(itemList, oldIndex, newIndex) {
     });
     const reorderedItemList = Object.fromEntries(entries);
     return reorderedItemList;
+}
+
+function convertToPredetermined(rollStr) {
+    const diceRegex = /(\d+)d(\d+)/g;
+    const predetermined = [];
+    let match;
+    const parts = [];
+
+    while ((match = diceRegex.exec(rollStr)) !== null) {
+        const [full, countStr, sidesStr] = match;
+        const count = parseInt(countStr);
+        const sides = parseInt(sidesStr);
+
+        // Generate random dice results
+        for (let i = 0; i < count; i++) {
+            predetermined.push(Math.floor(Math.random() * sides) + 1);
+        }
+
+        parts.push(full);
+    }
+
+    // Reconstruct the base roll string (keeping any `+` or math operators)
+    const baseRoll = rollStr.replace(/\s/g, '').split(/@/)[0]; // remove whitespace and any accidental @ section
+
+    return `${baseRoll}@${predetermined.join(',')}`;
 }

@@ -62,11 +62,17 @@
     <!-- Dice rolling window -->
     <div id="DiceBoxBackground">
         <div id="DiceRollPanel">
-            <h2 id="RollReason"
-                style="position: absolute; left: 50%; transform: translate(-50%,50%); text-align: center;">Rolling for
+            <h2 class="RollingReason" id="RollReason">Rolling for
                 joy</h2>
             <div id="dice-box"></div>
         </div>
+    </div>
+
+    <!-- Mini dice rolling window -->
+    <div id="MiniDiceRollPanel">
+        <h2 class="RollingReason" id="MiniRollReason">Rolling for
+            joy</h2>
+        <div id="mini-dice-box"></div>
     </div>
 
     <!-- GM inspect modal -->
@@ -417,11 +423,11 @@
             <br><br>
             <input class=BarSearchInput type="text" id="searchTraitInput"
                 onkeyup="updateSearchList('searchTraitInput','searchTraitList')" placeholder="Search for traits..">
-                        <div class="BarSearchList">
-                    <div class="SearchRowWide BoldTitle" static-i18n="short_words.name">Name</div>
-                    <div class="SearchRowWide BoldTitle" static-i18n="short_words.effect">Effect</div>
-                    <div class="SearchRowNarrow BoldTitle" static-i18n="short_words.type">Type</div>
-                </div>
+            <div class="BarSearchList">
+                <div class="SearchRowWide BoldTitle" static-i18n="short_words.name">Name</div>
+                <div class="SearchRowWide BoldTitle" static-i18n="short_words.effect">Effect</div>
+                <div class="SearchRowNarrow BoldTitle" static-i18n="short_words.type">Type</div>
+            </div>
             <ul class=BarSearchList id="searchTraitList">
             </ul>
         </div>
