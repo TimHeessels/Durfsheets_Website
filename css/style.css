@@ -364,11 +364,13 @@ a.close-button {
 }
 
 .RollingReason {
-    background: white;
+    color: white;
     padding: 10px;
+    background: linear-gradient(to right, rgb(0, 176, 155), rgb(150, 201, 61));
+    border-radius: 5px;
 }
 
-#MiniRollReason{
+#MiniRollReason {
     width: 230px;
     font-size: 1em;
 }
@@ -393,7 +395,7 @@ a.close-button {
     transform: translate(-50%, -50%);
     height: 50vh;
     width: 50vh;
-    background: url("/img/DiceBox.png");
+    background: url("../img/DiceBox.png");
     background-size: contain;
 }
 
@@ -407,10 +409,10 @@ a.close-button {
     bottom: 20px;
 }
 
-#MiniDiceBackground{
+#MiniDiceBackground {
     width: 250px;
     height: 250px;
-    background: url("/img/DiceBox.png");
+    background: url("../img/DiceBox.png");
     background-size: contain;
 }
 

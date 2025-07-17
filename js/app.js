@@ -156,13 +156,13 @@ window.onload = async function () {
         sounds: true,
         strength: 2,
         baseScale: 70,
-        assetPath: '/assets/dice-box/' // include the trailing backslash
+        assetPath: './assets/dice-box/' // include the trailing backslash
     });
     miniDiceBox = new DiceBox("#mini-dice-box", {
         sounds: true,
         strength: 2,
         baseScale: 70,
-        assetPath: '/assets/dice-box/' // include the trailing backslash
+        assetPath: './assets/dice-box/' // include the trailing backslash
     });
     await diceBox.initialize();
     await miniDiceBox.initialize();
