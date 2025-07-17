@@ -364,14 +364,16 @@ a.close-button {
 }
 
 .RollingReason {
-    position: absolute;
-    left: 50%;
-    transform: translate(-50%, 50%);
-    text-align: center;
-    top: -105px;
     background: white;
     padding: 10px;
 }
+
+#MiniRollReason{
+    width: 230px;
+    font-size: 1em;
+}
+
+
 
 #DiceBoxBackground {
     opacity: 0;
@@ -401,20 +403,21 @@ a.close-button {
     transition: .5s;
     z-index: 98;
     position: fixed;
-    right: 200px;
-    bottom: 200px;
-    width: 350px;
-    height: 350px;
+    right: 20px;
+    bottom: 20px;
+}
+
+#MiniDiceBackground{
+    width: 250px;
+    height: 250px;
     background: url("/img/DiceBox.png");
     background-size: contain;
-    transform: translate(50%, 50%);
 }
 
 #dice-box {
     width: 90%;
     height: 85%;
     margin-left: 6%;
-    margin-top: 9%;
 }
 
 #dice-box canvas {

@@ -169,6 +169,8 @@ function CheckIfNumber(input) {
 function CheckIfDiceInput(input) {
     input = input.trim();
 
+    console.log("check " + input);
+
     // Match expressions like '1d6', '2d8', '+3', '-5'
     const tokenPattern = /([+-]?)(\d+d\d+|\d+)/gi;
 

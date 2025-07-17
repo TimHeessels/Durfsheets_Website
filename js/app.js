@@ -166,6 +166,7 @@ window.onload = async function () {
     });
     await diceBox.initialize();
     await miniDiceBox.initialize();
+
 }
 
 async function RollMiniDice(predeterminedRoll, explain) {
@@ -185,11 +186,16 @@ async function RollMiniDice(predeterminedRoll, explain) {
 }
 
 async function RollDice(diceToRoll, reason, logReason, callback) {
+    var predetermined = convertToPredetermined(diceToRoll);
+    if (!predetermined.includes("d")) {
+        callback(null);
+        return;
+    }
+
     document.getElementById('DiceBoxBackground').style.opacity = "1";
     document.getElementById('DiceBoxBackground').style.pointerEvents = "unset";
     document.getElementById('RollReason').innerHTML = reason;
 
-    var predetermined = convertToPredetermined(diceToRoll);
 
     var currentDiceRollData = [];
     currentDiceRollData['UID'] = user.uid;
@@ -5896,18 +5902,8 @@ document.getElementById('playerDamageEnemyButton').addEventListener("click", fun
     if (activeEnemies[selectedEnemy] == null)
         return;
 
-    if (CheckIfDiceInput(document.getElementById('playerDamageEnemyAmount').value)) {
-        //Roll dice first for number
-        RollDice(document.getElementById('playerDamageEnemyAmount').value, "Damage roll", lastKnownVariables['CharacterName'] + " is rolling for damage amount...", HandleDamageEnemyAmount);
-        return;
-    }
-
-    if (!CheckIfNumber(document.getElementById('playerDamageEnemyAmount').value)) {
-        NegativeAlert(i18next.t('popups.damage_enemy_valid_number_error'));
-        return;
-    }
-
-    HandleDamageEnemyAmount(null);
+    //Roll dice first for number (if not a dice con it will return null)
+    RollDice(document.getElementById('playerDamageEnemyAmount').value, "Damage roll", lastKnownVariables['CharacterName'] + " is rolling for damage amount...", HandleDamageEnemyAmount);
 });
 
 function HandleDamageEnemyAmount(rollResult) {
