@@ -3099,7 +3099,7 @@ function addCharacterButton(id, characterInfo) {
     if (woundDifference != 0) {
         console.log("woundDifference: " + woundDifference + ", armorDifference: " + armorDifference);
         if (woundDifference < 0) {
-            charShortStats.innerHTML += '<i class="fa-solid fa-briefcase-medical" aria-hidden="true">&nbsp;' + Math.abs(woundDifference) + '</i>&nbsp;';
+            charShortStats.innerHTML += '<i class="fa-solid fa-briefcase-medical" aria-hidden="true">&nbsp;+' + Math.abs(woundDifference) + '</i>&nbsp;';
         }
         else if (woundDifference > 0) {
             charShortStats.innerHTML += '<i class="fa-solid fa-burst" aria-hidden="true">&nbsp;' + Math.abs(woundDifference) + '</i>&nbsp;';
@@ -3108,10 +3108,10 @@ function addCharacterButton(id, characterInfo) {
     if (armorDifference != 0) {
         console.log("woundDifference: " + woundDifference + ", armorDifference: " + armorDifference);
         if (armorDifference < 0) {
-            charShortStats.innerHTML += '<i class="fa-solid fa-shield" aria-hidden="true">&nbsp;' + armorDifference + '</i>&nbsp;';
+            charShortStats.innerHTML += '<i class="fa-solid fa-shield" aria-hidden="true">&nbsp;-' + armorDifference + '</i>&nbsp;';
         }
         else if (armorDifference > 0) {
-            charShortStats.innerHTML += '<i class="fa-solid fa-shield" aria-hidden="true">&nbsp;' + Math.abs(armorDifference) + '</i>&nbsp;';
+            charShortStats.innerHTML += '<i class="fa-solid fa-shield" aria-hidden="true">&nbsp;+' + Math.abs(armorDifference) + '</i>&nbsp;';
         }
     }
 
@@ -5435,7 +5435,7 @@ function RepairArmor(amountToRepair) {
 
     var useSupply = document.getElementById('useSupplyForRepair').checked;
 
-    ConfirmWindowPopup(useSupply ? i18next.t('popups.repair_armor_confirm', { amountToRepair: amountToRepair }) : i18next.t('popups.repair_armor_use_supply_confirm', { amountToRepair: amountToRepair }), function () {
+    ConfirmWindowPopup(useSupply ? i18next.t('popups.repair_armor_use_supply_confirm', { amountToRepair: amountToRepair }) : i18next.t('popups.repair_armor_confirm', { amountToRepair: amountToRepair }), function () {
         var supplyToRemove = null;
         const updates = [];
         if (useSupply) {
