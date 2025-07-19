@@ -69,13 +69,11 @@ var intItemStatsDict = [
     "ArcaneBlocks",
     "ArcaneStrikes",
 ];
-
 var boolItemStatsDict = [
     "IsMagical",
     "IsBroken",
     "IsEquipped"
 ];
-
 var enemyStatblocks = [
     "Wounds",
     "HD",
@@ -83,6 +81,30 @@ var enemyStatblocks = [
     "DamageReduction",
     "Skill",
     "Morale"
+];
+
+//Default values
+const defaultValues = { //Can use dice connotation, but check if code supports it
+    "write_down_spells": 200,
+    "critNumber": 20,
+    "xpToNextLevel": 1000,
+    "healingNightRest": 1,
+    "stressReleaseNightRest": "1d6"
+}
+
+//Traitmodifiers
+const traitModifiers = [
+    "write_down_spells_mod",
+    "crit_number_mod",
+    "inventory_number_mod",
+    "magic_number_mod",
+    "death_die_mod",
+    "xp_mod",
+    "release_stress_crit_mod",
+    "healing_night_rest_mod",
+    "stress_night_rest_mod",
+    "healing_short_rest_mod",
+    "stress_short_rest_mod"
 ];
 
 //Version numbering
@@ -93,6 +115,9 @@ i18next
     .use(i18nextHttpBackend)
     .init({
         lng: 'en',
+        interpolation: {
+            escapeValue: false // ← Allow raw HTML interpolation
+        },
         fallbackLng: 'en',
         backend: {
             loadPath: './localisation/{{lng}}.json?v=' + applicationVersion
@@ -657,11 +682,75 @@ function SetupApp() {
             }
         });
 
+        //Trait modifiers
+        const container = document.getElementById("modifiersContainer");
+
+        const onModifierChange = (id, sign, value) => {
+            TraitModifierChanged(id, sign, value);
+        };
+
+        traitModifiers.forEach(id => {
+            const signToggle = `
+    <select name="${id}_sign" id="${id}_sign">
+      <option value="-">${i18next.t('short_words.less')}</option>
+      <option value="+">${i18next.t('short_words.more')}</option>
+    </select>`;
+
+            const valueInput = `<input style="width:70px;" name="${id}_value" id="${id}_value" value="0"  />`;
+
+            //Set default values
+            var defaultValue = 0;
+            if (id == "write_down_spells_mod") defaultValue = defaultValues['write_down_spells'];
+            if (id == "crit_number_mod") defaultValue = defaultValues['critNumber'];
+            if (id == "xp_mod") defaultValue = defaultValues['xpToNextLevel'];
+            if (id == "healing_night_rest_mod") defaultValue = defaultValues['healingNightRest'];
+            if (id == "stress_night_rest_mod") defaultValue = defaultValues['stressReleaseNightRest'];
+
+            const html = i18next.t(`trait_modifier.${id}`, {
+                signToggle,
+                valueInput,
+                defaultValue,
+                interpolation: { escapeValue: false }
+            });
+
+            const wrapper = document.createElement("div");
+            wrapper.id = id + "_div";
+            wrapper.innerHTML = html;
+            container.appendChild(wrapper);
+
+            // Add event listeners AFTER inserting into DOM
+            const signEl = document.getElementById(`${id}_sign`);
+            const valueEl = document.getElementById(`${id}_value`);
+
+            const triggerChange = () => {
+                const sign = signEl.value;
+                onModifierChange(id, sign, valueEl.value);
+            };
+
+            signEl.addEventListener("change", triggerChange);
+            valueEl.addEventListener("input", triggerChange);
+        });
+
         TogglePartyOverview(true);
     }
     else {
         NoPartyFound();
     }
+}
+
+function TraitModifierChanged(id, sign, value) {
+    if (value == "0" || value == 0 || value == "") {
+        document.getElementById(id + '_div').style.color = "unset";
+        delete currentTraitModifiers[id];
+        return;
+    }
+
+    var newMod = {};
+    newMod['value'] = value;
+    newMod['sign'] = sign;
+    currentTraitModifiers[id] = newMod;
+    console.log(`Modifier '${id}' changed: ${sign}${value} entry ${currentTraitModifiers[id]}`);
+    document.getElementById(id + '_div').style.color = (isValidDice(value) || isValidInt(value)) ? "green" : "red";
 }
 
 
@@ -1819,8 +1908,6 @@ function OpenCharacterSelectScreen(titleText, selectionOption, playerOnlySelecti
     for (const [type, items] of Object.entries(groupedCharacters)) {
         if (items.length === 0) continue;
 
-        console.log("type: " + type);
-
         const section = `
             <div class="character-section ${type === 'Hireling' ? 'hirelings' : ''}">
                 <h3>${i18next.t("type_" + type.toLowerCase() + "_title", { count: 1 })}</h3>
@@ -1843,10 +1930,9 @@ function OpenCharacterSelectScreen(titleText, selectionOption, playerOnlySelecti
 
 document.getElementById("ConfirmPlayerButton").addEventListener("click", async function (event) {
     if (currentSelectedRadioPlayer != null) {
-        console.log("currentSelectedRadioPlayer: " + currentSelectedRadioPlayer);
+        var tradingPlayerID = currentSelectedRadioPlayer;
         var oldOwnerCharacterName = lastKnownVariables['CharacterName'];
-        var newOwnerCharacterName = firebaseCharacterBasic[currentSelectedRadioPlayer] == null ? i18next.t('everyone_title') : firebaseCharacterBasic[currentSelectedRadioPlayer]['CharacterName'];
-        var newOwnerCharacterType = firebaseCharacterBasic[currentSelectedRadioPlayer] == null ? i18next.t('everyone_title') : firebaseCharacterBasic[currentSelectedRadioPlayer]['characterType'];
+        var newOwnerCharacterName = firebaseCharacterBasic[tradingPlayerID] == null ? i18next.t('everyone_title') : firebaseCharacterBasic[tradingPlayerID]['CharacterName'];
         //Item transfer
         if (itemIDInspecting != -1 && playerSelectOption == 'transferItem') {
 
@@ -1855,40 +1941,33 @@ document.getElementById("ConfirmPlayerButton").addEventListener("click", async f
             ConfirmWindowPopup(i18next.t('popups.move_item_confirm_message', { itemName: itemName, newOwnerCharacterName: newOwnerCharacterName }), function () {
                 inspectItemModal.style.display = "none";
                 var tempItem = itemList[itemIDInspecting];
-                var tradingCharStr = 1;
 
-                get(ref(db, 'Parties/' + currentPartyID + '/Characters/' + currentSelectedRadioPlayer + "/Stats")).then((snapshot) => {
+                get(ref(db, 'Parties/' + currentPartyID + '/Characters/' + tradingPlayerID + "/OpenInventorySlots")).then((snapshot) => {
+
                     if (!snapshot.exists()) {
                         NegativeAlert(i18next.t('popups.cannot_trade'));
                         return;
                     }
-                    tradingCharStr = SafeParseInt(snapshot.val()['STR']);
+                    var tradingPlayerOpenInventorySlots = snapshot.val();
+                    console.log("Trading item size: " + SafeParseInt(tempItem['BoxSize']));
+                    var newInventorysize = tradingPlayerOpenInventorySlots - SafeParseInt(tempItem['BoxSize']);
+                    if (newInventorysize >= 0) {
+                        console.log("newInventorysize: " + newInventorysize);
+                        AddToLog(i18next.t('popups.trade_successful', { oldOwnerCharacterName: oldOwnerCharacterName, itemName: tempItem['ItemName'], newOwnerCharacterName: newOwnerCharacterName }));
 
-                    get(ref(db, 'Parties/' + currentPartyID + '/Characters/' + currentSelectedRadioPlayer + "/Items")).then((snapshot) => {
+                        console.log("tradingPlayerID: " + tradingPlayerID);
+                        //Add item to trading player, they may have this item already but we're just letting the fallback combiner handle this
+                        set(ref(db, "Parties/" + currentPartyID + "/Characters/" + tradingPlayerID + "/Items/" + GetUniqueID()), tempItem);
 
-                        var tradingItemList = [];
-                        if (snapshot.exists())
-                            tradingItemList = snapshot.val();
+                        //Also update their inventory space left premature
+                        set(ref(db, "Parties/" + currentPartyID + "/Characters/" + tradingPlayerID + "/OpenInventorySlots"), newInventorysize);
 
-                        var tradingPlayerSlotsFilled = 0;
-                        var tradingPlayerCarryCapacity = GetCarryingCapacity(tradingCharStr, newOwnerCharacterType);
+                        //Remove item from giving player
+                        RemoveItem(itemIDInspecting);
+                    }
+                    else
+                        NegativeAlert(i18next.t('popups.trader_not_enough_space', { newOwnerCharacterName: newOwnerCharacterName }));
 
-                        for (const [key, value] of Object.entries(tradingItemList)) {
-                            tradingPlayerSlotsFilled += SafeParseInt(value['BoxSize']);
-                        }
-
-                        if ((tradingPlayerSlotsFilled + SafeParseInt(tempItem['BoxSize']) <= tradingPlayerCarryCapacity)) {
-                            AddToLog(i18next.t('popups.trade_successful', { oldOwnerCharacterName: oldOwnerCharacterName, itemName: tempItem['ItemName'], newOwnerCharacterName: newOwnerCharacterName }));
-
-                            //Add item to trading player, they may have this item already but we're just letting the fallback combiner handle this
-                            set(ref(db, "Parties/" + currentPartyID + "/Characters/" + currentSelectedRadioPlayer + "/Items/" + GetUniqueID()), tempItem);
-
-                            //Remove item from giving player
-                            RemoveItem(itemIDInspecting);
-                        }
-                        else
-                            NegativeAlert(i18next.t('popups.trader_not_enough_space', { newOwnerCharacterName: newOwnerCharacterName }));
-                    });
                 });
                 CloseConfirmPlayerMenu();
             });
@@ -2010,6 +2089,7 @@ function EditSpellButton(spellKey) {
 }
 
 var traitInspecting = -1;
+var currentTraitModifiers = {};
 function EditTraitButton(traitKey) {
     if (traitList[traitKey] == null)
         return;
@@ -2017,6 +2097,24 @@ function EditTraitButton(traitKey) {
     editTraitModal.style.display = "block";
     document.getElementById("inspectTraitName").textContent = traitList[traitKey]['TraitName'];
     document.getElementById("inspectTraitEffect").textContent = traitList[traitKey]['TraitEffect'];
+
+    currentTraitModifiers = {};
+    if (traitList[traitKey]['TraitModifiers'] != null)
+        for (const [key, value] of Object.entries(traitList[traitKey]['TraitModifiers'])) {
+            const signEl = document.getElementById(`${key}_sign`);
+            const valueEl = document.getElementById(`${key}_value`);
+            if (signEl && valueEl) {
+                signEl.value = value['sign'];
+                valueEl.value = value['value'];
+                TraitModifierChanged(key, value['sign'], value['value']);
+            }
+        }
+
+    if (traitList[traitKey]['TraitTriggers'] != null) {
+        document.getElementById('death_save_xp_trigger').checked = SafeParseBool(traitList[traitKey]['TraitTriggers']['death_save_xp_trigger'])
+        document.getElementById('combine_buffs_trigger').checked = SafeParseBool(traitList[traitKey]['TraitTriggers']['combine_buffs_trigger'])
+        document.getElementById('no_lightdice_check_trigger').checked = SafeParseBool(traitList[traitKey]['TraitTriggers']['no_lightdice_check_trigger'])
+    }
 }
 
 document.getElementById("RemoveTraitButton").addEventListener("click", function (event) {
@@ -2083,17 +2181,20 @@ function SaveEdittedSpell() {
     itemList[itemIDInspecting]['Spells'][spellInspecting]['SpellLevel'] = spellLevel
 
     if (spellLevel > 0) {
-        var spellCost = (spellLevel * 200);
+        var traitMod = GetTraitModifier('write_down_spells_mod');
+        var costPerLevel = (defaultValues['write_down_spells'] + traitMod['Result']);
+        if (costPerLevel < 0) costPerLevel = 0;
+        var spellCost = (spellLevel * costPerLevel);
+        console.log("costPerLevel: " + costPerLevel);
         if (lastKnownVariables['Gold'] - spellCost >= 0)
-            ConfirmWindowPopup(i18next.t('popups.confirm_spell_cost', { spellCost: spellCost }), function () {
+            ConfirmWindowPopup(i18next.t('popups.confirm_spell_cost', { spellCost, writeCost: costPerLevel }) + (costPerLevel != defaultValues['write_down_spells'] ? (" " + i18next.t('trait_modifier.modified_explain', { defaultValue: defaultValues['write_down_spells'], traitName: traitMod['TraitName'] })) : ""), function () {
                 UpdateCharacterElement("Gold", SafeParseInt(lastKnownVariables['Gold'] - spellCost));
                 SetStatistic("SpendOnSpells", spellCost);
                 InformationAlert(i18next.t('popups.spell_cost_success', { characterName: lastKnownVariables['CharacterName'], spellCost: spellCost, spellName: spellName, spellHoldingItem: itemList[itemIDInspecting]['ItemName'] }));
             });
         else
-            NegativeAlert(i18next.t('Spell_cost_failed', { spellCost: lastKnownVariables['Gold'] }));
+            NegativeAlert(i18next.t('popups.spell_cost_failed', { spellCost: lastKnownVariables['Gold'], writeCost: costPerLevel }));
     }
-
     spellInspecting = -1;
     RebuildItemSpellList();
 }
@@ -2105,6 +2206,30 @@ function SavePresetTrait(newPresetTraitIndex) {
     document.getElementById("inspectTraitEffect").textContent = traitEffect;
     SaveEdittedTrait();
     editTraitModal.style.display = "none";
+}
+
+function GetTraitModifier(modifier) {
+    var totalNumber = 0;
+    var resultDict = {};
+    resultDict['TraitName'] = "";
+    for (const [key, value] of Object.entries(traitList)) {
+        if (!value['TraitModifiers'])
+            break;
+        var asd = value['TraitModifiers'][modifier];
+        if (asd) {
+            //Add or subtract numbers from the total result
+            if (asd['sign'] == "-")
+                totalNumber -= isValidInt(asd['value']) ? SafeParseInt(asd['value']) : d20.roll(asd['value']);
+            else
+                totalNumber += isValidInt(asd['value']) ? SafeParseInt(asd['value']) : d20.roll(asd['value']);
+            if (resultDict['TraitName'] != "")
+                resultDict['TraitName'] += " & " + value['TraitName'];
+            else
+                resultDict['TraitName'] = value['TraitName'];
+        }
+    }
+    resultDict['Result'] = SafeParseInt(totalNumber, -999999999, 999999999);
+    return resultDict;
 }
 
 function SaveEdittedTrait() {
@@ -2130,6 +2255,18 @@ function SaveEdittedTrait() {
         traitList[traitInspecting]['TraitEffect'] = traitEffect;
         hasChanges = true;
     }
+    if (currentTraitModifiers != traitList[traitInspecting]['TraitModifiers']) {
+        traitList[traitInspecting]['TraitModifiers'] = currentTraitModifiers;
+        hasChanges = true;
+    }
+    traitList[traitInspecting]['TraitTriggers'] = {};
+    if (document.getElementById('death_save_xp_trigger').checked)
+        traitList[traitInspecting]['TraitTriggers']['death_save_xp_trigger'] = true;
+    if (document.getElementById('combine_buffs_trigger').checked)
+        traitList[traitInspecting]['TraitTriggers']['combine_buffs_trigger'] = true;
+    if (document.getElementById('no_lightdice_check_trigger').checked)
+        traitList[traitInspecting]['TraitTriggers']['no_lightdice_check_trigger'] = true;
+
     if (hasChanges) {
         AddToLog(i18next.t('popups.trait_updated_title', { characterName: lastKnownVariables['CharacterName'], traitName: traitList[traitInspecting]['TraitName'] }));
         UpdateCharacterElement("Traits/" + traitInspecting, traitList[traitInspecting]);
@@ -2189,6 +2326,9 @@ function UpdatePresetTraitList() {
 function GetSpellEffectWithX(stringToConvert, currentWil) {
     var WIL = SafeParseInt(currentWil);
     var convertedWil = Math.ceil(WIL * .5);
+
+    var traitMod = GetTraitModifier('magic_number_mod');
+    convertedWil += traitMod['Result'];
     return stringToConvert.replace('$', "<i>$(" + convertedWil + "</i>)");
 }
 
@@ -3260,6 +3400,7 @@ async function setFirebaseData() {
     lastKnownVariables['HDDrain'] = 0;
     lastKnownVariables['Armor'] = [];
 
+    await FirebaseUpdateTraits();
     await FirebaseUpdatePlayerNotes();
     await FirebaseUpdatePlayerNotes();
     await FirebaseUpdateCharacterName();
@@ -3274,7 +3415,6 @@ async function setFirebaseData() {
     await FirebaseUpdateWounds();
     await FirebaseUpdateXP();
 
-    await FirebaseUpdateTraits();
     await FirebaseUpdateItems();
     await FirebaseUpdateArmor();
     await FirebaseUpdateArcaneBlocks();
@@ -3633,7 +3773,7 @@ function FirebaseUpdateTraits() {
                 for (const [key, value] of Object.entries(snapshot.val())) {
                     if (value == null) return;
                     if (value != null) {
-                        var spellName = value['TraitName'];
+                        var traitName = value['TraitName'];
                         var traitEffect = value['TraitEffect'];
                         traitList[key] = value;
 
@@ -3641,7 +3781,7 @@ function FirebaseUpdateTraits() {
                         div.className = "HoverEffect SpellSlot smallMargin";
                         div.id = "SpellSlot" + key;
 
-                        div.innerHTML = "<p><b class='BoldTitle'>" + spellName + "</b>: " + traitEffect + "</p>";
+                        div.innerHTML = "<p><b class='BoldTitle'>" + traitName + "</b>: " + traitEffect + "</p>";
                         document.getElementById('TraitListID').appendChild(div);
                         div.addEventListener("click", function (event) {
                             EditTraitButton(key);
@@ -3753,8 +3893,12 @@ function FirebaseUpdateStatistics() {
     });
 }
 
-
 //-------------------------------------------------------------------------------------
+
+function GetNextLevelXP(currentLevel) {
+    var xpMod = GetTraitModifier('xp_mod')['Result'];
+    return currentLevel * (defaultValues['xpToNextLevel'] + xpMod);
+}
 
 function SetStatistic(key, increase, specificCharacter = -1) {
 
@@ -3930,7 +4074,15 @@ function UpdateItemSlots(itemToFill) {
 
     console.log("Update items");
     CarryingCapacity = GetCarryingCapacity(lastKnownVariables['Stats']['STR'], lastKnownVariables['CharacterType']);
+    var traitMod = GetTraitModifier('inventory_number_mod');
+    console.log("traitMod: " + traitMod);
+    var traitModValue = traitMod['Result'];
+    console.log("traitModValue: " + traitModValue);
+    CarryingCapacity += traitModValue;
+    if (CarryingCapacity < 0) CarryingCapacity = 0;
+
     OpenInventorySlots = CarryingCapacity;
+    UpdateCharacterElement('OpenInventorySlots', OpenInventorySlots);
 
     inventory.innerHTML = null;
 
@@ -4855,8 +5007,11 @@ function TakePlayerDamage() {
 }
 
 function PlayerDamageResult(checkIfDead, deathRoll) {
-
     var resultstring;
+    var deathMod = GetTraitModifier('death_die_mod');
+    deathRoll += deathMod['Result'];
+    console.log("deathMod['Result']: " + deathMod['Result']);
+
     var characterDied = checkIfDead && (deathRoll <= (lastKnownVariables['Wounds'] + currentWoundDamage));
 
     if (characterDied && SafeParseBool(lastKnownVariables['IsRelaxed'])) {
@@ -4909,6 +5064,9 @@ function PlayerDamageResult(checkIfDead, deathRoll) {
     if (updates.length > 0) {
         UpdateCharacterElements(updates);
     }
+
+    if (SafeParseInt(deathMod['Result'], -99, 99) != 0)
+        resultstring += " " + i18next.t('trait_modifier.modified_explain', { traitName: deathMod['TraitName'], defaultValue: 0 })
 
     InformationAlert(resultstring);
     document.getElementById('toolkitDamageAmount').value = 0;
@@ -5283,43 +5441,105 @@ function CheckRelaxStatus() {
 //REST
 //===================================================================================================
 document.getElementById('restButton').addEventListener('click', (event) => {
-    var hadABrokenItem = 0;
-    if (lastKnownVariables['Stats']['STRDrain'] > 0) lastKnownVariables['Stats']['STR']++;
-    lastKnownVariables['Stats']['STRDrain'] = SafeParseInt(lastKnownVariables['Stats']['STRDrain'] - 1);
-    if (lastKnownVariables['Stats']['DEXDrain'] > 0) lastKnownVariables['Stats']['DEX']++;
-    lastKnownVariables['Stats']['DEXDrain'] = SafeParseInt(lastKnownVariables['Stats']['DEXDrain'] - 1);
-    if (lastKnownVariables['Stats']['WILDrain'] > 0) lastKnownVariables['Stats']['WIL']++;
-    lastKnownVariables['Stats']['WILDrain'] = SafeParseInt(lastKnownVariables['Stats']['WILDrain'] - 1);
+    RestoreStuff('full', 1, 1, 999, 999, 999, 999);
+});
 
-    if (lastKnownVariables['HDDrain'] > 0) lastKnownVariables['HD']++;
-    lastKnownVariables['HDDrain'] = SafeParseInt(lastKnownVariables['HDDrain'] - 1);
+document.getElementById('nightRestButton').addEventListener('click', (event) => {
+    var woundsHealMod = GetTraitModifier('healing_night_rest_mod');
+    var woundsToHeal = defaultValues['healingNightRest'] + woundsHealMod['Result'];
 
-    if (lastKnownVariables['Wounds'] > 0)
-        SetStatistic("Healed", lastKnownVariables['Wounds']);
-    lastKnownVariables['Wounds'] = 0;
+    var stressHealMod = GetTraitModifier('stress_night_rest_mod');
+    var stressRelease = d20.roll(defaultValues['stressReleaseNightRest']) + stressHealMod['Result'];
+    RestoreStuff('nights', 0, 0, woundsToHeal, 0, stressRelease, 0);
+});
 
-    var armorRepaired = SafeParseInt(lastKnownVariables['Armor']['Max']) - lastKnownVariables['CurrentArmor'];
-    if (armorRepaired > 0)
-        SetStatistic("ArmorRepaired", armorRepaired);
-    lastKnownVariables['CurrentArmor'] = SafeParseInt(lastKnownVariables['Armor']['Max']);
+document.getElementById('shortRestButton').addEventListener('click', (event) => {
+    var woundsHealMod = GetTraitModifier('healing_short_rest_mod');
+    var woundsToHeal = woundsHealMod['Result'];
 
+    var stressHealMod = GetTraitModifier('stress_short_rest_mod');
+    var stressRelease = stressHealMod['Result'];
+    RestoreStuff('short', 0, 0, woundsToHeal, 0, stressRelease, 0);
+});
+
+function RestoreStuff(restoreType, restoreStats, restoreHD, restoreWounds, restoreArmor, restoreStress, restoreBrokenItems) {
+    var restedResult = "";
+
+    //Stat drain
+    if (restoreStats > 0) {
+        const statsToCheck = ['STR', 'DEX', 'WIL'];
+        statsToCheck.forEach(stat => {
+            const drainKey = stat + 'Drain';
+
+            if (lastKnownVariables['Stats'][drainKey] > 0) {
+                lastKnownVariables['Stats'][stat] += restoreStats;
+                restedResult += " " + i18next.t('popups.rested_regained_stat_value', { statName: i18next.t(`${stat.toLowerCase()}_title`) });
+            }
+            lastKnownVariables['Stats'][drainKey] = SafeParseInt(lastKnownVariables['Stats'][drainKey] - restoreStats);
+        });
+
+        //HD drain
+        if (lastKnownVariables['HDDrain'] > 0) {
+            lastKnownVariables['HD'] += restoreHD;
+            restedResult += " " + i18next.t('popups.rested_regained_stat_value', { statName: i18next.t(`hd_title`) });
+        }
+        lastKnownVariables['HDDrain'] = SafeParseInt(lastKnownVariables['HDDrain'] - restoreHD);
+    }
+
+    //Healing
+    if (restoreWounds > lastKnownVariables['Wounds'])
+        restoreWounds = lastKnownVariables['Wounds'];
+    if (restoreWounds > 0) {
+        SetStatistic("Healed", restoreWounds);
+        restedResult += " " + i18next.t('popups.rested_healing_value', { count: restoreWounds });
+        lastKnownVariables['Wounds'] -= restoreWounds;
+    }
+
+    //Armor
+    if (lastKnownVariables['Armor'] == null) {
+        lastKnownVariables['Armor'] = [];
+        lastKnownVariables['Armor']['Current'] = 0;
+        lastKnownVariables['Armor']['Max'] = 0;
+    }
+    var armorInNeedOfRepair = SafeParseInt(lastKnownVariables['Armor']['Max']) - lastKnownVariables['Armor']['Current'];
+    if (restoreArmor > armorInNeedOfRepair)
+        restoreArmor = armorInNeedOfRepair;
+    if (restoreArmor > 0) {
+        SetStatistic("ArmorRepaired", restoreArmor);
+        restedResult += " " + i18next.t('popups.rested_restore_armor_value', { armorRestored: restoreArmor });
+        lastKnownVariables['Armor']['Current'] = lastKnownVariables['Armor']['Current'] + restoreArmor;
+    }
+
+    //Item restore (stress and broken items)
     var stressItemsToRemove = [];
     var stressAmountRemoved = 0;
+    var brokenItemsRestored = 0;
     for (const [key, value] of Object.entries(itemList)) {
-        if (value['IsBroken'])
-            hadABrokenItem++;
-        value['IsBroken'] = false;
-
-        if (value['SpecialItemTag'] == "stress") {
-            stressItemsToRemove.push(key);
-            stressAmountRemoved++;
+        if (restoreBrokenItems > 0) {
+            if (value['IsBroken']) {
+                brokenItemsRestored++;
+                restoreBrokenItems--;
+            }
+            value['IsBroken'] = false;
+        }
+        if (restoreStress > 0) {
+            if (value['SpecialItemTag'] == "stress") {
+                stressItemsToRemove.push(key);
+                stressAmountRemoved++;
+                restoreStress--;
+            }
         }
     }
+    if (brokenItemsRestored > 0)
+        restedResult += " " + i18next.t('popups.rested_fixing_item_value', { count: brokenItemsRestored });
+    if (stressAmountRemoved > 0)
+        restedResult += " " + i18next.t('popups.rested_released_stress_value', { stressHealed: stressAmountRemoved });
     RemoveItems(stressItemsToRemove);
 
+    //Update actual new stats
     UpdateCharacterElements([
-        { key: "Wounds", value: 0, isBasic: true },
-        { key: "CurrentArmor", value: SafeParseInt(lastKnownVariables['Armor']['Max']), isBasic: true },
+        { key: "Wounds", value: lastKnownVariables['Wounds'], isBasic: true },
+        { key: "CurrentArmor", value: lastKnownVariables['Armor']['Current'], isBasic: true },
         { key: "HD", value: lastKnownVariables['HD'], isBasic: true },
         { key: "HDDrain", value: lastKnownVariables['HDDrain'], isBasic: false },
         { key: "Stats/STR", value: lastKnownVariables['Stats']['STR'], isBasic: false },
@@ -5327,71 +5547,25 @@ document.getElementById('restButton').addEventListener('click', (event) => {
         { key: "Stats/WIL", value: lastKnownVariables['Stats']['WIL'], isBasic: false },
     ]);
 
+    //Combine the results to show to the player
+    InformationAlert(i18next.t('popups.' + restoreType + '_rest_result_text', { characterName: lastKnownVariables['CharacterName'], restedResult: restedResult }));
+}
 
-
-    var restedResult = "";
-    if (lastKnownVariables['Wounds'] > 0) {
-        restedResult += " ";
-        restedResult += i18next.t('popups.rested_healing_value', { count: lastKnownVariables['Wounds'] });
-    }
-    if ((lastKnownVariables['Armor']['Max'] - lastKnownVariables['Armor']['Current']) > 0) {
-        restedResult += " ";
-        restedResult += i18next.t('popups.rested_restore_armor_value', { armorRestored: (lastKnownVariables['Armor']['Max'] - lastKnownVariables['Armor']['Current']) });
-    }
-    if (hadABrokenItem > 0) {
-        restedResult += " ";
-        restedResult += i18next.t('popups.rested_fixing_item_value', { count: hadABrokenItem });
-    }
-    if (stressAmountRemoved > 0) {
-        restedResult += " ";
-        restedResult += i18next.t('popups.rested_released_stress_value', { stressHealed: stressAmountRemoved });
-    }
-
-    const statKeys = ['STR', 'DEX', 'WIL'];
-    for (const key of statKeys) {
-        if (lastKnownVariables['Stats'][`${key}Drain`] > 0) {
-            const statName = i18next.t(`${key.toLowerCase()}_title`);
-            restedResult += " " + i18next.t('popups.rested_regained_stat_value', { statName });
-        }
-    }
-
-    InformationAlert(i18next.t('popups.rested_result_text', { characterName: lastKnownVariables['CharacterName'], restedResult: restedResult }));
-});
-
-document.getElementById('nightRestButton').addEventListener('click', (event) => {
-
-    if (lastKnownVariables['Wounds'] > 0)
-        SetStatistic("Healed", 1);
-    UpdateCharacterElement("Wounds", SafeParseInt(lastKnownVariables['Wounds'] - 1, 0, 99), true);
-
-    //TODO: Use dicebox (if stressItemsToRemove is more than 0)
-    var stressToHeal = d20.roll("d6");
-    console.log("stressToHeal: " + stressToHeal);
+function RemoveStressFromInventory(stressToHeal) {
+    var healingLeft = stressToHeal;
     var stressItemsToRemove = [];
-    var stressAmountRemoved = 0;
+    var actualStressRemoved = 0;
     for (const [key, value] of Object.entries(itemList)) {
-        if (value['SpecialItemTag'] == "stress" && stressToHeal > 0) {
+        if (value['SpecialItemTag'] == "stress" && healingLeft > 0) {
             stressItemsToRemove.push(key);
-            stressToHeal--;
-            stressAmountRemoved++;
+            healingLeft--;
+            actualStressRemoved++;
         }
     }
-
     if (stressItemsToRemove.length > 0)
         RemoveItems(stressItemsToRemove);
-
-    var restedResult = "";
-    if (lastKnownVariables['Wounds'] > 0) {
-        restedResult += " ";
-        restedResult += i18next.t('popups.rested_healing_value', { count: 1 });
-    }
-    if (stressAmountRemoved > 0) {
-        restedResult += " ";
-        restedResult += i18next.t('popups.rested_released_stress_value', { stressHealed: stressAmountRemoved });
-    }
-
-    InformationAlert(i18next.t('popups.night_rest_result_text', { characterName: lastKnownVariables['CharacterName'], restedResult: restedResult }));
-});
+    return actualStressRemoved;
+}
 
 document.getElementById('toolkitRepairArmorAmount').addEventListener('input', repairArmourAmountChanged);
 
@@ -5669,7 +5843,6 @@ function SkillCheckComplete(rollResult) {
     skillCheckBuffs = [];
 
     rollResult.sets.forEach(set => {
-        console.log("set.type: " + set.type);
         if (set.type == "d20") {
             skillCheckD20result = set.total;
         }
@@ -5780,10 +5953,20 @@ function SkillCheckActivate(isPushed) {
     else
         logResult = i18next.t('popups.skill_check_result_regular', { characterName: lastKnownVariables['CharacterName'], skillCheckTranslation: skillCheckTranslation, lastSkillCheckTotalValue: lastSkillCheckTotalValue })
 
-    if (skillCheckD20result == 20) {
+    var critModData = GetTraitModifier('crit_number_mod');
+    var critModResult = critModData['Result'];
+    var citThreshold = (defaultValues['critNumber'] + critModResult);
+    if (skillCheckD20result >= citThreshold) {
         document.getElementById('RollResult4').innerHTML = "<p style = 'color:green' id= 'RollResult4'>Rolled a 20 on the D20! If this roll was for an attack, your attack deals double damage.</p>";
         logResult += " ";
-        logResult += i18next.t('popups.skill_check_result_20');
+        logResult += i18next.t('popups.skill_check_result_20') + (critModResult != 0 ? (" " + i18next.t('trait_modifier.modified_explain', { defaultValue: defaultValues['critNumber'], traitName: critModData['TraitName'] })) : "");
+
+        var critModStressHealData = GetTraitModifier('release_stress_crit_mod');
+        if (critModStressHealData['Result'] > 0) {
+            var stressAmountRemoved = RemoveStressFromInventory(critModStressHealData['Result']);
+            if (stressAmountRemoved > 0)
+                logResult += " " + i18next.t('trait_modifier.realeased_stress_crit_explained', { traitName: critModStressHealData['TraitName'], stressAmountRemoved });
+        }
     }
     else if (skillCheckD20result == 1) {
         document.getElementById('RollResult4').innerHTML = "<p style = 'color:red' id= 'RollResult4'>Rolled a 1 on the D20! If this roll was for an attack, your weapon is now worn.</p>";

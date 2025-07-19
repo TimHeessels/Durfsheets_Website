@@ -418,6 +418,37 @@
                 <div contenteditable="true" class="editable ItemInspectRightText BlueFont multi-line"
                     id="inspectTraitEffect">Trait effect</div>
             </div>
+
+
+
+            <div class="character-section " style="flex:100%;margin-bottom: 20px;">
+                <h3 static-i18n="triggers_title">Triggers</h3>
+                <div class="character-item">
+                    <input type="checkbox" id="death_save_xp_trigger" name="death_save_xp_trigger"
+                        value="death_save_xp_trigger">
+                    <label for="death_save_xp_trigger"
+                        static-i18n="trait_trigger.death_save_xp_trigger">benefitID</label>
+                </div>
+                <div class="character-item">
+                    <input type="checkbox" id="combine_buffs_trigger" name="combine_buffs_trigger"
+                        value="combine_buffs_trigger">
+                    <label for="combine_buffs_trigger"
+                        static-i18n="trait_trigger.combine_buffs_trigger">benefitID</label>
+                </div>
+                   <div class="character-item">
+                    <input type="checkbox" id="no_lightdice_check_trigger" name="no_lightdice_check_trigger"
+                        value="no_lightdice_check_trigger">
+                    <label for="no_lightdice_check_trigger"
+                        static-i18n="trait_trigger.no_lightdice_check_trigger">benefitID</label>
+                </div>
+            </div>
+            <div class="character-section " style="flex:100%;margin-bottom: 20px;">
+                <h3 static-i18n="modifiers_title">Modifiers</h3>
+                <p static-i18n="modifiers_explain"></p><br>
+                <div class="character-item" id="modifiersContainer">
+                </div>
+            </div>
+
             <button id="RemoveTraitButton" class="ModuleButton" static-i18n="remove_trait_button">Remove this
                 trait</button>
             <p style="margin-top: 30px; width: 100%;" static-i18n="trait_from_manual_explain">Search the durf manual for
@@ -1140,10 +1171,12 @@
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabRestore">
 
-                <h2 static-i18n="short_rest_title">Short rest</h2>
+                <h2 static-i18n="short_rest_button">Short rest</h2>
                 <p static-i18n="short_rest_explain">A PC who spends a Turn catching their breath may spend a single
                     Supply to repair weapons and armor.
                 </p>
+                <button class="ModuleButton" id="shortRestButton" static-i18n="short_rest_button">Nights rest</button>
+                <br>
                 <br>
                 <h2 static-i18n="night_rest_button">Nights rest</h2>
                 <p static-i18n="night_rest_explain">Spend a watch sleeping to heal 1 wound and release 1d6 stress. (You

@@ -94,10 +94,6 @@ function SafeParseBool(value, defaultValue = false) {
     return defaultValue;
 }
 
-function GetNextLevelXP(currentLevel) {
-    return currentLevel * 1000;
-}
-
 function LimitStringLength(stringText, stringLength = 45) {
     if (stringText.length > stringLength) {
         NegativeAlert(i18next.t('popups.text_too_long_corrected_error'));
@@ -246,6 +242,20 @@ function reorderItemList(itemList, oldIndex, newIndex) {
     });
     const reorderedItemList = Object.fromEntries(entries);
     return reorderedItemList;
+}
+
+function isValidInt(input) {
+    input = input.trim();
+    // Check: plain number (integer or decimal, positive or negative)
+    if (/^-?\d+(\.\d+)?$/.test(input)) {
+        return true;
+    }
+}
+
+function isValidDice(input) {
+    input = input.trim();
+    // Check: dice expression in form number-d-number (e.g. 1d6, 2d8)
+    return /^\d+d\d+$/.test(input);
 }
 
 function convertToPredetermined(rollStr) {
