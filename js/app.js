@@ -18,7 +18,7 @@ var previousPartyIds = [];
 var user;
 let gmNotesChangesRef = null;
 let sessionChangesRef = null;
-let activeDiceChangesRef = null;
+let activeDiceRollChangesRef = null;
 var partyName = "";
 var app;
 var db;
@@ -33,7 +33,6 @@ var sessionRecapList = [];
 var originalTitle = "Durf Sheets";
 let notificationCount = 0;
 let isPageFocused = true;
-var presetCharacterTraitAmount = 56;
 var researchEventsAmount = 6;
 var carousingEventsAmount = 20;
 var blunderTableAmount = 36;
@@ -108,7 +107,7 @@ const traitModifiers = [
 ];
 
 //Version numbering
-var applicationVersion = 11;
+var applicationVersion = 12;
 
 //Localization
 i18next
@@ -210,7 +209,7 @@ async function RollMiniDice(predeterminedRoll, explain) {
     };
 }
 
-async function RollDice(diceToRoll, reason, logReason, callback) {
+async function RollDice(diceToRoll, logReason, callback) {
     var predetermined = convertToPredetermined(diceToRoll);
     if (!predetermined.includes("d")) {
         callback(null);
@@ -219,7 +218,7 @@ async function RollDice(diceToRoll, reason, logReason, callback) {
 
     document.getElementById('DiceBoxBackground').style.opacity = "1";
     document.getElementById('DiceBoxBackground').style.pointerEvents = "unset";
-    document.getElementById('RollReason').innerHTML = reason;
+    document.getElementById('RollReason').innerHTML = logReason;
 
 
     var currentDiceRollData = [];
@@ -605,6 +604,7 @@ function SetupApp() {
         });
 
         //Setup session info
+        console.log("Session");
         if (sessionChangesRef)
             off(sessionChangesRef);
         sessionChangesRef = ref(db, 'Parties/' + currentPartyID + '/GameMaster/Session');
@@ -671,10 +671,10 @@ function SetupApp() {
         });
 
         //Setup mirror dice for when other users roll
-        if (sessionChangesRef)
-            off(sessionChangesRef);
-        sessionChangesRef = ref(db, 'Parties/' + currentPartyID + '/ActiveDiceRoll');
-        onValue(sessionChangesRef, (snapshot) => {
+        if (activeDiceRollChangesRef)
+            off(activeDiceRollChangesRef);
+        activeDiceRollChangesRef = ref(db, 'Parties/' + currentPartyID + '/ActiveDiceRoll');
+        onValue(activeDiceRollChangesRef, (snapshot) => {
             if (snapshot.exists() && user != null) {
                 var data = snapshot.val();
                 if (user.uid != data.UID)
@@ -724,6 +724,7 @@ function SetupApp() {
 
             const triggerChange = () => {
                 const sign = signEl.value;
+                madeTraitModChanges = true;
                 onModifierChange(id, sign, valueEl.value);
             };
 
@@ -928,7 +929,7 @@ document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
                 count++;
             }
 
-            RollDice(lightDiceToRoll + "d6", i18next.t('popups.light_dice_rolling_title', { listofcharacters: FormatListToReadable(charNames) }), i18next.t('popups.light_dice_check_title', { listofcharacters: FormatListToReadable(charNames) }), async function (rollResult) {
+            RollDice(lightDiceToRoll + "d6", i18next.t('popups.light_dice_check_title', { listofcharacters: FormatListToReadable(charNames) }), async function (rollResult) {
 
                 rollResult.sets[0].rolls.forEach(die => {
                     if (die.value == 1) {
@@ -1314,6 +1315,7 @@ function SetActiveClasses() {
 var lightDiceTotal = 0;
 var uniquePlayersWithLightItems = [];
 var uniquePlayersThatNeedLight = 0;
+var uniquePlayersExcemptFromLightDice = 0;
 async function UpdateCharacterList(characterList) {
 
     removeElementsByClass("CharacterButton");
@@ -1325,6 +1327,7 @@ async function UpdateCharacterList(characterList) {
     lightDiceTotal = 0;
     uniquePlayersWithLightItems = [];
     uniquePlayersThatNeedLight = 0;
+    uniquePlayersExcemptFromLightDice = 0;
 
     document.getElementById('PartyList').innerHTML = "";
     document.getElementById('PartyListOther').innerHTML = "";
@@ -1369,6 +1372,8 @@ async function UpdateCharacterList(characterList) {
     }
 
     var lightState = " ";
+    var lightNeededBrightLight = (uniquePlayersThatNeedLight - lightDiceTotal);
+    console.log("uniquePlayersThatNeedLight: " + uniquePlayersThatNeedLight);
     if (lightDiceTotal < 1)
         lightState += i18next.t('light_dice_total_darkness');
     else if (lightDiceTotal >= uniquePlayersThatNeedLight)
@@ -1376,8 +1381,12 @@ async function UpdateCharacterList(characterList) {
     else if (lightDiceTotal > 0) {
         lightState += i18next.t('light_dice_dim_light');
         lightState += '<br><i class="fa-solid fa-sun" aria-hidden="true"></i>';
-        lightState += i18next.t('light_needed_for_bright_light', { lightNeeded: (uniquePlayersThatNeedLight - lightDiceTotal) })
     }
+    if (lightNeededBrightLight > 0)
+        lightState += "<br>" + i18next.t('light_needed_for_bright_light', { lightNeeded: lightNeededBrightLight })
+    if (uniquePlayersExcemptFromLightDice > 0)
+        lightState += "<br>" + i18next.t('players_exempt_from_light_dice', { count: uniquePlayersExcemptFromLightDice })
+
     document.getElementById("TotalLightDice").innerHTML = 'Total: <i class="fa-solid fa-sun" aria-hidden="true"></i>' + lightDiceTotal + lightState + allTorchBearingPlayers + "<br>";
 }
 
@@ -2090,13 +2099,27 @@ function EditSpellButton(spellKey) {
 
 var traitInspecting = -1;
 var currentTraitModifiers = {};
+var madeTraitModChanges = false;
 function EditTraitButton(traitKey) {
     if (traitList[traitKey] == null)
         return;
+    madeTraitModChanges = false;
     traitInspecting = traitKey;
     editTraitModal.style.display = "block";
     document.getElementById("inspectTraitName").textContent = traitList[traitKey]['TraitName'];
     document.getElementById("inspectTraitEffect").textContent = traitList[traitKey]['TraitEffect'];
+
+    //Reset all the 0 first
+
+    traitModifiers.forEach(mod => {
+        const signEl = document.getElementById(`${mod}_sign`);
+        const valueEl = document.getElementById(`${mod}_value`);
+        if (signEl && valueEl) {
+            signEl.value = "-";
+            valueEl.value = "0";
+            TraitModifierChanged(mod, signEl.value, valueEl.value);
+        }
+    });
 
     currentTraitModifiers = {};
     if (traitList[traitKey]['TraitModifiers'] != null)
@@ -2110,12 +2133,18 @@ function EditTraitButton(traitKey) {
             }
         }
 
+    document.getElementById('death_save_xp_trigger').checked = false;
+    document.getElementById('combine_buffs_trigger').checked = false;
+    document.getElementById('no_lightdice_check_trigger').checked = false;
     if (traitList[traitKey]['TraitTriggers'] != null) {
-        document.getElementById('death_save_xp_trigger').checked = SafeParseBool(traitList[traitKey]['TraitTriggers']['death_save_xp_trigger'])
-        document.getElementById('combine_buffs_trigger').checked = SafeParseBool(traitList[traitKey]['TraitTriggers']['combine_buffs_trigger'])
-        document.getElementById('no_lightdice_check_trigger').checked = SafeParseBool(traitList[traitKey]['TraitTriggers']['no_lightdice_check_trigger'])
+        document.getElementById('death_save_xp_trigger').checked = SafeParseBool(traitList[traitKey]['TraitTriggers']['death_save_xp_trigger']);
+        document.getElementById('combine_buffs_trigger').checked = SafeParseBool(traitList[traitKey]['TraitTriggers']['combine_buffs_trigger']);
+        document.getElementById('no_lightdice_check_trigger').checked = SafeParseBool(traitList[traitKey]['TraitTriggers']['no_lightdice_check_trigger']);
     }
 }
+document.getElementById('death_save_xp_trigger').addEventListener("change", function () { madeTraitModChanges = true; });
+document.getElementById('combine_buffs_trigger').addEventListener("change", function () { madeTraitModChanges = true; });
+document.getElementById('no_lightdice_check_trigger').addEventListener("change", function () { madeTraitModChanges = true; });
 
 document.getElementById("RemoveTraitButton").addEventListener("click", function (event) {
     if (traitInspecting == -1)
@@ -2125,16 +2154,23 @@ document.getElementById("RemoveTraitButton").addEventListener("click", function 
     ConfirmWindowPopup(i18next.t('popups.remove_trait_confirm', { traitName: traitList[traitInspecting]['TraitName'] }), function () {
         AddToLog(i18next.t('popups.remove_trait_success', { characterName: lastKnownVariables['CharacterName'], traitName: traitList[traitInspecting]['TraitName'] }));
         RemoveCharacterElement("Traits/" + traitInspecting);
+        CheckIfExemptFromLightDice();
         editTraitModal.style.display = "none";
     });
 });
+
+function CheckIfExemptFromLightDice() {
+    if ((GetTraitTriggerKey('no_lightdice_check_trigger') != null))
+        UpdateCharacterElement('exemptFromLightDice', true, true);
+    else
+        RemoveCharacterElement('exemptFromLightDice', true);
+}
 
 //Adds a new spell to the spell list and updates in database
 function AddTrait(traitToAdd, inspectAfter = false) {
     var newTraitID = GetUniqueID();
     traitList[newTraitID] = traitToAdd;
     UpdateCharacterElement("Traits/" + newTraitID, traitToAdd);
-
     if (inspectAfter)
         EditTraitButton(newTraitID);
     else {
@@ -2204,6 +2240,24 @@ function SavePresetTrait(newPresetTraitIndex) {
     var traitName = i18next.t('character_generation.character_traits.trait_' + newPresetTraitIndex + '_title');
     document.getElementById("inspectTraitName").textContent = traitName;
     document.getElementById("inspectTraitEffect").textContent = traitEffect;
+
+    currentTraitModifiers = {};
+
+    //TODO: Add modifiers
+    if (databaseCharacterGenerator['TraitList'][newPresetTraitIndex]['TraitModifiers'] != null) {
+        console.log("Add " + databaseCharacterGenerator['TraitList'][newPresetTraitIndex]['TraitModifiers']);
+        currentTraitModifiers = databaseCharacterGenerator['TraitList'][newPresetTraitIndex]['TraitModifiers'];
+    }
+
+    if (databaseCharacterGenerator['TraitList'][newPresetTraitIndex]['TraitTriggers'] != null) {
+        // add databaseCharacterGenerator['TraitList'][newPresetTraitIndex]['TraitTriggers']
+        console.log("Add " + databaseCharacterGenerator['TraitList'][newPresetTraitIndex]['TraitTriggers']);
+        document.getElementById('death_save_xp_trigger').checked = databaseCharacterGenerator['TraitList'][newPresetTraitIndex]['TraitTriggers']['death_save_xp_trigger'] != null;
+        document.getElementById('combine_buffs_trigger').checked = databaseCharacterGenerator['TraitList'][newPresetTraitIndex]['TraitTriggers']['combine_buffs_trigger'] != null;
+        document.getElementById('no_lightdice_check_trigger').checked = databaseCharacterGenerator['TraitList'][newPresetTraitIndex]['TraitTriggers']['no_lightdice_check_trigger'] != null;
+    }
+
+    madeTraitModChanges = true;
     SaveEdittedTrait();
     editTraitModal.style.display = "none";
 }
@@ -2214,7 +2268,7 @@ function GetTraitModifier(modifier) {
     resultDict['TraitName'] = "";
     for (const [key, value] of Object.entries(traitList)) {
         if (!value['TraitModifiers'])
-            break;
+            continue;
         var asd = value['TraitModifiers'][modifier];
         if (asd) {
             //Add or subtract numbers from the total result
@@ -2230,6 +2284,18 @@ function GetTraitModifier(modifier) {
     }
     resultDict['Result'] = SafeParseInt(totalNumber, -999999999, 999999999);
     return resultDict;
+}
+
+function GetTraitTriggerKey(trigger) {
+    for (const [key, value] of Object.entries(traitList)) {
+        if (!value['TraitTriggers'])
+            continue;
+        var asd = value['TraitTriggers'][trigger];
+        if (asd) {
+            return key;
+        }
+    }
+    return null;
 }
 
 function SaveEdittedTrait() {
@@ -2255,7 +2321,7 @@ function SaveEdittedTrait() {
         traitList[traitInspecting]['TraitEffect'] = traitEffect;
         hasChanges = true;
     }
-    if (currentTraitModifiers != traitList[traitInspecting]['TraitModifiers']) {
+    if (madeTraitModChanges) {
         traitList[traitInspecting]['TraitModifiers'] = currentTraitModifiers;
         hasChanges = true;
     }
@@ -2273,6 +2339,10 @@ function SaveEdittedTrait() {
     }
 
     traitInspecting = -1;
+    if (madeTraitModChanges) {
+        CheckIfExemptFromLightDice();
+        SelectCharacter(selectedCharacter);
+    }
 }
 
 function SetRoomNameAndReload(_newRoomName) {
@@ -2290,14 +2360,13 @@ function UpdatePresetTraitList() {
     while (ul.firstChild) {
         ul.removeChild(ul.firstChild);
     }
-
-    for (let i = 0; i < presetCharacterTraitAmount; i++) {
+    for (let i = 0; i < Object.keys(databaseCharacterGenerator['TraitList']).length; i++) {
         var li = document.createElement("li");
         li.appendChild(document.createTextNode(''));
         var completeTraitName = "";
         var traitEffect = i18next.t('character_generation.character_traits.trait_' + i + '_description');
         var traitName = i18next.t('character_generation.character_traits.trait_' + i + '_title');
-        var traitType = i18next.t('character_generation.character_traits.trait_' + i + '_type');
+        var traitType = i18next.t('short_words.' + databaseCharacterGenerator['TraitList'][i]['type']);
         //Trait name
         completeTraitName = '<a nohref><div class = "SearchRowWide"> <b class="BoldTitle">' + traitName + '</b></div>';
 
@@ -2306,6 +2375,7 @@ function UpdatePresetTraitList() {
             traitEffect = "-";
         completeTraitName += '<div class= "SearchRowWide">' + traitEffect + '</div>';
 
+        //Trait type
         if (traitType == null)
             traitType = "-";
         completeTraitName += '<div class= "SearchRowNarrow">' + traitType + '</div>';
@@ -3260,8 +3330,21 @@ function addCharacterButton(id, characterInfo) {
         charShortStats.className = "ShortStats";
     }, (woundDifference == 0 && armorDifference == 0) ? 0 : 3000);
 
-    if (charType == "Player" && charState == "Active")
+
+    var exemptFromLightDice = false;
+    if ((charType != "Player" || charState != "Active"))
+        exemptFromLightDice = true;
+
+    if (!exemptFromLightDice) {
+        //TODO: << Get exempt status from basic?
+        exemptFromLightDice = SafeParseBool(characterInfo['exemptFromLightDice']);
+        if (exemptFromLightDice)
+            uniquePlayersExcemptFromLightDice++;
+    }
+
+    if (!exemptFromLightDice)
         uniquePlayersThatNeedLight++;
+
 
     characterButtons[id] = buttonElement;
     characterButtons[id].id = id;
@@ -3775,13 +3858,24 @@ function FirebaseUpdateTraits() {
                     if (value != null) {
                         var traitName = value['TraitName'];
                         var traitEffect = value['TraitEffect'];
+                        var traitModsActive = 0;
+                        if (value['TraitModifiers']) {
+                            for (const [key] of Object.entries(value['TraitModifiers'])) {
+                                traitModsActive++;
+                            }
+                        }
+                        if (value['TraitTriggers']) {
+                            for (const [key] of Object.entries(value['TraitTriggers'])) {
+                                traitModsActive++;
+                            }
+                        }
                         traitList[key] = value;
 
                         const div = document.createElement('div');
                         div.className = "HoverEffect SpellSlot smallMargin";
                         div.id = "SpellSlot" + key;
 
-                        div.innerHTML = "<p><b class='BoldTitle'>" + traitName + "</b>: " + traitEffect + "</p>";
+                        div.innerHTML = "<p><b class='BoldTitle'>" + traitName + "</b>: " + traitEffect + (traitModsActive > 0 ? (" " + i18next.t('trait_modifier.modifiers_active_amount', { traitModsActive: traitModsActive })) : "") + "</p>";
                         document.getElementById('TraitListID').appendChild(div);
                         div.addEventListener("click", function (event) {
                             EditTraitButton(key);
@@ -4093,7 +4187,7 @@ function UpdateItemSlots(itemToFill) {
     if (lastKnownVariables['CharacterType'] == "Vehicle") totalSlots = 30;
     if (lastKnownVariables['CharacterType'] == "Storage") totalSlots = 30;
 
-    inventory.style = "grid-template-columns: repeat(" + (totalSlots / 10) + ", 1fr); grid-template-rows: repeat(10, 1fr);";
+    inventory.style = "grid-template-columns: repeat(" + (totalSlots / 10) + ", 1fr); grid-template-rows: repeat(10, 1fr); grid-auto-flow: column";
 
     slots = [];
     itemList = [];
@@ -4990,20 +5084,19 @@ function TakePlayerDamage() {
         checkIfDead = false;
 
     if (checkIfDead) {
-        RollDice(lastKnownVariables['HD'] + "d6", i18next.t('popups.enemy_death_roll_title'), i18next.t('popups.character_death_roll_check', { characterName: lastKnownVariables['CharacterName'] }), function (rollResult) {
-            if (!PlayerDamageResult(true, rollResult.total)) {
-                //Saved by relax status, roll again
-                UpdateCharacterElement("IsRelaxed", false);
-                lastKnownVariables['IsRelaxed'] = false;
-                RollDice([lastKnownVariables['HD'] + "d6"], i18next.t('popups.enemy_death_roll_title'), i18next.t('popups.character_death_roll_survived', { characterName: lastKnownVariables['CharacterName'] }), function (rollResult) {
-
-                    PlayerDamageResult(true, rollResult.total);
-                });
-            }
-        });
+        MakeDeathRoll('character_death_roll_check');
     }
     else
         PlayerDamageResult(false, 999);
+}
+
+function MakeDeathRoll(rollingReason) {
+    RollDice(lastKnownVariables['HD'] + "d6", i18next.t('popups.' + rollingReason, { characterName: lastKnownVariables['CharacterName'], beatRoll: (lastKnownVariables['Wounds'] + currentWoundDamage) }), function (rollResult) {
+        var damageResult = PlayerDamageResult(true, rollResult.total);
+        if (damageResult) {
+            MakeDeathRoll(damageResult);
+        }
+    });
 }
 
 function PlayerDamageResult(checkIfDead, deathRoll) {
@@ -5016,7 +5109,19 @@ function PlayerDamageResult(checkIfDead, deathRoll) {
 
     if (characterDied && SafeParseBool(lastKnownVariables['IsRelaxed'])) {
         UpdateCharacterElement("IsRelaxed", false);
-        return false;
+        lastKnownVariables['IsRelaxed'] = false;
+        SetStatistic("Resurected", 1);
+        return "character_death_roll_relaxed_survived";
+    }
+
+    var deathSaveTrigger = GetTraitTriggerKey('death_save_xp_trigger');
+    if (characterDied && deathSaveTrigger != null) {
+        SetStatistic("XpLost", lastKnownVariables['XP']);
+        SetStatistic("XpLost", lastKnownVariables['XP']);
+        UpdateCharacterElement("XP", SafeParseInt(0));
+        RemoveCharacterElement("Traits/" + deathSaveTrigger);
+        SetStatistic("Resurected", 1);
+        return "character_death_roll_trait_survived";
     }
 
     if (currentWoundDamage > 0)
@@ -5071,7 +5176,7 @@ function PlayerDamageResult(checkIfDead, deathRoll) {
     InformationAlert(resultstring);
     document.getElementById('toolkitDamageAmount').value = 0;
     toolkitDamageAmountChanged();
-    return true;
+    return null;
 }
 //===================================================================================================
 
@@ -5099,7 +5204,7 @@ document.getElementById('researchSpellButton').addEventListener('click', (event)
 
     ConfirmWindowPopup(i18next.t('popups.research_spell_confirm', { researchCost: (spellResearchCost), spellLevelToResearch: spellLevelToResearch }), function () {
         var eventHappened = false;
-        RollDice("1d6", i18next.t('research_spell_event_title'), i18next.t('popups.research_spell_event_roll_title', { characterName: lastKnownVariables['CharacterName'] }), function (rollResult) {
+        RollDice("1d6", i18next.t('popups.research_spell_event_roll_title', { characterName: lastKnownVariables['CharacterName'] }), function (rollResult) {
 
             eventHappened = rollResult == 6;
             var randomResearchEventName = null;
@@ -5433,8 +5538,6 @@ function CheckRelaxStatus() {
     document.getElementById("RelaxStatus").textContent = isRelaxed ? i18next.t('relax_status_explain') : "";
     document.getElementById("RelaxSavingInfo").innerHTML = isRelaxed ? ("<br><br>" + i18next.t('relax_status_explain')) : "";
 }
-
-
 
 //===================================================================================================
 
@@ -5824,16 +5927,16 @@ document.getElementById('dieButton').addEventListener('click', (event) => {
                 NegativeAlert(i18next.t('popups.skill_check_enter_dice_error'));
                 return;
             }
-            RollDice(document.getElementById('customDiceToRoll').textContent, i18next.t('popups.character_rolling_custom', { characterName: lastKnownVariables['CharacterName'], diceToRoll: diceToRoll }), i18next.t('popups.character_rolling_custom', { characterName: lastKnownVariables['CharacterName'], diceToRoll: diceToRoll }), CustomRollComplete);
+            RollDice(document.getElementById('customDiceToRoll').textContent, i18next.t('popups.character_rolling_custom', { characterName: lastKnownVariables['CharacterName'], diceToRoll: diceToRoll }), CustomRollComplete);
 
             return;
     }
     stressRoll = false;
     var skillCheckTranslation = i18next.t(skillCheckString.getAttribute('static-i18n'));
     if (BuffBreakTotal == 0)
-        RollDice('1d20', i18next.t('skill_check_title'), i18next.t('popups.character_rolling_skillcheck', { characterName: lastKnownVariables['CharacterName'], skillCheckTranslation: skillCheckTranslation }), SkillCheckComplete);
+        RollDice('1d20', i18next.t('popups.character_rolling_skillcheck', { characterName: lastKnownVariables['CharacterName'], skillCheckTranslation: skillCheckTranslation }), SkillCheckComplete);
     else
-        RollDice('1d20+' + Math.abs(BuffBreakTotal) + 'd6', i18next.t('skill_check_title'), i18next.t('popups.character_rolling_skillcheck', { characterName: lastKnownVariables['CharacterName'], skillCheckTranslation: skillCheckTranslation }), SkillCheckComplete);
+        RollDice('1d20+' + Math.abs(BuffBreakTotal) + 'd6', i18next.t('popups.character_rolling_skillcheck', { characterName: lastKnownVariables['CharacterName'], skillCheckTranslation: skillCheckTranslation }), SkillCheckComplete);
 
 });
 
@@ -5893,7 +5996,7 @@ document.getElementById('pushForStressButton').addEventListener('click', (event)
     }
     stressRoll = true;
     if (BuffBreakTotal >= 0)
-        RollDice("1d6", i18next.t('skill_check_pushed_title'), i18next.t('popups.character_rolling_pushed_skillcheck', { characterName: lastKnownVariables['CharacterName'] }), StressRollComplete);
+        RollDice("1d6", i18next.t('popups.character_rolling_pushed_skillcheck', { characterName: lastKnownVariables['CharacterName'] }), StressRollComplete);
     else if (skillCheckBuffs.length > 0) {
         skillCheckBuffs.pop();
         BuffBreakTotal++;
@@ -5915,21 +6018,19 @@ function StressRollComplete(rollResult) {
 function SkillCheckActivate(isPushed) {
 
     var BuffsExplain = "";
-    var HighestBuffText = "";
     var D6Highest = 0;
     var skillCheckTranslation = i18next.t(skillCheckString.getAttribute('static-i18n'));
+    var combineDice = GetTraitTriggerKey('combine_buffs_trigger') != null;
 
     for (var i = 0; i < skillCheckBuffs.length; i++) {
-        if (skillCheckBuffs[i] > D6Highest)
-            D6Highest = skillCheckBuffs[i];
+        if (combineDice)
+            D6Highest += skillCheckBuffs[i];
+        else
+            if (skillCheckBuffs[i] > D6Highest)
+                D6Highest = skillCheckBuffs[i];
+
         BuffsExplain += ((BuffBreakTotal > 0) ? i18next.t('buff_roll') : i18next.t('break_roll')) + " " + (i + 1) + ": " + skillCheckBuffs[i] + "<br>";
     }
-
-    if (D6Highest != 0)
-        if ((BuffBreakTotal > 0))
-            HighestBuffText = i18next.t('highest_buff_roll', { D6Highest, D6Highest });
-        else
-            HighestBuffText = i18next.t('highest_break_roll', { D6Highest, D6Highest });
 
     lastSkillCheckTotalValue = skillCheckD20result + SafeParseInt(skillCheckSkillLevel) + (BuffBreakTotal > 0 ? D6Highest : -D6Highest);
 
@@ -6077,7 +6178,6 @@ document.getElementById('ChangePartyName').addEventListener("click", async funct
 });
 
 //GM TOOLS
-
 document.getElementById('playerDamageEnemyButton').addEventListener("click", function (event) {
     if (selectedEnemy == -1)
         return;
@@ -6086,7 +6186,7 @@ document.getElementById('playerDamageEnemyButton').addEventListener("click", fun
         return;
 
     //Roll dice first for number (if not a dice con it will return null)
-    RollDice(document.getElementById('playerDamageEnemyAmount').value, "Damage roll", lastKnownVariables['CharacterName'] + " is rolling for damage amount...", HandleDamageEnemyAmount);
+    RollDice(document.getElementById('playerDamageEnemyAmount').value, i18next.t('player_damage_enemy_amount', { characterName: lastKnownVariables['CharacterName'] }), HandleDamageEnemyAmount);
 });
 
 function HandleDamageEnemyAmount(rollResult) {
@@ -6401,7 +6501,7 @@ document.querySelectorAll('.rollCombatOrder').forEach(button => {
         if (lightDiceTotal <= 0) {
             InformationAlert(i18next.t('popups.combat_order_no_light'), i18next.t('popups.combat_order_title'), true);
             return;
-        }
+        } uniquePlayersExcemptFromLightDice
         if (lightDiceTotal >= uniquePlayersThatNeedLight) {
             InformationAlert(i18next.t('popups.combat_order_bright_light'), i18next.t('popups.combat_order_title'), true);
             return;
@@ -6411,9 +6511,9 @@ document.querySelectorAll('.rollCombatOrder').forEach(button => {
 
         var pcRoll = 0;
         var enemyRoll = 0;
-        RollDice("1d6", i18next.t('popups.rolling_combat_order_explain_enemies'), i18next.t('popups.rolling_combat_order_explain_enemies'), function (rollResult) {
+        RollDice("1d6", i18next.t('popups.rolling_combat_order_explain_enemies'), function (rollResult) {
             pcRoll = rollResult.total;
-            RollDice("1d6", i18next.t('popups.rolling_combat_order_explain_players', { beatRoll: pcRoll }), i18next.t('popups.rolling_combat_order_explain_players', { beatRoll: pcRoll }), function (rollResult) {
+            RollDice("1d6", i18next.t('popups.rolling_combat_order_explain_players', { beatRoll: pcRoll }), function (rollResult) {
 
                 enemyRoll = rollResult.total;
                 var result = "";
@@ -6496,7 +6596,7 @@ function UpdateEnemy(id, enemyToAdd) {
 document.getElementById("moraleRollButton").addEventListener("click", function (event) {
     if (selectedEnemy != -1) {
         if (activeEnemies[selectedEnemy] != null) {
-            RollDice("2d6", i18next.t('morale_check_title'), i18next.t('gm_roll_morale_title'), function (rollResult) {
+            RollDice("2d6", i18next.t('gm_roll_morale_title'), function (rollResult) {
 
                 var total = rollResult.total;
 
@@ -6853,10 +6953,9 @@ document.getElementById("SuppliesCityButton").addEventListener("click", function
 });
 
 function rollForSupplies(dice, locationKey) {
-    const title = i18next.t(`popups.supplies.${locationKey}.title`);
     const message = i18next.t(`popups.supplies.${locationKey}.message`);
 
-    RollDice(dice, title, message, function (rollResult) {
+    RollDice(dice, message, function (rollResult) {
         let total = rollResult.total;
 
         const logMessage = i18next.t('popups.supplies.result_log', {
@@ -6890,11 +6989,10 @@ document.getElementById("HirelingsCityButton").addEventListener("click", functio
 function RollForHirelings(settlementKey, normalRoll, doubleRoll, amountOfDice = 1, resultMultiplier = 1) {
     const diceAmount = document.getElementById('doubleHirelingRoll').checked ? doubleRoll : normalRoll;
 
-    const title = i18next.t(`popups.hirelings.${settlementKey}.title`);
     const message = i18next.t(`popups.hirelings.${settlementKey}.message`);
     const locationLabel = i18next.t(`popups.hirelings.${settlementKey}.label`);
 
-    RollDice(diceAmount, title, message, function (rollResult) {
+    RollDice(diceAmount, message, function (rollResult) {
         let result = [];
 
         rollResult.sets[0].rolls.forEach(die => {

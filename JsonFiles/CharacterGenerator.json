@@ -50,5 +50,244 @@
     "crystal_ball",
     "homunculus",
     "spellbook"
-  ]
+  ],
+  "TraitList": {
+    "0": {
+      "type": "normal"
+    },
+    "1": {
+      "type": "normal"
+    },
+    "2": {
+      "type": "normal"
+    },
+    "3": {
+      "type": "normal",
+      "TraitModifiers": {
+        "write_down_spells_mod": {
+          "sign": "-",
+          "value": "100"
+        }
+      }
+    },
+    "4": {
+      "type": "normal"
+    },
+    "5": {
+      "type": "normal"
+    },
+    "6": {
+      "type": "normal"
+    },
+    "7": {
+      "type": "normal"
+    },
+    "8": {
+      "type": "normal"
+    },
+    "9": {
+      "type": "normal"
+    },
+    "10": {
+      "type": "normal"
+    },
+    "11": {
+      "type": "normal"
+    },
+    "12": {
+      "type": "normal"
+    },
+    "13": {
+      "type": "normal"
+    },
+    "14": {
+      "type": "normal",
+      "TraitTriggers": {
+        "death_save_xp_trigger": true
+      }
+    },
+    "15": {
+      "type": "normal"
+    },
+    "16": {
+      "type": "normal"
+    },
+    "17": {
+      "type": "normal",
+      "TraitModifiers": {
+        "healing_night_rest_mod": {
+          "sign": "+",
+          "value": "1d6"
+        }
+      }
+    },
+    "18": {
+      "type": "normal"
+    },
+    "19": {
+      "type": "normal"
+    },
+    "20": {
+      "type": "normal"
+    },
+    "21": {
+      "type": "normal",
+      "TraitModifiers": {
+        "release_stress_crit_mod": {
+          "sign": "+",
+          "value": "1"
+        }
+      }
+    },
+    "22": {
+      "type": "normal"
+    },
+    "23": {
+      "type": "normal"
+    },
+    "24": {
+      "type": "normal"
+    },
+    "25": {
+      "type": "normal"
+    },
+    "26": {
+      "type": "normal"
+    },
+    "27": {
+      "type": "normal"
+    },
+    "28": {
+      "type": "normal"
+    },
+    "29": {
+      "type": "normal"
+    },
+    "30": {
+      "type": "normal"
+    },
+    "31": {
+      "type": "normal",
+      "TraitTriggers": {
+        "no_lightdice_check_trigger": true
+      }
+    },
+    "32": {
+      "type": "normal"
+    },
+    "33": {
+      "type": "normal"
+    },
+    "34": {
+      "type": "normal"
+    },
+    "35": {
+      "type": "normal"
+    },
+    "36": {
+      "type": "normal"
+    },
+    "37": {
+      "type": "boon"
+    },
+    "38": {
+      "type": "boon",
+      "TraitModifiers": {
+        "crit_number_mod": {
+          "sign": "-",
+          "value": "1"
+        }
+      }
+    },
+    "39": {
+      "type": "boon"
+    },
+    "40": {
+      "type": "boon",
+      "TraitModifiers": {
+        "inventory_number_mod": {
+          "sign": "+",
+          "value": "1"
+        }
+      }
+    },
+    "41": {
+      "type": "boon",
+      "TraitTriggers": {
+        "combine_buffs_trigger": true
+      }
+    },
+    "42": {
+      "type": "boon"
+    },
+    "43": {
+      "type": "boon",
+      "TraitModifiers": {
+        "magic_number_mod": {
+          "sign": "+",
+          "value": "1"
+        }
+      }
+    },
+    "44": {
+      "type": "boon",
+      "TraitModifiers": {
+        "healing_short_rest_mod": {
+          "sign": "+",
+          "value": "1"
+        }
+      }
+    },
+    "45": {
+      "type": "boon"
+    },
+    "46": {
+      "type": "boon",
+      "TraitModifiers": {
+        "inventory_number_mod": {
+          "sign": "-",
+          "value": "1"
+        }
+      }
+    },
+    "47": {
+      "type": "bane"
+    },
+    "48": {
+      "type": "bane"
+    },
+    "49": {
+      "type": "bane",
+      "TraitModifiers": {
+        "death_die_mod": {
+          "sign": "-",
+          "value": "2"
+        }
+      }
+    },
+    "50": {
+      "type": "bane"
+    },
+    "51": {
+      "type": "bane"
+    },
+    "52": {
+      "type": "bane"
+    },
+    "53": {
+      "type": "bane"
+    },
+    "54": {
+      "type": "bane"
+    },
+    "55": {
+      "type": "bane",
+      "TraitModifiers": {
+        "xp_mod": {
+          "sign": "+",
+          "value": "100"
+        }
+      }
+    }
+  }
 }
