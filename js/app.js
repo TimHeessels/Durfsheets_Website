@@ -60,7 +60,6 @@ var itemList = [];
 //Stat dicts
 var intItemStatsDict = [
     "BoxSize",
-    "WeaponValue",
     "ArmorValue",
     "DamageReduction",
     "DepletableLightDice",
@@ -68,6 +67,9 @@ var intItemStatsDict = [
     "ArcaneBlocks",
     "ArcaneStrikes",
 ];
+var stringValueStatsDict = [
+    "WeaponValue"
+]
 var boolItemStatsDict = [
     "IsMagical",
     "IsBroken",
@@ -307,6 +309,16 @@ function SetupApp() {
             statTippies[key] = tippy(button.parentElement, { content: i18next.t('stat_boxes.' + key + "_description"), })[0];
         }
     };
+    for (const key of stringValueStatsDict) {
+        const button = document.getElementById("inspectItem" + key);
+        if (button && button.parentElement) {
+            button.parentElement.addEventListener("click", function () {
+                EditStat(key, "text");
+            });
+        }
+        statTippies[key] = tippy(button.parentElement, { content: i18next.t('stat_boxes.' + key + "_description"), })[0];
+    };
+
 
     for (const key of boolItemStatsDict) {
         const button = document.getElementById("inspectItem" + key);
@@ -2877,7 +2889,6 @@ function RemoveItem(itemToRemove) {
 }
 
 async function EditStat(statName, type) {
-
     var typeResult = null;
     if (type == 'int') {
         const { value: url } = await Swal.fire({
@@ -2887,6 +2898,15 @@ async function EditStat(statName, type) {
         });
         if (url)
             typeResult = SafeParseInt(url);
+    }
+    if (type == 'text') {
+        const { value: url } = await Swal.fire({
+            input: "text",
+            inputLabel: i18next.t('stat_boxes.' + statName + "_name"),
+            inputPlaceholder: "Enter new value"
+        });
+        if (url)
+            typeResult = url;
     }
     if (type == 'bool') {
         console.log("Bool");
@@ -2908,6 +2928,8 @@ async function EditStat(statName, type) {
             SetItemStatBlockInt(statName);
         if (type == 'bool')
             SetItemStatBlockBool(statName);
+        if (type == 'text')
+            SetItemStatBlockString(statName);
     }
 }
 
@@ -3059,7 +3081,7 @@ async function InspectItem(itemToInspect) {
 
         SetItemStatBlockInt('ArmorValue');
         SetItemStatBlockInt('DamageReduction');
-        SetItemStatBlockInt('WeaponValue');
+        SetItemStatBlockString('WeaponValue');
         SetItemStatBlockInt('BoxSize');
         SetItemStatBlockInt('DepletableLightDice');
         SetItemStatBlockInt('PermanentLightDice');
@@ -3071,13 +3093,15 @@ async function InspectItem(itemToInspect) {
         RebuildItemSpellList();
     }
 }
+function SetItemStatBlockString(elementID) {
+    document.getElementById("inspectItem" + elementID).textContent = itemList[itemIDInspecting][elementID];
+}
 
 function SetItemStatBlockBool(elementID) {
 
     var boolValue = SafeParseBool(itemList[itemIDInspecting][elementID]);
     itemList[itemIDInspecting][elementID] = boolValue;
     document.getElementById("inspectItem" + elementID).textContent = boolValue ? i18next.t('short_words.yes') : i18next.t('short_words.no');
-    document.getElementById("inspectItem" + elementID).parentElement.style = "opacity: " + (boolValue ? "1" : ".4");
 }
 
 function SetItemStatBlockInt(elementID, minAmount = 0) {
@@ -3087,7 +3111,6 @@ function SetItemStatBlockInt(elementID, minAmount = 0) {
         intValue = minAmount;
     itemList[itemIDInspecting][elementID] = intValue;
     document.getElementById("inspectItem" + elementID).textContent = intValue;
-    document.getElementById("inspectItem" + elementID).parentElement.style = "opacity: " + (intValue > 0 ? "1" : ".4");
 }
 
 async function EditEnemyStat(statName) {
@@ -4187,7 +4210,7 @@ function UpdateItemSlots(itemToFill) {
     if (lastKnownVariables['CharacterType'] == "Vehicle") totalSlots = 30;
     if (lastKnownVariables['CharacterType'] == "Storage") totalSlots = 30;
 
-    inventory.style = "grid-template-columns: repeat(" + (totalSlots / 10) + ", 1fr); grid-template-rows: repeat(10, 1fr); grid-auto-flow: column";
+    inventory.style = "grid-template-columns: repeat(" + (totalSlots / 10) + ", 1fr); grid-template-rows: repeat(10, 1fr);";
 
     slots = [];
     itemList = [];
@@ -4261,9 +4284,10 @@ function UpdateItemSlots(itemToFill) {
 
     var itemThatDoesntFit;
     var largestItemThatDoesntFit = 0;
+    document.getElementById('DamageEnemyItemButtons').innerHTML = "";
     itemsToCheck.forEach(itemData => {
 
-        var itemID = itemData['Key'];
+        let itemID = itemData['Key'];
 
         //Set variables for current iteration
         var thisItemBroken = SafeParseBool(itemData['IsBroken']);
@@ -4274,10 +4298,11 @@ function UpdateItemSlots(itemToFill) {
         var thisArcBlocks = SafeParseInt(itemData['ArcaneBlocks']);
         var thisArcStrikes = SafeParseInt(itemData['ArcaneStrikes']);
         var thisItemArmorValue = SafeParseInt(itemData['ArmorValue']);
-        var thisItemWeaponValue = SafeParseInt(itemData['WeaponValue']);
+        var thisItemWeaponValue = itemData['WeaponValue'];
         var thisItemDepletableLightDice = SafeParseInt(itemData['DepletableLightDice']);
         var thisItemPermanentLightDice = SafeParseInt(itemData['PermanentLightDice']);
         var thisIndividualItemSize = SafeParseInt(itemData['BoxSize']);
+
 
         OpenInventorySlots -= thisIndividualItemSize;
         if (OpenInventorySlots < 0 && thisIndividualItemSize > largestItemThatDoesntFit) {
@@ -4390,7 +4415,20 @@ function UpdateItemSlots(itemToFill) {
         }
 
         //Weapon value
-        if (thisItemWeaponValue > 0) {
+        if (thisItemWeaponValue != "" || thisItemWeaponValue != "0") {
+
+            //Check if this item can deal damage
+            if (thisItemEquipped) {
+                const refID = itemID;
+                const button = document.createElement('button');
+                button.className = 'ModuleButton';
+                button.id = 'DamageEnemyButton' + refID;
+                button.textContent = `${thisItemName} - ${thisItemWeaponValue} dmg`;
+                button.addEventListener("click", function () {
+                    HandleDamageEnemyAmount(thisItemWeaponValue);
+                });
+                document.getElementById('DamageEnemyItemButtons').appendChild(button);
+            }
             var weaponDamage = thisItemBroken ? 1 : thisItemWeaponValue;
             itemEffectText.innerHTML += '<i class="fa-solid fa-burst" aria-hidden="true">&nbsp;' + weaponDamage + '</i>&nbsp;';
         }
@@ -4468,6 +4506,10 @@ function UpdateItemSlots(itemToFill) {
         }
         index++
     });
+
+    //If there are no items that deal damage say so
+    if (document.getElementById('DamageEnemyItemButtons').innerHTML == "")
+        document.getElementById('DamageEnemyItemButtons').innerHTML = "<p>" + i18next.t('no_items_with_damage_explain') + "</p>";
 
     if (itemThatDoesntFit != null) {
 
@@ -6177,25 +6219,32 @@ document.getElementById('ChangePartyName').addEventListener("click", async funct
     }
 });
 
-//GM TOOLS
-document.getElementById('playerDamageEnemyButton').addEventListener("click", function (event) {
-    if (selectedEnemy == -1)
-        return;
 
-    if (activeEnemies[selectedEnemy] == null)
-        return;
-
-    //Roll dice first for number (if not a dice con it will return null)
-    RollDice(document.getElementById('playerDamageEnemyAmount').value, i18next.t('player_damage_enemy_amount', { characterName: lastKnownVariables['CharacterName'] }), HandleDamageEnemyAmount);
+document.getElementById("CustomDamageButton").addEventListener("click", async function (event) {
+    const { value: url } = await Swal.fire({
+        input: "text",
+        inputLabel: i18next.t('damage_enemy_damagetype_explain'),
+        inputPlaceholder: "1d6"
+    });
+    if (url)
+        HandleDamageEnemyAmount(url);
 });
 
-function HandleDamageEnemyAmount(rollResult) {
+//GM TOOLS
+function HandleDamageEnemyAmount(damageString) {
     var playerDamageAmount = 0;
-    if (rollResult != null) {
-        playerDamageAmount += rollResult.total;
+
+    console.log("Check " + damageString);
+
+    //Check if dice and roll if so
+    if (CheckIfDiceInput(damageString)) {
+        RollDice(damageString, i18next.t('player_damage_enemy_amount', { characterName: lastKnownVariables['CharacterName'] }), function (rollResult) {
+            HandleDamageEnemyAmount(rollResult.total);
+        });
+        return;
     }
     else
-        playerDamageAmount = SafeParseInt(document.getElementById('playerDamageEnemyAmount').value);
+        playerDamageAmount = SafeParseInt(damageString);
 
     var damageReduce = SafeParseInt(activeEnemies[selectedEnemy]['DamageReduction']);
     playerDamageAmount -= damageReduce;
@@ -6410,7 +6459,6 @@ function UpdateInspectEnemyPanel() {
                 SetEnemyStatBlock('Skill', value['Skill']);
                 SetEnemyStatBlock('Morale', value['Morale']);
                 document.getElementById("inspectEnemyStatIsKilled").checked = SafeParseBool(value['IsDead']);
-                document.getElementById('playerDamageEnemyButton').value = i18next.t('damage_enemy_button', { enemyName: value['EnemyName'] });
             }
             hasEnemy = true;
         }

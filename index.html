@@ -435,7 +435,7 @@
                     <label for="combine_buffs_trigger"
                         static-i18n="trait_trigger.combine_buffs_trigger">benefitID</label>
                 </div>
-                   <div class="character-item">
+                <div class="character-item">
                     <input type="checkbox" id="no_lightdice_check_trigger" name="no_lightdice_check_trigger"
                         value="no_lightdice_check_trigger">
                     <label for="no_lightdice_check_trigger"
@@ -820,18 +820,16 @@
                             static-i18n="open_skill_check_button">Open skill check</button>
                     </div>
                     <div>
-                        <h3 static-i18n="damage_enemy_explain">Deal damage to enemy</h3>
-                        <p static-i18n="damage_enemy_damagetype_explain">Numbers or dice connotations (2d6, 3d12 etc)
-                        </p>
-                        <button class="ModuleButton" onclick="dec('playerDamageEnemyAmount')">-</button>
-                        <input value=1 type="text" id="playerDamageEnemyAmount" name="playerDamageEnemyAmount"
-                            class="NumberBox BlueFont single-line">
-                        <button class="ModuleButton" onclick="inc('playerDamageEnemyAmount')">+</button> <br>
+                        <h3 static-i18n="damage_enemy_title">Deal damage with items</h3>
+                        <p static-i18n="damage_enemy_explain">You can roll for attack using the<br>skill check tool
+                            to see if you hit!</p>
                         <br>
-                        <input class="ModuleButton" id="playerDamageEnemyButton" type="button" value="Damage enemy">
+                        <div id="DamageEnemyItemButtons" style="margin-bottom: 20px; display: flex; gap:10px">
+                            <!--Filled in by code-->
+                        </div>
+                        <button class="ModuleButton" id="CustomDamageButton" type="button"  static-i18n="damage_enemy_custom_button" ></button>
                     </div>
                 </div>
-
             </div>
             <div id="PlayerNoEnemySelected" style="margin-bottom: 40px;">
                 <button class="rollCombatOrder ModuleButton">

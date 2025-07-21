@@ -158,11 +158,14 @@ function LogUpdateToast(toastText) {
 }
 
 function CheckIfNumber(input) {
-    input = input.trim();
+    input = String(input).trim();
     return (/^\d+$/.test(input));
 }
 
 function CheckIfDiceInput(input) {
+    if (CheckIfNumber(input))
+        return false;
+
     input = input.trim();
 
     console.log("check " + input);
