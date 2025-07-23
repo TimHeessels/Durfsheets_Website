@@ -4198,7 +4198,60 @@ function UpdateBackpackCarryingCapacity() {
 }
 
 var currentOpenInventory = "";
-function OpenInventoryType(typeName) {
+async function OpenInventoryType(typeName) {
+
+    console.log("typeName: " + typeName + ", currentOpenInventory: " + currentOpenInventory);
+
+    if (typeName == currentOpenInventory) {
+        if (typeName == "backpack")
+        {
+            NegativeAlert(i18next.t('popups.cant_edit_backpack'));
+            return;
+        }
+
+        var prefillName = InventorySystem[typeName].InventoryTypeName;
+        var prefillNumber = InventorySystem[typeName].InventoryCarryingCapacity;
+
+        const { value: formValues } = await Swal.fire({
+            title: 'Enter your info',
+            html: `
+                <label for="swal-input1" style="display:block;text-align:left;margin:5px 0 2px;">${i18next.t('short_words.name')}</label>
+                <input id="swal-input1" class="swal2-input" value="${prefillName}">
+                <label for="swal-input2" style="display:block;text-align:left;margin:10px 0 2px;">${i18next.t('edit_inventory_slots_amount')}</label>
+                <input id="swal-input2" type="number" class="swal2-input" min="1" max="40" value="${prefillNumber}">
+            `,
+            focusConfirm: false,
+            preConfirm: () => {
+                const name = document.getElementById('swal-input1').value.trim();
+                const number = parseInt(document.getElementById('swal-input2').value);
+
+                if (!name || name.length < 1 || name.length > 30) {
+                    Swal.showValidationMessage('Name must be 1-30 characters long');
+                    return false;
+                }
+
+                if (isNaN(number) || number < 1 || number > 40) {
+                    Swal.showValidationMessage('Number must be between 1 and 40');
+                    return false;
+                }
+
+                return { name, number };
+            }
+        });
+
+        if (formValues) {
+            console.log("Name:", formValues.name);
+            console.log("Number:", formValues.number);
+            UpdateCharacterElements([
+                { key: "InventorySystem/" + typeName + "/InventoryCarryingCapacity", value: formValues.number, isBasic: false },
+                { key: "InventorySystem/" + typeName + "/InventoryTypeName", value: formValues.name, isBasic: false }
+            ]);
+            //Reload character after changes
+            SelectCharacter(selectedCharacter);
+        }
+        return;
+    }
+
     for (const [key, value] of Object.entries(inventoryDivs)) {
         if (key != typeName) {
             inventoryDivs[key].style.display = "none";
@@ -4207,6 +4260,7 @@ function OpenInventoryType(typeName) {
     }
     inventoryDivs[typeName].style.display = "";
     document.getElementById(typeName + 'OpenButton').classList.add("selectedButton");
+    currentOpenInventory = typeName;
 }
 
 function AddNewInventoryType(typeName, slotAmount) {
@@ -4628,7 +4682,7 @@ function UpdateItemSlots(itemToFill) {
         inventoryButtonDiv.appendChild(newButton);
 
         UpdateCharacterElement('InventorySystem/' + key + '/OpenInventorySlots', InventorySystem[key].OpenInventorySlots);
-    }    
+    }
 
     //Add + button at the end to add more inventory types
     const addTypeButton = document.createElement("button");
@@ -4675,10 +4729,7 @@ function UpdateItemSlots(itemToFill) {
     boxes.forEach(box => {
         box.addEventListener('click', function () { ToggleTab("Items", true) });
     });
-
-    if (currentOpenInventory == "")
-        currentOpenInventory = "backpack";
-    OpenInventoryType(currentOpenInventory);
+    OpenInventoryType("backpack");
 }
 
 function removeElementsByClass(className) {

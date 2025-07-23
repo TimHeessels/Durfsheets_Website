@@ -32,6 +32,7 @@
       "By using this site, you agree to this use of your information."
     ]
   },
+  "edit_inventory_slots_amount" : "Available inventory slots",
   "newInventory": "New inventory",
   "statistics_title": "Statistics",
   "join_login_email_button": "Login / Sign up",
@@ -419,6 +420,7 @@
       },
       "result_log": "The GM rolled to see which hirelings are available in the {{location}}: {{result}}"
     },
+    "cant_edit_backpack" : "You cannot edit the backpack inventory. It is managed for you based on this character's STR.",
     "name_item_error": "Please give the item a name.",
     "enter_session_recap_error": "Please enter a recap text for this session.",
     "gamemaster_end_session_confirm_no_rewards": "Are you sure you want to end the session without any rewards?",
