@@ -47,13 +47,16 @@ var totalXP = 0;
 var totalGold = 0;
 
 //Inventory variables
-const inventory = document.getElementById("Inventory");
-var totalSlots = 20;
-var slots = [];
-var slotsInUse = 0;
-var slotsInUseByDuplicated = 0;
-var CarryingCapacity = 0;
-var OpenInventorySlots = 0;
+const inventoryList = document.getElementById("Inventories");
+var inventoryDivs = {};
+var InventorySystem = {};
+InventorySystem['backpack'] = {};
+InventorySystem['backpack'].InventorySlots = 0;
+InventorySystem['backpack'].InventorySlotsInUse = 0;
+InventorySystem['backpack'].InventorySlotsInUseByDuplicated = 0;
+InventorySystem['backpack'].InventoryCarryingCapacity = 0;
+InventorySystem['backpack'].OpenInventorySlots = 0;
+
 var EquippedLightItems = [];
 var itemList = [];
 
@@ -1029,7 +1032,6 @@ function UserUpdated() {
         console.log("DB: " + db);
 
         onValue(ref(db, 'Users/' + user.uid + "/PreviousParties"), (snapshot) => {
-            console.log(" snapshot.val(): " + snapshot.val());
             if (snapshot.exists()) {
                 previousPartyIds = snapshot.val();
                 document.getElementById('PartySelectMenuButtons').innerHTML = "";
@@ -1172,7 +1174,10 @@ function UpdateActiveUserList() {
             icon.style.backgroundColor = "black";
             const nameText = document.createElement("div");
             nameText.className = "nameTagIcon";
-            nameText.innerHTML = userData.userName.substr(0, 2).toUpperCase();
+            if (userData.userName == null)
+                nameText.innerHTML = "??";
+            else
+                nameText.innerHTML = userData.userName.substr(0, 2).toUpperCase();
             wrapper.appendChild(nameText);
         }
         wrapper.appendChild(icon);
@@ -1385,7 +1390,6 @@ async function UpdateCharacterList(characterList) {
 
     var lightState = " ";
     var lightNeededBrightLight = (uniquePlayersThatNeedLight - lightDiceTotal);
-    console.log("uniquePlayersThatNeedLight: " + uniquePlayersThatNeedLight);
     if (lightDiceTotal < 1)
         lightState += i18next.t('light_dice_total_darkness');
     else if (lightDiceTotal >= uniquePlayersThatNeedLight)
@@ -1477,7 +1481,10 @@ function UpdateCharacterButtons() {
                 nameText.style.position = "absolute";
                 nameText.style.right = `${-7 + offset * 8}px`;
                 nameText.style.top = (userInOverview) ? '17px' : '21px';
-                nameText.innerHTML = userData.userName.substr(0, 2).toUpperCase();
+                if (userData.userName == null)
+                    nameText.innerHTML = "??";
+                else
+                    nameText.innerHTML = userData.userName.substr(0, 2).toUpperCase();
                 button.appendChild(nameText);
             }
         } else {
@@ -1963,15 +1970,24 @@ document.getElementById("ConfirmPlayerButton").addEventListener("click", async f
                 inspectItemModal.style.display = "none";
                 var tempItem = itemList[itemIDInspecting];
 
-                get(ref(db, 'Parties/' + currentPartyID + '/Characters/' + tradingPlayerID + "/OpenInventorySlots")).then((snapshot) => {
+                //TODO: Get correct openinventory slot for inventory type (Maybe get all available first so users can pick)
+                get(ref(db, 'Parties/' + currentPartyID + '/Characters/' + tradingPlayerID + "/InventorySystem")).then((snapshot) => {
 
                     if (!snapshot.exists()) {
                         NegativeAlert(i18next.t('popups.cannot_trade'));
                         return;
                     }
                     var tradingPlayerOpenInventorySlots = snapshot.val();
+
+                    var inventoryTypeToCheck = 'backpack';
+
+                    if (tradingPlayerOpenInventorySlots[inventoryTypeToCheck] == null) {
+                        NegativeAlert(i18next.t('popups.cannot_trade'));
+                        return;
+                    }
+
                     console.log("Trading item size: " + SafeParseInt(tempItem['BoxSize']));
-                    var newInventorysize = tradingPlayerOpenInventorySlots - SafeParseInt(tempItem['BoxSize']);
+                    var newInventorysize = tradingPlayerOpenInventorySlots[inventoryTypeToCheck].OpenInventorySlots - SafeParseInt(tempItem['BoxSize']);
                     if (newInventorysize >= 0) {
                         console.log("newInventorysize: " + newInventorysize);
                         AddToLog(i18next.t('popups.trade_successful', { oldOwnerCharacterName: oldOwnerCharacterName, itemName: tempItem['ItemName'], newOwnerCharacterName: newOwnerCharacterName }));
@@ -1981,7 +1997,7 @@ document.getElementById("ConfirmPlayerButton").addEventListener("click", async f
                         set(ref(db, "Parties/" + currentPartyID + "/Characters/" + tradingPlayerID + "/Items/" + GetUniqueID()), tempItem);
 
                         //Also update their inventory space left premature
-                        set(ref(db, "Parties/" + currentPartyID + "/Characters/" + tradingPlayerID + "/OpenInventorySlots"), newInventorysize);
+                        set(ref(db, "Parties/" + currentPartyID + "/Characters/" + tradingPlayerID + "/" + inventoryTypeToCheck + "/OpenInventorySlots"), newInventorysize);
 
                         //Remove item from giving player
                         RemoveItem(itemIDInspecting);
@@ -2255,7 +2271,6 @@ function SavePresetTrait(newPresetTraitIndex) {
 
     currentTraitModifiers = {};
 
-    //TODO: Add modifiers
     if (databaseCharacterGenerator['TraitList'][newPresetTraitIndex]['TraitModifiers'] != null) {
         console.log("Add " + databaseCharacterGenerator['TraitList'][newPresetTraitIndex]['TraitModifiers']);
         currentTraitModifiers = databaseCharacterGenerator['TraitList'][newPresetTraitIndex]['TraitModifiers'];
@@ -2531,11 +2546,18 @@ async function AddItemPopup(presetItem, showItemEditName) {
             document.getElementById('buyItemCostInputField').value = SafeParseInt(presetItem.ItemValue, 1, 99999);
 
             const updateUI = () => {
+
+                //TODO: Get actual input from user on where to store
+                const inventoryType = "backpack";
+                if (InventorySystem[inventoryType] == null)
+                    inventoryType = "backpack"; //Fallback to backpack if the slot doesn't exist
+
+
                 const amount = +numberSel.value;
                 const amountText = amount > 1 ? amount : '';
                 const paymentAction = document.querySelector('input[name="swal-action"]:checked').value;
                 const totalBoxSz = amount * SafeParseInt(presetItem.BoxSize);
-                const canFit = totalBoxSz <= (OpenInventorySlots + (paymentAction === 'supply' ? 1 : 0)); //Add one to carryingcapacity if changing supply as the supply takes up one slot
+                const canFit = totalBoxSz <= (InventorySystem[inventoryType].OpenInventorySlots + (paymentAction === 'supply' ? 1 : 0)); //Add one to carryingcapacity if changing supply as the supply takes up one slot
                 const titleEl = Swal.getTitle();
                 const itemName = document.getElementById('customItemPreName').textContent;
                 document.getElementById('supply_action_tag').lastChild.nodeValue = " " + i18next.t('use_supply_from_inventory', { count: amount, remaining: CountSpecialItems("supply") });
@@ -2826,9 +2848,12 @@ async function ConfirmDestroyInspectingItem() {
     });
 }
 
-function AddItem(itemToAdd, amountToAdd, costPerItem, inspectItemAfter, addToLog) {
-
+//TODO: Add actual systems for inventory type, its now always backpack
+function AddItem(itemToAdd, amountToAdd, costPerItem, inspectItemAfter, addToLog, inventoryTypeToAdd = 'backpack') {
     //costPerItem higher than 0 = paying amount, lower than 0 means using supply
+
+    if (InventorySystem[inventoryTypeToAdd] == null)
+        inventoryTypeToAdd = "backpack";
 
     //Check if need to pay and if player has enough
     var combinedItemValue = amountToAdd * costPerItem;
@@ -2840,7 +2865,7 @@ function AddItem(itemToAdd, amountToAdd, costPerItem, inspectItemAfter, addToLog
     }
 
     //Check if there is a spot to add a new item else display alert      
-    if (OpenInventorySlots < combinedItemSizes) {
+    if (InventorySystem[inventoryTypeToAdd].OpenInventorySlots < combinedItemSizes) {
         NegativeAlert(i18next.t('popups.adding_item_failed_space'));
         return false;
     }
@@ -2945,8 +2970,11 @@ function SaveItem() {
     for (const [key, value] of Object.entries(itemList)) {
         newTotalBoxSize += SafeParseInt(value['BoxSize']);
     }
-    console.log("newTotalBoxSize: " + newTotalBoxSize + " and CarryingCapacity: " + CarryingCapacity);
-    if (newTotalBoxSize > CarryingCapacity) {
+
+    //TODO: Get inventorytype from the current item
+
+    console.log("newTotalBoxSize: " + newTotalBoxSize + " and CarryingCapacity: " + InventorySystem['backpack'].InventoryCarryingCapacity);
+    if (newTotalBoxSize > InventorySystem['backpack'].InventoryCarryingCapacity) {
         NegativeAlert(i18next.t('popups.edit_item_size_failed'));
         return;
     }
@@ -3283,6 +3311,7 @@ function addCharacterButton(id, characterInfo) {
         charNameElement.innerHTML = '<div><i aria-hidden="true" class="fa-solid ' + charTypeFontAwesome[charType] + '"></i>&nbsp;' + characterInfo['CharacterName'] + '</div>';
     else
         charNameElement.innerHTML = characterInfo['CharacterName'];
+    charNameElement.className = "NamePanelP";
     namePlateElement.appendChild(charNameElement);
 
     //Shortstats
@@ -3292,19 +3321,19 @@ function addCharacterButton(id, characterInfo) {
     if (charState == "Active") {
         if (charType != "Vehicle" && charType != "Storage") {
             var characterLightDice = SafeParseInt(characterInfo['DepletableLightDiceActive']) + SafeParseInt(characterInfo['PermanentLightDiceActive']);
-            var lightDiceText = '<div style="opacity:' + (characterLightDice > 0 ? 1 : .2) + ';"><i class="fa-solid fa-sun"></i> ' + characterLightDice + "</div>";
+            var lightDiceText = '<div class="ShortStatElement" style="opacity:' + (characterLightDice > 0 ? 1 : .2) + ';"><i class="fa-solid fa-sun"></i> ' + characterLightDice + "</div>";
             lightDiceTotal += characterLightDice;
             if (characterLightDice > 0)
                 uniquePlayersWithLightItems[id] = characterInfo;
 
             var hdAmount = SafeParseInt(characterInfo['HD'], 1, 11);
-            var hdText = '<div><i class="fa-solid fa-heart"></i> ' + hdAmount + "</div>";
+            var hdText = '<div class="ShortStatElement"><i class="fa-solid fa-heart"></i> ' + hdAmount + "</div>";
             var armorCurAmount = SafeParseInt(characterInfo['CurrentArmor']);
             if (firebaseCharacterBasicLastData[id] != null) {
                 armorDifference = armorCurAmount - SafeParseInt(firebaseCharacterBasicLastData[id]['CurrentArmor']);
             }
 
-            var armorText = '<div style="opacity:' + (armorCurAmount > 0 ? 1 : .2) + '"><i class="fa-solid fa-shield"></i> ' + armorCurAmount + "</div>";
+            var armorText = '<div class="ShortStatElement" style="opacity:' + (armorCurAmount > 0 ? 1 : .2) + '"><i class="fa-solid fa-shield"></i> ' + armorCurAmount + "</div>";
 
             var woundCurAmount = SafeParseInt(characterInfo['Wounds'], 0, 999);
             if (firebaseCharacterBasicLastData[id] != null) {
@@ -3315,7 +3344,7 @@ function addCharacterButton(id, characterInfo) {
             if (woundCurAmount > 0) {
                 woundColor = GetWellnessState(armorCurAmount, hdAmount, woundCurAmount, woundCurAmount, true)
             }
-            var woundsText = '<div style="opacity:' + (woundCurAmount > 0 ? 1 : .2) + '; color:' + woundColor + '"><i class="fa-solid fa-droplet"></i> ' + woundCurAmount + "</div>";
+            var woundsText = '<div class="ShortStatElement" style="opacity:' + (woundCurAmount > 0 ? 1 : .2) + '; color:' + woundColor + '"><i class="fa-solid fa-droplet"></i> ' + woundCurAmount + "</div>";
             shortStatsHTML = hdText + woundsText + armorText + lightDiceText;
 
         }
@@ -3359,7 +3388,6 @@ function addCharacterButton(id, characterInfo) {
         exemptFromLightDice = true;
 
     if (!exemptFromLightDice) {
-        //TODO: << Get exempt status from basic?
         exemptFromLightDice = SafeParseBool(characterInfo['exemptFromLightDice']);
         if (exemptFromLightDice)
             uniquePlayersExcemptFromLightDice++;
@@ -3455,6 +3483,7 @@ let WoundsChangesRef = null;
 let ArmorChangesRef = null;
 let XPChangesRef = null;
 let TraitChangesRef = null;
+let InventorySystemChangesRef = null;
 let ItemsChangesRef = null;
 let GoldChangesRef = null;
 let ArcaneBlocksChangesRef = null;
@@ -3495,6 +3524,7 @@ function SelectCharacter(idToSelect) {
     if (selectedCharacter == -1)
         return;
 
+    currentOpenInventory = "";
     switchingCharacter = true;
     document.getElementById('Character').style.opacity = 0;
     ResetDiceRollInfo(true);
@@ -3521,6 +3551,7 @@ async function setFirebaseData() {
     await FirebaseUpdateWounds();
     await FirebaseUpdateXP();
 
+    await FirebaseUpdateInventorySystem();
     await FirebaseUpdateItems();
     await FirebaseUpdateArmor();
     await FirebaseUpdateArcaneBlocks();
@@ -3639,7 +3670,6 @@ function FirebaseUpdateCharacterLoyalty() {
         onValue(characterLoyaltyChangesRef, (snapshot) => {
             var loyalToText = "Everyone";
             if (snapshot.val() != null) {
-                console.log("Loyalty: " + snapshot.val());
                 lastKnownVariables['CharacterLoyalty'] = snapshot?.val() || loyalToText;
                 loyalToText = lastKnownVariables['CharacterLoyalty'];
             }
@@ -3715,8 +3745,6 @@ function FirebaseUpdateStats() {
         statsChangesRef = ref(db, 'Parties/' + currentPartyID + '/Characters/' + selectedCharacter + "/Stats");
         onValue(statsChangesRef, (snapshot) => {
             if (snapshot.val() != null) {
-
-                console.log("Update stats");
                 var newSTR = SafeParseInt(snapshot?.val()['STR'] || 0, 0, 8);
                 var newDEX = SafeParseInt(snapshot?.val()['DEX'] || 0, 0, 8);
                 var newWIL = SafeParseInt(snapshot?.val()['WIL'] || 0, 0, 8);
@@ -3750,6 +3778,8 @@ function FirebaseUpdateStats() {
                 lastKnownVariables['Stats']['SKILL'] = lastKnownVariables['Stats']['STR'];
                 document.getElementById('SKILLString').innerHTML = "<div " + (strDrained ? 'class="cantCastSpell"' : '') + ">" + lastKnownVariables['Stats']['STR'] + (strDrained ? "/" + (lastKnownVariables['Stats']['STR'] + lastKnownVariables['Stats']['STRDrain']) : "") + "</div>";
             }
+
+            UpdateBackpackCarryingCapacity();
             resolve();
         });
     });
@@ -3906,6 +3936,24 @@ function FirebaseUpdateTraits() {
                     }
                 }
             }
+            resolve();
+        });
+    });
+}
+
+function FirebaseUpdateInventorySystem() {
+    return new Promise((resolve, reject) => {
+        if (InventorySystemChangesRef)
+            off(InventorySystemChangesRef);
+        InventorySystemChangesRef = ref(db, 'Parties/' + currentPartyID + '/Characters/' + selectedCharacter + "/InventorySystem");
+        onValue(InventorySystemChangesRef, (snapshot) => {
+            InventorySystem = snapshot?.val() || null;
+            if (InventorySystem == null)
+                InventorySystem = {};
+
+            //Make sure there is at least a backpack inventory for this character
+            if (InventorySystem['backpack'] == null)
+                UpdateBackpackCarryingCapacity();
             resolve();
         });
     });
@@ -4132,46 +4180,87 @@ function UpdateArcaneBoxes() {
     }
 }
 
-function GetCarryingCapacity(str, playertype) {
-    var returnval = 10 + str;
-    if (CarryingCapacity > 18) returnval = 18; //Max 18 for players scaling with STR
+function UpdateBackpackCarryingCapacity() {
 
-    if (playertype == "Pet") returnval = 9;
-    if (playertype == "Hireling") returnval = 9;
-    if (playertype == "Vehicle") returnval = 27;
-    if (playertype == "Storage") returnval = 27;
-    return returnval;
+    var returnval = 10 + lastKnownVariables['Stats']['STR'];
+    if (returnval > 18) returnval = 18; //Max 18 for players scaling with STR
+    if (lastKnownVariables['CharacterType'] == "Pet") returnval = 9;
+    if (lastKnownVariables['CharacterType'] == "Hireling") returnval = 9;
+    if (lastKnownVariables['CharacterType'] == "Vehicle") returnval = 27;
+    if (lastKnownVariables['CharacterType'] == "Storage") returnval = 27;
+
+    var traitMod = GetTraitModifier('inventory_number_mod');
+    var traitModValue = traitMod['Result'];
+    returnval += traitModValue;
+    if (returnval < 0) returnval = 0;
+    InventorySystem['backpack'].InventoryCarryingCapacity = returnval;
+    UpdateCharacterElement("InventorySystem/backpack/InventoryCarryingCapacity", returnval);
 }
 
-function placeItemInFirstAvailableSlot(item) {
+var currentOpenInventory = "";
+function OpenInventoryType(typeName) {
+    for (const [key, value] of Object.entries(inventoryDivs)) {
+        if (key != typeName) {
+            inventoryDivs[key].style.display = "none";
+            document.getElementById(key + 'OpenButton').classList.remove("selectedButton");
+        }
+    }
+    inventoryDivs[typeName].style.display = "";
+    document.getElementById(typeName + 'OpenButton').classList.add("selectedButton");
+}
+
+function AddNewInventoryType(typeName, slotAmount) {
+    InventorySystem[typeName] = {};
+    InventorySystem[typeName].InventoryCarryingCapacity = slotAmount;
+    InventorySystem[typeName].OpenInventorySlots = slotAmount;
+    InventorySystem[typeName].InventorySlots = [];
+    InventorySystem[typeName].InventorySlotsInUse = 0;
+    InventorySystem[typeName].InventorySlotsInUseByDuplicated = 0;
+
+    var toUpload = {};
+    toUpload.InventoryCarryingCapacity = slotAmount;
+    toUpload.OpenInventorySlots = slotAmount;
+    toUpload.InventoryTypeName = i18next.t('newInventory');
+    UpdateCharacterElement("InventorySystem/" + typeName, toUpload);
+
+    //Refresh page to show change
+    SelectCharacter(selectedCharacter);
+}
+
+function placeItemInFirstAvailableSlot(item, inventoryType) {
+    if (InventorySystem[inventoryType] == null)
+        inventoryType = 'backpack';
     const size = parseInt(item.dataset.size);
-    for (const slot of slots) {
-        if (!slot.classList.contains("unusable") && !slot.hasChildNodes() && (slotsInUse + size <= CarryingCapacity)) {
+    for (const slot of InventorySystem[inventoryType].InventorySlots) {
+        if (!slot.classList.contains("unusable") && !slot.hasChildNodes() && (InventorySystem[inventoryType].InventorySlotsInUse + size <= InventorySystem[inventoryType].InventoryCarryingCapacity)) {
             slot.appendChild(item);
             slot.dataset.itemSize = size;
             slot.classList.add("draggableSlot");
-            slotsInUse += size;
-            updateSlotUsability();
+            InventorySystem[inventoryType].InventorySlotsInUse += size;
+            updateSlotUsability(inventoryType);
             return;
         }
     }
     console.warn("No space for", item.dataset.id);
 }
 
-function updateSlotUsability() {
+function updateSlotUsability(inventoryType) {
 
     let currentUsed = 0;
-    for (const slot of slots) {
+    for (const slot of InventorySystem[inventoryType].InventorySlots) {
         if (slot.hasChildNodes()) {
             const size = parseInt(slot.dataset.itemSize || 0);
             currentUsed += size;
         }
     }
-    slotsInUse = currentUsed + slotsInUseByDuplicated;
+    InventorySystem[inventoryType].InventorySlotsInUse = currentUsed + InventorySystem[inventoryType].InventorySlotsInUseByDuplicated;
 
-    const remaining = CarryingCapacity - slotsInUse;
+    if (InventorySystem[inventoryType] == null)
+        inventoryType = 'backpack';
+
+    const remaining = InventorySystem[inventoryType].InventoryCarryingCapacity - InventorySystem[inventoryType].InventorySlotsInUse;
     let count = 0;
-    for (const slot of slots) {
+    for (const slot of InventorySystem[inventoryType].InventorySlots) {
         if (slot.hasChildNodes()) {
             slot.classList.remove("unusable");
             slot.classList.remove("addItemSlot");
@@ -4189,30 +4278,8 @@ function updateSlotUsability() {
 
 function UpdateItemSlots(itemToFill) {
 
-    console.log("Update items");
-    CarryingCapacity = GetCarryingCapacity(lastKnownVariables['Stats']['STR'], lastKnownVariables['CharacterType']);
-    var traitMod = GetTraitModifier('inventory_number_mod');
-    console.log("traitMod: " + traitMod);
-    var traitModValue = traitMod['Result'];
-    console.log("traitModValue: " + traitModValue);
-    CarryingCapacity += traitModValue;
-    if (CarryingCapacity < 0) CarryingCapacity = 0;
 
-    OpenInventorySlots = CarryingCapacity;
-    UpdateCharacterElement('OpenInventorySlots', OpenInventorySlots);
-
-    inventory.innerHTML = null;
-
-    //Reset calculated variables
-    slotsInUse = 0;
-    slotsInUseByDuplicated = 0;
-    totalSlots = 20;
-    if (lastKnownVariables['CharacterType'] == "Vehicle") totalSlots = 30;
-    if (lastKnownVariables['CharacterType'] == "Storage") totalSlots = 30;
-
-    inventory.style = "grid-template-columns: repeat(" + (totalSlots / 10) + ", 1fr); grid-template-rows: repeat(10, 1fr);";
-
-    slots = [];
+    //Reset calculated stats based on item data
     itemList = [];
     EquippedLightItems = [];
     if (lastKnownVariables['Arcane'] == null)
@@ -4228,13 +4295,33 @@ function UpdateItemSlots(itemToFill) {
     //Clear spelllist
     document.getElementById("SpellListID").innerHTML = "";
 
-    for (let i = 0; i < totalSlots; i++) {
-        const slot = document.createElement("div");
-        slot.classList.add("slot");
-        slot.classList.add("addItemSlot");
-        slot.dataset.index = i;
-        inventory.appendChild(slot);
-        slots.push(slot);
+
+    //Reset calculated inventory variables
+
+    inventoryDivs = {};
+    inventoryList.innerHTML = null;
+
+    //create inventory for each type
+    for (const [key, value] of Object.entries(InventorySystem)) {
+        //Reset open inventory slots so we can subtract them during item filling
+        InventorySystem[key].OpenInventorySlots = InventorySystem[key].InventoryCarryingCapacity;
+        InventorySystem[key].InventorySlots = [];
+        InventorySystem[key].InventorySlotsInUse = 0;
+        InventorySystem[key].InventorySlotsInUseByDuplicated = 0;
+        const newInventory = document.createElement("div");
+        newInventory.classList.add("Inventory")
+        inventoryList.appendChild(newInventory);
+        var totalSlots = Math.ceil(InventorySystem[key].InventoryCarryingCapacity / 10) * 10; //Round available slots to whole rows.
+        newInventory.style = "grid-template-columns: repeat(" + (totalSlots / 10) + ", 1fr); grid-template-rows: repeat(10, 1fr);";
+        for (let i = 0; i < totalSlots; i++) {
+            const slot = document.createElement("div");
+            slot.classList.add("slot");
+            slot.classList.add("addItemSlot");
+            slot.dataset.index = i;
+            newInventory.appendChild(slot);
+            InventorySystem[key].InventorySlots.push(slot);
+        }
+        inventoryDivs[key] = newInventory;
     }
 
     var itemsToCheck = [];
@@ -4244,7 +4331,6 @@ function UpdateItemSlots(itemToFill) {
             closeInspectingItem = false;
         var item = value;
         item['Key'] = key;
-
         itemsToCheck.push(item);
     };
 
@@ -4302,10 +4388,15 @@ function UpdateItemSlots(itemToFill) {
         var thisItemDepletableLightDice = SafeParseInt(itemData['DepletableLightDice']);
         var thisItemPermanentLightDice = SafeParseInt(itemData['PermanentLightDice']);
         var thisIndividualItemSize = SafeParseInt(itemData['BoxSize']);
+        var thisItemIsStoredIn = itemData['InventoryType']; //TODO: Set on firebase for items (defaults to backpack when null)
 
+        //TODO: Maybe create the inventory here if it doesnt exists, instead of just reverting to backpack
+        //fallback for if the inventory doesn't exist.
+        if (InventorySystem[thisItemIsStoredIn] == null)
+            thisItemIsStoredIn = 'backpack'
 
-        OpenInventorySlots -= thisIndividualItemSize;
-        if (OpenInventorySlots < 0 && thisIndividualItemSize > largestItemThatDoesntFit) {
+        InventorySystem[thisItemIsStoredIn].OpenInventorySlots -= thisIndividualItemSize;
+        if (InventorySystem[thisItemIsStoredIn].OpenInventorySlots < 0 && thisIndividualItemSize > largestItemThatDoesntFit) {
             itemThatDoesntFit = itemID;
             largestItemThatDoesntFit = thisIndividualItemSize;
         }
@@ -4489,7 +4580,7 @@ function UpdateItemSlots(itemToFill) {
         }
 
         //Actually place the grid tile
-        placeItemInFirstAvailableSlot(item);
+        placeItemInFirstAvailableSlot(item, thisItemIsStoredIn);
 
         item.onclick = () => {
             InspectItem(itemID);
@@ -4519,25 +4610,56 @@ function UpdateItemSlots(itemToFill) {
         });
     }
 
-    //Create the sortable for the inventory
-    Sortable.create(inventory,
-        {
+    //Update all current inventory spaces
+    const inventoryButtonDiv = document.getElementById('InventoryButtonRow');
+    inventoryButtonDiv.innerHTML = "";
+    for (const [key, value] of Object.entries(InventorySystem)) {
 
-            animation: 50,
-            draggable: ".draggableSlot",
-            onEnd: function (evt) {
-
-                var oldIndex = evt.oldIndex;
-                var newIndex = evt.newIndex;
-
-                console.log("oldIndex: " + oldIndex + ", newIndex: " + newIndex);
-
-                if (oldIndex == newIndex)
-                    return;
-
-                UpdateCharacterElement("Items", reorderItemList(itemList, oldIndex, newIndex));
-            }
+        //Add button to toggle inventories
+        const newButton = document.createElement("button");
+        newButton.classList.add('ModuleButton');
+        newButton.id = key + "OpenButton";
+        if (key == 'backpack') InventorySystem[key].InventoryTypeName = i18next.t('short_words.backpack');
+        if (InventorySystem[key].InventoryTypeName == null) InventorySystem[key].InventoryTypeName = "??";
+        newButton.innerHTML = InventorySystem[key].InventoryTypeName + "(" + (InventorySystem[key].InventoryCarryingCapacity - InventorySystem[key].OpenInventorySlots) + "/" + InventorySystem[key].InventoryCarryingCapacity + ")";
+        newButton.addEventListener("click", function (event) {
+            OpenInventoryType(key);
         });
+        inventoryButtonDiv.appendChild(newButton);
+
+        UpdateCharacterElement('InventorySystem/' + key + '/OpenInventorySlots', InventorySystem[key].OpenInventorySlots);
+    }    
+
+    //Add + button at the end to add more inventory types
+    const addTypeButton = document.createElement("button");
+    addTypeButton.classList.add('ModuleButton');
+    addTypeButton.id = "addInventoryTypeButton";
+    addTypeButton.innerHTML = "+";
+    addTypeButton.addEventListener("click", function (event) {
+        AddNewInventoryType(GetUniqueID(), 10);
+    });
+    inventoryButtonDiv.appendChild(addTypeButton);
+
+    //Create the sortable for each inventory type        
+    for (const [key, value] of Object.entries(inventoryDivs)) {
+        Sortable.create(value,
+            {
+                animation: 50,
+                draggable: ".draggableSlot",
+                onEnd: function (evt) {
+
+                    var oldIndex = evt.oldIndex;
+                    var newIndex = evt.newIndex;
+
+                    console.log("oldIndex: " + oldIndex + ", newIndex: " + newIndex);
+
+                    if (oldIndex == newIndex)
+                        return;
+
+                    UpdateCharacterElement("Items", reorderItemList(itemList, oldIndex, newIndex));
+                }
+            });
+    }
 
     //Setup spells
     if (document.getElementById("SpellListID").innerHTML == "") {
@@ -4553,6 +4675,10 @@ function UpdateItemSlots(itemToFill) {
     boxes.forEach(box => {
         box.addEventListener('click', function () { ToggleTab("Items", true) });
     });
+
+    if (currentOpenInventory == "")
+        currentOpenInventory = "backpack";
+    OpenInventoryType(currentOpenInventory);
 }
 
 function removeElementsByClass(className) {
@@ -4776,7 +4902,8 @@ document.getElementById("SKILLString").addEventListener("click", inputEvt => {
 });
 
 document.getElementById("strDrainButton").addEventListener("click", inputEvt => {
-    if (OpenInventorySlots < 1) {
+    //The backpack scales with STR, check if there arent any items being deleted by this action
+    if (InventorySystem['backpack'].OpenInventorySlots < 1) {
         NegativeAlert(i18next.t('popups.cannot_drain_str_error'));
         return;
     }
@@ -4842,8 +4969,9 @@ document.getElementById("STRString").addEventListener("click", inputEvt => {
 
     var slotsChanged = lastKnownVariables['Stats']['STR'] - person;
 
-    if (slotsChanged > OpenInventorySlots) {
-        NegativeAlert(i18next.t('popups.change_str_inventory_error', { strChange: slotsChanged, moreSlots: (slotsChanged - OpenInventorySlots) }));
+    //The backpack scales with STR, check if there are any items that get deleted this way
+    if (slotsChanged > InventorySystem['backpack'].OpenInventorySlots) {
+        NegativeAlert(i18next.t('popups.change_str_inventory_error', { strChange: slotsChanged, moreSlots: (slotsChanged - InventorySystem['backpack'].OpenInventorySlots) }));
         return;
     }
 
@@ -6430,9 +6558,6 @@ function InspectEnemy(enemyID) {
 }
 
 function UpdateInspectEnemyPanel() {
-
-    console.log("Update enemies");
-
     document.getElementById("InspectingEnemyPanel").style.display = (selectedEnemy != -1 ? "inline" : "none");
     document.getElementById("AddEnemyPanel").style.display = (selectedEnemy != -1 ? "none" : "inline");
     document.getElementById("PlayerDamageEnemyPanel").style.display = (selectedEnemy != -1 ? "inline" : "none");
@@ -6554,8 +6679,6 @@ document.querySelectorAll('.rollCombatOrder').forEach(button => {
             InformationAlert(i18next.t('popups.combat_order_bright_light'), i18next.t('popups.combat_order_title'), true);
             return;
         }
-
-        //TODO: Change to roll in order
 
         var pcRoll = 0;
         var enemyRoll = 0;

@@ -12,9 +12,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kalam&family=Roboto:wght@100;400;500&display=swap"
         rel="stylesheet">
-    <link type="text/css" rel="stylesheet" href="css/cssReset.css?v=12">
-    <link type="text/css" rel="stylesheet" href="css/style.css?v=12">
-    <link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=12">
+    <link type="text/css" rel="stylesheet" href="css/cssReset.css?v=12.1">
+    <link type="text/css" rel="stylesheet" href="css/style.css?v=12.1">
+    <link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=12.1">
     <link type="text/css" rel="stylesheet" href="css/toastify.min.css">
     <link type="text/css" rel="stylesheet" href="https://www.gstatic.com/firebasejs/ui/6.0.1/firebase-ui-auth.css" />
     <link type="text/css" rel="stylesheet" href="css/fireworkCSS.css" />
@@ -744,27 +744,27 @@
 
             <button class="ModuleButton activePartyButtons" id="AddNewCharacterButton"> <img src="SVG/icicles-aura.svg"
                     alt="">
-                <h3 static-i18n="add_character_title">Add<br>character</h3>
+                <p static-i18n="add_character_title">Add<br>character</p>
             </button>
             <button class="ModuleButton activePartyButtons" id="ClosePartyButton"> <img src="SVG/exit-door.svg" alt="">
-                <h3 static-i18n="switch_party_title">Switch<br>party</h3>
+                <p static-i18n="switch_party_title">Switch<br>party</p>
             </button>
             <button class="ModuleButton activePartyButtons" id="DeletePartyButton"> <img
                     src="SVG/william-tell-skull.svg" alt="">
-                <h3 static-i18n="delete_party_title">Delete<br>party</h3>
+                <p static-i18n="delete_party_title">Delete<br>party</p>
             </button>
             <button class="ModuleButton activePartyButtons" id="BackupButton"> <img src="SVG/cloud-download.svg" alt="">
-                <h3 static-i18n="download_backup_title">Download<br>backup</h3>
+                <p static-i18n="download_backup_title">Download<br>backup</p>
             </button>
             <button class="ModuleButton activePartyButtons" id="ImportButton"> <img src="SVG/cloud-upload.svg" alt="">
-                <h3 static-i18n="import_backup_title">Import<br>backup</h3>
+                <p static-i18n="import_backup_title">Import<br>backup</p>
             </button>
             <button class="ModuleButton activePartyButtons" id="OpenManualButton"> <img src="SVG/bookmarklet.svg"
                     alt="">
-                <h3 static-i18n="open_manual_title">Open<br>manual</h3>
+                <p static-i18n="open_manual_title">Open<br>manual</p>
             </button>
             <button class="ModuleButton activePartyButtons" id="GMToolsButton"> <img src="SVG/ringmaster.svg" alt="">
-                <h3 static-i18n="gamemaster_tools_title">Gamemaster<br>tools</h3>
+                <p static-i18n="gamemaster_tools_title">Gamemaster<br>tools</p>
             </button>
         </div>
         <div id="PartyOverviewBox" style="margin-bottom: 40px; display: none;">
@@ -827,7 +827,8 @@
                         <div id="DamageEnemyItemButtons" style="margin-bottom: 20px; display: flex; gap:10px">
                             <!--Filled in by code-->
                         </div>
-                        <button class="ModuleButton" id="CustomDamageButton" type="button"  static-i18n="damage_enemy_custom_button" ></button>
+                        <button class="ModuleButton" id="CustomDamageButton" type="button"
+                            static-i18n="damage_enemy_custom_button"></button>
                     </div>
                 </div>
             </div>
@@ -970,8 +971,13 @@
                                 static-i18n="level_up_button">Level up!</button>
                         </div>
                     </div>
-                    <div id="Inventory">
-                        <!--Generated in code-->
+                    <div id="CenterSide">
+                        <div id="InventoryButtonRow">
+                            
+                        </div>
+                        <div id="Inventories">
+                            <!--Inventory gets generated here in code-->
+                        </div>
                     </div>
                     <div id="RightSide">
                         <div class="Traits OverflowScroll">
@@ -995,31 +1001,31 @@
         <div class="WhitePage">
             <div id="ToolkitButtonRow">
                 <button class="ModuleButton" id="toolkitTabButtonHD"> <img src="SVG/heart-stake.svg" alt="">
-                    <h3 static-i18n="negative_effects_button">Negative<br>effects</h3>
+                    <p static-i18n="negative_effects_button">Negative<br>effects</p>
                 </button>
                 <button class="ModuleButton" id="toolkitTabButtonRestore"><img src="SVG/campfire.svg" alt="">
-                    <h3 static-i18n="camp_rest_button">Camp<br>Rest</h3>
+                    <p static-i18n="camp_rest_button">Camp<br>Rest</p>
                 </button>
                 <button class="ModuleButton" id="toolkitTabButtonDownTime"><img src="SVG/village.svg" alt="">
-                    <h3 static-i18n="down_time_button">Down<br>Time</h3>
+                    <p static-i18n="down_time_button">Down<br>Time</p>
                 </button>
                 <button class="ModuleButton" id="toolkitTabButtonXP"> <img src="SVG/upgrade.svg" alt="">
-                    <h3 static-i18n="change_xp_button">Change<br>xp</h3>
+                    <p static-i18n="change_xp_button">Change<br>xp</p>
                 </button>
                 <button class="ModuleButton" id="toolkitTabButtonGold"> <img src="SVG/receive-money.svg" alt="">
-                    <h3 static-i18n="change_gold_button">Change<br>Gold</h3>
+                    <p static-i18n="change_gold_button">Change<br>Gold</p>
                 </button>
                 <button class="ModuleButton" id="toolkitTabButtonItems"><img src="SVG/battle-gear.svg" alt="">
-                    <h3 static-i18n="add_items_button">Add<br>items</h3>
+                    <p static-i18n="add_items_button">Add<br>items</p>
                 </button>
                 <button class="ModuleButton" id="toolkitTabButtonSkillCheck"><img src="SVG/die.svg" alt="">
-                    <h3 static-i18n="skill_check_button">Skill<br>Check</h3>
+                    <p static-i18n="skill_check_button">Skill<br>Check</p>
                 </button>
                 <button class="ModuleButton" id="toolkitTabButtonCharacterSettings"><img src="SVG/character.svg" alt="">
-                    <h3 static-i18n="character_settings_button">Character<br>Settings</h3>
+                    <p static-i18n="character_settings_button">Character<br>Settings</p>
                 </button>
                 <button class="ModuleButton" id="toolkitTabButtonNotes"><img src="SVG/notebook.svg" alt="">
-                    <h3 static-i18n="take_notes_button">Take<br>Notes</h3>
+                    <p static-i18n="take_notes_button">Take<br>Notes</p>
                 </button>
 
             </div>
@@ -1323,8 +1329,8 @@
             </div>
         </div>
     </div>
-    <script src="js/app.js?v=12" type="module"></script>
-    <script src="js/functions.js?v=12"></script>
+    <script src="js/app.js?v=12.1" type="module"></script>
+    <script src="js/functions.js?v=12.1"></script>
 </body>
 
 </html>

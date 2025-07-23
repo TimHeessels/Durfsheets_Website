@@ -20,7 +20,8 @@
     "level_condensed": "lvl",
     "amount": "Amount",
     "more": "more",
-    "less": "less"
+    "less": "less",
+    "backpack": "Backpack"
   },
   "privacy_statement": {
     "paragraphs": [
@@ -31,6 +32,7 @@
       "By using this site, you agree to this use of your information."
     ]
   },
+  "newInventory": "New inventory",
   "statistics_title": "Statistics",
   "join_login_email_button": "Login / Sign up",
   "use_supply_from_inventory_one": "Use a supply from inventory ({{remaining}})",
@@ -169,11 +171,11 @@
   "negative_effects_button": "Negative<br>effects",
   "camp_rest_button": "Camp<br>rest",
   "down_time_button": "Down<br>time",
-  "change_xp_button": "change<br>xp",
-  "change_gold_button": "change<br>gold",
-  "add_items_button": "add<br>items",
+  "change_xp_button": "Change<br>xp",
+  "change_gold_button": "Change<br>gold",
+  "add_items_button": "Add<br>items",
   "add_item_cost_label": "Cost {{amount}}x:",
-  "skill_check_button": "skill<br>check",
+  "skill_check_button": "Skill<br>check",
   "character_settings_button": "Character<br>settings",
   "take_notes_button": "Take<br>notes",
   "take_damage_title": "Take damage",
