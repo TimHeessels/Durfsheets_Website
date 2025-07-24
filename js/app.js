@@ -2531,6 +2531,9 @@ async function AddItemPopup(presetItem, showItemEditName) {
 <input type="number" id="buyItemCostInputField" name="quantity" min="1" max="9999" style="width: 55px; height: 30px;">
     </div>
     <p id="cost-info" style="font-style: italic;margin-top:2rem;"></p>
+    
+    <!-- === Select inventory type === -->
+    <div id = "addItemSelectInventory"></div>
   `,
 
         focusConfirm: false,
@@ -2540,6 +2543,21 @@ async function AddItemPopup(presetItem, showItemEditName) {
             const costInfo = document.getElementById('cost-info');
             const confirmBtn = Swal.getConfirmButton();
             const actionRadios = document.querySelectorAll('input[name="swal-action"]');
+            const inventoryTypeRadios = document.querySelectorAll('input[name="inventoryTypeSelectToggle"]');
+            const addItemSelectInventory = document.getElementById('addItemSelectInventory');
+
+            addItemSelectInventory.innerHTML = "";
+            if (Object.entries(InventorySystem).length > 1) {
+                addItemSelectInventory.innerHTML += "<br><p>" + i18next.t('inventory_to_add_to') + "</p>";
+                for (const [key, value] of Object.entries(InventorySystem)) {
+                    var inventoryTypeName = "";
+                    if (key == 'backpack')
+                        inventoryTypeName = i18next.t('short_words.backpack');
+                    else
+                        inventoryTypeName = value.InventoryTypeName;
+                    addItemSelectInventory.innerHTML += '<label><input type="radio" name="inventoryTypeSelectToggle" value="' + key + '" ' + (key == 'backpack' ? 'checked' : '') + '>' + inventoryTypeName + '</label>';
+                }
+            }
 
             document.getElementById('customItemPreName').textContent = presetItem.ItemName;
             document.getElementById('supply_action_tag').lastChild.nodeValue = " " + i18next.t('use_supply_from_inventory', { count: 1, remaining: CountSpecialItems("supply") });
@@ -2547,25 +2565,24 @@ async function AddItemPopup(presetItem, showItemEditName) {
 
             const updateUI = () => {
 
-                //TODO: Get actual input from user on where to store
-                const inventoryType = "backpack";
-                if (InventorySystem[inventoryType] == null)
-                    inventoryType = "backpack"; //Fallback to backpack if the slot doesn't exist
+                const inventoryTypeToggle = document.querySelector('input[name="inventoryTypeSelectToggle"]:checked').value;
 
+                console.log("inventoryTypeToggle: " + inventoryTypeToggle);
+
+                if (InventorySystem[inventoryTypeToggle] == null)
+                    inventoryType = "backpack"; //Fallback to backpack if the slot doesn't exist
 
                 const amount = +numberSel.value;
                 const amountText = amount > 1 ? amount : '';
                 const paymentAction = document.querySelector('input[name="swal-action"]:checked').value;
                 const totalBoxSz = amount * SafeParseInt(presetItem.BoxSize);
-                const canFit = totalBoxSz <= (InventorySystem[inventoryType].OpenInventorySlots + (paymentAction === 'supply' ? 1 : 0)); //Add one to carryingcapacity if changing supply as the supply takes up one slot
+                const canFit = totalBoxSz <= (InventorySystem[inventoryTypeToggle].OpenInventorySlots + (paymentAction === 'supply' ? 1 : 0)); //Add one to carryingcapacity if changing supply as the supply takes up one slot
                 const titleEl = Swal.getTitle();
                 const itemName = document.getElementById('customItemPreName').textContent;
                 document.getElementById('supply_action_tag').lastChild.nodeValue = " " + i18next.t('use_supply_from_inventory', { count: amount, remaining: CountSpecialItems("supply") });
                 if (itemName.length < 1) itemName = "???";
 
                 document.getElementById("buyItemCostDiv").style.display = paymentAction === 'buy' ? "" : "none";
-
-
                 document.getElementById('buyItemCostLabel').textContent = i18next.t('add_item_cost_label', { amount: amount });
                 const totalCost = amount * SafeParseInt(document.getElementById('buyItemCostInputField').value);
 
@@ -2616,13 +2633,15 @@ async function AddItemPopup(presetItem, showItemEditName) {
             document.getElementById('customItemPreName').addEventListener('input', updateUI);
             document.getElementById('buyItemCostInputField').addEventListener('input', updateUI);
             actionRadios.forEach(r => r.addEventListener('change', updateUI));
+            inventoryTypeRadios.forEach(r => r.addEventListener('change', updateUI));
 
             updateUI(); // first paint
         },
 
         preConfirm: () => ({
             amount: +document.getElementById('swal-number').value,
-            action: document.querySelector('input[name="swal-action"]:checked').value
+            action: document.querySelector('input[name="swal-action"]:checked').value,
+            inventoryType: document.querySelector('input[name="inventoryTypeSelectToggle"]:checked').value
         })
     });
 
@@ -2656,6 +2675,7 @@ async function AddItemPopup(presetItem, showItemEditName) {
         }
         presetItem.ItemName = newItemName;
         if (presetItem.ItemName.length < 1) presetItem.ItemName = i18next.t('custom_item_title');
+        presetItem.InventoryType = value.inventoryType;
         AddItem(presetItem, value.amount, itemValue, false, true);
     }
 }
@@ -2848,12 +2868,15 @@ async function ConfirmDestroyInspectingItem() {
     });
 }
 
-//TODO: Add actual systems for inventory type, its now always backpack
-function AddItem(itemToAdd, amountToAdd, costPerItem, inspectItemAfter, addToLog, inventoryTypeToAdd = 'backpack') {
+function AddItem(itemToAdd, amountToAdd, costPerItem, inspectItemAfter, addToLog) {
     //costPerItem higher than 0 = paying amount, lower than 0 means using supply
 
-    if (InventorySystem[inventoryTypeToAdd] == null)
-        inventoryTypeToAdd = "backpack";
+    if (InventorySystem[itemToAdd['InventoryType']] == null)
+        itemToAdd['InventoryType'] = "backpack";
+
+    console.log("Adding item to " + itemToAdd['InventoryType']);
+
+    OpenInventoryType(itemToAdd['InventoryType']);
 
     //Check if need to pay and if player has enough
     var combinedItemValue = amountToAdd * costPerItem;
@@ -2865,7 +2888,7 @@ function AddItem(itemToAdd, amountToAdd, costPerItem, inspectItemAfter, addToLog
     }
 
     //Check if there is a spot to add a new item else display alert      
-    if (InventorySystem[inventoryTypeToAdd].OpenInventorySlots < combinedItemSizes) {
+    if (InventorySystem[itemToAdd['InventoryType']].OpenInventorySlots < combinedItemSizes) {
         NegativeAlert(i18next.t('popups.adding_item_failed_space'));
         return false;
     }
@@ -2884,11 +2907,11 @@ function AddItem(itemToAdd, amountToAdd, costPerItem, inspectItemAfter, addToLog
 
         if (addToLog) {
             if (costPerItem > 0)
-                AddToLog(i18next.t('popups.adding_item_succeeded_buy', { count: amountToAdd, characterName: lastKnownVariables['CharacterName'], itemName: itemToAdd['ItemName'], count: amountToAdd, cost: combinedItemValue }));
+                AddToLog(i18next.t('popups.adding_item_succeeded_buy', { count: amountToAdd, characterName: lastKnownVariables['CharacterName'], itemName: itemToAdd['ItemName'], count: amountToAdd, cost: combinedItemValue, storageLocation: InventorySystem[itemToAdd['InventoryType']].InventoryTypeName }));
             else if (costPerItem < 0)
-                AddToLog(i18next.t('popups.adding_item_succeeded_supply', { count: amountToAdd, characterName: lastKnownVariables['CharacterName'], itemName: itemToAdd['ItemName'], count: amountToAdd }));
+                AddToLog(i18next.t('popups.adding_item_succeeded_supply', { count: amountToAdd, characterName: lastKnownVariables['CharacterName'], itemName: itemToAdd['ItemName'], count: amountToAdd, storageLocation: InventorySystem[itemToAdd['InventoryType']].InventoryTypeName }));
             else
-                AddToLog(i18next.t('popups.adding_item_succeeded_free', { count: amountToAdd, characterName: lastKnownVariables['CharacterName'], itemName: itemToAdd['ItemName'], count: amountToAdd }));
+                AddToLog(i18next.t('popups.adding_item_succeeded_free', { count: amountToAdd, characterName: lastKnownVariables['CharacterName'], itemName: itemToAdd['ItemName'], count: amountToAdd, storageLocation: InventorySystem[itemToAdd['InventoryType']].InventoryTypeName }));
         }
         //Inspect the item is inspect item is ticked    
         if (inspectItemAfter)
@@ -2965,16 +2988,19 @@ function SaveItem() {
     if (user != null)
         remove(ref(db, 'Parties/' + currentPartyID + '/activeUsers/' + user.uid + "/InspectingItem"));
 
+    //Check if the inventory type where this item is stored is valid
+    if (itemList[itemIDInspecting].InventoryType == null)
+        itemList[itemIDInspecting].InventoryType = 'backpack';
+
     //Check item size
     var newTotalBoxSize = 0;
     for (const [key, value] of Object.entries(itemList)) {
-        newTotalBoxSize += SafeParseInt(value['BoxSize']);
+        if (itemList[itemIDInspecting].InventoryType == value['InventoryType']) //Only count for this inventory type
+            newTotalBoxSize += SafeParseInt(value['BoxSize']);
     }
 
-    //TODO: Get inventorytype from the current item
-
-    console.log("newTotalBoxSize: " + newTotalBoxSize + " and CarryingCapacity: " + InventorySystem['backpack'].InventoryCarryingCapacity);
-    if (newTotalBoxSize > InventorySystem['backpack'].InventoryCarryingCapacity) {
+    console.log("newTotalBoxSize: " + newTotalBoxSize + " and CarryingCapacity: " + InventorySystem[itemList[itemIDInspecting].InventoryType].InventoryCarryingCapacity);
+    if (newTotalBoxSize > InventorySystem[itemList[itemIDInspecting].InventoryType].InventoryCarryingCapacity) {
         NegativeAlert(i18next.t('popups.edit_item_size_failed'));
         return;
     }
@@ -4198,13 +4224,12 @@ function UpdateBackpackCarryingCapacity() {
 }
 
 var currentOpenInventory = "";
-async function OpenInventoryType(typeName) {
+async function OpenInventoryType(typeName, openPopupWhenAleadyOpened = false) {
 
     console.log("typeName: " + typeName + ", currentOpenInventory: " + currentOpenInventory);
 
-    if (typeName == currentOpenInventory) {
-        if (typeName == "backpack")
-        {
+    if (typeName == currentOpenInventory && openPopupWhenAleadyOpened) {
+        if (typeName == "backpack") {
             NegativeAlert(i18next.t('popups.cant_edit_backpack'));
             return;
         }
@@ -4214,13 +4239,24 @@ async function OpenInventoryType(typeName) {
 
         const { value: formValues } = await Swal.fire({
             title: 'Enter your info',
+            confirmButtonText: i18next.t('popups.save_changes_button'),
             html: `
                 <label for="swal-input1" style="display:block;text-align:left;margin:5px 0 2px;">${i18next.t('short_words.name')}</label>
                 <input id="swal-input1" class="swal2-input" value="${prefillName}">
                 <label for="swal-input2" style="display:block;text-align:left;margin:10px 0 2px;">${i18next.t('edit_inventory_slots_amount')}</label>
                 <input id="swal-input2" type="number" class="swal2-input" min="1" max="40" value="${prefillNumber}">
+                <button style="display:block; margin-top:10px;" id="delete-inventory-btn" class="ModuleButton" >${i18next.t('delete_inventory_type_button')}</button>
             `,
             focusConfirm: false,
+            didOpen: () => {
+                // Attach event listener once modal content is available
+                const deleteBtn = document.getElementById('delete-inventory-btn');
+                if (deleteBtn) {
+                    deleteBtn.addEventListener('click', () => {
+                        DeleteInventoryType(typeName);
+                    });
+                }
+            },
             preConfirm: () => {
                 const name = document.getElementById('swal-input1').value.trim();
                 const number = parseInt(document.getElementById('swal-input2').value);
@@ -4261,6 +4297,15 @@ async function OpenInventoryType(typeName) {
     inventoryDivs[typeName].style.display = "";
     document.getElementById(typeName + 'OpenButton').classList.add("selectedButton");
     currentOpenInventory = typeName;
+}
+
+function DeleteInventoryType(typeName) {
+    if (InventorySystem[typeName].OpenInventorySlots != InventorySystem[typeName].InventoryCarryingCapacity) {
+        NegativeAlert(i18next.t('popups.delete_inventoryType_error'));
+        return;
+    }
+
+    RemoveCharacterElement("InventorySystem/" + typeName);
 }
 
 function AddNewInventoryType(typeName, slotAmount) {
@@ -4366,6 +4411,7 @@ function UpdateItemSlots(itemToFill) {
         newInventory.classList.add("Inventory")
         inventoryList.appendChild(newInventory);
         var totalSlots = Math.ceil(InventorySystem[key].InventoryCarryingCapacity / 10) * 10; //Round available slots to whole rows.
+        if (totalSlots < 20) totalSlots = 20; //Allways minimal 20 slots to fill up inventory 
         newInventory.style = "grid-template-columns: repeat(" + (totalSlots / 10) + ", 1fr); grid-template-rows: repeat(10, 1fr);";
         for (let i = 0; i < totalSlots; i++) {
             const slot = document.createElement("div");
@@ -4442,9 +4488,8 @@ function UpdateItemSlots(itemToFill) {
         var thisItemDepletableLightDice = SafeParseInt(itemData['DepletableLightDice']);
         var thisItemPermanentLightDice = SafeParseInt(itemData['PermanentLightDice']);
         var thisIndividualItemSize = SafeParseInt(itemData['BoxSize']);
-        var thisItemIsStoredIn = itemData['InventoryType']; //TODO: Set on firebase for items (defaults to backpack when null)
+        var thisItemIsStoredIn = itemData['InventoryType'];
 
-        //TODO: Maybe create the inventory here if it doesnt exists, instead of just reverting to backpack
         //fallback for if the inventory doesn't exist.
         if (InventorySystem[thisItemIsStoredIn] == null)
             thisItemIsStoredIn = 'backpack'
@@ -4677,7 +4722,7 @@ function UpdateItemSlots(itemToFill) {
         if (InventorySystem[key].InventoryTypeName == null) InventorySystem[key].InventoryTypeName = "??";
         newButton.innerHTML = InventorySystem[key].InventoryTypeName + "(" + (InventorySystem[key].InventoryCarryingCapacity - InventorySystem[key].OpenInventorySlots) + "/" + InventorySystem[key].InventoryCarryingCapacity + ")";
         newButton.addEventListener("click", function (event) {
-            OpenInventoryType(key);
+            OpenInventoryType(key, true);
         });
         inventoryButtonDiv.appendChild(newButton);
 
@@ -4729,7 +4774,9 @@ function UpdateItemSlots(itemToFill) {
     boxes.forEach(box => {
         box.addEventListener('click', function () { ToggleTab("Items", true) });
     });
-    OpenInventoryType("backpack");
+    if (currentOpenInventory == "")
+        currentOpenInventory = "backpack";
+    OpenInventoryType(currentOpenInventory);
 }
 
 function removeElementsByClass(className) {
@@ -5198,12 +5245,12 @@ async function DeleteCurrentCharacterImage() {
 }
 
 async function DeleteAllCharacterImages() {
-    //TODO:
+    //TODO: Delete all images of this character
     console.log("Delete all images of this character");
 }
 
 async function DeletePartyFolder() {
-    //TODO:
+    //TODO: Delete all images of all characters on the server
     console.log("Delete all images of all characters on the server");
 }
 
