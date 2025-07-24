@@ -4308,6 +4308,11 @@ function DeleteInventoryType(typeName) {
     RemoveCharacterElement("InventorySystem/" + typeName);
 }
 
+function MoveItemToOtherInventoryType(itemIdToMove, newLocation) {
+    //TODO: Check if there is indead enough space to move this item
+    UpdateCharacterElement("Items/" + itemIdToMove + "/InventoryType", newLocation);
+}
+
 function AddNewInventoryType(typeName, slotAmount) {
     InventorySystem[typeName] = {};
     InventorySystem[typeName].InventoryCarryingCapacity = slotAmount;
@@ -4717,6 +4722,7 @@ function UpdateItemSlots(itemToFill) {
         //Add button to toggle inventories
         const newButton = document.createElement("button");
         newButton.classList.add('ModuleButton');
+        newButton.classList.add('type-button');
         newButton.id = key + "OpenButton";
         if (key == 'backpack') InventorySystem[key].InventoryTypeName = i18next.t('short_words.backpack');
         if (InventorySystem[key].InventoryTypeName == null) InventorySystem[key].InventoryTypeName = "??";
@@ -4745,7 +4751,33 @@ function UpdateItemSlots(itemToFill) {
             {
                 animation: 50,
                 draggable: ".draggableSlot",
+                onStart: (evt) => {
+                    draggedItemId = evt.item.firstElementChild.id;
+
+                    // Enable drop behavior and hover effects on buttons
+                    document.querySelectorAll('.type-button').forEach(button => {
+                        button.addEventListener('dragover', handleDragOver);
+                        button.addEventListener('dragleave', handleDragLeave);
+                        button.addEventListener('drop', onDrop);
+                    });
+                },
                 onEnd: function (evt) {
+
+                    // Cleanup (optional)
+                    document.querySelectorAll('.type-button').forEach(button => {
+                        button.removeEventListener('dragover', handleDragOver);
+                        button.removeEventListener('dragleave', handleDragLeave);
+                        button.removeEventListener('drop', onDrop);
+                        button.classList.remove('drop-hover'); // clear visual
+                    });
+
+                    if (inventorySlotDroppedOnButton != null) {
+                        //Ignore the rest if the item is dropped on a new inventory type
+                        inventorySlotDroppedOnButton = null;
+                        return;
+                    }
+
+                    draggedItemId = null;
 
                     var oldIndex = evt.oldIndex;
                     var newIndex = evt.newIndex;
@@ -4777,6 +4809,22 @@ function UpdateItemSlots(itemToFill) {
     if (currentOpenInventory == "")
         currentOpenInventory = "backpack";
     OpenInventoryType(currentOpenInventory);
+}
+
+//Handle dragging inventory buttons over other inventory types to transfer the items
+function handleDragOver(e) {
+    e.preventDefault();
+    e.currentTarget.classList.add('drop-hover'); // visual feedback
+}
+function handleDragLeave(e) {
+    e.currentTarget.classList.remove('drop-hover');
+}
+let draggedItemId = null;
+let inventorySlotDroppedOnButton = null;
+function onDrop(e) {
+    e.preventDefault();
+    inventorySlotDroppedOnButton = e.currentTarget;
+    MoveItemToOtherInventoryType(draggedItemId.replace(/^ItemBox/, ''), inventorySlotDroppedOnButton.id.replace(/OpenButton$/, ''))
 }
 
 function removeElementsByClass(className) {

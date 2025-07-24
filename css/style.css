@@ -338,6 +338,12 @@ a.close-button {
     font-style: italic !important;
 }
 
+.type-button.drop-hover {
+  background-color: #cceeff !important;
+  border: 2px dashed #3399ff !important;
+  transition: background-color 0.2s, border 0.2s !important;
+}
+
 .action-group-panel {
     display: flex;
     flex-direction: column;
@@ -349,9 +355,15 @@ a.close-button {
     margin-right: auto;
 }
 
+.StatBlockList {
+    margin-bottom: 40px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
 .StatBorder {
     Display: flex;
-    margin: 5px 0px;
     border: 1px solid;
     padding: 5px;
     width: 190px;
@@ -625,11 +637,11 @@ body {
     overflow-wrap: break-word;
 }
 
-.NamePanelP{
-margin-bottom: 10px;
+.NamePanelP {
+    margin-bottom: 10px;
 }
 
-.ShortStatElement{
+.ShortStatElement {
     margin: 0px 2px;
 }
 
