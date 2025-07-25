@@ -2545,10 +2545,10 @@ async function AddItemPopup(presetItem, showItemEditName) {
             const inventoryTypeRadios = document.querySelectorAll('input[name="inventoryTypeSelectToggle"]');
             const addItemSelectInventory = document.getElementById('addItemSelectInventory');
 
+            var hasChecked = false;
             addItemSelectInventory.innerHTML = "";
             if (Object.entries(InventorySystem).length > 1) {
                 addItemSelectInventory.innerHTML += "<br><p>" + i18next.t('inventory_to_add_to') + "</p>";
-                var hasChecked = false;
                 for (const [key, value] of Object.entries(InventorySystem)) {
                     var inventoryTypeName = "";
                     if (key == 'backpack')
@@ -2563,6 +2563,8 @@ async function AddItemPopup(presetItem, showItemEditName) {
                         hasChecked = true;
                 }
             }
+            else
+                hasChecked = true;
 
             if (!hasChecked) {
                 NegativeAlert(i18next.t('popups.adding_item_failed_space'));
@@ -2575,18 +2577,18 @@ async function AddItemPopup(presetItem, showItemEditName) {
 
             const updateUI = () => {
 
-                const inventoryTypeToggle = document.querySelector('input[name="inventoryTypeSelectToggle"]:checked').value;
+                var inventoryTypeToggleValue = document.querySelector('input[name="inventoryTypeSelectToggle"]:checked')?.value || null;
 
-                console.log("inventoryTypeToggle: " + inventoryTypeToggle);
+                console.log("inventoryTypeToggle: " + inventoryTypeToggleValue);
 
-                if (InventorySystem[inventoryTypeToggle] == null)
-                    inventoryType = "backpack"; //Fallback to backpack if the slot doesn't exist
+                if (InventorySystem[inventoryTypeToggleValue] == null)
+                    inventoryTypeToggleValue = "backpack"; //Fallback to backpack if the slot doesn't exist
 
                 const amount = +numberSel.value;
                 const amountText = amount > 1 ? amount : '';
                 const paymentAction = document.querySelector('input[name="swal-action"]:checked').value;
                 const totalBoxSz = amount * SafeParseInt(presetItem.BoxSize);
-                const canFit = totalBoxSz <= (InventorySystem[inventoryTypeToggle].OpenInventorySlots + (paymentAction === 'supply' ? 1 : 0)); //Add one to carryingcapacity if changing supply as the supply takes up one slot
+                const canFit = totalBoxSz <= (InventorySystem[inventoryTypeToggleValue].OpenInventorySlots + (paymentAction === 'supply' ? 1 : 0)); //Add one to carryingcapacity if changing supply as the supply takes up one slot
                 const titleEl = Swal.getTitle();
                 const itemName = document.getElementById('customItemPreName').textContent;
                 document.getElementById('supply_action_tag').lastChild.nodeValue = " " + i18next.t('use_supply_from_inventory', { count: amount, remaining: CountSpecialItems("supply") });
@@ -2651,7 +2653,7 @@ async function AddItemPopup(presetItem, showItemEditName) {
         preConfirm: () => ({
             amount: +document.getElementById('swal-number').value,
             action: document.querySelector('input[name="swal-action"]:checked').value,
-            inventoryType: document.querySelector('input[name="inventoryTypeSelectToggle"]:checked').value
+            inventoryType: document.querySelector('input[name="inventoryTypeSelectToggle"]:checked')?.value || 'backpack'
         })
     });
 
@@ -2685,7 +2687,7 @@ async function AddItemPopup(presetItem, showItemEditName) {
         }
         presetItem.ItemName = newItemName;
         if (presetItem.ItemName.length < 1) presetItem.ItemName = i18next.t('custom_item_title');
-        presetItem.InventoryType = value.inventoryType;
+        presetItem.InventoryType = value.InventoryType;
         AddItem(presetItem, value.amount, itemValue, false, true);
     }
 }
@@ -4406,7 +4408,7 @@ function updateSlotUsability(inventoryType) {
 
 function UpdateItemSlots(itemToFill) {
 
-
+    document.getElementById('DamageEnemyItemButtons').innerHTML = "";
     //Reset calculated stats based on item data
     itemList = [];
     EquippedLightItems = [];
@@ -4453,31 +4455,33 @@ function UpdateItemSlots(itemToFill) {
         inventoryDivs[key] = newInventory;
     }
 
-    var itemsToCheck = [];
+    var itemsToCheck = {};
     for (const [key, value] of Object.entries(itemToFill)) {
-
         if (itemIDInspecting == key)
             closeInspectingItem = false;
-        var item = value;
-        item['Key'] = key;
-        itemsToCheck.push(item);
-    };
+
+        const item = { ...value, Key: key }; // make a copy to avoid mutation issues
+        const type = item.InventoryType ?? "backpack";
+
+        if (!itemsToCheck[type]) itemsToCheck[type] = [];
+        itemsToCheck[type].push(item);
+    }
 
     //Order the list based on the indexes inside
-    itemsToCheck.sort((a, b) => a['Index'] - b['Index']);
-    var index = 0;
     var hasChangesInIndex = false;
-    itemsToCheck.forEach(element => {
-        if (element['Index'] == null)
-            hasChangesInIndex = true;
-        else if (element['Index'] != index)
-            hasChangesInIndex = true;
-        element['Index'] = index;
-        index++;
 
-        //Add this item to the current know item list
-        itemList[element['Key']] = element;
-    });
+    for (const [type, itemGroup] of Object.entries(itemsToCheck)) {
+        // Sort by Index
+        itemGroup.sort((a, b) => (a.Index ?? Infinity) - (b.Index ?? Infinity));
+
+        // Normalize Indexes
+        itemGroup.forEach((item, idx) => {
+            if (item.Index !== idx) hasChangesInIndex = true;
+            item.Index = idx;
+            console.log("item: " + item.ItemName + ", Type: " + type + ", index: " + item.Index);
+            itemList[item.Key] = item; // build the final itemList
+        });
+    }
 
     //If there are any changes is the list not accounted for
     if (hasChangesInIndex) {
@@ -4490,241 +4494,241 @@ function UpdateItemSlots(itemToFill) {
     if (itemIDInspecting != -1 && closeInspectingItem)
         inspectItemModal.style.display = "none";
 
-    //Loop through all items to create grid buttons
-    index = 0;
-
-    //Force to show the grid even if the inventory is empty
+    //Force to show the grid even if the inventory type is empty
     if (itemsToCheck.length < 1)
-        updateSlotUsability();
+        updateSlotUsability('backpack');
 
+    var index = 0;
     var itemThatDoesntFit;
     var largestItemThatDoesntFit = 0;
-    document.getElementById('DamageEnemyItemButtons').innerHTML = "";
-    itemsToCheck.forEach(itemData => {
+    for (const [type, itemGroup] of Object.entries(itemsToCheck)) {
+        itemGroup.forEach((item, idx) => {
+            var itemData = item;
+            let itemID = itemData['Key'];
 
-        let itemID = itemData['Key'];
+            //Set variables for current iteration
+            var thisItemBroken = SafeParseBool(itemData['IsBroken']);
+            var thisItemEquipped = SafeParseBool(itemData['IsEquipped'])
+            var thisItemMagical = SafeParseBool(itemData['IsMagical']);
+            var thisItemName = itemData['ItemName'];
+            var thisSpecialItemTag = itemData['SpecialItemTag'];
+            var thisArcBlocks = SafeParseInt(itemData['ArcaneBlocks']);
+            var thisArcStrikes = SafeParseInt(itemData['ArcaneStrikes']);
+            var thisItemArmorValue = SafeParseInt(itemData['ArmorValue']);
+            var thisItemWeaponValue = itemData['WeaponValue'];
+            var thisItemDepletableLightDice = SafeParseInt(itemData['DepletableLightDice']);
+            var thisItemPermanentLightDice = SafeParseInt(itemData['PermanentLightDice']);
+            var thisIndividualItemSize = SafeParseInt(itemData['BoxSize']);
+            var thisItemIsStoredIn = itemData['InventoryType'];
 
-        //Set variables for current iteration
-        var thisItemBroken = SafeParseBool(itemData['IsBroken']);
-        var thisItemEquipped = SafeParseBool(itemData['IsEquipped'])
-        var thisItemMagical = SafeParseBool(itemData['IsMagical']);
-        var thisItemName = itemData['ItemName'];
-        var thisSpecialItemTag = itemData['SpecialItemTag'];
-        var thisArcBlocks = SafeParseInt(itemData['ArcaneBlocks']);
-        var thisArcStrikes = SafeParseInt(itemData['ArcaneStrikes']);
-        var thisItemArmorValue = SafeParseInt(itemData['ArmorValue']);
-        var thisItemWeaponValue = itemData['WeaponValue'];
-        var thisItemDepletableLightDice = SafeParseInt(itemData['DepletableLightDice']);
-        var thisItemPermanentLightDice = SafeParseInt(itemData['PermanentLightDice']);
-        var thisIndividualItemSize = SafeParseInt(itemData['BoxSize']);
-        var thisItemIsStoredIn = itemData['InventoryType'];
+            //fallback for if the inventory doesn't exist.
+            if (InventorySystem[thisItemIsStoredIn] == null)
+                thisItemIsStoredIn = 'backpack'
 
-        //fallback for if the inventory doesn't exist.
-        if (InventorySystem[thisItemIsStoredIn] == null)
-            thisItemIsStoredIn = 'backpack'
+            InventorySystem[thisItemIsStoredIn].OpenInventorySlots -= thisIndividualItemSize;
+            if (InventorySystem[thisItemIsStoredIn].OpenInventorySlots < 0 && thisIndividualItemSize > largestItemThatDoesntFit) {
+                itemThatDoesntFit = itemID;
+                largestItemThatDoesntFit = thisIndividualItemSize;
+            }
 
-        InventorySystem[thisItemIsStoredIn].OpenInventorySlots -= thisIndividualItemSize;
-        if (InventorySystem[thisItemIsStoredIn].OpenInventorySlots < 0 && thisIndividualItemSize > largestItemThatDoesntFit) {
-            itemThatDoesntFit = itemID;
-            largestItemThatDoesntFit = thisIndividualItemSize;
-        }
+            const itemDiv = document.createElement("div");
+            itemDiv.classList.add("item");
+            itemDiv.classList.add("BlueFont");
+            itemDiv.classList.add("CenterBlueText");
+            itemDiv.classList.add("HoverEffect");
 
-        const item = document.createElement("div");
-        item.classList.add("item");
-        item.classList.add("BlueFont");
-        item.classList.add("CenterBlueText");
-        item.classList.add("HoverEffect");
+            //Add special colorings        
+            var boxColorEffect = "";
+            var textColorEffect = "";
+            if (thisSpecialItemTag == "supply") { textColorEffect = "SupplyText"; boxColorEffect = "ItemBoxSupply"; }
+            if (thisSpecialItemTag == "stress") { textColorEffect = "StressText"; boxColorEffect = "ItemBoxStressed"; }
+            if (thisSpecialItemTag == "hard_stress") { textColorEffect = "StressText"; boxColorEffect = "ItemBoxStressed"; }
 
-        //Add special colorings        
-        var boxColorEffect = "";
-        var textColorEffect = "";
-        if (thisSpecialItemTag == "supply") { textColorEffect = "SupplyText"; boxColorEffect = "ItemBoxSupply"; }
-        if (thisSpecialItemTag == "stress") { textColorEffect = "StressText"; boxColorEffect = "ItemBoxStressed"; }
-        if (thisSpecialItemTag == "hard_stress") { textColorEffect = "StressText"; boxColorEffect = "ItemBoxStressed"; }
+            if (thisItemEquipped) { boxColorEffect = "ItemBoxEquipped"; }
+            if (thisItemBroken) { textColorEffect = "BrokenText"; boxColorEffect = "ItemBoxBroken"; }
+            if (thisItemMagical) { textColorEffect = "SparklyText"; }
+            if (boxColorEffect != "")
+                itemDiv.classList.add(boxColorEffect);
 
-        if (thisItemEquipped) { boxColorEffect = "ItemBoxEquipped"; }
-        if (thisItemBroken) { textColorEffect = "BrokenText"; boxColorEffect = "ItemBoxBroken"; }
-        if (thisItemMagical) { textColorEffect = "SparklyText"; }
-        if (boxColorEffect != "")
-            item.classList.add(boxColorEffect);
+            //Set the object size
+            itemDiv.id = 'ItemBox' + itemID;
+            itemDiv.dataset.id = itemID;
+            itemDiv.dataset.size = thisIndividualItemSize; //Make sure it is always visual as at least one space
 
-        //Set the object size
-        item.id = 'ItemBox' + itemID;
-        item.dataset.id = itemID;
-        item.dataset.size = thisIndividualItemSize; //Make sure it is always visual as at least one space
+            //Item name P
+            const itemNameText = document.createElement("p");
+            itemDiv.appendChild(itemNameText);
+            var dynamicFontSize = 2.2 - (thisItemName.length * .013);
+            dynamicFontSize = Math.min(Math.max(dynamicFontSize, .2), .7);
+            itemNameText.style.fontSize = dynamicFontSize + 'em';
+            itemNameText.style.maxWidth = "75%";
+            itemNameText.textContent = thisItemName;
+            if (textColorEffect != "")
+                itemNameText.classList.add(textColorEffect);
 
-        //Item name P
-        const itemNameText = document.createElement("p");
-        item.appendChild(itemNameText);
-        var dynamicFontSize = 2.2 - (thisItemName.length * .013);
-        dynamicFontSize = Math.min(Math.max(dynamicFontSize, .2), .7);
-        itemNameText.style.fontSize = dynamicFontSize + 'em';
-        itemNameText.style.maxWidth = "75%";
-        itemNameText.textContent = thisItemName;
-        if (textColorEffect != "")
-            itemNameText.classList.add(textColorEffect);
+            //Item effect p
+            const itemEffectText = document.createElement("p");
+            itemDiv.appendChild(itemEffectText);
+            itemEffectText.style.fontSize = .4 + 'em';
+            itemEffectText.style.bottom = "5px";
+            itemEffectText.style.left = "5px";
+            itemEffectText.style.position = "absolute";
+            if (textColorEffect != "")
+                itemEffectText.classList.add(textColorEffect);
 
-        //Item effect p
-        const itemEffectText = document.createElement("p");
-        item.appendChild(itemEffectText);
-        itemEffectText.style.fontSize = .4 + 'em';
-        itemEffectText.style.bottom = "5px";
-        itemEffectText.style.left = "5px";
-        itemEffectText.style.position = "absolute";
-        if (textColorEffect != "")
-            itemEffectText.classList.add(textColorEffect);
-
-        //Status p
-        const statusText = document.createElement("img");
-        item.appendChild(statusText);
-        statusText.style.width = "30px";
-        statusText.style.right = "5px";
-        statusText.style.position = "absolute";
-        if (thisItemEquipped) {
-            statusText.src = "./SVG/mailed-fist.svg";
-            statusText.classList.add("SVGEquiped");
-        }
-        if (thisItemBroken) {
-            statusText.src = "./SVG/broken-axe.svg";
-            statusText.classList.add("SVGBroken");
-        }
-        if (thisSpecialItemTag == "supply") {
-            statusText.src = "./SVG/swap-bag.svg";
-            statusText.classList.add("SVGSupply");
-        }
-        if (thisSpecialItemTag == "stress") {
-            statusText.src = "./SVG/surprised.svg";
-            statusText.classList.add("SVGStress");
-        }
-        if (thisSpecialItemTag == "hard_stress") {
-            statusText.src = "./SVG/screaming.svg";
-            statusText.classList.add("SVGStress");
-        }
-
-        if (textColorEffect != "")
-            statusText.classList.add(textColorEffect);
-
-        //Arc blocks
-        if (thisArcBlocks > 0) {
-            if (thisItemEquipped)
-                newTotalBlocks += thisArcBlocks;
-            itemEffectText.innerHTML += '<i class="fa-solid fa-hand-sparkles" aria-hidden="true">&nbsp;' + thisArcBlocks + '</i>&nbsp;';
-        }
-
-        //Arc strikes
-        if (thisArcStrikes > 0) {
-            if (thisItemEquipped)
-                newTotalStrikes += thisArcStrikes;
-            itemEffectText.innerHTML += '<i class="fa-solid fa-hand-sparkles" aria-hidden="true">&nbsp;' + thisArcStrikes + '</i>&nbsp;';
-        }
-
-        //Armor
-        if (thisItemArmorValue > 0) {
-            if (thisItemEquipped)
-                lastKnownVariables['Armor']['Max'] += thisItemArmorValue;
-            itemEffectText.innerHTML += '<i class="fa-solid fa-shield" aria-hidden="true">&nbsp;' + itemData['ArmorValue'] + '</i>&nbsp;';
-        }
-
-        //Damage reflection
-        var thisItemDamageReduction = SafeParseInt(itemData['DamageReduction']);
-        if (thisItemDamageReduction > 0) {
-            if (thisItemEquipped)
-                lastKnownVariables['DamageReduction'] += thisItemDamageReduction;
-            itemEffectText.innerHTML += '<i class="fa-solid fa-circle-minus" aria-hidden="true">&nbsp;' + itemData['DamageReduction'] + '</i>&nbsp;';
-        }
-
-        //Weapon value
-        if (thisItemWeaponValue != "" || thisItemWeaponValue != "0") {
-
-            //Check if this item can deal damage
+            //Status p
+            const statusText = document.createElement("img");
+            itemDiv.appendChild(statusText);
+            statusText.style.width = "30px";
+            statusText.style.right = "5px";
+            statusText.style.position = "absolute";
             if (thisItemEquipped) {
-                const refID = itemID;
-                const button = document.createElement('button');
-                button.className = 'ModuleButton';
-                button.id = 'DamageEnemyButton' + refID;
-                button.textContent = `${thisItemName} - ${thisItemWeaponValue} dmg`;
-                button.addEventListener("click", function () {
-                    HandleDamageEnemyAmount(thisItemWeaponValue);
+                statusText.src = "./SVG/mailed-fist.svg";
+                statusText.classList.add("SVGEquiped");
+            }
+            if (thisItemBroken) {
+                statusText.src = "./SVG/broken-axe.svg";
+                statusText.classList.add("SVGBroken");
+            }
+            if (thisSpecialItemTag == "supply") {
+                statusText.src = "./SVG/swap-bag.svg";
+                statusText.classList.add("SVGSupply");
+            }
+            if (thisSpecialItemTag == "stress") {
+                statusText.src = "./SVG/surprised.svg";
+                statusText.classList.add("SVGStress");
+            }
+            if (thisSpecialItemTag == "hard_stress") {
+                statusText.src = "./SVG/screaming.svg";
+                statusText.classList.add("SVGStress");
+            }
+
+            if (textColorEffect != "")
+                statusText.classList.add(textColorEffect);
+
+            //Arc blocks
+            if (thisArcBlocks > 0) {
+                if (thisItemEquipped)
+                    newTotalBlocks += thisArcBlocks;
+                itemEffectText.innerHTML += '<i class="fa-solid fa-hand-sparkles" aria-hidden="true">&nbsp;' + thisArcBlocks + '</i>&nbsp;';
+            }
+
+            //Arc strikes
+            if (thisArcStrikes > 0) {
+                if (thisItemEquipped)
+                    newTotalStrikes += thisArcStrikes;
+                itemEffectText.innerHTML += '<i class="fa-solid fa-hand-sparkles" aria-hidden="true">&nbsp;' + thisArcStrikes + '</i>&nbsp;';
+            }
+
+            //Armor
+            if (thisItemArmorValue > 0) {
+                if (thisItemEquipped)
+                    lastKnownVariables['Armor']['Max'] += thisItemArmorValue;
+                itemEffectText.innerHTML += '<i class="fa-solid fa-shield" aria-hidden="true">&nbsp;' + itemData['ArmorValue'] + '</i>&nbsp;';
+            }
+
+            //Damage reflection
+            var thisItemDamageReduction = SafeParseInt(itemData['DamageReduction']);
+            if (thisItemDamageReduction > 0) {
+                if (thisItemEquipped)
+                    lastKnownVariables['DamageReduction'] += thisItemDamageReduction;
+                itemEffectText.innerHTML += '<i class="fa-solid fa-circle-minus" aria-hidden="true">&nbsp;' + itemData['DamageReduction'] + '</i>&nbsp;';
+            }
+
+            //Weapon value
+            if (thisItemWeaponValue != "" || thisItemWeaponValue != "0") {
+
+                //Check if this item can deal damage
+                if (thisItemEquipped) {
+                    const refID = itemID;
+                    const button = document.createElement('button');
+                    button.className = 'ModuleButton';
+                    button.id = 'DamageEnemyButton' + refID;
+                    button.textContent = `${thisItemName} - ${thisItemWeaponValue} dmg`;
+                    button.addEventListener("click", function () {
+                        HandleDamageEnemyAmount(thisItemWeaponValue);
+                    });
+                    document.getElementById('DamageEnemyItemButtons').appendChild(button);
+                }
+                var weaponDamage = thisItemBroken ? 1 : thisItemWeaponValue;
+                itemEffectText.innerHTML += '<i class="fa-solid fa-burst" aria-hidden="true">&nbsp;' + weaponDamage + '</i>&nbsp;';
+            }
+
+            //Light dice
+            if (thisItemDepletableLightDice > 0 || thisItemPermanentLightDice > 0) {
+                if (thisItemEquipped) {
+                    EquippedLightItems.push(itemID);
+                }
+                console.log("Item light: " + EquippedLightItems.length);
+                itemEffectText.innerHTML += '<i class="fa-solid fa-sun" aria-hidden="true">&nbsp;' + (thisItemDepletableLightDice + thisItemPermanentLightDice) + '</i>&nbsp;';
+            }
+
+            //Spells
+            var spellsToCheck = itemData['Spells'];
+            if (spellsToCheck != null) {
+                var spellAmount = Object.keys(itemData['Spells']).length;
+                itemEffectText.innerHTML += '<i class="fa-solid fa-wand-magic">&nbsp;' + spellAmount + '</i>';
+
+                //Create div with reference to item
+                var clickDiv = document.createElement('div');
+                clickDiv.innerHTML = "<p style='text-align: center;'>in " + thisItemName + "</p>";
+                clickDiv.className = "HoverEffect";
+                document.getElementById('SpellListID').appendChild(clickDiv);
+                clickDiv.addEventListener("click", function (event) {
+                    InspectItem(itemID);
                 });
-                document.getElementById('DamageEnemyItemButtons').appendChild(button);
+                for (const [key, value] of Object.entries(spellsToCheck)) {
+                    var spellName = value['SpellName'];
+                    var traitEffect = value['SpellEffect'];
+
+                    var spellLevel = SafeParseInt(value['SpellLevel']);
+                    var spellLevelText = spellLevel > 0 ? " (" + i18next.t('short_words.level_condensed') + " " + spellLevel + ")" : "";
+                    var canCastSpell = false;
+                    if (spellLevel > 0)
+                        if (Math.ceil(lastKnownVariables['Stats']['WIL'] / 2) < spellLevel)
+                            canCastSpell = true;
+
+                    const div = document.createElement('div');
+                    div.className = "SpellSlot smallMargin" + (canCastSpell ? " cantCastSpell" : "");
+                    div.id = "SpellSlot" + key;
+
+
+                    div.innerHTML = "<b class='BoldTitle'>" + spellName + spellLevelText + "</b>: " + GetSpellEffectWithX(traitEffect, lastKnownVariables['Stats']['WIL']) + "</p>";
+                    clickDiv.appendChild(div);
+                }
             }
-            var weaponDamage = thisItemBroken ? 1 : thisItemWeaponValue;
-            itemEffectText.innerHTML += '<i class="fa-solid fa-burst" aria-hidden="true">&nbsp;' + weaponDamage + '</i>&nbsp;';
-        }
 
-        //Light dice
-        if (thisItemDepletableLightDice > 0 || thisItemPermanentLightDice > 0) {
-            if (thisItemEquipped) {
-                EquippedLightItems.push(itemID);
+            //Item size indication for items larger than 1
+            if (thisIndividualItemSize > 1 || thisIndividualItemSize == 0) {
+                const itemSizeText = document.createElement("p");
+                itemDiv.appendChild(itemSizeText);
+                itemSizeText.style.fontSize = .4 + 'em';
+                itemSizeText.style.top = "5px";
+                itemSizeText.style.left = "5px";
+                itemSizeText.style.position = "absolute";
+                itemSizeText.innerHTML = thisIndividualItemSize + " slots";
             }
-            console.log("Item light: " + EquippedLightItems.length);
-            itemEffectText.innerHTML += '<i class="fa-solid fa-sun" aria-hidden="true">&nbsp;' + (thisItemDepletableLightDice + thisItemPermanentLightDice) + '</i>&nbsp;';
-        }
 
-        //Spells
-        var spellsToCheck = itemData['Spells'];
-        if (spellsToCheck != null) {
-            var spellAmount = Object.keys(itemData['Spells']).length;
-            itemEffectText.innerHTML += '<i class="fa-solid fa-wand-magic">&nbsp;' + spellAmount + '</i>';
+            //Actually place the grid tile
+            placeItemInFirstAvailableSlot(itemDiv, thisItemIsStoredIn);
 
-            //Create div with reference to item
-            var clickDiv = document.createElement('div');
-            clickDiv.innerHTML = "<p style='text-align: center;'>in " + thisItemName + "</p>";
-            clickDiv.className = "HoverEffect";
-            document.getElementById('SpellListID').appendChild(clickDiv);
-            clickDiv.addEventListener("click", function (event) {
+            itemDiv.onclick = () => {
                 InspectItem(itemID);
-            });
-            for (const [key, value] of Object.entries(spellsToCheck)) {
-                var spellName = value['SpellName'];
-                var traitEffect = value['SpellEffect'];
+            };
 
-                var spellLevel = SafeParseInt(value['SpellLevel']);
-                var spellLevelText = spellLevel > 0 ? " (" + i18next.t('short_words.level_condensed') + " " + spellLevel + ")" : "";
-                var canCastSpell = false;
-                if (spellLevel > 0)
-                    if (Math.ceil(lastKnownVariables['Stats']['WIL'] / 2) < spellLevel)
-                        canCastSpell = true;
-
-                const div = document.createElement('div');
-                div.className = "SpellSlot smallMargin" + (canCastSpell ? " cantCastSpell" : "");
-                div.id = "SpellSlot" + key;
-
-
-                div.innerHTML = "<b class='BoldTitle'>" + spellName + spellLevelText + "</b>: " + GetSpellEffectWithX(traitEffect, lastKnownVariables['Stats']['WIL']) + "</p>";
-                clickDiv.appendChild(div);
+            //Set tooltips
+            var itemExtraInfo = itemData['ExtraInfo'];
+            if (itemExtraInfo == null)
+                itemExtraInfo = "";
+            if (itemTipInstances[index] != null)
+                itemTipInstances[index].destroy();
+            if (itemExtraInfo.length > 0) {
+                itemTipInstances[index] = tippy('#ItemBox' + itemID, { content: itemExtraInfo, })[0];
             }
-        }
+            index++
 
-        //Item size indication for items larger than 1
-        if (thisIndividualItemSize > 1 || thisIndividualItemSize == 0) {
-            const itemSizeText = document.createElement("p");
-            item.appendChild(itemSizeText);
-            itemSizeText.style.fontSize = .4 + 'em';
-            itemSizeText.style.top = "5px";
-            itemSizeText.style.left = "5px";
-            itemSizeText.style.position = "absolute";
-            itemSizeText.innerHTML = thisIndividualItemSize + " slots";
-        }
-
-        //Actually place the grid tile
-        placeItemInFirstAvailableSlot(item, thisItemIsStoredIn);
-
-        item.onclick = () => {
-            InspectItem(itemID);
-        };
-
-        //Set tooltips
-        var itemExtraInfo = itemData['ExtraInfo'];
-        if (itemExtraInfo == null)
-            itemExtraInfo = "";
-        if (itemTipInstances[index] != null)
-            itemTipInstances[index].destroy();
-        if (itemExtraInfo.length > 0) {
-            itemTipInstances[index] = tippy('#ItemBox' + itemID, { content: itemExtraInfo, })[0];
-        }
-        index++
-    });
+        });
+    }
 
     //If there are no items that deal damage say so
     if (document.getElementById('DamageEnemyItemButtons').innerHTML == "")
@@ -4780,6 +4784,7 @@ function UpdateItemSlots(itemToFill) {
         Sortable.create(value,
             {
                 animation: 50,
+                direction: 'vertical',
                 draggable: ".draggableSlot",
                 onStart: (evt) => {
                     draggedItemId = evt.item.firstElementChild.id;
@@ -4807,6 +4812,8 @@ function UpdateItemSlots(itemToFill) {
                         return;
                     }
 
+                    var inventoryTypeToCheck = itemList[draggedItemId.replace(/^ItemBox/, '')].InventoryType;
+
                     draggedItemId = null;
 
                     var oldIndex = evt.oldIndex;
@@ -4817,7 +4824,7 @@ function UpdateItemSlots(itemToFill) {
                     if (oldIndex == newIndex)
                         return;
 
-                    UpdateCharacterElement("Items", reorderItemList(itemList, oldIndex, newIndex));
+                    UpdateCharacterElement("Items", reorderItemList(itemList, oldIndex, newIndex,inventoryTypeToCheck));
                 }
             });
     }

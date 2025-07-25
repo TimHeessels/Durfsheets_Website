@@ -235,17 +235,35 @@ function hslToHex(h, s, l) {
     return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
 }
 
-function reorderItemList(itemList, oldIndex, newIndex) {
+//TODO: Reorder with respect to inventory type
+function reorderItemList(itemList, oldIndex, newIndex, inventoryType) {
+    const targetType = inventoryType ?? 'backpack';
 
-    const entries = Object.entries(itemList).sort((a, b) => a[1].Index - b[1].Index);
-    const [movedItem] = entries.splice(oldIndex, 1);
-    entries.splice(newIndex, 0, movedItem);
-    entries.forEach(([key, value], idx) => {
+    // Filter only items matching the given (or default) InventoryType
+    const group = Object.entries(itemList)
+        .filter(([_, v]) => (v.InventoryType ?? 'backpack') === targetType)
+        .sort((a, b) => (a[1].Index ?? Infinity) - (b[1].Index ?? Infinity));
+
+    const len = group.length;
+    if (len === 0 || oldIndex === newIndex) return itemList;
+    if (oldIndex < 0 || oldIndex >= len || newIndex < 0 || newIndex >= len) {
+        console.warn(`reorderItemList: index out of range (len=${len}, old=${oldIndex}, new=${newIndex})`);
+        return itemList;
+    }
+
+    // Reorder within the filtered group
+    const [moved] = group.splice(oldIndex, 1);
+    group.splice(newIndex, 0, moved);
+
+    // Update only the relevant items in itemList
+    group.forEach(([key, value], idx) => {
         value.Index = idx;
+        itemList[key] = value;
     });
-    const reorderedItemList = Object.fromEntries(entries);
-    return reorderedItemList;
+
+    return { ...itemList };
 }
+
 
 function isValidInt(input) {
     input = input.trim();

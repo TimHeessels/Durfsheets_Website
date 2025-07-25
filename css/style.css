@@ -97,6 +97,7 @@ h3 {
 .Inventory {
     height: 550px;
     display: grid;
+    grid-auto-flow: column;
     border: 1.5px solid black;
     position: relative;
 }
