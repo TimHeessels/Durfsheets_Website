@@ -1970,24 +1970,23 @@ document.getElementById("ConfirmPlayerButton").addEventListener("click", async f
                 inspectItemModal.style.display = "none";
                 var tempItem = itemList[itemIDInspecting];
 
-                //TODO: Get correct openinventory slot for inventory type (Maybe get all available first so users can pick)
                 get(ref(db, 'Parties/' + currentPartyID + '/Characters/' + tradingPlayerID + "/InventorySystem")).then((snapshot) => {
 
                     if (!snapshot.exists()) {
                         NegativeAlert(i18next.t('popups.cannot_trade'));
                         return;
                     }
-                    var tradingPlayerOpenInventorySlots = snapshot.val();
+                    var tradingPlayerInventories = snapshot.val();
 
-                    var inventoryTypeToCheck = 'backpack';
+                    var inventoryTypeToCheck = 'backpack'; //TODO: Maybe allow to pick other types if there are?
 
-                    if (tradingPlayerOpenInventorySlots[inventoryTypeToCheck] == null) {
+                    if (tradingPlayerInventories[inventoryTypeToCheck] == null) {
                         NegativeAlert(i18next.t('popups.cannot_trade'));
                         return;
                     }
 
                     console.log("Trading item size: " + SafeParseInt(tempItem['BoxSize']));
-                    var newInventorysize = tradingPlayerOpenInventorySlots[inventoryTypeToCheck].OpenInventorySlots - SafeParseInt(tempItem['BoxSize']);
+                    var newInventorysize = tradingPlayerInventories[inventoryTypeToCheck].OpenInventorySlots - SafeParseInt(tempItem['BoxSize']);
                     if (newInventorysize >= 0) {
                         console.log("newInventorysize: " + newInventorysize);
                         AddToLog(i18next.t('popups.trade_successful', { oldOwnerCharacterName: oldOwnerCharacterName, itemName: tempItem['ItemName'], newOwnerCharacterName: newOwnerCharacterName }));
@@ -2533,7 +2532,7 @@ async function AddItemPopup(presetItem, showItemEditName) {
     <p id="cost-info" style="font-style: italic;margin-top:2rem;"></p>
     
     <!-- === Select inventory type === -->
-    <div id = "addItemSelectInventory"></div>
+    <div  class="action-group-panel" id = "addItemSelectInventory"></div>
   `,
 
         focusConfirm: false,
@@ -2549,14 +2548,25 @@ async function AddItemPopup(presetItem, showItemEditName) {
             addItemSelectInventory.innerHTML = "";
             if (Object.entries(InventorySystem).length > 1) {
                 addItemSelectInventory.innerHTML += "<br><p>" + i18next.t('inventory_to_add_to') + "</p>";
+                var hasChecked = false;
                 for (const [key, value] of Object.entries(InventorySystem)) {
                     var inventoryTypeName = "";
                     if (key == 'backpack')
                         inventoryTypeName = i18next.t('short_words.backpack');
                     else
                         inventoryTypeName = value.InventoryTypeName;
-                    addItemSelectInventory.innerHTML += '<label><input type="radio" name="inventoryTypeSelectToggle" value="' + key + '" ' + (key == 'backpack' ? 'checked' : '') + '>' + inventoryTypeName + '</label>';
+
+                    inventoryTypeName += " (" + (value.InventoryCarryingCapacity - value.OpenInventorySlots) + "/" + value.InventoryCarryingCapacity + ")";
+                    var inventoryTypeFull = value.OpenInventorySlots == 0;
+                    addItemSelectInventory.innerHTML += '<label style="' + (inventoryTypeFull ? "color:gray;" : "") + '"><input type="radio" name="inventoryTypeSelectToggle" value="' + key + '" ' + (!hasChecked && !inventoryTypeFull ? 'checked' : '') + (inventoryTypeFull ? 'disabled' : '') + '>' + inventoryTypeName + '</label>';
+                    if (!inventoryTypeFull)
+                        hasChecked = true;
                 }
+            }
+
+            if (!hasChecked) {
+                NegativeAlert(i18next.t('popups.adding_item_failed_space'));
+                return;
             }
 
             document.getElementById('customItemPreName').textContent = presetItem.ItemName;
@@ -4236,6 +4246,7 @@ async function OpenInventoryType(typeName, openPopupWhenAleadyOpened = false) {
 
         var prefillName = InventorySystem[typeName].InventoryTypeName;
         var prefillNumber = InventorySystem[typeName].InventoryCarryingCapacity;
+        var minSlotsNeeded = InventorySystem[typeName].InventoryCarryingCapacity - InventorySystem[typeName].OpenInventorySlots;
 
         const { value: formValues } = await Swal.fire({
             title: 'Enter your info',
@@ -4261,16 +4272,25 @@ async function OpenInventoryType(typeName, openPopupWhenAleadyOpened = false) {
                 const name = document.getElementById('swal-input1').value.trim();
                 const number = parseInt(document.getElementById('swal-input2').value);
 
-                if (!name || name.length < 1 || name.length > 30) {
-                    Swal.showValidationMessage('Name must be 1-30 characters long');
+                var minAmount = 1;
+                var maxAmount = 30;
+                if (!name || name.length < minAmount || name.length > maxAmount) {
+                    Swal.showValidationMessage(i18next.t('edit_inventory_type_name_error', { minAmount, maxAmount }));
                     return false;
                 }
 
-                if (isNaN(number) || number < 1 || number > 40) {
-                    Swal.showValidationMessage('Number must be between 1 and 40');
+                minAmount = 1;
+                maxAmount = 40;
+                if (isNaN(number) || number < minAmount || number > maxAmount) {
+                    Swal.showValidationMessage(i18next.t('edit_inventory_type_spaces_error', { minAmount, maxAmount }));
                     return false;
                 }
 
+                minAmount = minSlotsNeeded;
+                if (number < minAmount) {
+                    Swal.showValidationMessage(i18next.t('edit_inventory_type_limit_error', { minAmount }));
+                    return false;
+                }
                 return { name, number };
             }
         });
@@ -4309,8 +4329,12 @@ function DeleteInventoryType(typeName) {
 }
 
 function MoveItemToOtherInventoryType(itemIdToMove, newLocation) {
-    //TODO: Check if there is indead enough space to move this item
-    UpdateCharacterElement("Items/" + itemIdToMove + "/InventoryType", newLocation);
+    if (InventorySystem[newLocation] == null)
+        return;
+    if (InventorySystem[newLocation].OpenInventorySlots >= SafeParseInt(itemList[itemIdToMove]['BoxSize']))
+        UpdateCharacterElement("Items/" + itemIdToMove + "/InventoryType", newLocation);
+    else
+        NegativeAlert(i18next.t('popups.more_item_error', { newItemLocation: InventorySystem[newLocation].InventoryTypeName }));
 }
 
 function AddNewInventoryType(typeName, slotAmount) {
@@ -4717,6 +4741,7 @@ function UpdateItemSlots(itemToFill) {
     //Update all current inventory spaces
     const inventoryButtonDiv = document.getElementById('InventoryButtonRow');
     inventoryButtonDiv.innerHTML = "";
+    var openSlotUpdates = [];
     for (const [key, value] of Object.entries(InventorySystem)) {
 
         //Add button to toggle inventories
@@ -4731,9 +4756,14 @@ function UpdateItemSlots(itemToFill) {
             OpenInventoryType(key, true);
         });
         inventoryButtonDiv.appendChild(newButton);
-
-        UpdateCharacterElement('InventorySystem/' + key + '/OpenInventorySlots', InventorySystem[key].OpenInventorySlots);
+        openSlotUpdates.push({
+            key: 'InventorySystem/' + key + '/OpenInventorySlots',
+            value: InventorySystem[key].OpenInventorySlots,
+            isBasic: false
+        });
     }
+
+    UpdateCharacterElements(openSlotUpdates);
 
     //Add + button at the end to add more inventory types
     const addTypeButton = document.createElement("button");
