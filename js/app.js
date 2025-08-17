@@ -4538,7 +4538,6 @@ function UpdateItemSlots(itemToFill) {
             largestItemThatDoesntFit = thisIndividualItemSize;
         }
 
-        console.log("thisItemIsStoredIn: " + thisItemIsStoredIn + ", thisItemName: " + thisItemName + ", new slots: " + InventorySystem[thisItemIsStoredIn].OpenInventorySlots);
 
         const item = document.createElement("div");
         item.classList.add("item");
@@ -4767,7 +4766,7 @@ function UpdateItemSlots(itemToFill) {
         newButton.id = key + "OpenButton";
         if (key == 'backpack') InventorySystem[key].InventoryTypeName = i18next.t('short_words.backpack');
         if (InventorySystem[key].InventoryTypeName == null) InventorySystem[key].InventoryTypeName = "??";
-        newButton.innerHTML = "<div>"+ InventorySystem[key].InventoryTypeName + "</div><div "+(InventorySystem[key].OpenInventorySlots <= 0 ? 'style="color:#742424;"' : '')+">(" + (InventorySystem[key].InventoryCarryingCapacity - InventorySystem[key].OpenInventorySlots) + "/" + InventorySystem[key].InventoryCarryingCapacity + ")</div>";
+        newButton.innerHTML = "<div>" + InventorySystem[key].InventoryTypeName + "</div><div " + (InventorySystem[key].OpenInventorySlots <= 0 ? 'style="color:#742424;"' : '') + ">(" + (InventorySystem[key].InventoryCarryingCapacity - InventorySystem[key].OpenInventorySlots) + "/" + InventorySystem[key].InventoryCarryingCapacity + ")</div>";
         newButton.addEventListener("click", function (event) {
             OpenInventoryType(key, true);
         });
@@ -4942,6 +4941,9 @@ function ToggleTab(tabToActivate, forceOpenAndScroll = false) {
 
     if (forceOpenAndScroll)
         document.getElementById('toolkitTabButton' + tabToActivate).scrollIntoView({ top: 0, behavior: 'smooth' });
+
+    if (tabToActivate == "DownTime" || tabToActivate == "Restore")
+        UpdateRestoreText();
 
     //Reset all content to stock
     //Wounds, xp and gold
@@ -5927,6 +5929,125 @@ document.getElementById('shortRestButton').addEventListener('click', (event) => 
     RestoreStuff('short', 0, 0, woundsToHeal, 0, stressRelease, 0);
 });
 
+function UpdateRestoreText() {
+
+    //FULL
+    document.getElementById("fullRestExplainText").innerHTML = GetRestoreText('full', 1, 1, 999, 999, 999, 999);
+
+    //NIGHT
+    var woundsHealMod = GetTraitModifier('healing_night_rest_mod');
+    var woundsToHeal = defaultValues['healingNightRest'] + woundsHealMod['Result'];
+    var stressHealMod = GetTraitModifier('stress_night_rest_mod');
+    var stressRelease = defaultValues['stressReleaseNightRest'];
+    if (stressHealMod['Result'] > 0)
+        stressRelease += " + " + stressHealMod['Result'];
+    document.getElementById("nightsRestExplain").innerHTML = GetRestoreText('nights', 0, 0, woundsToHeal, 0, stressRelease, 0);
+
+    //SHORT
+    var woundsHealMod = GetTraitModifier('healing_short_rest_mod');
+    var woundsToHeal = woundsHealMod['Result'];
+    var stressHealMod = GetTraitModifier('stress_short_rest_mod');
+    var stressRelease = stressHealMod['Result'];
+    document.getElementById("shortRestExplainText").innerHTML = GetRestoreText('short', 0, 0, woundsToHeal, 0, stressRelease, 0);
+}
+
+function GetRestoreText(type, restoreStats, restoreHD, restoreWounds, restoreArmor, restoreStress, restoreBrokenItems) {
+    var restedResult = i18next.t('restore_explain_' + type + '_rest') + "<br>";
+
+    //Stat drain
+    var restoreText = "";
+    if (restoreStats > 0) {
+        const statsToCheck = ['STR', 'DEX', 'WIL'];
+        statsToCheck.forEach(stat => {
+            const drainKey = stat + 'Drain';
+            restoreText = GetRestoreResultText(lastKnownVariables['Stats'][drainKey], SafeParseInt(lastKnownVariables['Stats'][drainKey] - restoreStats));
+            restedResult += "<span style='color: " + (restoreText == "" ? 'gray' : 'green') + ";'>+ " + i18next.t('popups.rested_regain_stat_explain', { statName: i18next.t(`${stat.toLowerCase()}_title`), count: restoreStats, resultValue: restoreText }) + "</span><br>";
+        });
+    }
+
+    //HD drain        
+    if (restoreHD > 0) {
+        restoreText = GetRestoreResultText(lastKnownVariables['HDDrain'], SafeParseInt(lastKnownVariables['HDDrain'] - restoreStats));
+        restedResult += "<span style='color: " + (restoreText == "" ? 'gray' : 'green') + ";'>+ " + i18next.t('popups.rested_regain_stat_explain', { statName: i18next.t(`hd_title`), count: restoreStats, resultValue: restoreText }) + "</span><br>";
+    }
+
+    //Healing
+    if (restoreWounds > 0) {
+        restoreText = GetRestoreResultText(lastKnownVariables['Wounds'], SafeParseInt(lastKnownVariables['Wounds'] - restoreWounds));
+        if (restoreWounds >= 999)
+            restedResult += "<span style='color: " + (restoreText == "" ? 'gray' : 'green') + ";'>+ " + i18next.t('popups.rested_healing_explain_all', { resultValue: restoreText }) + "</span><br>";
+        else
+            restedResult += "<span style='color: " + (restoreText == "" ? 'gray' : 'green') + ";'>+ " + i18next.t('popups.rested_healing_explain', { count: restoreWounds, resultValue: restoreText }) + "</span><br>";
+
+    }
+
+    //Armor
+    if (lastKnownVariables['Armor'] == null) {
+        lastKnownVariables['Armor'] = [];
+        lastKnownVariables['Armor']['Current'] = 0;
+        lastKnownVariables['Armor']['Max'] = 0;
+    }
+    if (restoreArmor > 0) {
+        var newMaxAmor = lastKnownVariables['Armor']['Current'] + restoreArmor;
+        if (newMaxAmor > lastKnownVariables['Armor']['Max']) newMaxAmor = lastKnownVariables['Armor']['Max'];
+        restoreText = GetRestoreResultText(lastKnownVariables['Armor']['Current'], newMaxAmor);
+        if (restoreArmor >= 999)
+            restedResult += "<span style='color: " + (restoreText == "" ? 'gray' : 'green') + ";'>+ " + i18next.t('popups.rested_restore_armor_explain_all', { resultValue: restoreText }) + "</span><br>";
+        else
+            restedResult += "<span style='color: " + (restoreText == "" ? 'gray' : 'green') + ";'>+ " + i18next.t('popups.rested_restore_armor_explain', { armorRestored: restoreArmor, resultValue: restoreText }) + "</span><br>";
+    }
+
+    //Item restore (stress and broken items)
+    if (restoreStress > 0 || (typeof restoreStress === 'string') || restoreBrokenItems > 0) {
+        var stressInInventory = 0;
+        var brokenItemsInInventory = 0;
+        for (const [key, value] of Object.entries(itemList)) {
+            if (value['IsBroken']) {
+                brokenItemsInInventory++;
+            }
+            if (value['SpecialItemTag'] == "stress") {
+                stressInInventory++;
+            }
+        }
+
+        if (restoreStress > 0) {
+            restoreText = GetRestoreResultText(stressInInventory, SafeParseInt(stressInInventory - restoreStress));
+            if (restoreStress >= 999)
+                restedResult += "<span style='color: " + (restoreText == "" ? 'gray' : 'green') + ";'>+ " + i18next.t('popups.rested_released_explain_all', { resultValue: restoreText }) + "</span><br>";
+            else
+                restedResult += "<span style='color: " + (restoreText == "" ? 'gray' : 'green') + ";'>+ " + i18next.t('popups.rested_released_explain', { stressAmount: restoreStress, resultValue: restoreText }) + "</span><br>";
+        }
+
+        if (typeof restoreStress === 'string') {
+            if (stressInInventory > 0)
+                restoreText = GetRestoreResultText(stressInInventory, "?");
+            else
+                restoreText = "";
+            restedResult += "<span style='color: " + (restoreText == "" ? 'gray' : 'green') + ";'>+ " + i18next.t('popups.rested_released_explain', { stressAmount: restoreStress, resultValue: restoreText }) + "</span><br>";
+        }
+
+        if (restoreBrokenItems > 0) {
+            restoreText = GetRestoreResultText(brokenItemsInInventory, SafeParseInt(brokenItemsInInventory - restoreBrokenItems));
+            if (restoreBrokenItems >= 999)
+                restedResult += "<span style='color: " + (restoreText == "" ? 'gray' : 'green') + ";'>+ " + i18next.t('popups.rested_fixing_item_explain_all', { resultValue: restoreText }) + "</span><br>";
+            else
+                restedResult += "<span style='color: " + (restoreText == "" ? 'gray' : 'green') + ";'>+ " + i18next.t('popups.rested_fixing_item_explain', { count: restoreBrokenItems, resultValue: restoreText }) + "</span><br>";
+        }
+    }
+
+
+
+    return restedResult;
+}
+
+function GetRestoreResultText(currentValue, newValue) {
+
+    if (currentValue == newValue)
+        return "";
+    else
+        return "(" + currentValue + " > " + newValue + ")";
+}
+
 function RestoreStuff(restoreType, restoreStats, restoreHD, restoreWounds, restoreArmor, restoreStress, restoreBrokenItems) {
     var restedResult = "";
 
@@ -5942,8 +6063,10 @@ function RestoreStuff(restoreType, restoreStats, restoreHD, restoreWounds, resto
             }
             lastKnownVariables['Stats'][drainKey] = SafeParseInt(lastKnownVariables['Stats'][drainKey] - restoreStats);
         });
+    }
 
-        //HD drain
+    //HD drain
+    if (restoreHD > 0) {
         if (lastKnownVariables['HDDrain'] > 0) {
             lastKnownVariables['HD'] += restoreHD;
             restedResult += " " + i18next.t('popups.rested_regained_stat_value', { statName: i18next.t(`hd_title`) });
