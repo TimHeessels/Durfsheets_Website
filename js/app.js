@@ -1221,21 +1221,36 @@ function UpdateActiveUserList() {
 }
 
 var fullSizeLog = false;
+const FullLogWindow = document.getElementById("FullLogWindow");
 function BuildLog() {
-    document.getElementById("FullLogWindow").innerHTML = null;
+
+    FullLogWindow.innerHTML = null;
     var firstEntry = true;
     var limit = fullSizeLog ? logList.length : 5;
     var current = 0;
 
     if (logList.length < 1) {
-        document.getElementById("FullLogWindow").innerHTML += i18next.t('log_empty_title');
+        FullLogWindow.innerHTML += i18next.t('log_empty_title');
         return;
     }
 
     logList.forEach(element => {
         if (current > limit)
             return;
-        document.getElementById("FullLogWindow").innerHTML += "<div class = 'logEntry" + (firstEntry ? " firstLogEntry" : "") + "'<p>" + element['Change'] + "</p><div class = 'logEntryDate'>" + element['Timestamp'] + " - " + element['user'] + "</div></div>";
+        var logEntreeDiv = document.createElement('div');
+        logEntreeDiv.className = 'logEntry' + (firstEntry ? " firstLogEntry" : "");
+
+        var logP = document.createElement('p');
+        logP.innerHTML = element['Change'];
+        logEntreeDiv.appendChild(logP);
+
+        var changeP = document.createElement('p');
+        changeP.className = "logEntryDate";
+        changeP.innerHTML = element['Timestamp'] + " - " + element['user'];
+        logEntreeDiv.appendChild(changeP);
+
+        FullLogWindow.appendChild(logEntreeDiv);
+
         firstEntry = false;
         current++;
     });
@@ -1245,9 +1260,9 @@ function BuildLog() {
         return;
 
     if (fullSizeLog)
-        document.getElementById("FullLogWindow").innerHTML += "<button class='ModuleButton' id='ToggleLogSizeButton'>" + i18next.t('show_compact_log_button') + "</button>";
+        FullLogWindow.innerHTML += "<button class='ModuleButton' id='ToggleLogSizeButton'>" + i18next.t('show_compact_log_button') + "</button>";
     else
-        document.getElementById("FullLogWindow").innerHTML += "<button class='ModuleButton' id='ToggleLogSizeButton'>" + i18next.t('show_full_log_button') + "</button>";
+        FullLogWindow.innerHTML += "<button class='ModuleButton' id='ToggleLogSizeButton'>" + i18next.t('show_full_log_button') + "</button>";
     document.getElementById("ToggleLogSizeButton").addEventListener("click", ToggleLogSize);
 
 }
@@ -1258,21 +1273,37 @@ function ToggleLogSize() {
 }
 
 var fullSizeSessionRecap = false;
+const FullSessionRecapWindow = document.getElementById("FullSessionRecapWindow");
 function BuildSessionRecap() {
-    document.getElementById("FullSessionRecapWindow").innerHTML = null;
+    FullSessionRecapWindow.innerHTML = null;
     var firstEntry = true;
     var limit = fullSizeSessionRecap ? sessionRecapList.length : 1;
     var current = 0;
 
     if (sessionRecapList.length < 1) {
-        document.getElementById("FullSessionRecapWindow").innerHTML += i18next.t('session_empty_title');
+        FullSessionRecapWindow.innerHTML += i18next.t('session_empty_title');
         return;
     }
 
     sessionRecapList.forEach(element => {
         if (current > limit)
             return;
-        document.getElementById("FullSessionRecapWindow").innerHTML += "<div class = 'logEntry" + (firstEntry ? " firstLogEntry" : "") + "'<p>" + element['Change'] + "</p><div class = 'logEntryDate'>" + element['Timestamp'] + "</div></div>";
+
+        var logEntreeDiv = document.createElement('div');
+        logEntreeDiv.className = 'logEntry' + (firstEntry ? " firstLogEntry" : "");
+
+        var logP = document.createElement('p');
+        logP.innerHTML = element['Change'];
+        logEntreeDiv.appendChild(logP);
+
+        var changeP = document.createElement('p');
+        changeP.className = "logEntryDate";
+        changeP.innerHTML = element['Timestamp'] + " - " + element['user'];
+        logEntreeDiv.appendChild(changeP);
+
+        FullSessionRecapWindow.appendChild(logEntreeDiv);
+
+
         firstEntry = false;
         current++;
     });
@@ -1298,8 +1329,7 @@ function ToggleSesionRecapSize() {
 function NoPartyFound() {
     document.getElementById('BasicPartyInfo').style.display = "none";
     document.getElementById('PartyList').style.display = "none";
-    document.getElementById('LogPanel').style.display = "none";
-    document.getElementById('SessionRecapPanel').style.display = "none";
+    document.getElementById('ListPanels').style.display = "none";
     document.getElementById('ActivePartyButtons').style.display = "none";
 
     validParty = false;
@@ -1339,8 +1369,7 @@ function SetActiveClasses() {
     document.getElementById('CenterPageContent').style.display = partyOverviewOpen ? "none" : "inline";
     document.getElementById('BasicPartyInfo').style.display = (partyOverviewOpen && validParty) ? "flex" : "none";
     document.getElementById('ActivePartyButtons').style.display = (partyOverviewOpen && validParty) ? "block" : "none";
-    document.getElementById('LogPanel').style.display = (partyOverviewOpen && validParty) ? "inline" : "none";
-    document.getElementById('SessionRecapPanel').style.display = (partyOverviewOpen && validParty) ? "block" : "none";
+    document.getElementById('ListPanels').style.display = (partyOverviewOpen && validParty) ? "inline" : "none";
     document.getElementById('UserAccountButtons').style.display = (partyOverviewOpen && !validParty) ? "block" : "none";
     document.getElementById('PartyButtons').style.display = (UserAccountButtons && !validParty) ? "block" : "none";
     document.getElementById('PartySelectMenu').style.display = (partyOverviewOpen && !validParty) ? "block" : "none";
@@ -6137,6 +6166,7 @@ function RestoreStuff(restoreType, restoreStats, restoreHD, restoreWounds, resto
 
     //Combine the results to show to the player
     InformationAlert(i18next.t('popups.' + restoreType + '_rest_result_text', { characterName: lastKnownVariables['CharacterName'], restedResult: restedResult }));
+    UpdateRestoreText();
 }
 
 function RemoveStressFromInventory(stressToHeal) {
@@ -6581,6 +6611,22 @@ function UpdateCurrentSelectedRadioDiceCheck() {
         }
     }
     diceRollChanged();
+}
+
+//List panels
+var listPanelItems = ["FullLogWindow", "FullSessionRecapWindow"];
+listPanelItems.forEach(element => {
+    var toOpen = "open" + element;
+    document.getElementById(toOpen).addEventListener("click", function (event) { SetListPanelButtonActive(element) });
+});
+
+//Open log by default
+SetListPanelButtonActive(listPanelItems[0]);
+function SetListPanelButtonActive(panelToActivate) {
+    listPanelItems.forEach(element => {
+        document.getElementById("open" + element).className = "ModuleButton" + (element == panelToActivate ? " selectedButton" : "");
+        document.getElementById(element).style.display = (element == panelToActivate ? "Block" : "None");
+    });
 }
 
 ///LOG

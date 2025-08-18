@@ -84,7 +84,7 @@
         <!-- Modal content -->
         <div class="modal-content" style="background: none; border:none;">
             <div class="gmToolkit">
-                <div id="ToolkitButtonRow">
+                <div class="ToolkitButtonRow">
                     <button class="ModuleButton" id="gmKitButtonGiveRewards"> <img src="SVG/cash.svg" alt="">
                         <p static-i18n="current_session_title">Current<br>session</p>
                     </button>
@@ -736,11 +736,15 @@
                 </div>
             </div>
             <div id="LoggedOut" style="display: none;">
-                <button id="GoogleLoginButton" class="ModuleButton" style="display: ruby;"><p static-i18n="login_google">Login using
-                    google</p> <i class="fa-brands fa-google"></i></button>
-                <button id="EmailLoginButton" class="ModuleButton" style="display: ruby;"><p static-i18n="login_email">Login using
-                    email</p> <i class="fa-solid fa-envelope"></i></button>
-                    
+                <button id="GoogleLoginButton" class="ModuleButton" style="display: ruby;">
+                    <p static-i18n="login_google">Login using
+                        google</p> <i class="fa-brands fa-google"></i>
+                </button>
+                <button id="EmailLoginButton" class="ModuleButton" style="display: ruby;">
+                    <p static-i18n="login_email">Login using
+                        email</p> <i class="fa-solid fa-envelope"></i>
+                </button>
+
                 <button id="PrivacyButton2" class="ModuleButton">Privacy statement</button>
             </div>
         </div>
@@ -782,12 +786,18 @@
         </div>
         <div id="PartyListOther" class="FlexAlign">
         </div>
-        <div id="LogPanel" style="Display: none;">
-            <h3 static-i18n="log_title">Log</h3>
+        <div id="ListPanels" style="display: none;">
+            <div class="ToolkitButtonRow" style="justify-content: center; margin-top: 50px;">
+                <button class="ModuleButton" id="openFullLogWindow" style="display: block;"> <img
+                        src="SVG/archive-research.svg" alt="">
+                    <p static-i18n="log_title">Activity<br>log</p>
+                </button>
+                <button class="ModuleButton" id="openFullSessionRecapWindow" style="display: block;"> <img
+                        src="SVG/treasure-map.svg" alt="">
+                    <p static-i18n="session_recap_title">Session<br>recaps</p>
+                </button>
+            </div>
             <div id="FullLogWindow"></div>
-        </div>
-        <div id="SessionRecapPanel" style="Display: none; margin-top: 30px;">
-            <h3 static-i18n="session_recap_title">Session recaps</h3>
             <div id="FullSessionRecapWindow"></div>
         </div>
         <div id="CreditsPanel">
@@ -977,7 +987,7 @@
                     </div>
                     <div id="CenterSide">
                         <div style="max-width: 605px;" id="InventoryButtonRow">
-                            
+
                         </div>
                         <div id="Inventories">
                             <!--Inventory gets generated here in code-->
@@ -1003,7 +1013,7 @@
             </div>
         </div>
         <div class="WhitePage">
-            <div id="ToolkitButtonRow">
+            <div class="ToolkitButtonRow">
                 <button class="ModuleButton" id="toolkitTabButtonHD"> <img src="SVG/heart-stake.svg" alt="">
                     <p static-i18n="negative_effects_button">Negative<br>effects</p>
                 </button>
@@ -1183,7 +1193,7 @@
                 <br>
                 <br>
                 <h2 static-i18n="night_rest_button">Nights rest</h2>
-                <p id ="nightsRestExplain"></p>
+                <p id="nightsRestExplain"></p>
                 <button class="ModuleButton" id="nightRestButton" static-i18n="night_rest_button">Nights rest</button>
                 <br>
                 <br>

@@ -1103,7 +1103,7 @@ div.OverflowScroll {
     filter: drop-shadow(5px 5px 4px black);
 }
 
-#ToolkitButtonRow {
+.ToolkitButtonRow {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
