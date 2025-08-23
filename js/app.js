@@ -2,6 +2,10 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.8.1/firebas
 import { getDatabase, set, update, remove, get, ref, push, onValue, onChildAdded, onChildRemoved, off, increment, serverTimestamp, onDisconnect } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-database.js";
 import { getAuth, sendPasswordResetEmail, updateProfile, signInWithPopup, GoogleAuthProvider, signOut, deleteUser, fetchSignInMethodsForEmail, signInWithEmailAndPassword, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-auth.js";
 
+
+//Version numbering
+var applicationVersion = 14;
+
 //VARIABLES
 const itemTipInstances = [];
 let validParty = false;
@@ -108,11 +112,9 @@ const traitModifiers = [
     "healing_night_rest_mod",
     "stress_night_rest_mod",
     "healing_short_rest_mod",
-    "stress_short_rest_mod"
+    "stress_short_rest_mod",
+    "tax_deduction_mod"
 ];
-
-//Version numbering
-var applicationVersion = 13;
 
 //Localization
 i18next
@@ -1852,7 +1854,7 @@ document.getElementById("ActuallyCreateCharacterButton").addEventListener("click
 
         newTrait = [];
         newTrait["TraitName"] = "Quirk";
-        newTrait["TraitEffect"] = i18next.t('character_generation.hireling_quirks.quirks' + Math.floor(Math.random() * hirelingPossibleQuirks) + '_title');
+        newTrait["TraitEffect"] = i18next.t('character_generation.hireling_quirks.quirks_' + Math.floor(Math.random() * hirelingPossibleQuirks) + '_title');
         newCharacterInfo['Traits'][GetUniqueID()] = newTrait;
 
     }
@@ -1948,7 +1950,7 @@ function OpenCharacterSelectScreen(titleText, selectionOption, playerOnlySelecti
 
         if (characterState === "Dead" || characterState === "Retired") continue;
         if (characterType === "Hireling") {
-            if (value['HirelingProffesion'] == null || value['HirelingProffesion'] === dropdownsHirlingProfessions[0]) continue;
+            if (value['HirelingProffesion'] == null) continue;
         }
 
         let stateSuffix = characterState === "Away" ? " (" + characterState + ")" : "";
@@ -3887,7 +3889,13 @@ function FirebaseUpdateHD() {
         onValue(HDChangesRef, (snapshot) => {
             if (snapshot.exists()) {
                 lastKnownVariables['HD'] = SafeParseInt(snapshot.val());
-                document.getElementById("TaxCostText").textContent = i18next.t('tax_pay_explain', { cost: (lastKnownVariables['HD'] * 30) });
+                var taxTrait = GetTraitModifier('tax_deduction_mod');
+                var taxChange =  taxTrait['Result'];
+                var taxPay =  SafeParseInt((lastKnownVariables['HD'] * 30) + taxChange);
+                if (taxChange == 0)
+                document.getElementById("TaxCostText").textContent = i18next.t('tax_pay_explain', { cost: taxPay });
+            else
+                document.getElementById("TaxCostText").textContent = i18next.t('tax_pay_explain_changed', { oldCost: (taxPay - taxChange),  cost: taxPay, traitName: taxTrait['TraitName'] });
             }
             else
                 lastKnownVariables['HD'] = 0;
@@ -4261,8 +4269,8 @@ function UpdateBackpackCarryingCapacity() {
 
     var returnval = 10 + lastKnownVariables['Stats']['STR'];
     if (returnval > 18) returnval = 18; //Max 18 for players scaling with STR
-    if (lastKnownVariables['CharacterType'] == "Pet") returnval = 9;
-    if (lastKnownVariables['CharacterType'] == "Hireling") returnval = 9;
+    if (lastKnownVariables['CharacterType'] == "Pet") returnval = 10;
+    if (lastKnownVariables['CharacterType'] == "Hireling") returnval = 10;
     if (lastKnownVariables['CharacterType'] == "Vehicle") returnval = 27;
     if (lastKnownVariables['CharacterType'] == "Storage") returnval = 27;
 
@@ -5824,6 +5832,8 @@ document.getElementById('spendGoldButton').addEventListener('click', (event) => 
 
 document.getElementById('payTaxesButton').addEventListener('click', (event) => {
     var taxAmount = 30 * lastKnownVariables['HD'];
+    taxAmount = SafeParseInt(taxAmount + GetTraitModifier('tax_deduction_mod')['Result']);
+
     ConfirmWindowPopup(i18next.t('popups.pay_taxes_confirm', { goldAmount: taxAmount }), function () {
         var newGoldAmount = lastKnownVariables['Gold'] - taxAmount;
         var xpSpend = 0;

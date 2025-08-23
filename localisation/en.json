@@ -74,7 +74,7 @@
   "changelog_11": "Hard stress added (seperate from normal stress, adds a break on skill rolls for each hard stress in inventory automatically).<br><br>Updated traits list with boons and banes and adjusted character generation to make use of this.<br><br>Added an option to generate spells when adding a spellbook from the manual.<br><br>Upgraded the dice system: Sounds when rolling + see what others roll on a small tray in the corner.",
   "changelog_12": "Traits can now have gameplay altering effects like increasing or decreasing inventory size etc.<br><br>Fixed an issue with trading items.<br><br>Optimized resting code. Added short rest button.<br><br>Item damage is no longer limited to integers and you can now pick from of equipped items to deal damage to enemies.",
   "changelog_13": "Characters can now have multiple inventory types. Next to the default backpack that scales with STR, players can add extra inventory types, useful for pouches or trinkets. Click + to add new types and click on an inventory type button while it's already open to adjust name and size. While adding or trading items you can now select which inventory type you wish to store the item in.<br><br>Added a new font for more readable buttons.<br><br>Cleanup in code.<br><br>Password reset button added to email login.",
-  "changelog_14" : "Better explaination on what gets restored on resting.",
+  "changelog_14" : "Better explaination on what gets restored on resting.<br><br>Added the tax change trait modifier to increase or decrease tax costs<br><br>Split the activity and session recap logs into tabs instead of them showing underneath each other.<br><br>Fixed some smaller bugs",
   "triggers_title": "Triggers",
   "modifiers_title": "Modifiers",
   "modifiers_explain": "Modifiers add or subtract values from their default value.",
@@ -208,7 +208,8 @@
   "full_rest_button": "Full rest",
   "taxes_title": "Pay for taxes and lifestyle expenses",
   "pay_taxes_button": "Pay taxes",
-  "tax_pay_explain": "The GM may ask you to pay for taxes and lifestyle expenses, which is 30 GP X your HD ({{cost}})",
+  "tax_pay_explain": "The GM may ask you to pay for taxes and lifestyle expenses, which is 30 GP X your HD (which is {{cost}})",
+  "tax_pay_explain_changed": "The GM may ask you to pay for taxes and lifestyle expenses, which is 30 GP X your HD (which is {{cost}} instead of {{oldCost}} because of your {{traitName}} trait)",
   "carousing_title": "Carousing",
   "carousing_explain": "You can spend a week carousing, this costs d6 + your HD X 100 GP, for which you get 1xp for every 2gp you spend!<br>You also have a 1 in 6 chance to roll on the carousing table for a negative or positive effect.",
   "pay_carousing_button": "Pay for carousing",
@@ -1284,7 +1285,8 @@
     "healing_night_rest_mod": "You heal {{valueInput}} {{signToggle}} wounds during night's rest. Default: {{defaultValue}}",
     "stress_night_rest_mod": "You release {{valueInput}} {{signToggle}} stress during night's rest. Default: {{defaultValue}}",
     "healing_short_rest_mod": "You heal {{valueInput}} {{signToggle}} wounds during short rest. Default: {{defaultValue}}",
-    "stress_short_rest_mod": "You release {{valueInput}} {{signToggle}} stress during short rest. Default: {{defaultValue}}"
+    "stress_short_rest_mod": "You release {{valueInput}} {{signToggle}} stress during short rest. Default: {{defaultValue}}",
+    "tax_deduction_mod": "You pay {{valueInput}} {{signToggle}} tax. Default: {{defaultValue}}"    
   },
   "trait_trigger": {
     "death_save_xp_trigger": "Saved from death but lose all XP towards next level (Removed upon activation).",
