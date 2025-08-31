@@ -1742,6 +1742,7 @@ document.getElementById("ActuallyCreateCharacterButton").addEventListener("click
     var newCharacterBasicInfo = {};
     newCharacterBasicInfo['CharacterName'] = playerName;
     newCharacterBasicInfo['CurrentArmor'] = 0;
+    newCharacterBasicInfo['MaxArmor'] = 0;
     newCharacterBasicInfo['HD'] = 1;
     newCharacterBasicInfo['Wounds'] = 0;
     newCharacterBasicInfo['characterType'] = characterType;
@@ -3406,22 +3407,25 @@ function addCharacterButton(id, characterInfo) {
                 uniquePlayersWithLightItems[id] = characterInfo;
 
             var hdAmount = SafeParseInt(characterInfo['HD'], 1, 11);
-            var hdText = '<div class="ShortStatElement"><i class="fa-solid fa-heart"></i> ' + hdAmount + "</div>";
+            var hdDrainedAmount = SafeParseInt(characterInfo['HDDrain']);
+            var heartIcon =  hdDrainedAmount > 0 ? "fa-solid fa-heart-crack" : "fa-solid fa-heart";
+            var hdText = '<div class="ShortStatElement"><i class="'+heartIcon+'"></i> ' + hdAmount + (hdDrainedAmount > 0 ? "/"+ (hdAmount + hdDrainedAmount) : "") + "</div>";
             var armorCurAmount = SafeParseInt(characterInfo['CurrentArmor']);
+            var armorMaxAmount = SafeParseInt(characterInfo['MaxArmor']);
             if (firebaseCharacterBasicLastData[id] != null) {
                 armorDifference = armorCurAmount - SafeParseInt(firebaseCharacterBasicLastData[id]['CurrentArmor']);
             }
 
-            var armorText = '<div class="ShortStatElement" style="opacity:' + (armorCurAmount > 0 ? 1 : .2) + '"><i class="fa-solid fa-shield"></i> ' + armorCurAmount + "</div>";
+            var armorText = '<div class="ShortStatElement" style="opacity:' + (armorCurAmount > 0 ? 1 : .2) + '"><i class="fa-solid fa-shield' + (armorMaxAmount > 0 && armorCurAmount < armorMaxAmount ? "-halved" : "") + '"></i> ' + (armorMaxAmount > 0 ? (armorCurAmount + (armorCurAmount != 0 && armorCurAmount != armorMaxAmount ? "/"+armorMaxAmount : "")) : "X") + "</div>";
 
             var woundCurAmount = SafeParseInt(characterInfo['Wounds'], 0, 999);
             if (firebaseCharacterBasicLastData[id] != null) {
                 woundDifference = woundCurAmount - SafeParseInt(firebaseCharacterBasicLastData[id]['Wounds']);
             }
 
-            var woundColor = '#fff';
+            var woundColor = '';
             if (woundCurAmount > 0) {
-                woundColor = GetWellnessState(armorCurAmount, hdAmount, woundCurAmount, woundCurAmount, true)
+                woundColor = GetWellnessState(0, hdAmount, woundCurAmount, woundCurAmount, true)
             }
             var woundsText = '<div class="ShortStatElement" style="opacity:' + (woundCurAmount > 0 ? 1 : .2) + '; color:' + woundColor + '"><i class="fa-solid fa-droplet"></i> ' + woundCurAmount + "</div>";
             shortStatsHTML = hdText + woundsText + armorText + lightDiceText;
@@ -3868,7 +3872,7 @@ function FirebaseUpdateHDDrain() {
     return new Promise((resolve, reject) => {
         if (HDDrainChangesRef)
             off(HDDrainChangesRef);
-        HDDrainChangesRef = ref(db, 'Parties/' + currentPartyID + '/Characters/' + selectedCharacter + "/HDDrain");
+        HDDrainChangesRef = ref(db, 'Parties/' + currentPartyID + '/CharactersBasic/' + selectedCharacter + "/HDDrain");
         onValue(HDDrainChangesRef, (snapshot) => {
             if (snapshot.exists()) {
                 lastKnownVariables['HDDrain'] = SafeParseInt(snapshot.val());
@@ -3890,12 +3894,12 @@ function FirebaseUpdateHD() {
             if (snapshot.exists()) {
                 lastKnownVariables['HD'] = SafeParseInt(snapshot.val());
                 var taxTrait = GetTraitModifier('tax_deduction_mod');
-                var taxChange =  taxTrait['Result'];
-                var taxPay =  SafeParseInt((lastKnownVariables['HD'] * 30) + taxChange);
+                var taxChange = taxTrait['Result'];
+                var taxPay = SafeParseInt((lastKnownVariables['HD'] * 30) + taxChange);
                 if (taxChange == 0)
-                document.getElementById("TaxCostText").textContent = i18next.t('tax_pay_explain', { cost: taxPay });
-            else
-                document.getElementById("TaxCostText").textContent = i18next.t('tax_pay_explain_changed', { oldCost: (taxPay - taxChange),  cost: taxPay, traitName: taxTrait['TraitName'] });
+                    document.getElementById("TaxCostText").textContent = i18next.t('tax_pay_explain', { cost: taxPay });
+                else
+                    document.getElementById("TaxCostText").textContent = i18next.t('tax_pay_explain_changed', { oldCost: (taxPay - taxChange), cost: taxPay, traitName: taxTrait['TraitName'] });
             }
             else
                 lastKnownVariables['HD'] = 0;
@@ -4190,6 +4194,8 @@ function UpdateArmorInfo() {
             lastKnownVariables['Armor']['Current'] = lastKnownVariables['Armor']['Max'];
             UpdateCharacterElement("CurrentArmor", lastKnownVariables['Armor']['Current'], true);
         }
+
+    UpdateCharacterElement("MaxArmor", lastKnownVariables['Armor']['Max'], true);
 
     document.getElementById('CurrentArmorString').style = "";
     if (lastKnownVariables['Armor']['Current'] == 0 && lastKnownVariables['Armor']['Max'] == 0) {
@@ -5189,7 +5195,7 @@ document.getElementById("hdDrainButton").addEventListener("click", inputEvt => {
     }
     SetStatistic("HDDrained", 1);
     UpdateCharacterElements([
-        { key: "HDDrain", value: lastKnownVariables['HDDrain'], isBasic: false },
+        { key: "HDDrain", value: lastKnownVariables['HDDrain'], isBasic: true },
         { key: "HD", value: lastKnownVariables['HD'], isBasic: true }
     ]);
 });
@@ -6073,19 +6079,119 @@ function GetRestoreText(type, restoreStats, restoreHD, restoreWounds, restoreArm
                 restedResult += "<span style='color: " + (restoreText == "" ? 'gray' : 'green') + ";'>+ " + i18next.t('popups.rested_fixing_item_explain', { count: restoreBrokenItems, resultValue: restoreText }) + "</span><br>";
         }
     }
-
-
-
     return restedResult;
 }
 
 function GetRestoreResultText(currentValue, newValue) {
-
     if (currentValue == newValue)
         return "";
     else
         return "(" + currentValue + " > " + newValue + ")";
 }
+
+
+document.getElementById("FullRestEntirepartyButton").addEventListener("click", async function () {
+
+    //NegativeAlert("Doesn't work yet, sowwy.");
+    //return;
+
+    var restText = i18next.t('popups.full_rest_entire_party_completed');
+
+    const restDBUpdates = {};
+
+    await get(ref(db, 'Parties/' + currentPartyID + '/CharactersBasic')).then(async (snapshot) => {
+        if (snapshot.exists()) {
+            for (const [charKey, charElement] of Object.entries(snapshot.val())) {
+
+                //Armor repair
+                if (charElement.CurrentArmor != undefined && charElement.MaxArmor != undefined) {
+                    if (charElement.MaxArmor > charElement.CurrentArmor) {
+                        restDBUpdates['Parties/' + currentPartyID + '/CharactersBasic/' + charKey + '/CurrentArmor'] = charElement.MaxArmor;
+                        console.log("Repaired " + (charElement.MaxArmor - charElement.CurrentArmor) + " armor");
+                    }
+                    else
+                        console.log("Armor was already at max or no armor equiped");
+                }
+                else {
+                    //TODO: Notify that this characters armor couldn't be restored, open character once first and retry
+                    console.log("Armor couldn't be restored for X");
+                }
+
+                //Wounds
+                if (charElement.Wounds != undefined) {
+                    if (charElement.Wounds > 0) {
+                        restDBUpdates['Parties/' + currentPartyID + '/CharactersBasic/' + charKey + '/Wounds'] = 0;
+                        console.log("Healed " + (charElement.Wounds) + " wounds");
+                    }
+                    else
+                        console.log("Wounds was already at 0");
+                }
+                else {
+                    //TODO: Notify that this characters wounds couldn't be restored
+                    console.log("Armor couldn't be restored for X");
+                }
+
+                //HD Drain
+                if (charElement.HDDrain != undefined) {
+                    if (charElement.HDDrain > 0) {
+                        restDBUpdates['Parties/' + currentPartyID + '/CharactersBasic/' + charKey + '/HDDrain'] = 0;
+                        restDBUpdates['Parties/' + currentPartyID + '/CharactersBasic/' + charKey + '/HD'] = charElement.HD + charElement.HDDrain;
+                        console.log("Healed " + (charElement.HDDrain) + " drained HD");
+                    }
+                    else
+                        console.log("HD were not drained");
+                }
+            }
+        }
+    });
+
+
+    await get(ref(db, 'Parties/' + currentPartyID + '/Characters')).then(async (snapshot) => {
+
+        console.log("Normal: " + snapshot.exists());
+        if (snapshot.exists()) {
+            for (const [charKey, charElement] of Object.entries(snapshot.val())) {
+
+                //Stat drain
+                var statsToHeal = ['DEX', 'STR', 'WIL'];
+                statsToHeal.forEach(element => {
+                    if (charElement['Stats'][element + 'Drain'] != undefined) {
+                        if (charElement['Stats'][element + 'Drain'] > 0) {
+                            restDBUpdates['Parties/' + currentPartyID + '/Characters/' + charKey + '/Stats/' + element + 'Drain'] = 0;
+                            restDBUpdates['Parties/' + currentPartyID + '/Characters/' + charKey + '/Stats/' + element] = charElement['Stats'][element] + charElement['Stats'][element + 'Drain'];
+                            console.log("Healed " + (charElement['Stats'][element + 'Drain']) + " drained " + element);
+                        }
+                        else
+                            console.log(element + " were not drained");
+                    }
+                });
+
+                //Item restore
+                if (charElement['Items'] != undefined)
+                    for (const [key, value] of Object.entries(charElement['Items'])) {
+                        if (value['IsBroken']) {
+                            restDBUpdates['Parties/' + currentPartyID + '/Characters/' + charKey + '/Items/' + key + '/IsBroken'] = false;
+                            console.log("Restored broken item");
+                        }
+                        if (value['SpecialItemTag'] == "stress") {
+                            restDBUpdates['Parties/' + currentPartyID + '/Characters/' + charKey + '/Items/' + key] = null;
+                            console.log("Released stress");
+                        }
+                    }
+            }
+        }
+    });
+
+    //Update all healed stuff at the end in one go
+
+
+    GMToolsModal.style.display = "none";
+
+    InformationAlert(restText);
+
+    const rootRef = ref(db);
+    update(rootRef, restDBUpdates);
+});
 
 function RestoreStuff(restoreType, restoreStats, restoreHD, restoreWounds, restoreArmor, restoreStress, restoreBrokenItems) {
     var restedResult = "";
@@ -6168,7 +6274,7 @@ function RestoreStuff(restoreType, restoreStats, restoreHD, restoreWounds, resto
         { key: "Wounds", value: lastKnownVariables['Wounds'], isBasic: true },
         { key: "CurrentArmor", value: lastKnownVariables['Armor']['Current'], isBasic: true },
         { key: "HD", value: lastKnownVariables['HD'], isBasic: true },
-        { key: "HDDrain", value: lastKnownVariables['HDDrain'], isBasic: false },
+        { key: "HDDrain", value: lastKnownVariables['HDDrain'], isBasic: true },
         { key: "Stats/STR", value: lastKnownVariables['Stats']['STR'], isBasic: false },
         { key: "Stats/DEX", value: lastKnownVariables['Stats']['DEX'], isBasic: false },
         { key: "Stats/WIL", value: lastKnownVariables['Stats']['WIL'], isBasic: false },
@@ -6591,7 +6697,7 @@ function SkillCheckActivate(isPushed) {
         if (critModStressHealData['Result'] > 0) {
             var stressAmountRemoved = RemoveStressFromInventory(critModStressHealData['Result']);
             if (stressAmountRemoved > 0)
-                logResult += " " + i18next.t('trait_modifier.realeased_stress_crit_explained', { traitName: critModStressHealData['TraitName'], stressAmountRemoved });
+                logResult += " " + i18next.t('trait_modifier.released_stress_crit_explained', { traitName: critModStressHealData['TraitName'], stressAmountRemoved });
         }
     }
     else if (skillCheckD20result == 1) {
@@ -7031,12 +7137,17 @@ function GetWellnessState(armor, hd, wounds, damage, getColor) {
         return getColor ? "rgb(255, 255, 255)" : i18next.t('wellnessstate_5') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
 
     var currentState = wounds / (hd * 6);
-    if (currentState < 0.2) return getColor ? "rgb(255, 200, 0)" : i18next.t('wellnessstate_4') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
-    if (currentState >= 0.2 && currentState < 0.4) return getColor ? "rgb(255, 150, 0)" : i18next.t('wellnessstate_3') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
-    if (currentState >= 0.4 && currentState < 0.6) return getColor ? "rgb(255, 100, 0)" : i18next.t('wellnessstate_2') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
-    if (currentState >= 0.6 && currentState < 0.8) return getColor ? "rgb(255, 50, 0)" : i18next.t('wellnessstate_1') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
-    if (currentState >= 0.8) return getColor ? "rgb(255, 0, 0)" : i18next.t('wellnessstate_0') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
-    return getColor ? "#A41C1C" : "??";
+
+    if (getColor) {
+        return "rgb(255, " + (255 - (currentState * 200)) + ", 0)";
+    }
+
+    if (currentState < 0.2) i18next.t('wellnessstate_4') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
+    if (currentState >= 0.2 && currentState < 0.4) i18next.t('wellnessstate_3') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
+    if (currentState >= 0.4 && currentState < 0.6) i18next.t('wellnessstate_2') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
+    if (currentState >= 0.6 && currentState < 0.8) i18next.t('wellnessstate_1') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
+    if (currentState >= 0.8) i18next.t('wellnessstate_0') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
+    return "??";
 }
 
 document.querySelectorAll('.rollCombatOrder').forEach(button => {
@@ -7144,9 +7255,9 @@ document.getElementById("moraleRollButton").addEventListener("click", function (
 
                 var morale = SafeParseInt(activeEnemies[selectedEnemy]['Morale']);
                 if (total > morale)
-                    AddToLog(i18next.t('gm_roll_morale_result_failed', { enemyName: activeEnemies[selectedEnemy]['EnemyName'], morale: morale, total: total }));
+                    AddToLog(i18next.t('popups.gm_roll_morale_result_failed', { enemyName: activeEnemies[selectedEnemy]['EnemyName'], morale: morale, total: total }));
                 else
-                    AddToLog(i18next.t('gm_roll_morale_result_success', { enemyName: activeEnemies[selectedEnemy]['EnemyName'], morale: morale, total: total }));
+                    AddToLog(i18next.t('popups.gm_roll_morale_result_success', { enemyName: activeEnemies[selectedEnemy]['EnemyName'], morale: morale, total: total }));
             });
         }
     }
@@ -7158,7 +7269,7 @@ document.querySelectorAll('.enemyAttackCheck').forEach(button => {
             if (activeEnemies[selectedEnemy] != null) {
                 var roll = d20.roll("1d20");
                 var skillValue = SafeParseInt(activeEnemies[selectedEnemy]['Skill']);
-                var resultText = i18next.t('', { enemyName: activeEnemies[selectedEnemy]['EnemyName'], enemyNumber: activeEnemies[selectedEnemy]['EnemyNumber'], result: (roll + skillValue) })
+                var resultText = i18next.t('popups.enemy_attack_roll_result', { enemyName: activeEnemies[selectedEnemy]['EnemyName'], enemyNumber: activeEnemies[selectedEnemy]['EnemyNumber'], result: (roll + skillValue) })
                 if (roll == 20) {
                     resultText += " "
                     resultText += i18next.t('popups.skill_check_result_20');

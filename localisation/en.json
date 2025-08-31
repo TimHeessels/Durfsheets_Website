@@ -74,7 +74,7 @@
   "changelog_11": "Hard stress added (seperate from normal stress, adds a break on skill rolls for each hard stress in inventory automatically).<br><br>Updated traits list with boons and banes and adjusted character generation to make use of this.<br><br>Added an option to generate spells when adding a spellbook from the manual.<br><br>Upgraded the dice system: Sounds when rolling + see what others roll on a small tray in the corner.",
   "changelog_12": "Traits can now have gameplay altering effects like increasing or decreasing inventory size etc.<br><br>Fixed an issue with trading items.<br><br>Optimized resting code. Added short rest button.<br><br>Item damage is no longer limited to integers and you can now pick from of equipped items to deal damage to enemies.",
   "changelog_13": "Characters can now have multiple inventory types. Next to the default backpack that scales with STR, players can add extra inventory types, useful for pouches or trinkets. Click + to add new types and click on an inventory type button while it's already open to adjust name and size. While adding or trading items you can now select which inventory type you wish to store the item in.<br><br>Added a new font for more readable buttons.<br><br>Cleanup in code.<br><br>Password reset button added to email login.",
-  "changelog_14" : "Better explaination on what gets restored on resting.<br><br>Added the tax change trait modifier to increase or decrease tax costs<br><br>Split the activity and session recap logs into tabs instead of them showing underneath each other.<br><br>Fixed some smaller bugs",
+  "changelog_14": "Added a button in the Gamemaster tools to give all players in the party a full rest at once.<br><br>Added better indication for armor damage. Also the wounds icon is no longer gray if the character has armor.<br><br>Better explaination on what gets restored on resting.<br><br>Added the tax change trait modifier to increase or decrease tax costs<br><br>Split the activity and session recap logs into tabs instead of them showing underneath each other.<br><br>Fixed [missing] text on attack roll and morale rolls for enemies.<br><br>Fixed wound color on character button turning white when that character was selected.",
   "triggers_title": "Triggers",
   "modifiers_title": "Modifiers",
   "modifiers_explain": "Modifiers add or subtract values from their default value.",
@@ -241,9 +241,9 @@
   "transfer_loyalty_to_player_button": "Set to {{characterName}}",
   "short_rest_button": "Short rest",
   "night_rest_button": "Nights rest",
-  "restore_explain_short_rest" : "A PC who spends a Turn catching their breath may spend a single Supply to repair weapons and armor.",
-  "restore_explain_nights_rest" : "Spend a watch sleeping.",
-  "restore_explain_full_rest" : "Spending a week in a safe haven.",
+  "restore_explain_short_rest": "A PC who spends a Turn catching their breath may spend a single Supply to repair weapons and armor.",
+  "restore_explain_nights_rest": "Spend a watch sleeping.",
+  "restore_explain_full_rest": "Spending a week in a safe haven.",
   "restore_armor_button": "Restore armor",
   "use_supply_to_repair_label": "Use supply to repair",
   "create_new_item_button": "Create a new item",
@@ -398,6 +398,8 @@
   "edit_inventory_type_name_error": "Name must be {{minAmount}} and {{maxAmount}} characters long",
   "edit_inventory_type_spaces_error": "Size must be {{minAmount}} and {{maxAmount}} slots",
   "edit_inventory_type_limit_error": "Cannot go lower than {{minAmount}} or some items cannot fit. Remove them first.",
+  "full_rest_entire_party": "Full rest for entire party",
+  "full_rest_entire_party_explain": "Press the button to give each character in the party a full rest at once",
   "popups": {
     "supplies": {
       "village": {
@@ -429,6 +431,7 @@
       },
       "result_log": "The GM rolled to see which hirelings are available in the {{location}}: {{result}}"
     },
+    "all_characters_full_rest": "The whole party took a full rest. Any drained stats are restored, wounds are healed, armor and broken weapons repaired and all stress released.",
     "password_reset_send": "A password reset has been send to your email. Please check your spam folders.",
     "password_reset_send_error": "Please enter your email to which the reset mail should be send.",
     "cant_edit_backpack": "You cannot edit the backpack inventory. It is managed for you based on this character's STR.",
@@ -667,7 +670,8 @@
     "xp_lost_title": "{{characterName}} lost {{xpAmount}} XP.",
     "duplicate_item_confirm": "Are you sure you wish to add another {{itemName}} to your inventory?",
     "duplicate_item_success": "{{characterName}} added another {{itemName}} to their inventory.",
-    "generate_spellbook_confirm": "Do you wish to generate this spellbook with spells?"
+    "generate_spellbook_confirm": "Do you wish to generate this spellbook with spells?",
+    "full_rest_entire_party_completed": "The whole party took a full rest."
   },
   "tooltips": {
     "editCharacterName": "Click to edit the character name",
@@ -1281,12 +1285,12 @@
     "death_die_mod": "After rolling for death, the total is {{valueInput}} {{signToggle}}. Default: {{defaultValue}}",
     "xp_mod": "You need {{valueInput}} xp {{signToggle}} (per level) to level up. Default: {{defaultValue}}",
     "release_stress_crit_mod": "You release {{valueInput}} {{signToggle}} stress on crit. Default: {{defaultValue}}",
-    "realeased_stress_crit_explained": "{{stressAmountRemoved}} stress has been removed due to this characters {{traitName}} trait.",
+    "released_stress_crit_explained": "{{stressAmountRemoved}} stress has been removed due to this characters {{traitName}} trait.",
     "healing_night_rest_mod": "You heal {{valueInput}} {{signToggle}} wounds during night's rest. Default: {{defaultValue}}",
     "stress_night_rest_mod": "You release {{valueInput}} {{signToggle}} stress during night's rest. Default: {{defaultValue}}",
     "healing_short_rest_mod": "You heal {{valueInput}} {{signToggle}} wounds during short rest. Default: {{defaultValue}}",
     "stress_short_rest_mod": "You release {{valueInput}} {{signToggle}} stress during short rest. Default: {{defaultValue}}",
-    "tax_deduction_mod": "You pay {{valueInput}} {{signToggle}} tax. Default: {{defaultValue}}"    
+    "tax_deduction_mod": "You pay {{valueInput}} {{signToggle}} tax. Default: {{defaultValue}}"
   },
   "trait_trigger": {
     "death_save_xp_trigger": "Saved from death but lose all XP towards next level (Removed upon activation).",
