@@ -390,13 +390,24 @@ a.close-button {
 }
 
 .RollingReason {
+    text-align: center;
     color: white;
     padding: 10px;
     background: linear-gradient(to right, rgb(0, 176, 155), rgb(150, 201, 61));
     border-radius: 5px;
 }
 
+.RollingCurrentResult {
+    text-align: center;
+    color: white;
+    padding: 10px;
+    background: #7b7b7b;
+    border-radius: 5px;
+    margin-top: 35px;
+}
+
 #MiniRollReason {
+    text-align: center;
     width: 230px;
     font-size: 1em;
 }
@@ -416,7 +427,7 @@ a.close-button {
 
 #DiceRollPanel {
     position: fixed;
-    top: 50%;
+    top: 40%;
     left: 50%;
     transform: translate(-50%, -50%);
     height: 50vh;
@@ -478,11 +489,39 @@ a.close-button {
     color: #6f80aa;
 }
 
-#PartyNameString {
-    margin-bottom: 20px;
-}
 
-#PartyIDString {
+
+
+
+
+ /* HIT */
+    .crit-hit {
+      animation: hitGlow 2s infinite;
+    }
+
+    @keyframes hitGlow {
+      0%   { border-color: #33d028; box-shadow: 0 0 0px #33d028; }
+      50%  { border-color: #33d028; box-shadow: 0 0 10px #33d028, 0 0 30px #33d028; }
+      100% { border-color: #33d028; box-shadow: 0 0 0px #33d028; }
+    }
+
+    /* FAIL */
+    .crit-fail {
+      animation: failGlow 2s infinite alternate;
+    }
+
+    @keyframes failGlow {
+      0%   { border-color: #d02828; box-shadow: 0 0 0px #d02828; }
+      50%  { border-color: #d02828; box-shadow: 0 0 10px #d02828, 0 0 30px #d02828; }
+      100% { border-color: #d02828; box-shadow: 0 0 0px #d02828; }
+    }
+
+
+
+
+
+
+.extraBottomMargin {
     margin-bottom: 20px;
 }
 
@@ -741,6 +780,11 @@ body {
 .ModuleButton img {
     height: 40px;
     margin-top: 10px;
+}
+
+.fontAwesomeIcon{
+    font-size: 2.4em;
+  padding: 10px;
 }
 
 .toolkitButtonText {

@@ -116,6 +116,9 @@ const traitModifiers = [
     "tax_deduction_mod"
 ];
 
+//Possible character stats
+const characterStats = ['STR', 'DEX', 'WIL'];
+
 //Localization
 i18next
     .use(i18nextHttpBackend)
@@ -223,9 +226,22 @@ async function RollDice(diceToRoll, logReason, callback) {
         return;
     }
 
+    //Reset all buttons
+    document.getElementById("blunderButton").style.display = "none";
+    document.getElementById("acceptAndCloseDiceRollButton").style.display = "none";
+    document.getElementById("pushForStressButton").style.display = "none";
+
+    //Reset all result text
+    document.getElementById('hardStressRollText').style.display = "none";
+    document.getElementById('RollResults').className = "RollingCurrentResult";
+    document.getElementById('RollResultLargeText').innerHTML = "<h1 id= 'RollResultLargeText'></h1>";
+    document.getElementById('RollResultBuffs').innerHTML = "<p id= 'RollResultBuffs'></p>";
+    document.getElementById('RollResultSmallText').innerHTML = "<p id= 'RollResultSmallText'></p>";
+
+    //Reset panel
     document.getElementById('DiceBoxBackground').style.opacity = "1";
     document.getElementById('DiceBoxBackground').style.pointerEvents = "unset";
-    document.getElementById('RollReason').innerHTML = logReason;
+    document.getElementById('skillCheckSucceedDiv').style.display = "none";
 
 
     var currentDiceRollData = [];
@@ -239,8 +255,6 @@ async function RollDice(diceToRoll, logReason, callback) {
     diceBox.roll(predetermined);
     diceBox.onRollComplete = (rollResult) => {
         setTimeout(() => {
-            document.getElementById('DiceBoxBackground').style.opacity = "0";
-            document.getElementById('DiceBoxBackground').style.pointerEvents = "none";
             callback(rollResult);
         }, "500");
     };
@@ -1029,7 +1043,11 @@ document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
 
                 sleep(100);
                 console.log("Done rolling");
-                InformationAlert(totalResultText, i18next.t('popups.light_dice_check_title'));
+
+                document.getElementById('RollResultSmallText').innerHTML = "<p style = 'color:white' id= 'RollResultSmallText'>" + totalResultText + "</p>";
+                document.getElementById("acceptAndCloseDiceRollButton").style.display = "Block";
+
+                AddToLog(totalResultText);
                 set(ref(db, 'Parties/' + currentPartyID + '/LDRollActive'), false);
             });
         });
@@ -3408,15 +3426,15 @@ function addCharacterButton(id, characterInfo) {
 
             var hdAmount = SafeParseInt(characterInfo['HD'], 1, 11);
             var hdDrainedAmount = SafeParseInt(characterInfo['HDDrain']);
-            var heartIcon =  hdDrainedAmount > 0 ? "fa-solid fa-heart-crack" : "fa-solid fa-heart";
-            var hdText = '<div class="ShortStatElement"><i class="'+heartIcon+'"></i> ' + hdAmount + (hdDrainedAmount > 0 ? "/"+ (hdAmount + hdDrainedAmount) : "") + "</div>";
+            var heartIcon = hdDrainedAmount > 0 ? "fa-solid fa-heart-crack" : "fa-solid fa-heart";
+            var hdText = '<div class="ShortStatElement"><i class="' + heartIcon + '"></i> ' + hdAmount + (hdDrainedAmount > 0 ? "/" + (hdAmount + hdDrainedAmount) : "") + "</div>";
             var armorCurAmount = SafeParseInt(characterInfo['CurrentArmor']);
             var armorMaxAmount = SafeParseInt(characterInfo['MaxArmor']);
             if (firebaseCharacterBasicLastData[id] != null) {
                 armorDifference = armorCurAmount - SafeParseInt(firebaseCharacterBasicLastData[id]['CurrentArmor']);
             }
 
-            var armorText = '<div class="ShortStatElement" style="opacity:' + (armorCurAmount > 0 ? 1 : .2) + '"><i class="fa-solid fa-shield' + (armorMaxAmount > 0 && armorCurAmount < armorMaxAmount ? "-halved" : "") + '"></i> ' + (armorMaxAmount > 0 ? (armorCurAmount + (armorCurAmount != 0 && armorCurAmount != armorMaxAmount ? "/"+armorMaxAmount : "")) : "X") + "</div>";
+            var armorText = '<div class="ShortStatElement" style="opacity:' + (armorCurAmount > 0 ? 1 : .2) + '"><i class="fa-solid fa-shield' + (armorMaxAmount > 0 && armorCurAmount < armorMaxAmount ? "-halved" : "") + '"></i> ' + (armorMaxAmount > 0 ? (armorCurAmount + (armorCurAmount != 0 && armorCurAmount != armorMaxAmount ? "/" + armorMaxAmount : "")) : "X") + "</div>";
 
             var woundCurAmount = SafeParseInt(characterInfo['Wounds'], 0, 999);
             if (firebaseCharacterBasicLastData[id] != null) {
@@ -3565,6 +3583,8 @@ let HDDrainChangesRef = null;
 let WoundsChangesRef = null;
 let ArmorChangesRef = null;
 let XPChangesRef = null;
+let opposedRollsChangesA = null;
+let opposedRollsChangesB = null;
 let TraitChangesRef = null;
 let InventorySystemChangesRef = null;
 let ItemsChangesRef = null;
@@ -3930,14 +3950,6 @@ function FirebaseUpdateWounds() {
             if (lastKnownVariables['Wounds'] != null) {
                 var wounds = SafeParseInt(lastKnownVariables['Wounds'], 0, 999);;
                 document.getElementById('WoundsString').textContent = wounds;
-                /*
-                if (wounds > 0) {
-                    var deathChange = calculateProbability(wounds, lastKnownVariables['HD'], lastKnownVariables['HD'] * 6);
-                    document.getElementById('WoundsString').style = "color: " + getColor(deathChange);
-                }
-                else
-                    document.getElementById('WoundsString').style = "";
-                */
             }
             resolve();
         });
@@ -4291,8 +4303,6 @@ function UpdateBackpackCarryingCapacity() {
 var currentOpenInventory = "";
 async function OpenInventoryType(typeName, openPopupWhenAleadyOpened = false) {
 
-    console.log("typeName: " + typeName + ", currentOpenInventory: " + currentOpenInventory);
-
     if (typeName == currentOpenInventory && openPopupWhenAleadyOpened) {
         if (typeName == "backpack") {
             NegativeAlert(i18next.t('popups.cant_edit_backpack'));
@@ -4458,7 +4468,6 @@ function updateSlotUsability(inventoryType) {
 
 function UpdateItemSlots(itemToFill) {
 
-
     //Reset calculated stats based on item data
     itemList = [];
     EquippedLightItems = [];
@@ -4475,19 +4484,15 @@ function UpdateItemSlots(itemToFill) {
     //Clear spelllist
     document.getElementById("SpellListID").innerHTML = "";
 
-
     //Reset calculated inventory variables
 
     inventoryDivs = {};
     inventoryList.innerHTML = null;
 
-    console.log("Start check");
-
     //create inventory for each type
     for (const [key, value] of Object.entries(InventorySystem)) {
         //Reset open inventory slots so we can subtract them during item filling
         InventorySystem[key].OpenInventorySlots = InventorySystem[key].InventoryCarryingCapacity;
-        console.log(key + " starts out with " + InventorySystem[key].OpenInventorySlots);
         InventorySystem[key].InventorySlots = [];
         InventorySystem[key].InventorySlotsInUse = 0;
         InventorySystem[key].InventorySlotsInUseByDuplicated = 0;
@@ -4710,7 +4715,6 @@ function UpdateItemSlots(itemToFill) {
             if (thisItemEquipped) {
                 EquippedLightItems.push(itemID);
             }
-            console.log("Item light: " + EquippedLightItems.length);
             itemEffectText.innerHTML += '<i class="fa-solid fa-sun" aria-hidden="true">&nbsp;' + (thisItemDepletableLightDice + thisItemPermanentLightDice) + '</i>&nbsp;';
         }
 
@@ -5008,17 +5012,13 @@ function ResetDiceRollInfo(hideResults) {
     for (var i = 0; i < rbs.length; i++) {
         rbs[i].checked = false;
     }
-    currentSelectedRadioDiceCheck = null;
+
     if (hideResults) {
-        document.getElementById('RollResults').style = 'display:none;';
         document.getElementById("blunderButton").style.display = "none";
-        document.getElementById("stressButtonWillRoll").style.display = "none";
+        document.getElementById("acceptAndCloseDiceRollButton").style.display = "none";
         document.getElementById("pushForStressButton").style.display = "none";
         document.getElementById('hardStressRollText').style.display = "none";
     }
-    document.getElementById('toolkitDiceBuff').value = 0;
-    document.getElementById('toolkitDiceBreaks').value = 0;
-    diceRollChanged();
 }
 
 function CollapseAllToolTabs() {
@@ -5156,7 +5156,6 @@ document.getElementById("wilDrainButton").addEventListener("click", inputEvt => 
 });
 
 function DrainStat(statToDrain) {
-    var possibleStats = ['STR', 'DEX', 'WIL'];
     var newStats = []; newStats['Stats'] = [];
     var translatedStatString = i18next.t(statToDrain.toLowerCase() + '_title');
     newStats['Stats'][statToDrain] = (lastKnownVariables['Stats'][statToDrain] - 1);
@@ -5172,7 +5171,7 @@ function DrainStat(statToDrain) {
     }
 
     var isPlayer = lastKnownVariables['CharacterType'] == "Player";
-    possibleStats.forEach(element => {
+    characterStats.forEach(element => {
         if (element != statToDrain) {
             newStats['Stats'][element] = isPlayer ? lastKnownVariables['Stats'][element] : newStats['Stats'][statToDrain];
             newStats['Stats'][element + 'Drain'] = isPlayer ? lastKnownVariables['Stats'][element + 'Drain'] : newStats['Stats'][statToDrain + 'Drain'];
@@ -5280,10 +5279,6 @@ document.getElementById("WoundsString").addEventListener("click", inputEvt => {
         UpdateCharacterElement("Wounds", newValue, true);
         toolkitDamageAmountChanged();
     }
-});
-
-document.getElementById("OpenSkillCheckButton").addEventListener("click", inputEvt => {
-    ToggleTab("SkillCheck", true);
 });
 
 document.getElementById("CurrentArmorString").addEventListener("click", inputEvt => {
@@ -5503,6 +5498,7 @@ function MakeDeathRoll(rollingReason) {
         if (damageResult) {
             MakeDeathRoll(damageResult);
         }
+
     });
 }
 
@@ -5543,12 +5539,21 @@ function PlayerDamageResult(checkIfDead, deathRoll) {
     else
         resultstring = i18next.t('popups.character_took_wounds_and_damage_armor', { characterName: lastKnownVariables['CharacterName'], armorDamage: currentArmorDamage, count: currentWoundDamage });
 
+    var rollNeeded = (lastKnownVariables['Wounds'] + currentWoundDamage) + 1;
+
     if (checkIfDead) {
         resultstring += " ";
         resultstring += characterDied ?
-            i18next.t('popups.character_death_check_result_failed', { deathRoll: deathRoll, rollNeeded: ((lastKnownVariables['Wounds'] + currentWoundDamage) + 1) }) :
-            i18next.t('popups.character_death_check_result_success', { deathRoll: deathRoll, rollNeeded: ((lastKnownVariables['Wounds'] + currentWoundDamage) + 1) });
+            i18next.t('popups.character_death_check_result_failed', { deathRoll: deathRoll, rollNeeded: rollNeeded }) :
+            i18next.t('popups.character_death_check_result_success', { deathRoll: deathRoll, rollNeeded: rollNeeded });
     }
+
+    document.getElementById('RollResultSmallText').innerHTML = "<p style = 'color:white' id= 'RollResultSmallText'>" + (characterDied ?
+        i18next.t('popups.character_death_check_result_failed_explain', { deathRoll: deathRoll, rollNeeded: rollNeeded }) :
+        i18next.t('popups.character_death_check_result_success_explain', { deathRoll: deathRoll, rollNeeded: rollNeeded })) + "</p>";
+
+
+    document.getElementById("acceptAndCloseDiceRollButton").style.display = "Block";
 
     const updates = [];
     if (currentArmorDamage > 0) {
@@ -5580,7 +5585,7 @@ function PlayerDamageResult(checkIfDead, deathRoll) {
     if (SafeParseInt(deathMod['Result'], -99, 99) != 0)
         resultstring += " " + i18next.t('trait_modifier.modified_explain', { traitName: deathMod['TraitName'], defaultValue: 0 })
 
-    InformationAlert(resultstring);
+    AddToLog(resultstring);
     document.getElementById('toolkitDamageAmount').value = 0;
     toolkitDamageAmountChanged();
     return null;
@@ -5629,8 +5634,12 @@ document.getElementById('researchSpellButton').addEventListener('click', (event)
             SetStatistic("SpendOnSpellResearch", spellResearchCost);
 
             var resultString = i18next.t('popups.character_researched_spell', { characterName: lastKnownVariables['CharacterName'], spellName: spellResult['SpellName'], spellEffect: spellResult['SpellEffect'] });
+            var combinedText = resultString + " " + (eventHappened ? i18next.t('popups.research_event_happened', { researchEventTitle: randomResearchEventName, researchEventEffect: randomResearchEventEffect }) : "");
 
-            InformationAlert(resultString + " " + (eventHappened ? i18next.t('popups.research_event_happened', { researchEventTitle: randomResearchEventName, researchEventEffect: randomResearchEventEffect }) : ""));
+            document.getElementById('RollResultSmallText').innerHTML = "<p style = 'color:#white' id= 'RollResultSmallText'>" + combinedText + "</p>";
+            document.getElementById("acceptAndCloseDiceRollButton").style.display = "block";
+
+            AddToLog(combinedText);
 
         })
     });
@@ -6002,8 +6011,7 @@ function GetRestoreText(type, restoreStats, restoreHD, restoreWounds, restoreArm
     //Stat drain
     var restoreText = "";
     if (restoreStats > 0) {
-        const statsToCheck = ['STR', 'DEX', 'WIL'];
-        statsToCheck.forEach(stat => {
+        characterStats.forEach(stat => {
             const drainKey = stat + 'Drain';
             restoreText = GetRestoreResultText(lastKnownVariables['Stats'][drainKey], SafeParseInt(lastKnownVariables['Stats'][drainKey] - restoreStats));
             restedResult += "<span style='color: " + (restoreText == "" ? 'gray' : 'green') + ";'>+ " + i18next.t('popups.rested_regain_stat_explain', { statName: i18next.t(`${stat.toLowerCase()}_title`), count: restoreStats, resultValue: restoreText }) + "</span><br>";
@@ -6091,14 +6099,8 @@ function GetRestoreResultText(currentValue, newValue) {
 
 
 document.getElementById("FullRestEntirepartyButton").addEventListener("click", async function () {
-
-    //NegativeAlert("Doesn't work yet, sowwy.");
-    //return;
-
     var restText = i18next.t('popups.full_rest_entire_party_completed');
-
     const restDBUpdates = {};
-
     await get(ref(db, 'Parties/' + currentPartyID + '/CharactersBasic')).then(async (snapshot) => {
         if (snapshot.exists()) {
             for (const [charKey, charElement] of Object.entries(snapshot.val())) {
@@ -6134,8 +6136,8 @@ document.getElementById("FullRestEntirepartyButton").addEventListener("click", a
                 //HD Drain
                 if (charElement.HDDrain != undefined) {
                     if (charElement.HDDrain > 0) {
-                        restDBUpdates['Parties/' + currentPartyID + '/CharactersBasic/' + charKey + '/HDDrain'] = 0;
-                        restDBUpdates['Parties/' + currentPartyID + '/CharactersBasic/' + charKey + '/HD'] = charElement.HD + charElement.HDDrain;
+                        restDBUpdates['Parties/' + currentPartyID + '/CharactersBasic/' + charKey + '/HDDrain'] = charElement.HDDrain - 1;
+                        restDBUpdates['Parties/' + currentPartyID + '/CharactersBasic/' + charKey + '/HD'] = charElement.HD + 1;
                         console.log("Healed " + (charElement.HDDrain) + " drained HD");
                     }
                     else
@@ -6153,12 +6155,11 @@ document.getElementById("FullRestEntirepartyButton").addEventListener("click", a
             for (const [charKey, charElement] of Object.entries(snapshot.val())) {
 
                 //Stat drain
-                var statsToHeal = ['DEX', 'STR', 'WIL'];
-                statsToHeal.forEach(element => {
+                characterStats.forEach(element => {
                     if (charElement['Stats'][element + 'Drain'] != undefined) {
                         if (charElement['Stats'][element + 'Drain'] > 0) {
-                            restDBUpdates['Parties/' + currentPartyID + '/Characters/' + charKey + '/Stats/' + element + 'Drain'] = 0;
-                            restDBUpdates['Parties/' + currentPartyID + '/Characters/' + charKey + '/Stats/' + element] = charElement['Stats'][element] + charElement['Stats'][element + 'Drain'];
+                            restDBUpdates['Parties/' + currentPartyID + '/Characters/' + charKey + '/Stats/' + element + 'Drain'] = charElement['Stats'][element + 'Drain'] - 1;
+                            restDBUpdates['Parties/' + currentPartyID + '/Characters/' + charKey + '/Stats/' + element] = charElement['Stats'][element] + 1;
                             console.log("Healed " + (charElement['Stats'][element + 'Drain']) + " drained " + element);
                         }
                         else
@@ -6198,8 +6199,7 @@ function RestoreStuff(restoreType, restoreStats, restoreHD, restoreWounds, resto
 
     //Stat drain
     if (restoreStats > 0) {
-        const statsToCheck = ['STR', 'DEX', 'WIL'];
-        statsToCheck.forEach(stat => {
+        characterStats.forEach(stat => {
             const drainKey = stat + 'Drain';
 
             if (lastKnownVariables['Stats'][drainKey] > 0) {
@@ -6384,11 +6384,6 @@ document.getElementById('stressButton').addEventListener('click', (event) => {
     if (AddStress())
         InformationAlert(i18next.t('popups.character_got_stressed', { characterName: lastKnownVariables['CharacterName'] }));
 });
-document.getElementById('stressButtonWillRoll').addEventListener('click', (event) => {
-    if (AddStress())
-        InformationAlert(i18next.t('popups.character_got_stressed', { characterName: lastKnownVariables['CharacterName'] }));
-});
-
 function AddStress() {
     var gotStressed = AddItem(GetDefaultItemClass(i18next.t('stress_title'), i18next.t('explain_stress_item_title'), "stress"), 1, 0, false, false);
     if (gotStressed)
@@ -6400,7 +6395,6 @@ function AddHardStress() {
     var gotStressed = AddItem(GetDefaultItemClass(i18next.t('hard_stress_title'), i18next.t('explain_hard_stress_item_title'), "hard_stress"), 1, 0, false, false);
     if (gotStressed) {
         SetStatistic("HardStressTaken", 1);
-        diceRollChanged();
     }
     return gotStressed;
 }
@@ -6459,117 +6453,148 @@ function GetPresetItemByKey(itemReference) {
 
 //Blunder table
 //===================================================================================================    
-document.getElementById('blunderButton').addEventListener('click', (event) => {
-    var randomInt = Math.floor(Math.random() * blunderTableAmount);
-    InformationAlert(i18next.t('popups.spell_blunder_result', { characterName: lastKnownVariables['CharacterName'], spellBlunder: i18next.t('blunder_table.blunder_' + randomInt) }));
-});
-//===================================================================================================
-
 
 
 //DICE ROLLS
 //===================================================================================================
-document.getElementById('toolkitDiceBuff').addEventListener('input', diceRollChanged);
-document.getElementById('toolkitDiceBreaks').addEventListener('input', diceRollChanged);
 
-let currentSelectedRadioDiceCheck;
-var buffBreakText = "";
-var skillCheckString;
-function diceRollChanged() {
-    buffBreakText = "";
+//Accept the current dice roll and report to the group
+var lastRollLogResult = "";
+document.getElementById("acceptAndCloseDiceRollButton").addEventListener('click', (event) => {
+    document.getElementById('DiceBoxBackground').style.opacity = "0";
+    document.getElementById('DiceBoxBackground').style.pointerEvents = "none";
+    isCastingSpell = false;
 
-    document.getElementById('BuffAndBreakValues').style.display = 'none';
-    document.getElementById('dieButton').style = 'Display:none';
-    document.getElementById('customDiceToRollDiv').style.display = 'none';
-    if (currentSelectedRadioDiceCheck == null)
-        return;
+    if (lastRollLogResult != "")
+        AddToLog(lastRollLogResult);
+    lastRollLogResult = "";
 
-    if (currentSelectedRadioDiceCheck == 3) {
-        //Custom check
+    set(ref(db, 'Parties/' + currentPartyID + '/NPCOpposedRoll'), null);
+});
 
-        document.getElementById('dieButton').style = 'Display:unset';
-        document.getElementById('dieButton').innerHTML = "Roll custom dice";
-        document.getElementById('customDiceToRollDiv').style.display = 'block';
-        document.getElementById('hardStressRollText').style.display = "none";
+document.getElementById('SkillCheckCustom').addEventListener('click', async (event) => {
+
+    const { value: url } = await Swal.fire({
+        input: "text",
+        inputLabel: i18next.t('custom_roll_explain'),
+        inputPlaceholder: "1d6"
+    });
+    if (!url || !CheckIfDiceInput(url)) {
+        NegativeAlert(i18next.t('popups.skill_check_enter_dice_error'));
         return;
     }
+    RollDice(url, i18next.t('popups.character_rolling_custom', { characterName: lastKnownVariables['CharacterName'], diceToRoll: url }), CustomRollComplete);
+});
 
+var currentSkillCheck = null;
+var isCastingSpell = false;
+characterStats.forEach(element => {
+    document.getElementById('SkillCheck' + element).addEventListener('click', (event) => {
+        PopupCheckSkillCheck(element, true);
+    });
+    document.getElementById('OpposeRoll' + element).addEventListener('click', (event) => {
+        PopupCheckSkillCheck(element, false);
+    });
+});
 
+function PopupCheckSkillCheck(element, isSkillCheck) {
+    currentSkillCheck = element;
+    var translatedSkillName = i18next.t(currentSkillCheck.toLowerCase() + '_title');
 
-    var hardStressInInventory = CountHardStress();
-    var diceBuff = SafeParseInt(document.getElementById("toolkitDiceBuff").value);
-    document.getElementById("toolkitDiceBuff").value = diceBuff;
-    var diceBreak = SafeParseInt(document.getElementById("toolkitDiceBreaks").value);
-    document.getElementById("toolkitDiceBreaks").value = diceBreak;
-    diceBreak += hardStressInInventory;
+    Swal.fire({
+        title: `${i18next.t(currentSkillCheck.toLowerCase() + '_title')} check`,
+        html: `
+            <div style="display:flex; flex-direction:column; gap:16px; align-items:center;">
+                <!-- Buffs -->
+                <div style="display:flex; align-items:center; gap:12px;">
+                <span style="min-width:60px; text-align:right;">Buffs</span>
+                <button type="button" id="buffMinus" class="swal2-deny">-</button>
+                <span id="buffCount">0</span>
+                <button type="button" id="buffPlus" class="swal2-confirm">+</button>
+                </div>
 
-    document.getElementById('hardStressRollText').style.display = hardStressInInventory > 0 ? "inline" : "none";
-    document.getElementById('hardStressRollText').textContent = i18next.t('breaks_skillcheck_hard_stress_roll', { breaksAdded: hardStressInInventory });
+                <!-- Breaks -->
+                <div style="display:flex; align-items:center; gap:12px;">
+                <span style="min-width:60px; text-align:right;">Breaks</span>
+                <button type="button" id="breakMinus" class="swal2-deny">-</button>
+                <span id="breakCount">0</span>
+                <button type="button" id="breakPlus" class="swal2-confirm">+</button>
+                </div>
+            </div>
+            `,
+        showDenyButton: currentSkillCheck == 'WIL',
+        confirmButtonText: isSkillCheck ? 'Make ' + translatedSkillName + ' check' : 'Make opposed roll',
+        denyButtonText: "Cast a spell",
+        didOpen: () => {
+            let buffs = 0, breaks = 0;
 
-    var buffbreaktotal = diceBuff - diceBreak;
-    var buffAmount = 0;
-    if (buffbreaktotal > 0)
-        buffAmount = Math.abs(buffbreaktotal);
-    var breakAmount = 0;
-    if (buffbreaktotal < 0)
-        breakAmount = Math.abs(buffbreaktotal);
+            const updateUI = () => {
+                document.getElementById('buffCount').innerText = buffs;
+                document.getElementById('breakCount').innerText = breaks;
+            };
 
-    if (buffAmount > 0)
-        buffBreakText = i18next.t('buff_amount_title', { count: buffAmount })
-    if (breakAmount > 0)
-        buffBreakText = i18next.t('break_amount_title', { count: breakAmount })
+            document.getElementById('buffMinus').addEventListener('click', () => { if (buffs > 0) buffs--; updateUI(); });
+            document.getElementById('buffPlus').addEventListener('click', () => { buffs++; updateUI(); });
 
-    skillCheckString = document.getElementById('diceRollRadioLabel' + currentSelectedRadioDiceCheck);
-    var skillCheckTranslation = i18next.t(skillCheckString.getAttribute('static-i18n'));
+            document.getElementById('breakMinus').addEventListener('click', () => { if (breaks > 0) breaks--; updateUI(); });
+            document.getElementById('breakPlus').addEventListener('click', () => { breaks++; updateUI(); });
 
-    if (buffBreakText != "")
-        document.getElementById('dieButton').innerHTML = i18next.t('make_skill_check_buffbreak_button', { checkName: skillCheckTranslation, buffBreakText: buffBreakText })
-    else
-        document.getElementById('dieButton').innerHTML = i18next.t('make_skill_check_button', { checkName: skillCheckTranslation })
+            updateUI();
+        }
+    }).then((result) => {
 
-    document.getElementById('dieButton').style = 'Display:unset';
-    document.getElementById('BuffAndBreakValues').style.display = 'flex';
+        var buffs = parseInt(document.getElementById("buffCount").innerText, 10);
+        var breaks = parseInt(document.getElementById("breakCount").innerText, 10);
 
-    document.getElementById('RollResults').style = 'Display:none';
-    document.getElementById("blunderButton").style.display = "none";
-    document.getElementById("stressButtonWillRoll").style.display = "none";
-    document.getElementById("pushForStressButton").style.display = "none";
+        if (result.isConfirmed || result.isDenied) {
+            isCastingSpell = result.isDenied;
+            if (isSkillCheck) {
+                SkillCheckStart(buffs, breaks);
+            }
+            else
+                SetupPlayerOpposedRoll(buffs, breaks);
+        }
+    });
 }
 
-document.getElementById('dieButton').addEventListener('click', (event) => {
-    var diceBuff = SafeParseInt(document.getElementById("toolkitDiceBuff").value);
-    var diceBreak = SafeParseInt(document.getElementById("toolkitDiceBreaks").value) + CountHardStress();
-    BuffBreakTotal = diceBuff - diceBreak;
-    switch (currentSelectedRadioDiceCheck) {
-        case 0:
-            skillCheckSkillLevel = lastKnownVariables['Stats']['STR'];
-            break;
-        case 1:
-            skillCheckSkillLevel = lastKnownVariables['Stats']['DEX'];
-            break;
-        case 2:
-            skillCheckSkillLevel = lastKnownVariables['Stats']['WIL'];
-            document.getElementById("blunderButton").style.display = "Block";
-            document.getElementById("stressButtonWillRoll").style.display = "Block";
-            break;
-        case 3:
-            var diceToRoll = document.getElementById('customDiceToRoll').textContent;
-            if (!CheckIfDiceInput(diceToRoll)) {
-                NegativeAlert(i18next.t('popups.skill_check_enter_dice_error'));
+function SetupPlayerOpposedRoll(buffs, breaks) {
+
+    get(ref(db, 'Parties/' + currentPartyID + '/NPCOpposedRoll')).then((snapshot) => {
+        if (snapshot.exists()) {
+            if (snapshot.val()['Instigator'] != "Player") {
+                ConfirmWindowPopup(snapshot.val()['NPCName'] + ' is already attacking you. Do you wish to roll a reaction to this?', function () {
+                    SkillCheckStart(buffs, breaks);
+                });
                 return;
             }
-            RollDice(document.getElementById('customDiceToRoll').textContent, i18next.t('popups.character_rolling_custom', { characterName: lastKnownVariables['CharacterName'], diceToRoll: diceToRoll }), CustomRollComplete);
+        }
+        SetupNPCOpposedRoll("Player", currentSkillCheck);
+        SkillCheckStart(buffs, breaks);
+    });
+}
 
-            return;
-    }
+function SetupNPCOpposedRoll(instigator, skillType) {
+    var roll = d20.roll("1d20");
+    var skillValue = SafeParseInt(activeEnemies[selectedEnemy]['Skill']);
+    var NPCOpposedRoll = [];
+    NPCOpposedRoll['NPCName'] = activeEnemies[selectedEnemy]['EnemyName'];
+    NPCOpposedRoll['RollResult'] = roll + skillValue;
+    NPCOpposedRoll['Instigator'] = instigator;
+    NPCOpposedRoll['RollType'] = skillType;
+    set(ref(db, 'Parties/' + currentPartyID + '/NPCOpposedRoll'), NPCOpposedRoll);
+}
+
+function SkillCheckStart(diceBuff, diceBreak) {
+    diceBreak + CountHardStress();
+    BuffBreakTotal = diceBuff - diceBreak;
     stressRoll = false;
-    var skillCheckTranslation = i18next.t(skillCheckString.getAttribute('static-i18n'));
+    var skillCheckTranslation = i18next.t(currentSkillCheck.toLowerCase() + '_title');
     if (BuffBreakTotal == 0)
         RollDice('1d20', i18next.t('popups.character_rolling_skillcheck', { characterName: lastKnownVariables['CharacterName'], skillCheckTranslation: skillCheckTranslation }), SkillCheckComplete);
     else
         RollDice('1d20+' + Math.abs(BuffBreakTotal) + 'd6', i18next.t('popups.character_rolling_skillcheck', { characterName: lastKnownVariables['CharacterName'], skillCheckTranslation: skillCheckTranslation }), SkillCheckComplete);
 
-});
+}
 
 function SkillCheckComplete(rollResult) {
     if (stressRoll)
@@ -6585,7 +6610,7 @@ function SkillCheckComplete(rollResult) {
                 skillCheckBuffs.push(die.value);
             });
     });
-    SkillCheckActivate(false);
+    SkillCheckActivate();
 }
 
 function CustomRollComplete(rollResult) {
@@ -6603,6 +6628,10 @@ function CustomRollComplete(rollResult) {
     });
     total = rollResult.total;
 
+
+    document.getElementById("acceptAndCloseDiceRollButton").style.display = "Block";
+    document.getElementById('RollResultLargeText').innerHTML = "<h1 id= 'RollResultLargeText'>" + i18next.t('popups.custom_diceroll_results_display', { highest: highest, total: total }) + "</h1>";
+
     AddToLog(i18next.t('popups.custom_diceroll_results', { characterName: lastKnownVariables['CharacterName'], allDice: allDice, highest: highest, total: total }));
     ResetDiceRollInfo(false);
 }
@@ -6610,10 +6639,8 @@ function CustomRollComplete(rollResult) {
 var lastSkillCheckTotalValue;
 var BuffBreakTotal = 0;
 var skillCheckD20result = 1;
-var skillCheckSkillLevel = 1;
 var skillCheckBuffs = [];
 var stressRoll = false;
-
 
 document.getElementById('pushForStressButton').addEventListener('click', (event) => {
 
@@ -6631,7 +6658,7 @@ document.getElementById('pushForStressButton').addEventListener('click', (event)
     else if (skillCheckBuffs.length > 0) {
         skillCheckBuffs.pop();
         BuffBreakTotal++;
-        SkillCheckActivate(true);
+        SkillCheckActivate();
     }
 });
 
@@ -6643,14 +6670,14 @@ function StressRollComplete(rollResult) {
     });
 
     BuffBreakTotal++;
-    SkillCheckActivate(true);
+    SkillCheckActivate();
 }
 
-function SkillCheckActivate(isPushed) {
+function SkillCheckActivate() {
 
     var BuffsExplain = "";
     var D6Highest = 0;
-    var skillCheckTranslation = i18next.t(skillCheckString.getAttribute('static-i18n'));
+    var skillCheckTranslation = i18next.t(currentSkillCheck.toLowerCase() + '_title');
     var combineDice = GetTraitTriggerKey('combine_buffs_trigger') != null;
 
     for (var i = 0; i < skillCheckBuffs.length; i++) {
@@ -6663,71 +6690,104 @@ function SkillCheckActivate(isPushed) {
         BuffsExplain += ((BuffBreakTotal > 0) ? i18next.t('buff_roll') : i18next.t('break_roll')) + " " + (i + 1) + ": " + skillCheckBuffs[i] + "<br>";
     }
 
-    lastSkillCheckTotalValue = skillCheckD20result + SafeParseInt(skillCheckSkillLevel) + (BuffBreakTotal > 0 ? D6Highest : -D6Highest);
+    lastSkillCheckTotalValue = skillCheckD20result + SafeParseInt(lastKnownVariables['Stats'][currentSkillCheck]) + (BuffBreakTotal > 0 ? D6Highest : -D6Highest);
 
     document.getElementById("pushForStressButton").style.display = "Block";
+    document.getElementById("acceptAndCloseDiceRollButton").style.display = "Block";
 
     var statIcon = '<i class="fa-solid fa-chart-simple"></i>';
-    if (skillCheckString.getAttribute('static-i18n').includes("str")) statIcon = '<i class="fa-solid fa-hand-fist"></i>';
-    if (skillCheckString.getAttribute('static-i18n').includes("dex")) statIcon = '<i class="fa-solid fa-person-running"></i>';
-    if (skillCheckString.getAttribute('static-i18n').includes("wil")) statIcon = '<i class="fa-solid fa-hat-wizard"></i>';
+    if (currentSkillCheck.includes("STR")) statIcon = '<i class="fa-solid fa-hand-fist"></i>';
+    if (currentSkillCheck.includes("DEX")) statIcon = '<i class="fa-solid fa-person-running"></i>';
+    if (currentSkillCheck.includes("WIL")) statIcon = '<i class="fa-solid fa-hat-wizard"></i>';
 
-    document.getElementById('RollResults').style = 'Display:unset';
     var combineBuffBreakText = ((D6Highest != 0) ? ((BuffBreakTotal > 0 ? " + " : " - ") + D6Highest + '<i class="fa-solid fa-dice-d6"></i>') : "");
-    document.getElementById('RollResult1').innerHTML = "<h1 id= 'RollResult1'>" + skillCheckD20result + ('<i class="fa-solid fa-dice-d20"></i>') + " + " + skillCheckSkillLevel + statIcon + combineBuffBreakText + " = " + lastSkillCheckTotalValue + "</h1>";
+    document.getElementById('RollResultLargeText').innerHTML = "<h1 id= 'RollResultLargeText'>" + skillCheckD20result + ('<i class="fa-solid fa-dice-d20"></i>') + " + " + lastKnownVariables['Stats'][currentSkillCheck] + statIcon + combineBuffBreakText + " = " + lastSkillCheckTotalValue + "</h1>";
 
+    document.getElementById('RollResultBuffs').innerHTML = "<p id= 'RollResultBuffs'><p>" + BuffsExplain + "</p>";
 
-    document.getElementById('RollResult2').innerHTML = "<p id= 'RollResult2'><p>" + BuffsExplain + "</p>";
-    var logResult = "";
+    var skillcheckLogResult = "";
+    var skillCheckSucceed = lastSkillCheckTotalValue >= 16;
 
-    if (isPushed)
-        logResult = i18next.t('popups.skill_check_result_pushed', { characterName: lastKnownVariables['CharacterName'], skillCheckTranslation: skillCheckTranslation, lastSkillCheckTotalValue: lastSkillCheckTotalValue })
-    else
-        logResult = i18next.t('popups.skill_check_result_regular', { characterName: lastKnownVariables['CharacterName'], skillCheckTranslation: skillCheckTranslation, lastSkillCheckTotalValue: lastSkillCheckTotalValue })
+    //Check if this is an Opposed check
+    get(ref(db, 'Parties/' + currentPartyID + '/NPCOpposedRoll')).then((snapshot) => {
+        if (snapshot.exists()) {
+
+            var enemyName = snapshot.val()['NPCName'];
+            var enemyRollResult = snapshot.val()['RollResult'];
+            var opposedRollType = snapshot.val()['RollType'];
+            var instigator = snapshot.val()['Instigator'];
+
+            if (SafeParseInt(lastSkillCheckTotalValue) > SafeParseInt(enemyRollResult)) {
+                skillCheckSucceedImage.src = "SVG/check-mark.svg"
+                document.getElementById('SkillCheckResultText').textContent = enemyName + " has rolled a " + enemyRollResult + ".  If you accept the roll now, you will win";
+
+                skillcheckLogResult = i18next.t('popups.opposed_check_result', { winnerName: lastKnownVariables['CharacterName'], skillType: opposedRollType, loserName: enemyName, highvalue: lastSkillCheckTotalValue, lowvalue: enemyRollResult });
+            }
+            else if (SafeParseInt(lastSkillCheckTotalValue) == SafeParseInt(enemyRollResult) && instigator == "Player") {
+                skillCheckSucceedImage.src = "SVG/check-mark.svg"
+                document.getElementById('SkillCheckResultText').textContent = enemyName + " has rolled a " + enemyRollResult + ". It's a tie, but you are the instigator so if you accept the roll now, you will win!";
+                skillcheckLogResult = i18next.t('popups.opposed_check_result', { winnerName: lastKnownVariables['CharacterName'], skillType: opposedRollType, loserName: enemyName, highvalue: lastSkillCheckTotalValue, lowvalue: enemyRollResult });
+            }
+            else {
+                skillCheckSucceedImage.src = "SVG/hazard-sign.svg"
+                document.getElementById('SkillCheckResultText').textContent = enemyName + " has rolled a " + enemyRollResult + ". If you accept the roll now, you will lose!";
+                skillcheckLogResult = i18next.t('popups.opposed_check_result', { winnerName: enemyName, skillType: opposedRollType, loserName: lastKnownVariables['CharacterName'], highvalue: enemyRollResult, lowvalue: lastSkillCheckTotalValue });
+            }
+
+            document.getElementById('skillCheckSucceedDiv').style.display = "flex";
+        }
+        else {
+            //Skill checks and casting spells
+            skillCheckSucceedImage.src = skillCheckSucceed ? "SVG/check-mark.svg" : "SVG/hazard-sign.svg";
+            if (isCastingSpell) {
+                document.getElementById('SkillCheckResultText').textContent = skillCheckSucceed ? i18next.t('spell_casting_success') : i18next.t('spell_casting_fail');
+                skillcheckLogResult = i18next.t('popups.spell_cast_result_' + (skillCheckSucceed ? "success" : "fail"), { characterName: lastKnownVariables['CharacterName'], lastSkillCheckTotalValue: lastSkillCheckTotalValue })
+
+                if (!skillCheckSucceed)
+                    skillcheckLogResult += " " + i18next.t('blunder_table.blunder_' + Math.floor(Math.random() * blunderTableAmount));
+            }
+            else {
+                document.getElementById('SkillCheckResultText').textContent = skillCheckSucceed ? i18next.t('skill_check_success', { skill: skillCheckTranslation }) : i18next.t('skill_check_fail', { skill: skillCheckTranslation });
+                skillcheckLogResult = i18next.t('popups.skill_check_result_' + (skillCheckSucceed ? "success" : "fail"), { characterName: lastKnownVariables['CharacterName'], skillCheckTranslation: skillCheckTranslation, lastSkillCheckTotalValue: lastSkillCheckTotalValue })
+            }
+            document.getElementById('skillCheckSucceedDiv').style.display = "flex";
+        }
+        lastRollLogResult = skillcheckLogResult;
+    });
+
 
     var critModData = GetTraitModifier('crit_number_mod');
     var critModResult = critModData['Result'];
     var citThreshold = (defaultValues['critNumber'] + critModResult);
     if (skillCheckD20result >= citThreshold) {
-        document.getElementById('RollResult4').innerHTML = "<p style = 'color:green' id= 'RollResult4'>Rolled a 20 on the D20! If this roll was for an attack, your attack deals double damage.</p>";
-        logResult += " ";
-        logResult += i18next.t('popups.skill_check_result_20') + (critModResult != 0 ? (" " + i18next.t('trait_modifier.modified_explain', { defaultValue: defaultValues['critNumber'], traitName: critModData['TraitName'] })) : "");
+
+        document.getElementById('RollResults').className = "RollingCurrentResult crit-hit";
+        document.getElementById('RollResultSmallText').innerHTML = "<p style = 'color:#71ff49' id= 'RollResultSmallText'>Rolled a 20 on the D20! If this roll was for an attack, your attack deals double damage.</p>";
+        skillcheckLogResult += " ";
+        skillcheckLogResult += i18next.t('popups.skill_check_result_20') + (critModResult != 0 ? (" " + i18next.t('trait_modifier.modified_explain', { defaultValue: defaultValues['critNumber'], traitName: critModData['TraitName'] })) : "");
 
         var critModStressHealData = GetTraitModifier('release_stress_crit_mod');
         if (critModStressHealData['Result'] > 0) {
             var stressAmountRemoved = RemoveStressFromInventory(critModStressHealData['Result']);
             if (stressAmountRemoved > 0)
-                logResult += " " + i18next.t('trait_modifier.released_stress_crit_explained', { traitName: critModStressHealData['TraitName'], stressAmountRemoved });
+                skillcheckLogResult += " " + i18next.t('trait_modifier.released_stress_crit_explained', { traitName: critModStressHealData['TraitName'], stressAmountRemoved });
         }
     }
     else if (skillCheckD20result == 1) {
-        document.getElementById('RollResult4').innerHTML = "<p style = 'color:red' id= 'RollResult4'>Rolled a 1 on the D20! If this roll was for an attack, your weapon is now worn.</p>";
-        logResult += " ";
-        logResult += i18next.t('popups.skill_check_result_1');
+        document.getElementById('RollResults').className = "RollingCurrentResult crit-fail";
+        document.getElementById('RollResultSmallText').innerHTML = "<p style = 'color:#9a1c1c' id= 'RollResultSmallText'>Rolled a 1 on the D20! If this roll was for an attack, your weapon is now worn.</p>";
+        skillcheckLogResult += " ";
+        skillcheckLogResult += i18next.t('popups.skill_check_result_1');
     }
     else
-        document.getElementById('RollResult4').innerHTML = "<p id= 'RollResult4'></p>";
+        document.getElementById('RollResultSmallText').innerHTML = "<p id= 'RollResultSmallText'></p>";
 
-    InformationAlert(logResult, i18next.t('popups.made_skill_check_title', { skillCheckTranslation: skillCheckTranslation }));
+
+    lastRollLogResult = skillcheckLogResult;
     ResetDiceRollInfo(false);
 }
 
 //===================================================================================================
-
-document.getElementById('diceRollType0').addEventListener('change', UpdateCurrentSelectedRadioDiceCheck);
-document.getElementById('diceRollType1').addEventListener('change', UpdateCurrentSelectedRadioDiceCheck);
-document.getElementById('diceRollType2').addEventListener('change', UpdateCurrentSelectedRadioDiceCheck);
-document.getElementById('diceRollType3').addEventListener('change', UpdateCurrentSelectedRadioDiceCheck);
-
-function UpdateCurrentSelectedRadioDiceCheck() {
-    const rbs = document.querySelectorAll('input[name="skillcheck"]');
-    for (var i = 0; i < rbs.length; i++) {
-        if (rbs[i].checked) {
-            currentSelectedRadioDiceCheck = i;
-        }
-    }
-    diceRollChanged();
-}
 
 //List panels
 var listPanelItems = ["FullLogWindow", "FullSessionRecapWindow"];
@@ -6844,6 +6904,11 @@ function HandleDamageEnemyAmount(damageString) {
     //Check if dice and roll if so
     if (CheckIfDiceInput(damageString)) {
         RollDice(damageString, i18next.t('player_damage_enemy_amount', { characterName: lastKnownVariables['CharacterName'] }), function (rollResult) {
+
+            document.getElementById('RollResultLargeText').innerHTML = "<h1 id= 'RollResultLargeText'> <i class='fa-solid fa-burst'></i>" + rollResult.total + "</h1>";
+
+            document.getElementById("acceptAndCloseDiceRollButton").style.display = "Block";
+            //TODO: Roll again button?
             HandleDamageEnemyAmount(rollResult.total);
         });
         return;
@@ -7164,17 +7229,26 @@ document.querySelectorAll('.rollCombatOrder').forEach(button => {
 
         var pcRoll = 0;
         var enemyRoll = 0;
+
+        //TODO: Make this more clear
+
         RollDice("1d6", i18next.t('popups.rolling_combat_order_explain_enemies'), function (rollResult) {
             pcRoll = rollResult.total;
+
             RollDice("1d6", i18next.t('popups.rolling_combat_order_explain_players', { beatRoll: pcRoll }), function (rollResult) {
 
                 enemyRoll = rollResult.total;
                 var result = "";
-                if (rollResult.total)
+                if (rollResult.total) {
                     if (enemyRoll > pcRoll)
                         result += i18next.t('popups.combat_order_result_enemies', { pcRoll: pcRoll, enemyRoll: enemyRoll });
                     else
                         result += i18next.t('popups.combat_order_result_players', { pcRoll: pcRoll, enemyRoll: enemyRoll });
+
+
+                    document.getElementById("acceptAndCloseDiceRollButton").style.display = "Block";
+                    document.getElementById('RollResultSmallText').innerHTML = "<p id= 'RollResultSmallText'>" + i18next.t('popups.combat_order_result_enemies', { pcRoll: pcRoll, enemyRoll: enemyRoll }) + "</p>";
+                }
                 AddToLog(result);
             });
         });
@@ -7261,27 +7335,6 @@ document.getElementById("moraleRollButton").addEventListener("click", function (
             });
         }
     }
-});
-
-document.querySelectorAll('.enemyAttackCheck').forEach(button => {
-    button.addEventListener('click', function () {
-        if (selectedEnemy != -1) {
-            if (activeEnemies[selectedEnemy] != null) {
-                var roll = d20.roll("1d20");
-                var skillValue = SafeParseInt(activeEnemies[selectedEnemy]['Skill']);
-                var resultText = i18next.t('popups.enemy_attack_roll_result', { enemyName: activeEnemies[selectedEnemy]['EnemyName'], enemyNumber: activeEnemies[selectedEnemy]['EnemyNumber'], result: (roll + skillValue) })
-                if (roll == 20) {
-                    resultText += " "
-                    resultText += i18next.t('popups.skill_check_result_20');
-                }
-                if (roll == 1) {
-                    resultText += " "
-                    resultText += i18next.t('popups.skill_check_result_1');
-                }
-                AddToLog(resultText);
-            }
-        }
-    });
 });
 
 document.getElementById("enemyCopy").addEventListener("click", function (event) {
@@ -7616,6 +7669,7 @@ function rollForSupplies(dice, locationKey) {
             total
         });
 
+        document.getElementById("acceptAndCloseDiceRollButton").style.display = "Block";
         AddToLog(logMessage);
     });
 }
@@ -7679,6 +7733,7 @@ function RollForHirelings(settlementKey, normalRoll, doubleRoll, amountOfDice = 
             result: FormatDictionaryToReadable(hirelingsForHire)
         });
 
+        document.getElementById("acceptAndCloseDiceRollButton").style.display = "Block";
         AddToLog(resultString + ".");
     });
 }

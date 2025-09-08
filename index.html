@@ -64,10 +64,42 @@
     <!-- Dice rolling window -->
     <div id="DiceBoxBackground">
         <div id="DiceRollPanel">
-            <h2 class="RollingReason" id="RollReason">Rolling for
-                joy</h2>
             <div id="dice-box"></div>
+            <div class="RollingCurrentResult" id="RollResults">
+                <h3 style="margin-bottom: 10px;" static-i18n="results_title">Results</h3>
+                <h1 id="RollResultLargeText">6</h1>
+                <p id="RollResultSmallText">You've rolled a 1! If this roll was for an attack, your weapon is now
+                    broken.
+                </p>
+                <div id="skillCheckSucceedDiv"
+                    style=" text-align: center; display: flex; align-items: center; justify-content: center;">
+                    <img id="skillCheckSucceedImage" style="width: 50px;" src="SVG/check-mark.svg" alt="">
+                    <p style="text-align: left;" id="SkillCheckResultText"></p>
+                </div>
+                <br>
+                <p id="RollResultBuffs" class="extraBottomMargin"></p>
+                <div style="display: flex; gap: 20px; justify-content: center;">
+                    <button style="display: none;" class="ModuleButton" id="pushForStressButton"
+                        style="display: block;">
+                        <img src="SVG/surprised.svg" alt="">
+                        <p static-i18n="push_for_stress_button">Push yourself<br>for 1 stress</p>
+                    </button>
+
+                    <button style="display: none;" class="ModuleButton" id="blunderButton" style="display: block;">
+                        <img src="SVG/explosive-meeting.svg" alt="">
+                        <p static-i18n="roll_on_blunder_button">Roll blunder</p>
+                    </button>
+
+                    <button style="display: none;" class="ModuleButton" id="acceptAndCloseDiceRollButton"
+                        style="display: block;">
+                        <img src="SVG/check-mark.svg" alt="">
+                        <p static-i18n="accept_and_close">Accept</p>
+                    </button>
+                </div>
+            </div>
+
         </div>
+    </div>
     </div>
 
     <!-- Mini dice rolling window -->
@@ -246,10 +278,6 @@
                                     <img src="SVG/rolling-dices.svg" alt="">
                                     <h3 static-i18n="combat_order_button">Combat<br>Order</h3>
                                 </button>
-                                <button class="enemyAttackCheck ModuleButton">
-                                    <img src="SVG/monster-grasp.svg" alt="">
-                                    <h3 static-i18n="attack_roll_enemy_button">Attack<br>Roll</h3>
-                                </button>
                                 <button id="moraleRollButton" class="ModuleButton">
                                     <img src="SVG/worried-eyes.svg" alt="">
                                     <h3 static-i18n="morale_check_button">Morale<br>Check</h3>
@@ -261,6 +289,12 @@
                                 <button id="removeMonsterButton" class="ModuleButton">
                                     <img src="SVG/coffin.svg" alt="">
                                     <h3 static-i18n="remove_enemy_button">Remove<br>Enemy</h3>
+                                </button>
+                            </div>
+                            <div>
+                                <button class="ModuleButton">
+                                    <img src="SVG/monster-grasp.svg" alt="">
+                                    <h3 static-i18n="attack_roll_enemy_button">Attack<br>Roll</h3>
                                 </button>
                             </div>
                         </div>
@@ -281,16 +315,16 @@
                 </div>
 
                 <div style="display:none;" class="ToolkitPage" id="gmKitDowntime">
-                    <div style="margin-bottom: 50px;">                        
+                    <div style="margin-bottom: 50px;">
                         <h2 static-i18n="full_rest_entire_party">x</h2>
                         <p static-i18n="full_rest_entire_party_explain"></p>
-                         <button id="FullRestEntirepartyButton" class="ModuleButton">
+                        <button id="FullRestEntirepartyButton" class="ModuleButton">
                             <img src="SVG/bed.svg" alt="">
                             <p static-i18n="full_rest_entire_party">Village<br>1d6</p>
                         </button>
                     </div>
-                        
-                    <div style="margin-bottom: 50px;">     
+
+                    <div style="margin-bottom: 50px;">
                         <h2 static-i18n="supply_roll_title">Generate supplies for settlements</h2>
                         <p static-i18n="supply_roll_explain">A settlement’s size determines how many Supplies are
                             available. These Supplies are
@@ -700,11 +734,11 @@
                 <div id="BasicPartyInfo" class="FlexAlign" style="Display:none;">
                     <div id="ChangePartyName" class="HoverEffect basicPartyInfoPanel">
                         <h2 static-i18n="party_name_title">Party name</h2>
-                        <p id="PartyNameString">-</p>
+                        <p id="PartyNameString" class="extraBottomMargin">-</p>
                     </div>
                     <div id="CopyPartyID" class="HoverEffect basicPartyInfoPanel">
                         <h2 static-i18n="party_id_title">Party-ID</h2>
-                        <p id="PartyIDString">-</p>
+                        <p id="PartyIDString" class="extraBottomMargin">-</p>
                     </div>
                     <div id="ChangeUsername" class="HoverEffect basicPartyInfoPanel">
                         <h2 static-i18n="user_name_title">User name</h2>
@@ -835,12 +869,24 @@
             <div id="PlayerDamageEnemyPanel" class="BoxFullWidth" style="border:none; display: none;">
                 <div style="display:flex; gap: 30px;">
                     <div>
-                        <h3 static-i18n="roll_for_attack_title">Roll for attack</h3>
+                        <h3 static-i18n="roll_for_attack_title">Make an opposed roll</h3>
                         <p static-i18n="roll_for_attack_explain">You can roll for attack using the<br>skill check tool
                             to see if you hit!</p>
                         <br>
-                        <button class="ModuleButton" id="OpenSkillCheckButton"
-                            static-i18n="open_skill_check_button">Open skill check</button>
+
+                        <button id="OpposeRollSTR" class="ModuleButton">
+                            <i class="fontAwesomeIcon fa-solid fa-hand-fist"></i>
+                            <p static-i18n="str_title">STR</p>
+                        </button>
+                        <button id="OpposeRollDEX" class="ModuleButton">
+                            <i class="fontAwesomeIcon fa-solid fa-running"></i>
+                            <p static-i18n="dex_title">DEX</p>
+                        </button>
+                        <button id="OpposeRollWIL" class="ModuleButton">
+                            <i class="fontAwesomeIcon fa-solid fa-hat-wizard"></i>
+                            <p static-i18n="wil_title">WIL</p>
+                        </button>
+
                     </div>
                     <div>
                         <h3 static-i18n="damage_enemy_title">Deal damage with items</h3>
@@ -1245,80 +1291,25 @@
             <div style="display:none;" class="ToolkitPage" id="toolkitTabSkillCheck">
 
                 <h2 static-i18n="skill_check_title">Skill check</h2>
-                <div>
-                    <div class="skill-check-container">
-                        <input class="HiddenRadioButton" type="radio" id="diceRollType0" name="skillcheck" value="STR">
-                        <label for="diceRollType0" class="skill-button">
-                            <i class="fa-solid fa-hand-fist"></i>
-                            <span id="diceRollRadioLabel0" static-i18n="str_title">STR</span>
-                        </label>
 
-                        <input class="HiddenRadioButton" type="radio" id="diceRollType1" name="skillcheck" value="DEX">
-                        <label for="diceRollType1" class="skill-button">
-                            <i class="fa-solid fa-running"></i>
-                            <span id="diceRollRadioLabel1" static-i18n="dex_title">DEX</span>
-                        </label>
+                <p style="color:red" id="hardStressRollText" class="extraBottomMargin"></p>
 
-                        <input class="HiddenRadioButton" type="radio" id="diceRollType2" name="skillcheck" value="WIL">
-                        <label for="diceRollType2" class="skill-button">
-                            <i class="fa-solid fa-hat-wizard"></i>
-                            <span id="diceRollRadioLabel2" static-i18n="wil_title">WIL</span>
-                        </label>
-
-                        <input class="HiddenRadioButton" type="radio" id="diceRollType3" name="skillcheck"
-                            value="CUSTOM">
-                        <label for="diceRollType3" class="skill-button">
-                            <i class="fas fa-star"></i>
-                            <span id="diceRollRadioLabel3" static-i18n="custom_title">CUSTOM</span>
-                        </label>
-                    </div>
-                </div>
-                <br>
-                <div id="BuffAndBreakValues" style="gap: 30px;">
-                    <div>
-                        <h4 static-i18n="buffs_title">Buffs</h4>
-                        <button class="ModuleButton" onclick="dec('toolkitDiceBuff')">-</button>
-                        <input value=0 type="text" id="toolkitDiceBuff" name="toolkitDiceBuff"
-                            class="NumberBox BlueFont single-line">
-                        <button class="ModuleButton" onclick="inc('toolkitDiceBuff')">+</button>
-                    </div>
-                    <div>
-                        <h4 static-i18n="breaks_title">Breaks</h4>
-                        <button class="ModuleButton" onclick="dec('toolkitDiceBreaks')">-</button>
-                        <input value=0 type="text" id="toolkitDiceBreaks" name="toolkitDiceBreaks"
-                            class="NumberBox BlueFont single-line">
-                        <button class="ModuleButton" onclick="inc('toolkitDiceBreaks')">+</button>
-                    </div>
-                </div>
-                <br>
-                <div id="customDiceToRollDiv">
-                    <p static-i18n="custom_roll_explain"> Enter which dice you wish to roll, for example: 1d6 = one
-                        6-sided die and 2d12 = 2 12-sided
-                        dice.<br>You can also roll non existing dice like d3, but they won't have an animation.</p>
-                    <br>
-                    <div style="width: 150px;" contenteditable="true"
-                        class="editable ItemInspectRightText BlueFont single-line" id="customDiceToRoll">1d6</div>
-                </div>
-                <p style="color:red" id="hardStressRollText"></p>
-                <br><br>
-                <button class="ModuleButton" id="dieButton" type="button">yee</button>
-                <br><br> <br> <br> <br> <br>
-                <div id="RollResults">
-                    <h3 style="margin-bottom: 10px;" static-i18n="results_title">Results</h3>
-                    <h1 id="RollResult1">6</h1>
-                    <p id="RollResult4">You've rolled a 1! If this roll was for an attack, your weapon is now broken.
-                    </p>
-                    <br>
-                    <p id="RollResult2">Explain</p>
-                </div>
-                <input style="display: none;" class="ModuleButton" id="pushForStressButton" type="button"
-                    value="Push yourself (1 stress)">
-                <br><br>
-                <input style="display: none;" class="ModuleButton" id="blunderButton" type="button"
-                    value="Roll on the spell blunder table">
-                <br><br>
-                <button class="ModuleButton" id="stressButtonWillRoll" static-i18n="take_stress_button">Take
-                    STRESS</button>
+                <button id="SkillCheckSTR" class="ModuleButton">
+                    <i class="fontAwesomeIcon fa-solid fa-hand-fist"></i>
+                    <p static-i18n="str_title">STR</p>
+                </button>
+                <button id="SkillCheckDEX" class="ModuleButton">
+                    <i class="fontAwesomeIcon fa-solid fa-running"></i>
+                    <p static-i18n="dex_title">STR</p>
+                </button>
+                <button id="SkillCheckWIL" class="ModuleButton">
+                    <i class="fontAwesomeIcon fa-solid fa-hat-wizard"></i>
+                    <p static-i18n="wil_title">STR</p>
+                </button>
+                <button id="SkillCheckCustom" class="ModuleButton">
+                    <i class="fontAwesomeIcon fa-solid fa-star"></i>
+                    <p static-i18n="custom_title">STR</p>
+                </button>
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabCharacterSettings">
 
