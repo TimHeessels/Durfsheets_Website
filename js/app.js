@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-app.js";
 import { getDatabase, set, update, remove, get, ref, push, onValue, onChildAdded, onChildRemoved, off, increment, serverTimestamp, onDisconnect } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-database.js";
-import { getAuth, sendPasswordResetEmail, updateProfile, signInWithPopup, GoogleAuthProvider, signOut, deleteUser, fetchSignInMethodsForEmail, signInWithEmailAndPassword, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-auth.js";
+import { getAuth, sendPasswordResetEmail, updateProfile, signInWithPopup, signInAnonymously, GoogleAuthProvider, signOut, deleteUser, fetchSignInMethodsForEmail, signInWithEmailAndPassword, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-auth.js";
 
 
 //Version numbering
@@ -285,8 +285,6 @@ function SetupApp() {
 
     var betaType = "internal"; //internal or external
 
-    document.getElementById("betaTitle").innerHTML = i18next.t(betaType + '_beta_title');
-
     // Initialize Firebase
     app = initializeApp(betaType == "internal" ? firebaseConfigPrivate : firebaseConfigBeta);
     db = getDatabase(app);
@@ -296,6 +294,9 @@ function SetupApp() {
     //Setup authentication
     auth.onAuthStateChanged((changedUser) => {
         user = changedUser;
+        if (user)
+            if (user.displayName == null || user.displayName == "")
+                ChangeUsernamePopup();
         UserUpdated();
     });
 
@@ -810,6 +811,19 @@ document.getElementById("GoogleLoginButton").addEventListener("click", async fun
     }
 });
 
+document.getElementById("AnonLoginButton").addEventListener("click", async function (event) {
+    signInAnonymously(auth)
+        .then(() => {
+            // Signed in..
+        })
+        .catch((error) => {
+            const errorCode = error.code;
+            const errorMessage = error.message;
+            NegativeAlert(errorCode + ": " + errorMessage);
+            // ...
+        });
+});
+
 document.getElementById("EmailLoginButton").addEventListener("click", () => {
     DisplayEmailLogin();
 });
@@ -920,26 +934,35 @@ document.getElementById("DeleteAccount").addEventListener("click", function (eve
     });
 });
 
-document.getElementById("ChangeUsername").addEventListener("click", async function (event) {
+document.getElementById("ChangeUsername").addEventListener("click", function (event) {
 
-    const { value: url } = await Swal.fire({
+    ChangeUsernamePopup();
+});
+
+async function ChangeUsernamePopup() {
+    const { value, isConfirmed } = await Swal.fire({
         input: "text",
         inputLabel: "Username",
-        inputPlaceholder: i18next.t('popups.enter_username')
+        inputPlaceholder: i18next.t('popups.enter_username'),
+        showCancelButton: true
     });
-    if (url) {
-        if (url.length > 0 && url.length < 100) {
+    if (!isConfirmed) {
+        if (user.displayName == null || user.displayName == "")
+            ChangeUsernamePopup();
+    }
+    if (value) {
+        if (value.length > 0 && value.length < 100) {
             updateProfile(auth.currentUser, {
-                displayName: url
+                displayName: value
             }).then(() => {
-                InformationAlert(i18next.t('popups.enter_username', { username: url }), i18next.t('username_update_title'), false);
+                InformationAlert(i18next.t('popups.username_updated', { username: value }), i18next.t('popups.username_update_title'), false);
                 UserUpdated();
             }).catch((error) => {
                 NegativeAlert("Error: " + error, i18next.t('popups.username_update_error'));
             });
         }
     }
-});
+}
 
 document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
     button.addEventListener('click', async function () {
@@ -1349,6 +1372,7 @@ function ToggleSesionRecapSize() {
 function NoPartyFound() {
     document.getElementById('BasicPartyInfo').style.display = "none";
     document.getElementById('PartyList').style.display = "none";
+    document.getElementById('playersListTitle').style.display = "none";
     document.getElementById('ListPanels').style.display = "none";
     document.getElementById('ActivePartyButtons').style.display = "none";
 
@@ -1389,7 +1413,8 @@ function SetActiveClasses() {
     document.getElementById('CenterPageContent').style.display = partyOverviewOpen ? "none" : "inline";
     document.getElementById('BasicPartyInfo').style.display = (partyOverviewOpen && validParty) ? "flex" : "none";
     document.getElementById('ActivePartyButtons').style.display = (partyOverviewOpen && validParty) ? "block" : "none";
-    document.getElementById('ListPanels').style.display = (partyOverviewOpen && validParty) ? "inline" : "none";
+    document.getElementById('ListPanels').style.display = (partyOverviewOpen && validParty) ? "inline" : "none";    
+    document.getElementById('playersListTitle').style.display =  (partyOverviewOpen && validParty) ? "inline" : "none"; 
     document.getElementById('UserAccountButtons').style.display = (partyOverviewOpen && !validParty) ? "block" : "none";
     document.getElementById('PartyButtons').style.display = (UserAccountButtons && !validParty) ? "block" : "none";
     document.getElementById('PartySelectMenu').style.display = (partyOverviewOpen && !validParty) ? "block" : "none";
@@ -6463,13 +6488,12 @@ var lastRollLogResult = "";
 document.getElementById("acceptAndCloseDiceRollButton").addEventListener('click', (event) => {
     document.getElementById('DiceBoxBackground').style.opacity = "0";
     document.getElementById('DiceBoxBackground').style.pointerEvents = "none";
-    isCastingSpell = false;
+    currentSkillCheckIsSpell = false;
 
     if (lastRollLogResult != "")
         AddToLog(lastRollLogResult);
     lastRollLogResult = "";
-
-    set(ref(db, 'Parties/' + currentPartyID + '/NPCOpposedRoll'), null);
+    currentSkillCheckIsOpposed = false;
 });
 
 document.getElementById('SkillCheckCustom').addEventListener('click', async (event) => {
@@ -6487,27 +6511,41 @@ document.getElementById('SkillCheckCustom').addEventListener('click', async (eve
 });
 
 var currentSkillCheck = null;
-var isCastingSpell = false;
+var currentSkillCheckIsOpposed = false;
+var currentSkillCheckIsSpell = false;
 characterStats.forEach(element => {
     document.getElementById('SkillCheck' + element).addEventListener('click', (event) => {
-        PopupCheckSkillCheck(element, true);
+        PopupCheckSkillCheck(element, false, false);
     });
     document.getElementById('OpposeRoll' + element).addEventListener('click', (event) => {
-        PopupCheckSkillCheck(element, false);
+        PopupCheckSkillCheck(element, true, false);
     });
 });
+document.getElementById('CastSpellCheck').addEventListener('click', (event) => {
+    if (InventorySystem['backpack'].OpenInventorySlots > 0)
+        PopupCheckSkillCheck("WIL", false, true);
+    else
+        NegativeAlert(i18next.t('popups.roll_for_spell_failed_full_inventory'));
+});
 
-function PopupCheckSkillCheck(element, isSkillCheck) {
+var currentOpposedEnemyRollResult = 0;
+function PopupCheckSkillCheck(element, isOpposed, isCastingSpell) {
     currentSkillCheck = element;
-    var translatedSkillName = i18next.t(currentSkillCheck.toLowerCase() + '_title');
+    currentSkillCheckIsOpposed = isOpposed;
+    currentSkillCheckIsSpell = isCastingSpell;
+
+    console.log("currentSkillCheckIsSpell: " + currentSkillCheckIsSpell + ",isCastingSpell:  " + isCastingSpell);
+
+    var buttonText = `${i18next.t(currentSkillCheck.toLowerCase() + '_title')} check`;
+    if (isOpposed) buttonText = i18next.t('roll_for_attack_title');
+    if (currentSkillCheckIsSpell) buttonText = i18next.t('roll_for_spell_title');
 
     Swal.fire({
-        title: `${i18next.t(currentSkillCheck.toLowerCase() + '_title')} check`,
         html: `
             <div style="display:flex; flex-direction:column; gap:16px; align-items:center;">
                 <!-- Buffs -->
                 <div style="display:flex; align-items:center; gap:12px;">
-                <span style="min-width:60px; text-align:right;">Buffs</span>
+                <span style="min-width:60px; text-align:right;">${i18next.t('buffs_title')}</span> 
                 <button type="button" id="buffMinus" class="swal2-deny">-</button>
                 <span id="buffCount">0</span>
                 <button type="button" id="buffPlus" class="swal2-confirm">+</button>
@@ -6515,16 +6553,14 @@ function PopupCheckSkillCheck(element, isSkillCheck) {
 
                 <!-- Breaks -->
                 <div style="display:flex; align-items:center; gap:12px;">
-                <span style="min-width:60px; text-align:right;">Breaks</span>
+                <span style="min-width:60px; text-align:right;">${i18next.t('breaks_title')}</span>
                 <button type="button" id="breakMinus" class="swal2-deny">-</button>
                 <span id="breakCount">0</span>
                 <button type="button" id="breakPlus" class="swal2-confirm">+</button>
                 </div>
             </div>
             `,
-        showDenyButton: currentSkillCheck == 'WIL',
-        confirmButtonText: isSkillCheck ? 'Make ' + translatedSkillName + ' check' : 'Make opposed roll',
-        denyButtonText: "Cast a spell",
+        confirmButtonText: buttonText,
         didOpen: () => {
             let buffs = 0, breaks = 0;
 
@@ -6546,42 +6582,17 @@ function PopupCheckSkillCheck(element, isSkillCheck) {
         var buffs = parseInt(document.getElementById("buffCount").innerText, 10);
         var breaks = parseInt(document.getElementById("breakCount").innerText, 10);
 
-        if (result.isConfirmed || result.isDenied) {
-            isCastingSpell = result.isDenied;
-            if (isSkillCheck) {
-                SkillCheckStart(buffs, breaks);
+        if (result.isConfirmed) {
+
+            //Setup opposed enemy roll
+            if (isOpposed) {
+                var roll = d20.roll("1d20");
+                var skillValue = SafeParseInt(activeEnemies[selectedEnemy]['Skill']);
+                currentOpposedEnemyRollResult = roll + skillValue;
             }
-            else
-                SetupPlayerOpposedRoll(buffs, breaks);
+            SkillCheckStart(buffs, breaks);
         }
     });
-}
-
-function SetupPlayerOpposedRoll(buffs, breaks) {
-
-    get(ref(db, 'Parties/' + currentPartyID + '/NPCOpposedRoll')).then((snapshot) => {
-        if (snapshot.exists()) {
-            if (snapshot.val()['Instigator'] != "Player") {
-                ConfirmWindowPopup(snapshot.val()['NPCName'] + ' is already attacking you. Do you wish to roll a reaction to this?', function () {
-                    SkillCheckStart(buffs, breaks);
-                });
-                return;
-            }
-        }
-        SetupNPCOpposedRoll("Player", currentSkillCheck);
-        SkillCheckStart(buffs, breaks);
-    });
-}
-
-function SetupNPCOpposedRoll(instigator, skillType) {
-    var roll = d20.roll("1d20");
-    var skillValue = SafeParseInt(activeEnemies[selectedEnemy]['Skill']);
-    var NPCOpposedRoll = [];
-    NPCOpposedRoll['NPCName'] = activeEnemies[selectedEnemy]['EnemyName'];
-    NPCOpposedRoll['RollResult'] = roll + skillValue;
-    NPCOpposedRoll['Instigator'] = instigator;
-    NPCOpposedRoll['RollType'] = skillType;
-    set(ref(db, 'Parties/' + currentPartyID + '/NPCOpposedRoll'), NPCOpposedRoll);
 }
 
 function SkillCheckStart(diceBuff, diceBreak) {
@@ -6709,52 +6720,48 @@ function SkillCheckActivate() {
     var skillCheckSucceed = lastSkillCheckTotalValue >= 16;
 
     //Check if this is an Opposed check
-    get(ref(db, 'Parties/' + currentPartyID + '/NPCOpposedRoll')).then((snapshot) => {
-        if (snapshot.exists()) {
 
-            var enemyName = snapshot.val()['NPCName'];
-            var enemyRollResult = snapshot.val()['RollResult'];
-            var opposedRollType = snapshot.val()['RollType'];
-            var instigator = snapshot.val()['Instigator'];
+    if (currentSkillCheckIsOpposed) {
 
-            if (SafeParseInt(lastSkillCheckTotalValue) > SafeParseInt(enemyRollResult)) {
-                skillCheckSucceedImage.src = "SVG/check-mark.svg"
-                document.getElementById('SkillCheckResultText').textContent = enemyName + " has rolled a " + enemyRollResult + ".  If you accept the roll now, you will win";
+        var enemyName = activeEnemies[selectedEnemy]['EnemyName'];
+        var opposedRollType = currentSkillCheck;
 
-                skillcheckLogResult = i18next.t('popups.opposed_check_result', { winnerName: lastKnownVariables['CharacterName'], skillType: opposedRollType, loserName: enemyName, highvalue: lastSkillCheckTotalValue, lowvalue: enemyRollResult });
-            }
-            else if (SafeParseInt(lastSkillCheckTotalValue) == SafeParseInt(enemyRollResult) && instigator == "Player") {
-                skillCheckSucceedImage.src = "SVG/check-mark.svg"
-                document.getElementById('SkillCheckResultText').textContent = enemyName + " has rolled a " + enemyRollResult + ". It's a tie, but you are the instigator so if you accept the roll now, you will win!";
-                skillcheckLogResult = i18next.t('popups.opposed_check_result', { winnerName: lastKnownVariables['CharacterName'], skillType: opposedRollType, loserName: enemyName, highvalue: lastSkillCheckTotalValue, lowvalue: enemyRollResult });
-            }
-            else {
-                skillCheckSucceedImage.src = "SVG/hazard-sign.svg"
-                document.getElementById('SkillCheckResultText').textContent = enemyName + " has rolled a " + enemyRollResult + ". If you accept the roll now, you will lose!";
-                skillcheckLogResult = i18next.t('popups.opposed_check_result', { winnerName: enemyName, skillType: opposedRollType, loserName: lastKnownVariables['CharacterName'], highvalue: enemyRollResult, lowvalue: lastSkillCheckTotalValue });
-            }
+        if (SafeParseInt(lastSkillCheckTotalValue) > SafeParseInt(currentOpposedEnemyRollResult)) {
+            skillCheckSucceedImage.src = "SVG/check-mark.svg"
+            document.getElementById('SkillCheckResultText').textContent = enemyName + " has rolled a total of " + currentOpposedEnemyRollResult + ".  If you accept the roll now, you will win!";
 
-            document.getElementById('skillCheckSucceedDiv').style.display = "flex";
+            skillcheckLogResult = i18next.t('popups.opposed_check_result', { winnerName: lastKnownVariables['CharacterName'], skillType: opposedRollType, loserName: enemyName, highvalue: lastSkillCheckTotalValue, lowvalue: currentOpposedEnemyRollResult });
+        }
+        else if (SafeParseInt(lastSkillCheckTotalValue) == SafeParseInt(currentOpposedEnemyRollResult)) {
+            skillCheckSucceedImage.src = "SVG/uncertainty.svg"
+            document.getElementById('SkillCheckResultText').textContent = enemyName + " has rolled a total of " + currentOpposedEnemyRollResult + ". It's a tie, the instigator of this opposed roll will win.";
+            skillcheckLogResult = i18next.t('popups.opposed_check_result_tied', { characterA: lastKnownVariables['CharacterName'], skillType: opposedRollType, characterB: enemyName, sameValue: lastSkillCheckTotalValue });
         }
         else {
-            //Skill checks and casting spells
-            skillCheckSucceedImage.src = skillCheckSucceed ? "SVG/check-mark.svg" : "SVG/hazard-sign.svg";
-            if (isCastingSpell) {
-                document.getElementById('SkillCheckResultText').textContent = skillCheckSucceed ? i18next.t('spell_casting_success') : i18next.t('spell_casting_fail');
-                skillcheckLogResult = i18next.t('popups.spell_cast_result_' + (skillCheckSucceed ? "success" : "fail"), { characterName: lastKnownVariables['CharacterName'], lastSkillCheckTotalValue: lastSkillCheckTotalValue })
-
-                if (!skillCheckSucceed)
-                    skillcheckLogResult += " " + i18next.t('blunder_table.blunder_' + Math.floor(Math.random() * blunderTableAmount));
-            }
-            else {
-                document.getElementById('SkillCheckResultText').textContent = skillCheckSucceed ? i18next.t('skill_check_success', { skill: skillCheckTranslation }) : i18next.t('skill_check_fail', { skill: skillCheckTranslation });
-                skillcheckLogResult = i18next.t('popups.skill_check_result_' + (skillCheckSucceed ? "success" : "fail"), { characterName: lastKnownVariables['CharacterName'], skillCheckTranslation: skillCheckTranslation, lastSkillCheckTotalValue: lastSkillCheckTotalValue })
-            }
-            document.getElementById('skillCheckSucceedDiv').style.display = "flex";
+            skillCheckSucceedImage.src = "SVG/hazard-sign.svg"
+            document.getElementById('SkillCheckResultText').textContent = enemyName + " has rolled a total of " + currentOpposedEnemyRollResult + ". If you accept the roll now, you will fail!";
+            skillcheckLogResult = i18next.t('popups.opposed_check_result', { winnerName: enemyName, skillType: opposedRollType, loserName: lastKnownVariables['CharacterName'], highvalue: currentOpposedEnemyRollResult, lowvalue: lastSkillCheckTotalValue });
         }
-        lastRollLogResult = skillcheckLogResult;
-    });
 
+        document.getElementById('skillCheckSucceedDiv').style.display = "flex";
+    }
+    else {
+        //Skill checks and casting spells
+        skillCheckSucceedImage.src = skillCheckSucceed ? "SVG/check-mark.svg" : "SVG/hazard-sign.svg";
+        if (currentSkillCheckIsSpell) {
+            document.getElementById('SkillCheckResultText').textContent = skillCheckSucceed ? i18next.t('spell_casting_success') : i18next.t('spell_casting_failed');
+            skillcheckLogResult = i18next.t('popups.spell_cast_result_' + (skillCheckSucceed ? "success" : "failed"), { characterName: lastKnownVariables['CharacterName'], lastSkillCheckTotalValue: lastSkillCheckTotalValue })
+
+            if (!skillCheckSucceed)
+                skillcheckLogResult += " " + i18next.t('blunder_table.blunder_' + Math.floor(Math.random() * blunderTableAmount));
+        }
+        else {
+            document.getElementById('SkillCheckResultText').textContent = skillCheckSucceed ? i18next.t('skill_check_success', { skill: skillCheckTranslation }) : i18next.t('skill_check_failed', { skill: skillCheckTranslation });
+            skillcheckLogResult = i18next.t('popups.skill_check_result_' + (skillCheckSucceed ? "success" : "failed"), { characterName: lastKnownVariables['CharacterName'], skillCheckTranslation: skillCheckTranslation, lastSkillCheckTotalValue: lastSkillCheckTotalValue })
+        }
+        document.getElementById('skillCheckSucceedDiv').style.display = "flex";
+    }
+    lastRollLogResult = skillcheckLogResult;
 
     var critModData = GetTraitModifier('crit_number_mod');
     var critModResult = critModData['Result'];

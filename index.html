@@ -273,7 +273,7 @@
                                     <div id="EnemyInfo-editor-container"></div>
                                 </div>
                             </div>
-                            <div>
+                            <div style="width: 100%;" class="extraBottomMargin">
                                 <button class="rollCombatOrder ModuleButton">
                                     <img src="SVG/rolling-dices.svg" alt="">
                                     <h3 static-i18n="combat_order_button">Combat<br>Order</h3>
@@ -289,12 +289,6 @@
                                 <button id="removeMonsterButton" class="ModuleButton">
                                     <img src="SVG/coffin.svg" alt="">
                                     <h3 static-i18n="remove_enemy_button">Remove<br>Enemy</h3>
-                                </button>
-                            </div>
-                            <div>
-                                <button class="ModuleButton">
-                                    <img src="SVG/monster-grasp.svg" alt="">
-                                    <h3 static-i18n="attack_roll_enemy_button">Attack<br>Roll</h3>
                                 </button>
                             </div>
                         </div>
@@ -729,7 +723,6 @@
     <div id="SideBar">
         <div id="SideBarPartyInfo" class="FlexAlign">
             <img id="DurfSheetLogo" src="img/DurfSheetsLogo.png" alt="">
-            <p id="betaTitle" style="margin-top: -30px; margin-bottom: 20px;">INTERNAL BETA</p>
             <div id="LoggedIn" class="FlexAlign" style="display: none;">
                 <div id="BasicPartyInfo" class="FlexAlign" style="Display:none;">
                     <div id="ChangePartyName" class="HoverEffect basicPartyInfoPanel">
@@ -779,6 +772,11 @@
                 </div>
             </div>
             <div id="LoggedOut" style="display: none;">
+
+                <button id="AnonLoginButton" class="ModuleButton" style="display: ruby;">
+                    <p static-i18n="login_anon">Temporary account</p> <i class="fa-solid fa-user-ninja"></i>
+                </button>
+
                 <button id="GoogleLoginButton" class="ModuleButton" style="display: ruby;">
                     <p static-i18n="login_google">Login using
                         google</p> <i class="fa-brands fa-google"></i>
@@ -824,7 +822,7 @@
                     overview</div>
             </button>
         </div>
-        <h3>Players</h3>
+        <h3 id="playersListTitle">Players</h3>
         <div id="PartyList" class="FlexAlign">
         </div>
         <div id="PartyListOther" class="FlexAlign">
@@ -1291,23 +1289,27 @@
             <div style="display:none;" class="ToolkitPage" id="toolkitTabSkillCheck">
 
                 <h2 static-i18n="skill_check_title">Skill check</h2>
-
+                <p class = "extraBottomMargin" static-i18n="skill_check_explain"> </p>
                 <p style="color:red" id="hardStressRollText" class="extraBottomMargin"></p>
 
                 <button id="SkillCheckSTR" class="ModuleButton">
                     <i class="fontAwesomeIcon fa-solid fa-hand-fist"></i>
-                    <p static-i18n="str_title">STR</p>
+                    <p static-i18n="str_check_title">STR</p>
                 </button>
                 <button id="SkillCheckDEX" class="ModuleButton">
                     <i class="fontAwesomeIcon fa-solid fa-running"></i>
-                    <p static-i18n="dex_title">STR</p>
+                    <p static-i18n="dex_check_title">STR</p>
                 </button>
                 <button id="SkillCheckWIL" class="ModuleButton">
                     <i class="fontAwesomeIcon fa-solid fa-hat-wizard"></i>
-                    <p static-i18n="wil_title">STR</p>
+                    <p static-i18n="wil_check_title">STR</p>
+                </button>
+                <button id="CastSpellCheck" class="ModuleButton">
+                    <i class="fontAwesomeIcon fa-solid fa-wand-magic"></i>
+                    <p static-i18n="spell_check_title">STR</p>
                 </button>
                 <button id="SkillCheckCustom" class="ModuleButton">
-                    <i class="fontAwesomeIcon fa-solid fa-star"></i>
+                    <i class="fontAwesomeIcon fa-solid fa-dice"></i>
                     <p static-i18n="custom_title">STR</p>
                 </button>
             </div>
