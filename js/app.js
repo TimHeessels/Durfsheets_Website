@@ -413,7 +413,7 @@ function SetupApp() {
             if (snapshot != null)
                 partyName = snapshot.val();
             document.getElementById('PartyNameString').innerHTML = partyName;
-            document.getElementById('partyNameTitle').innerHTML = partyName;            
+            document.getElementById('partyNameTitle').innerHTML = partyName;
         });
 
         document.getElementById('PartyIDString').innerHTML = currentPartyID;
@@ -879,6 +879,7 @@ document.getElementById("submitEmailLogin").addEventListener("click", async () =
 });
 
 document.getElementById("LogoutButton").addEventListener("click", function (event) {
+    OpenUserSettingsModal.style.display = "none";
     handleSignOut();
 });
 const handleSignOut = async () => {
@@ -1050,10 +1051,17 @@ function sleep(ms) {
     return new Promise(resolve => setTimeout(resolve, ms));
 }
 
+function ForgetSavedParty(partyID, partyName) {
+    ConfirmWindowPopup(i18next.t('popups.want_to_forget_party', { partyName, partyName }), function () {
+        remove(ref(db, "Users/" + user.uid + "/PreviousParties/" + partyID));
+    });
+}
+
 function UserUpdated() {
     console.log("user: " + user);
     if (user) {
         document.getElementById('UserNameString').innerHTML = user.displayName;
+        document.getElementById('LoggedInAsText').innerHTML = i18next.t('loggedin_as_text', { userName: user.displayName });
         document.getElementById('LoggedOut').style.display = "none";
         document.getElementById('LoggedIn').style.display = "flex";
 
@@ -1064,10 +1072,28 @@ function UserUpdated() {
                 previousPartyIds = snapshot.val();
                 document.getElementById('PartySelectMenuButtons').innerHTML = "";
                 for (const [key, value] of Object.entries(previousPartyIds)) {
-                    document.getElementById('PartySelectMenuButtons').innerHTML += '<button class = "ModuleButton" id = "OpenExistingParty' + key + '">' + value + '</button>';
+
+                    var newButtonholder = document.createElement("div");
+                    newButtonholder.style.textAlign = "left";
+                    document.getElementById('PartySelectMenuButtons').appendChild(newButtonholder);
+                    var newButton = document.createElement("button");
+                    newButton.className = "ModuleButton";
+                    newButton.style.maxWidth = "80%";
+                    newButton.style.maxWidth = "80%";
+                    newButton.id = "OpenExistingParty" + key;
+                    newButton.textContent = value;
+
+                    var removeFromListButton = document.createElement("button");
+                    removeFromListButton.textContent = "X";
+                    removeFromListButton.className = "ModuleButton";
+                    removeFromListButton.style.marginLeft = "5px";
+                    removeFromListButton.id = "ForgetParty" + key;
+                    newButtonholder.appendChild(newButton);
+                    newButtonholder.appendChild(removeFromListButton);
                 }
                 for (const [key, value] of Object.entries(previousPartyIds)) {
                     document.getElementById('OpenExistingParty' + key).onclick = function () { SetRoomNameAndReload(key); }
+                    document.getElementById('ForgetParty' + key).onclick = function () { ForgetSavedParty(key, value); }
                 }
             } else {
                 console.log("No data available");
@@ -1089,7 +1115,7 @@ function UserUpdated() {
             set(ref(db, 'Users/' + user.uid + "/LastSeenVersion"), applicationVersion);
         });
     } else {
-        document.getElementById('LoggedOut').style.display = "block";
+        document.getElementById('LoggedOut').style.display = "flex";
         document.getElementById('LoggedIn').style.display = "none";
     }
 }
@@ -1343,7 +1369,6 @@ function NoPartyFound() {
     document.getElementById('PartyList').style.display = "none";
     document.getElementById('playersListTitle').style.display = "none";
     document.getElementById('ListPanels').style.display = "none";
-    document.getElementById('ActivePartyButtons').style.display = "none";
 
     validParty = false;
     TogglePartyOverview(true);
@@ -1454,13 +1479,13 @@ async function UpdateCharacterList(characterList) {
     }
 
     document.getElementById('totalDarknessLightDice').style = "opacity:" + (lightState == "darkness" ? "1" : ".3");
-    document.getElementById('totalDarknessLightAmount').innerHTML = '<i class="fa-solid fa-sun"></i>' + (lightDiceTotal == 0 ? "0" : (lightDiceTotal - uniquePlayersThatNeedLight));
+    document.getElementById('totalDarknessLightAmount').innerHTML = '<i class="fa-solid fa-sun"></i> ' + (lightDiceTotal == 0 ? "0" : "-"+ lightDiceTotal);
 
     document.getElementById('dimLightLightDice').style = "opacity:" + (lightState == "dim" ? "1" : ".3");
-    document.getElementById('dimLightAmount').innerHTML = '<i class="fa-solid fa-sun"></i>' + (lightDiceTotal > 0 && lightDiceTotal < uniquePlayersThatNeedLight ? lightDiceTotal : "+1");
+    document.getElementById('dimLightAmount').innerHTML = '<i class="fa-solid fa-sun"></i> ' + (lightDiceTotal == 0 ? "+1" : (lightDiceTotal < uniquePlayersThatNeedLight ? lightDiceTotal : ( (uniquePlayersThatNeedLight-1) - lightDiceTotal)));
 
     document.getElementById('BrightLightLightDice').style = "opacity:" + (lightState == "bright" ? "1" : ".3");
-    document.getElementById('brightLightAmount').innerHTML = '<i class="fa-solid fa-sun"></i>' + (lightDiceTotal == uniquePlayersThatNeedLight ? lightDiceTotal : "+" + (uniquePlayersThatNeedLight - lightDiceTotal));
+    document.getElementById('brightLightAmount').innerHTML = '<i class="fa-solid fa-sun"></i> ' + (lightDiceTotal >= uniquePlayersThatNeedLight ? lightDiceTotal : "+" + (uniquePlayersThatNeedLight - lightDiceTotal));
 
     document.getElementById("LightDiceExemptText").style.display = (uniquePlayersExcemptFromLightDice > 0) ? "block" : "none";
     document.getElementById("LightDiceExemptText").innerHTML = i18next.t('players_exempt_from_light_dice', { count: uniquePlayersExcemptFromLightDice })
@@ -1594,18 +1619,6 @@ document.getElementById("CreateNewParty").addEventListener("click", function (ev
 });
 
 //Join existing party
-document.getElementById("JoinExistingParty").addEventListener("click", function (event) {
-    let partyID = prompt(i18next.t('popups.what_is_party_name_title'));
-
-    if (partyID == "" | partyID == null) {
-        NegativeAlert(i18next.t('popups.party_does_not_exist'));
-        return;
-    }
-
-    SetRoomNameAndReload(partyID);
-});
-
-//Join existing party
 document.getElementById("ClosePartyButton").addEventListener("click", function (event) {
     SetRoomNameAndReload("");
 });
@@ -1662,8 +1675,10 @@ document.getElementById("ImportButton").addEventListener("click", function (even
     document.body.removeChild(input);
 });
 
-document.getElementById("OpenManualButton").addEventListener("click", function (event) {
-    window.open('./manual/ENManual_11_07_25.pdf');
+document.querySelectorAll('.OpenManualButton').forEach(button => {
+    button.addEventListener('click', async function () {
+        window.open('./manual/ENManual_11_07_25.pdf');
+    });
 });
 
 
@@ -1725,8 +1740,10 @@ document.getElementById("OpenPartySettingsButton").addEventListener("click", fun
 
 //Party settings
 var OpenUserSettingsModal = document.getElementById("OpenUserSettingsModal");
-document.getElementById("OpenUserSettingsButton").addEventListener("click", function (event) {
-    OpenUserSettingsModal.style.display = "block";
+document.querySelectorAll('.OpenUserSettingsButton').forEach(button => {
+    button.addEventListener('click', async function () {
+        OpenUserSettingsModal.style.display = "block";
+    });
 });
 
 
@@ -7766,12 +7783,12 @@ function reportWindowSize() {
     }
 }
 
-document.getElementById("PrivacyButton").addEventListener("click", function () {
-    ShowPrivacyNotification();
+document.querySelectorAll('.PrivacyButton').forEach(button => {
+    button.addEventListener('click', async function () {
+        ShowPrivacyNotification();
+    });
 });
-document.getElementById("PrivacyButton2").addEventListener("click", function () {
-    ShowPrivacyNotification();
-});
+
 
 function ShowPrivacyNotification() {
     const paras = i18next.t("privacy_statement.paragraphs", { returnObjects: true });

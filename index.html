@@ -130,7 +130,7 @@
                     <button class="ModuleButton" id="LogoutButton"> <img src="SVG/exit-door.svg" alt="">
                         <p static-i18n="logout_button">Log<br>Out</p>
                     </button>
-                    <button class="ModuleButton" id="PrivacyButton"> <img src="SVG/all-seeing-eye.svg" alt="">
+                    <button class="ModuleButton PrivacyButton"> <img src="SVG/all-seeing-eye.svg" alt="">
                         <p static-i18n="privacy_statement_button">Privacy<br>Statement</p>
                     </button>
                     <button class="ModuleButton" id="DeleteAccount"> <img src="SVG/trash-can.svg" alt="">
@@ -796,7 +796,7 @@
             <img id="DurfSheetLogo" src="img/DurfSheetsLogo.png" alt="">
             <div id="LoggedIn" class="FlexAlign" style="display: none;">
                 <div id="BasicPartyInfo" class="FlexAlign" style="Display:none;">
-                    <div class="basicPartyInfoPanel">
+                    <div class="roundedPanel">
                         <h2 static-i18n="party_light_dice_title">Light dice</h2>
                         <div style="display: flex; justify-content:center; gap:15px; margin: 10px;">
                             <div id="totalDarknessLightDice" class="lightDiceState">
@@ -816,66 +816,100 @@
                             </div>
                         </div>
                         <p id="LightDiceExemptText">-</p>
-                        <button class="LightDiceCheckAll ModuleButton" static-i18n="party_light_dice_check_button"> Roll</button>
+                        <button class="LightDiceCheckAll ModuleButton" static-i18n="party_light_dice_check_button">
+                            Roll</button>
                     </div>
-                    <div class="basicPartyInfoPanel">
+                    <div class="roundedPanel">
                         <h2 id="partyNameTitle">Settings</h2>
-                        <div  style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;">
-                        <button class="ModuleButton activePartyButtons" id="OpenPartySettingsButton"> <img
-                                src="SVG/three-friends.svg" alt="">
-                            <p static-i18n="party_settings_title">Party<br>settings</p>
-                        </button>
-                        <button class="ModuleButton activePartyButtons" id="OpenUserSettingsButton"> <img
-                                src="SVG/id-card.svg" alt="">
-                            <p static-i18n="user_settings_title">User<br>settings</p>
-                        </button>
-                        <button class="ModuleButton activePartyButtons" id="OpenManualButton"> <img
-                                src="SVG/bookmarklet.svg" alt="">
-                            <p static-i18n="open_manual_title">Open<br>manual</p>
-                        </button>
-                        <button class="ModuleButton activePartyButtons" id="GMToolsButton"> <img
-                                src="SVG/ringmaster.svg" alt="">
-                            <p static-i18n="gamemaster_tools_title">Gamemaster<br>tools</p>
-                        </button>
+                        <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;">
+                            <button class="ModuleButton activePartyButtons" id="OpenPartySettingsButton"> <img
+                                    src="SVG/three-friends.svg" alt="">
+                                <p static-i18n="party_settings_title">Party<br>settings</p>
+                            </button>
+                            <button class="OpenUserSettingsButton ModuleButton activePartyButtons"> <img
+                                    src="SVG/id-card.svg" alt="">
+                                <p static-i18n="user_settings_title">User<br>settings</p>
+                            </button>
+                            <button class="ModuleButton activePartyButtons OpenManualButton"> <img
+                                    src="SVG/bookmarklet.svg" alt="">
+                                <p static-i18n="open_manual_title">Open<br>manual</p>
+                            </button>
+                            <button class="ModuleButton activePartyButtons" id="GMToolsButton"> <img
+                                    src="SVG/ringmaster.svg" alt="">
+                                <p static-i18n="gamemaster_tools_title">Gamemaster<br>tools</p>
+                            </button>
                         </div>
                     </div>
-                    <div class="basicPartyInfoPanel">
+                    <div class="roundedPanel">
                         <h2 static-i18n="users_active_title">Users active</h2>
                         <div id="ActiveUsers" style="display: flex; flex-wrap: wrap; justify-content: center;"></div>
                     </div>
                 </div>
-                <div id="PartyButtons" style="width: 205px;" style="Display:none;">
-                    <h2 static-i18n="party_settings_title">Party settings</h2>
-                    <div class="FlexAlign" style="flex-direction: column;">
-                        <button id="CreateNewParty" class="ModuleButton" static-i18n="create_new_party_button">Create a
-                            new party</button>
-                        <button id="JoinExistingParty" class="ModuleButton"
-                            static-i18n="join_existing_party_button">Join existing party</button>
+                <div id="PartyButtons" style="Display:none;">
+
+
+                    <div class="roundedPanel">
+                        <h2 static-i18n="settings_title">Party settings</h2>
+
+                        <button id="CreateNewParty" class="ModuleButton activePartyButtons"> <img src="SVG/seedling.svg"
+                                alt="">
+                            <p static-i18n="create_new_party_button">New<br>party</p>
+                        </button>
+                        <button class="OpenUserSettingsButton ModuleButton activePartyButtons"> <img
+                                src="SVG/id-card.svg" alt="">
+                            <p static-i18n="user_settings_title">User<br>settings</p>
+                        </button>
+                        <p id="LoggedInAsText" style="margin: 20px;">You are logged in as X</p>
                     </div>
                 </div>
                 <div id="PartySelectMenu" style="Display:none;">
-                    <h2 static-i18n="previous_parties_title">Previous parties</h2>
-                    <div id="PartySelectMenuButtons" class="FlexAlign" style="flex-direction: column;">
 
+                    <div class="roundedPanel">
+                        <h2 static-i18n="previous_parties_title">Previous parties</h2>
+                        <div id="PartySelectMenuButtons" class="FlexAlign" style="flex-direction: column;">
+
+                        </div>
                     </div>
                 </div>
             </div>
-            <div id="LoggedOut" style="display: none;">
+            <div id="LoggedOut" class="FlexAlign" style="display: none;">
 
-                <button id="AnonLoginButton" class="ModuleButton" style="display: ruby;">
-                    <p static-i18n="login_anon">Temporary account</p> <i class="fa-solid fa-user-ninja"></i>
-                </button>
+                <div class="roundedPanel">
+                    <h2 static-i18n="welcome_title">Welcome</h2>
+                    <p style="text-align: left;" static-i18n="welcome_explain">Yeet</p>
+                    <br><br>
+                    <button class="ModuleButton activePartyButtons OpenManualButton"> <img src="SVG/bookmarklet.svg"
+                            alt="">
+                        <p static-i18n="open_manual_title">Open<br>manual</p>
+                    </button>
+                </div>
 
-                <button id="GoogleLoginButton" class="ModuleButton" style="display: ruby;">
-                    <p static-i18n="login_google">Login using
-                        google</p> <i class="fa-brands fa-google"></i>
-                </button>
-                <button id="EmailLoginButton" class="ModuleButton" style="display: ruby;">
-                    <p static-i18n="login_email">Login using
-                        email</p> <i class="fa-solid fa-envelope"></i>
-                </button>
+                <div class="roundedPanel">
+                    <h2 static-i18n="account_title">Account</h2>
 
-                <button id="PrivacyButton2" class="ModuleButton">Privacy statement</button>
+                    <div style="display: flex; justify-content:center; gap:15px; margin: 10px; flex-wrap: wrap;">
+                        <button style="width: 130px;" id="AnonLoginButton" class="ModuleButton"> <img
+                                src="SVG/blindfold.svg" alt="">
+                            <p static-i18n="login_anon">Temporary account</p>
+                        </button>
+
+                        <button style="width: 130px;" id="GoogleLoginButton" class="ModuleButton"> <img
+                                src="SVG/google_logo.svg" alt="">
+                            <p static-i18n="login_google">Login using
+                                google</p>
+                        </button>
+                        <button style="width: 130px;" id="EmailLoginButton" class="ModuleButton"> <img
+                                src="SVG/envelope.svg" alt="">
+                            <p static-i18n="login_email">Login using
+                                email</p>
+                        </button>
+
+                        <button style="width: 130px;" class="ModuleButton PrivacyButton"> <img
+                                src="SVG/all-seeing-eye.svg" alt="">
+                            <p static-i18n="privacy_statement_button">Privacy<br>Statement</p>
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
         <div id="PartyOverviewBox" style="margin-bottom: 40px; display: none;">
