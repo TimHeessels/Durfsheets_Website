@@ -201,6 +201,21 @@ function FormatListToReadable(listToFormat) {
     return formatter.format(listToFormat);
 }
 
+function formatTimestamp(unixTimestamp) {
+  // Convert to milliseconds
+  const date = new Date(unixTimestamp);
+
+  // Example: "Mon, Sep 23, 2025, 14:35"
+  return date.toLocaleString("en-GB", { // en-GB defaults to 24h
+    weekday: "short",   // "Wed"
+    day: "numeric",     // "24"
+    month: "short",     // "Sep"
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false
+  });
+}
+
 function generateDistinctColors(count) {
     const colors = [];
     const saturation = 70; // percent

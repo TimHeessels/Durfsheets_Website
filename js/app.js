@@ -1,13 +1,14 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-app.js";
-import { getDatabase, set, update, remove, get, ref, push, onValue, onChildAdded, onChildRemoved, off, increment, serverTimestamp, onDisconnect } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-database.js";
+import { getDatabase, set, update, remove, get, ref, push, onValue, onChildAdded, onChildChanged, off, increment, serverTimestamp, onDisconnect } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-database.js";
 import { getAuth, sendPasswordResetEmail, updateProfile, signInWithPopup, signInAnonymously, GoogleAuthProvider, signOut, deleteUser, fetchSignInMethodsForEmail, signInWithEmailAndPassword, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-auth.js";
 
 
 //Version numbering
-var applicationVersion = 14;
+var applicationVersion = 15;
 
 //VARIABLES
 const itemTipInstances = [];
+const userTipInstances = [];
 let validParty = false;
 let partyOverviewOpen = false;
 let selectedCharacter = -1;
@@ -382,15 +383,12 @@ function SetupApp() {
     tippy('#XPBox', { content: i18next.t('tooltips.editXP') });
     tippy('#traitsTitle', { content: i18next.t('tooltips.traitsInfo') });
     tippy('#spellsTitle', { content: i18next.t('tooltips.spellsInfo') });
-    tippy('#CopyPartyID', { content: i18next.t('tooltips.copyPartyID') });
-    tippy('#ChangePartyName', { content: i18next.t('tooltips.changePartyName') });
     tippy('#ChangeUsername', { content: i18next.t('tooltips.changeUsername') });
     tippy('#ArcaneBlockBox', { content: i18next.t('tooltips.arcaneBlocks') });
     tippy('#ArcaneStrikesBox', { content: i18next.t('tooltips.arcaneStrikes') });
     tippy('#SessionTreasureCollectedTitle', { content: i18next.t('tooltips.sessionTreasure') });
     tippy('#SessionEnemiesDefeatedTitle', { content: i18next.t('tooltips.sessionEnemies') });
     tippy('#SessionTotalTitle', { content: i18next.t('tooltips.sessionTotal') });
-    tippy('#RollAllLightDice', { content: i18next.t('tooltips.rollLightDice') });
     tippy('#StoredGoldBox', { content: i18next.t('tooltips.storedGold') });
     tippy('#toolkitTabButtonHD', { content: i18next.t('tooltips.toolkitTabButtonHD') });
     tippy('#toolkitTabButtonRestore', { content: i18next.t('tooltips.toolkitTabButtonRestore') });
@@ -415,6 +413,7 @@ function SetupApp() {
             if (snapshot != null)
                 partyName = snapshot.val();
             document.getElementById('PartyNameString').innerHTML = partyName;
+            document.getElementById('partyNameTitle').innerHTML = partyName;            
         });
 
         document.getElementById('PartyIDString').innerHTML = currentPartyID;
@@ -434,7 +433,7 @@ function SetupApp() {
                     //Set user as active
                     var userStatusRef = ref(db, 'Parties/' + currentPartyID + '/activeUsers/' + user.uid);
                     set(userStatusRef, { userName: user.displayName, ImageURL: user.photoURL, online: true, lastActive: serverTimestamp(), SelectedCharacter: selectedCharacter });
-                    onDisconnect(userStatusRef).remove();
+                    onDisconnect(userStatusRef).update({ online: false });
                 }
                 UpdateCharacterList(snapshot);
                 SetActiveClasses();
@@ -527,43 +526,10 @@ function SetupApp() {
         onValue(ref(db, 'Parties/' + currentPartyID + '/activeUsers'), (snapshot) => {
             if (!snapshot.exists())
                 return;
+            console.log("A user changed");
+
             activeUserList = snapshot.val();
-
             UpdateActiveUserList();
-        });
-
-        onChildAdded(ref(db, 'Parties/' + currentPartyID + '/activeUsers'), (snapshot) => {
-            if (!snapshot.exists())
-                return;
-
-            //System to not show left/joined messages too soon
-            if (logoutNotificationTimer[snapshot.val()['uid']] != null) {
-                clearTimeout(logoutNotificationTimer[snapshot.val()['uid']]);
-                logoutNotificationTimer[snapshot.val()['uid']] = null;
-                return;
-            }
-        });
-
-        onChildRemoved(ref(db, 'Parties/' + currentPartyID + '/activeUsers'), (snapshot) => {
-            if (!snapshot.exists())
-                return;
-            if (snapshot.val()['uid'] == user.uid) {
-                //Tab closed add user again                        
-                var userStatusRef = ref(db, 'Parties/' + currentPartyID + '/activeUsers/' + user.uid);
-                set(userStatusRef, { userName: user.displayName, ImageURL: user.photoURL, online: true, lastActive: serverTimestamp(), SelectedCharacter: selectedCharacter });
-
-                onDisconnect(userStatusRef).remove();
-            }
-
-            //System to not show left/joined messages too soon
-            if (logoutNotificationTimer[snapshot.val()['uid']] != null) {
-                clearTimeout(logoutNotificationTimer[snapshot.val()['uid']]);
-                logoutNotificationTimer[snapshot.val()['uid']] = null;
-            }
-            console.log("Disconnect");
-            logoutNotificationTimer[snapshot.val()['uid']] = setTimeout(function () {
-                logoutNotificationTimer[snapshot.val()['uid']] = null;
-            }, 3000);
         });
 
         //Update active monsters
@@ -1002,6 +968,9 @@ document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
 
             RollDice(lightDiceToRoll + "d6", i18next.t('popups.light_dice_check_title', { listofcharacters: FormatListToReadable(charNames) }), async function (rollResult) {
 
+                const updates = {};
+
+
                 rollResult.sets[0].rolls.forEach(die => {
                     if (die.value == 1) {
                         dyingDice++;
@@ -1044,15 +1013,14 @@ document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
                                         totalResultText += " ";
                                         totalResultText += i18next.t('popups.light_dice_item_lost_charges_title', { characterName: characterValue['CharacterName'], itemName: itemValue['ItemName'], lightDiceLost: difference, lightDiceRemaining: newLightDiceResult });
                                     }
-
                                     //Update the new light dice amount on this item
-                                    set(ref(db, 'Parties/' + currentPartyID + '/Characters/' + characterKey + "/Items/" + itemKey + "/DepletableLightDice"), newLightDiceResult);
+                                    updates['Parties/' + currentPartyID + '/Characters/' + characterKey + "/Items/" + itemKey + "/DepletableLightDice"] = newLightDiceResult;
 
                                     await sleep(50);
                                 }
                                 await sleep(50);
                                 //Update new total light dice for this character
-                                set(ref(db, 'Parties/' + currentPartyID + '/CharactersBasic/' + characterKey + "/DepletableLightDiceActive"), newLightDiceTotal);
+                                updates['Parties/' + currentPartyID + '/CharactersBasic/' + characterKey + "/DepletableLightDiceActive"] = newLightDiceResult;
                             }
                         });
                         count++;
@@ -1063,19 +1031,20 @@ document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
                     totalResultText += " ";
                     totalResultText += i18next.t('popups.light_dice_no_light_went_out_title');
                 }
-
                 sleep(100);
-                console.log("Done rolling");
-
-                document.getElementById('RollResultSmallText').innerHTML = "<p style = 'color:white' id= 'RollResultSmallText'>" + totalResultText + "</p>";
-                document.getElementById("acceptAndCloseDiceRollButton").style.display = "Block";
-
-                AddToLog(totalResultText);
-                set(ref(db, 'Parties/' + currentPartyID + '/LDRollActive'), false);
+                updates['Parties/' + currentPartyID + '/LDRollActive'] = false;
+                SetupRollAcceptData(updates, totalResultText, "<p style = 'color:white' id= 'RollResultSmallText'>" + totalResultText + "</p>");
             });
         });
     });
 });
+
+function SetupRollAcceptData(fbUpdates, resultsToLog, rollResultPreviewText) {
+    fbUpdatesOnAcceptRoll = fbUpdates;
+    rollLogResultOnAcceptRoll = resultsToLog;
+    document.getElementById('RollResultSmallText').innerHTML = rollResultPreviewText;
+    document.getElementById("acceptAndCloseDiceRollButton").style.display = "Block";
+}
 
 function sleep(ms) {
     return new Promise(resolve => setTimeout(resolve, ms));
@@ -1085,7 +1054,6 @@ function UserUpdated() {
     console.log("user: " + user);
     if (user) {
         document.getElementById('UserNameString').innerHTML = user.displayName;
-        document.getElementById('LogoutButton').innerText = i18next.t('logout_button', { userName: user.displayName });
         document.getElementById('LoggedOut').style.display = "none";
         document.getElementById('LoggedIn').style.display = "flex";
 
@@ -1204,60 +1172,61 @@ async function ChangeTreasureValue(name, key) {
     }
 }
 
+const existingIcons = {};
 function UpdateActiveUserList() {
     const container = document.getElementById("ActiveUsers");
 
-    const existingIcons = {};
-    container.querySelectorAll(".active-user-wrapper").forEach(wrapper => {
-        const uid = wrapper.getAttribute("data-uid");
-        if (uid) existingIcons[uid] = wrapper;
-    });
 
     for (const [uid, userData] of Object.entries(activeUserList)) {
         const existing = existingIcons[uid];
-        if (existing) {
-            delete existingIcons[uid]; // still active
-            continue;
-        }
 
         // Create wrapper
-        const wrapper = document.createElement("div");
-        wrapper.className = "active-user-wrapper";
-        wrapper.setAttribute("data-uid", uid);
-        wrapper.title = userData.userName;
+        if (!existing) {
+            existingIcons[uid] = {};
+            existingIcons[uid]['wrapper'] = document.createElement("div");
+        }
+        existingIcons[uid]['wrapper'].className = "active-user-wrapper";
+        existingIcons[uid]['wrapper'].setAttribute("data-uid", uid);
+        existingIcons[uid]['wrapper'].id = "UserIcon_" + uid;
+
+        if (userTipInstances[uid] != null)
+            userTipInstances[uid].destroy();
+        userTipInstances[uid] = tippy('#UserIcon_' + uid, { content: userData.userName + (userData.online ? "" : " - " + i18next.t('last_online_text', { activeDate: formatTimestamp(userData.lastActive) })), })[0];
 
         // Create icon
-        const icon = document.createElement("img");
-        icon.src = userData.ImageURL || "";
-        icon.className = "user-icon-static active-user-icon";
+        if (!existing)
+            existingIcons[uid]['icon'] = document.createElement("img");
+        existingIcons[uid]['icon'].src = userData.ImageURL || "";
+        existingIcons[uid]['icon'].className = "user-icon-static active-user-icon";
         if (userData.ImageURL == null) {
-            icon.style.backgroundColor = "black";
+            existingIcons[uid]['icon'].style.backgroundColor = "black";
             const nameText = document.createElement("div");
             nameText.className = "nameTagIcon";
             if (userData.userName == null)
                 nameText.innerHTML = "??";
             else
                 nameText.innerHTML = userData.userName.substr(0, 2).toUpperCase();
-            wrapper.appendChild(nameText);
+            if (!existing)
+                existingIcons[uid]['wrapper'].appendChild(nameText);
         }
-        wrapper.appendChild(icon);
+        if (!existing)
+            existingIcons[uid]['wrapper'].appendChild(existingIcons[uid]['icon']);
 
         // Add GM badge if this is the GM
-        if (uid === activeGMIDID) {
-            const badge = document.createElement("div");
-            badge.className = "gm-badge";
-            badge.textContent = i18next.t('game_master_abbreviation');
-            icon.style.border = "2px solid gold";
-            wrapper.appendChild(badge);
+        if (!existing) {
+            existingIcons[uid]['badge'] = document.createElement("div");
+            existingIcons[uid]['wrapper'].appendChild(existingIcons[uid]['badge']);
+            existingIcons[uid]['badge'].className = "gm-badge";
+            existingIcons[uid]['badge'].textContent = i18next.t('game_master_abbreviation');
         }
-        container.appendChild(wrapper);
-    }
 
-    // Animate out users who are no longer active
-    for (const [uid, wrapper] of Object.entries(existingIcons)) {
-        const icon = wrapper.querySelector(".active-user-icon-static");
-        if (icon) icon.classList.add("removing");
-        setTimeout(() => wrapper.remove(), 200);
+        existingIcons[uid]['badge'].style.display = (uid === activeGMIDID) ? "block" : "none";
+        existingIcons[uid]['icon'].style.border = (uid === activeGMIDID) ? "2px solid gold" : "2px solid white";
+
+        if (!existing)
+            container.appendChild(existingIcons[uid]['wrapper']);
+
+        existingIcons[uid]['wrapper'].style.opacity = userData.online ? "1" : ".1";
     }
 
     UpdateCharacterButtons();
@@ -1404,19 +1373,12 @@ function SetPanelScale() {
 }
 
 function SetActiveClasses() {
-    document.getElementById('GMToolsButton').style.display = (partyOverviewOpen && validParty) ? "inline" : "none";
-    document.getElementById('ClosePartyButton').style.display = (partyOverviewOpen && validParty) ? "inline" : "none";
-    document.getElementById('DeletePartyButton').style.display = (partyOverviewOpen && validParty) ? "inline" : "none";
-    document.getElementById('BackupButton').style.display = (partyOverviewOpen && validParty) ? "inline" : "none";
-    document.getElementById('AddNewCharacterButton').style.display = (partyOverviewOpen && validParty) ? "inline" : "none";
     document.getElementById('PartyOverviewBox').style.display = partyOverviewOpen ? "none" : "block";
     document.getElementById('CenterPageContent').style.display = partyOverviewOpen ? "none" : "inline";
     document.getElementById('BasicPartyInfo').style.display = (partyOverviewOpen && validParty) ? "flex" : "none";
-    document.getElementById('ActivePartyButtons').style.display = (partyOverviewOpen && validParty) ? "block" : "none";
-    document.getElementById('ListPanels').style.display = (partyOverviewOpen && validParty) ? "inline" : "none";    
-    document.getElementById('playersListTitle').style.display =  (partyOverviewOpen && validParty) ? "inline" : "none"; 
-    document.getElementById('UserAccountButtons').style.display = (partyOverviewOpen && !validParty) ? "block" : "none";
-    document.getElementById('PartyButtons').style.display = (UserAccountButtons && !validParty) ? "block" : "none";
+    document.getElementById('ListPanels').style.display = (partyOverviewOpen && validParty) ? "inline" : "none";
+    document.getElementById('playersListTitle').style.display = (partyOverviewOpen && validParty) ? "inline" : "none";
+    document.getElementById('PartyButtons').style.display = (!validParty) ? "block" : "none";
     document.getElementById('PartySelectMenu').style.display = (partyOverviewOpen && !validParty) ? "block" : "none";
 }
 
@@ -1479,22 +1441,30 @@ async function UpdateCharacterList(characterList) {
         allTorchBearingPlayers += i18next.t('light_dice_held_explain', { lightDiceBearers: FormatListToReadable(charNames) });
     }
 
-    var lightState = " ";
     var lightNeededBrightLight = (uniquePlayersThatNeedLight - lightDiceTotal);
-    if (lightDiceTotal < 1)
-        lightState += i18next.t('light_dice_total_darkness');
-    else if (lightDiceTotal >= uniquePlayersThatNeedLight)
-        lightState += i18next.t('light_dice_bright_light');
-    else if (lightDiceTotal > 0) {
-        lightState += i18next.t('light_dice_dim_light');
-        lightState += '<br><i class="fa-solid fa-sun" aria-hidden="true"></i>';
-    }
-    if (lightNeededBrightLight > 0)
-        lightState += "<br>" + i18next.t('light_needed_for_bright_light', { lightNeeded: lightNeededBrightLight })
-    if (uniquePlayersExcemptFromLightDice > 0)
-        lightState += "<br>" + i18next.t('players_exempt_from_light_dice', { count: uniquePlayersExcemptFromLightDice })
 
-    document.getElementById("TotalLightDice").innerHTML = 'Total: <i class="fa-solid fa-sun" aria-hidden="true"></i>' + lightDiceTotal + lightState + allTorchBearingPlayers + "<br>";
+    var lightState = "darkness";
+    if (lightDiceTotal >= uniquePlayersThatNeedLight) {
+        //Bright
+        lightState = "bright";
+    }
+    else if (lightDiceTotal > 0) {
+        //Dim
+        lightState = "dim";
+    }
+
+    document.getElementById('totalDarknessLightDice').style = "opacity:" + (lightState == "darkness" ? "1" : ".3");
+    document.getElementById('totalDarknessLightAmount').innerHTML = '<i class="fa-solid fa-sun"></i>' + (lightDiceTotal == 0 ? "0" : (lightDiceTotal - uniquePlayersThatNeedLight));
+
+    document.getElementById('dimLightLightDice').style = "opacity:" + (lightState == "dim" ? "1" : ".3");
+    document.getElementById('dimLightAmount').innerHTML = '<i class="fa-solid fa-sun"></i>' + (lightDiceTotal > 0 && lightDiceTotal < uniquePlayersThatNeedLight ? lightDiceTotal : "+1");
+
+    document.getElementById('BrightLightLightDice').style = "opacity:" + (lightState == "bright" ? "1" : ".3");
+    document.getElementById('brightLightAmount').innerHTML = '<i class="fa-solid fa-sun"></i>' + (lightDiceTotal == uniquePlayersThatNeedLight ? lightDiceTotal : "+" + (uniquePlayersThatNeedLight - lightDiceTotal));
+
+    document.getElementById("LightDiceExemptText").style.display = (uniquePlayersExcemptFromLightDice > 0) ? "block" : "none";
+    document.getElementById("LightDiceExemptText").innerHTML = i18next.t('players_exempt_from_light_dice', { count: uniquePlayersExcemptFromLightDice })
+
 }
 
 function UpdateCharacterButtons() {
@@ -1526,7 +1496,7 @@ function UpdateCharacterButtons() {
     for (const [uid, userData] of Object.entries(activeUserList)) {
         if (uid == user.uid) continue;
 
-        const viewingCharacter = userData.SelectedCharacter;
+        const viewingCharacter = userData.online ? userData.SelectedCharacter : -1;
         const imgUrl = userData.ImageURL || "";
         const userName = userData.userName;
 
@@ -1747,6 +1717,19 @@ document.getElementById("RemoveCharacterButton").addEventListener("click", funct
     });
 });
 
+//Party settings
+var partySettingsModal = document.getElementById("partySettingsModal");
+document.getElementById("OpenPartySettingsButton").addEventListener("click", function (event) {
+    partySettingsModal.style.display = "block";
+});
+
+//Party settings
+var OpenUserSettingsModal = document.getElementById("OpenUserSettingsModal");
+document.getElementById("OpenUserSettingsButton").addEventListener("click", function (event) {
+    OpenUserSettingsModal.style.display = "block";
+});
+
+
 var createCharacterModal = document.getElementById("createCharacterModal");
 //Add new character
 document.getElementById("AddNewCharacterButton").addEventListener("click", function (event) {
@@ -1831,7 +1814,6 @@ document.getElementById("ActuallyCreateCharacterButton").addEventListener("click
         newTrait['TraitEffect'] = i18next.t('character_generation.character_traits.trait_' + randomTraitID + '_description');
         newTrait['TraitName'] = i18next.t('character_generation.character_traits.trait_' + randomTraitID + '_title');
 
-        console.log("Trait " + newTrait['TraitName']);
 
         newCharacterInfo['Traits'][GetUniqueID()] = newTrait;
 
@@ -2888,6 +2870,12 @@ window.addEventListener('mousedown', function (ev) {
     }
     if (event.target == createCharacterModal) {
         createCharacterModal.style.display = "none";
+    }
+    if (event.target == partySettingsModal) {
+        partySettingsModal.style.display = "none";
+    }
+    if (event.target == OpenUserSettingsModal) {
+        OpenUserSettingsModal.style.display = "none";
     }
     if (event.target == GMToolsModal) {
         GMToolsModal.style.display = "none";
@@ -5519,11 +5507,12 @@ function TakePlayerDamage() {
 
 function MakeDeathRoll(rollingReason) {
     RollDice(lastKnownVariables['HD'] + "d6", i18next.t('popups.' + rollingReason, { characterName: lastKnownVariables['CharacterName'], beatRoll: (lastKnownVariables['Wounds'] + currentWoundDamage) }), function (rollResult) {
+
+        //TODO: Add text first to see if you actually died and allow players to reroll current roll
         var damageResult = PlayerDamageResult(true, rollResult.total);
         if (damageResult) {
             MakeDeathRoll(damageResult);
         }
-
     });
 }
 
@@ -6484,15 +6473,19 @@ function GetPresetItemByKey(itemReference) {
 //===================================================================================================
 
 //Accept the current dice roll and report to the group
-var lastRollLogResult = "";
+var rollLogResultOnAcceptRoll = "";
+var fbUpdatesOnAcceptRoll = null;
 document.getElementById("acceptAndCloseDiceRollButton").addEventListener('click', (event) => {
     document.getElementById('DiceBoxBackground').style.opacity = "0";
     document.getElementById('DiceBoxBackground').style.pointerEvents = "none";
     currentSkillCheckIsSpell = false;
 
-    if (lastRollLogResult != "")
-        AddToLog(lastRollLogResult);
-    lastRollLogResult = "";
+    if (rollLogResultOnAcceptRoll != "")
+        AddToLog(rollLogResultOnAcceptRoll);
+    rollLogResultOnAcceptRoll = "";
+    if (fbUpdatesOnAcceptRoll != null)
+        update(ref(db), fbUpdatesOnAcceptRoll);
+    fbUpdatesOnAcceptRoll = null;
     currentSkillCheckIsOpposed = false;
 });
 
@@ -6761,7 +6754,7 @@ function SkillCheckActivate() {
         }
         document.getElementById('skillCheckSucceedDiv').style.display = "flex";
     }
-    lastRollLogResult = skillcheckLogResult;
+    rollLogResultOnAcceptRoll = skillcheckLogResult;
 
     var critModData = GetTraitModifier('crit_number_mod');
     var critModResult = critModData['Result'];
@@ -6790,7 +6783,7 @@ function SkillCheckActivate() {
         document.getElementById('RollResultSmallText').innerHTML = "<p id= 'RollResultSmallText'></p>";
 
 
-    lastRollLogResult = skillcheckLogResult;
+    rollLogResultOnAcceptRoll = skillcheckLogResult;
     ResetDiceRollInfo(false);
 }
 
@@ -6871,7 +6864,7 @@ document.getElementById('CopyPartyID').addEventListener("click", function (event
     LogUpdateToast(i18next.t('popups.copied_party_id', { currentPartyID: currentPartyID }));
 });
 
-document.getElementById('ChangePartyName').addEventListener("click", async function (event) {
+document.getElementById('ChangePartyNameButton').addEventListener("click", async function (event) {
 
     if (currentPartyID == -1)
         return;
@@ -7214,11 +7207,11 @@ function GetWellnessState(armor, hd, wounds, damage, getColor) {
         return "rgb(255, " + (255 - (currentState * 200)) + ", 0)";
     }
 
-    if (currentState < 0.2) i18next.t('wellnessstate_4') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
-    if (currentState >= 0.2 && currentState < 0.4) i18next.t('wellnessstate_3') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
-    if (currentState >= 0.4 && currentState < 0.6) i18next.t('wellnessstate_2') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
-    if (currentState >= 0.6 && currentState < 0.8) i18next.t('wellnessstate_1') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
-    if (currentState >= 0.8) i18next.t('wellnessstate_0') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
+    if (currentState < 0.2) return i18next.t('wellnessstate_4') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
+    if (currentState >= 0.2 && currentState < 0.4) return i18next.t('wellnessstate_3') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
+    if (currentState >= 0.4 && currentState < 0.6) return i18next.t('wellnessstate_2') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
+    if (currentState >= 0.6 && currentState < 0.8) return i18next.t('wellnessstate_1') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
+    if (currentState >= 0.8) return i18next.t('wellnessstate_0') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
     return "??";
 }
 

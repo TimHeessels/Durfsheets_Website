@@ -76,7 +76,7 @@ h3 {
     padding: 6px;
 }
 
-#forgotPasswordButton{
+#forgotPasswordButton {
     color: #007bff;
     font-size: .7em;
     cursor: pointer;
@@ -213,19 +213,31 @@ h3 {
 }
 
 .basicPartyInfoPanel {
-    max-width: 200px;
+    background: #1f1f1f4d;
+    border-radius: 15px;
+    padding: 15px;
+    width: 300px;
+}
+
+.lightAmountOverview{
+    margin: 9px;
+    font-size: 1.2em;
+}
+
+.lightDiceState{
+    width: 70px;
 }
 
 .active-user-wrapper {
     position: relative;
-    width: 35px !important;
-    height: 35px !important;
-    margin: 2px;
+    width: 45px !important;
+    height: 45px !important;
+    margin: 4px;
 }
 
 .nameTagIcon {
     position: absolute;
-    margin: 10px 7px;
+    margin: 16px 14px;
     -moz-user-select: -moz-none;
     -khtml-user-select: none;
     -webkit-user-select: none;
@@ -234,8 +246,8 @@ h3 {
 }
 
 .user-icon-static {
-    width: 32px !important;
-    height: 32px !important;
+    width: 45px !important;
+    height: 45px !important;
     border-radius: 50%;
     object-fit: cover;
     border: 2px solid white;
@@ -346,9 +358,9 @@ a.close-button {
 }
 
 .type-button.drop-hover {
-  background-color: #cceeff !important;
-  border: 2px dashed #3399ff !important;
-  transition: background-color 0.2s, border 0.2s !important;
+    background-color: #cceeff !important;
+    border: 2px dashed #3399ff !important;
+    transition: background-color 0.2s, border 0.2s !important;
 }
 
 .action-group-panel {
@@ -494,27 +506,49 @@ a.close-button {
 
 
 
- /* HIT */
-    .crit-hit {
-      animation: hitGlow 2s infinite;
+/* HIT */
+.crit-hit {
+    animation: hitGlow 2s infinite;
+}
+
+@keyframes hitGlow {
+    0% {
+        border-color: #33d028;
+        box-shadow: 0 0 0px #33d028;
     }
 
-    @keyframes hitGlow {
-      0%   { border-color: #33d028; box-shadow: 0 0 0px #33d028; }
-      50%  { border-color: #33d028; box-shadow: 0 0 10px #33d028, 0 0 30px #33d028; }
-      100% { border-color: #33d028; box-shadow: 0 0 0px #33d028; }
+    50% {
+        border-color: #33d028;
+        box-shadow: 0 0 10px #33d028, 0 0 30px #33d028;
     }
 
-    /* FAIL */
-    .crit-fail {
-      animation: failGlow 2s infinite alternate;
+    100% {
+        border-color: #33d028;
+        box-shadow: 0 0 0px #33d028;
+    }
+}
+
+/* FAIL */
+.crit-fail {
+    animation: failGlow 2s infinite alternate;
+}
+
+@keyframes failGlow {
+    0% {
+        border-color: #d02828;
+        box-shadow: 0 0 0px #d02828;
     }
 
-    @keyframes failGlow {
-      0%   { border-color: #d02828; box-shadow: 0 0 0px #d02828; }
-      50%  { border-color: #d02828; box-shadow: 0 0 10px #d02828, 0 0 30px #d02828; }
-      100% { border-color: #d02828; box-shadow: 0 0 0px #d02828; }
+    50% {
+        border-color: #d02828;
+        box-shadow: 0 0 10px #d02828, 0 0 30px #d02828;
     }
+
+    100% {
+        border-color: #d02828;
+        box-shadow: 0 0 0px #d02828;
+    }
+}
 
 
 
@@ -648,9 +682,7 @@ body {
 }
 
 .activePartyButtons {
-    width: 130px;
-    height: 130px;
-    margin: 2px 0px;
+    width: 120px;
 }
 
 .ExpandedCharacterButton {
@@ -782,9 +814,9 @@ body {
     margin-top: 10px;
 }
 
-.fontAwesomeIcon{
+.fontAwesomeIcon {
     font-size: 2.4em;
-  padding: 10px;
+    padding: 10px;
 }
 
 .toolkitButtonText {
