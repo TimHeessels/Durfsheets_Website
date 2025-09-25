@@ -220,16 +220,19 @@ async function RollMiniDice(predeterminedRoll, explain) {
     };
 }
 
-async function RollDice(diceToRoll, logReason, callback) {
+async function RollDice(diceToRoll, logReason, onRollCompleteCallback) {
     var predetermined = convertToPredetermined(diceToRoll);
     if (!predetermined.includes("d")) {
-        callback(null);
+        onRollCompleteCallback(null);
         return;
     }
 
     //Reset all buttons
     document.getElementById("blunderButton").style.display = "none";
     document.getElementById("acceptAndCloseDiceRollButton").style.display = "none";
+    document.getElementById("rerollDiceButton").style.display = "none";
+    document.getElementById("deathSaveXPTriggerButton").style.display = "none";
+    document.getElementById("relaxDiceRerollButton").style.display = "none";
     document.getElementById("pushForStressButton").style.display = "none";
 
     //Reset all result text
@@ -256,7 +259,10 @@ async function RollDice(diceToRoll, logReason, callback) {
     diceBox.roll(predetermined);
     diceBox.onRollComplete = (rollResult) => {
         setTimeout(() => {
-            callback(rollResult);
+            document.getElementById("acceptAndCloseDiceRollButton").style.display = "Block";
+            document.getElementById("rerollDiceButton").style.display = "Block";
+            document.getElementById("rerollDiceButton").onclick = function () { RollDice(diceToRoll, logReason, onRollCompleteCallback); };
+            onRollCompleteCallback(rollResult);
         }, "500");
     };
 }
@@ -1034,17 +1040,33 @@ document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
                 }
                 sleep(100);
                 updates['Parties/' + currentPartyID + '/LDRollActive'] = false;
-                SetupRollAcceptData(updates, totalResultText, "<p style = 'color:white' id= 'RollResultSmallText'>" + totalResultText + "</p>");
+                SetupRollAcceptData("<p style = 'color:white' id= 'RollResultSmallText'>" + totalResultText + "</p>", function () {
+                    //When pressing the accept button
+                    update(ref(db), updates);
+                    AddToLog(totalResultText);
+                });
             });
         });
     });
 });
 
-function SetupRollAcceptData(fbUpdates, resultsToLog, rollResultPreviewText) {
-    fbUpdatesOnAcceptRoll = fbUpdates;
-    rollLogResultOnAcceptRoll = resultsToLog;
+var acceptButtonRef = document.getElementById("acceptAndCloseDiceRollButton");
+function SetupRollAcceptData(rollResultPreviewText, buttonCallback) {
     document.getElementById('RollResultSmallText').innerHTML = rollResultPreviewText;
-    document.getElementById("acceptAndCloseDiceRollButton").style.display = "Block";
+
+    //Replace accept button effect with new callback
+    console.log("acceptButtonRef: " + acceptButtonRef);
+    acceptButtonRef.onclick = function () {
+        CloseDiceRollPanel();
+        buttonCallback();
+    };
+}
+
+function CloseDiceRollPanel() {
+    document.getElementById('DiceBoxBackground').style.opacity = "0";
+    document.getElementById('DiceBoxBackground').style.pointerEvents = "none";
+    currentSkillCheckIsSpell = false;
+    currentSkillCheckIsOpposed = false;
 }
 
 function sleep(ms) {
@@ -1479,10 +1501,10 @@ async function UpdateCharacterList(characterList) {
     }
 
     document.getElementById('totalDarknessLightDice').style = "opacity:" + (lightState == "darkness" ? "1" : ".3");
-    document.getElementById('totalDarknessLightAmount').innerHTML = '<i class="fa-solid fa-sun"></i> ' + (lightDiceTotal == 0 ? "0" : "-"+ lightDiceTotal);
+    document.getElementById('totalDarknessLightAmount').innerHTML = '<i class="fa-solid fa-sun"></i> ' + (lightDiceTotal == 0 ? "0" : "-" + lightDiceTotal);
 
     document.getElementById('dimLightLightDice').style = "opacity:" + (lightState == "dim" ? "1" : ".3");
-    document.getElementById('dimLightAmount').innerHTML = '<i class="fa-solid fa-sun"></i> ' + (lightDiceTotal == 0 ? "+1" : (lightDiceTotal < uniquePlayersThatNeedLight ? lightDiceTotal : ( (uniquePlayersThatNeedLight-1) - lightDiceTotal)));
+    document.getElementById('dimLightAmount').innerHTML = '<i class="fa-solid fa-sun"></i> ' + (lightDiceTotal == 0 ? "+1" : (lightDiceTotal < uniquePlayersThatNeedLight ? lightDiceTotal : ((uniquePlayersThatNeedLight - 1) - lightDiceTotal)));
 
     document.getElementById('BrightLightLightDice').style = "opacity:" + (lightState == "bright" ? "1" : ".3");
     document.getElementById('brightLightAmount').innerHTML = '<i class="fa-solid fa-sun"></i> ' + (lightDiceTotal >= uniquePlayersThatNeedLight ? lightDiceTotal : "+" + (uniquePlayersThatNeedLight - lightDiceTotal));
@@ -1521,7 +1543,7 @@ function UpdateCharacterButtons() {
     for (const [uid, userData] of Object.entries(activeUserList)) {
         if (uid == user.uid) continue;
 
-        const viewingCharacter = userData.online ? userData.SelectedCharacter : -1;
+        const viewingCharacter = userData.online ? userData.SelectedCharacter : null;
         const imgUrl = userData.ImageURL || "";
         const userName = userData.userName;
 
@@ -5525,12 +5547,48 @@ function TakePlayerDamage() {
 function MakeDeathRoll(rollingReason) {
     RollDice(lastKnownVariables['HD'] + "d6", i18next.t('popups.' + rollingReason, { characterName: lastKnownVariables['CharacterName'], beatRoll: (lastKnownVariables['Wounds'] + currentWoundDamage) }), function (rollResult) {
 
-        //TODO: Add text first to see if you actually died and allow players to reroll current roll
-        var damageResult = PlayerDamageResult(true, rollResult.total);
-        if (damageResult) {
-            MakeDeathRoll(damageResult);
+        var isdead = (rollResult.total <= (lastKnownVariables['Wounds'] + currentWoundDamage));
+        var resultText = isdead ? i18next.t('deathroll_will_kill') : i18next.t('deathroll_will_save');
+
+        console.log("rollResult.total: " + rollResult.total);
+        console.log("lastKnownVariables['Wounds']: " + lastKnownVariables['Wounds']);
+        console.log("currentWoundDamage: " + currentWoundDamage);
+        console.log("isdead: " + isdead);
+
+        if (SafeParseBool(lastKnownVariables['IsRelaxed'])) {
+            resultText += "<br>" + i18next.t('deathroll_relaxed');
+            document.getElementById("relaxDiceRerollButton").style.display = "block";
+            document.getElementById("relaxDiceRerollButton").onclick = function () { RelaxDiceReroll(); };
+
         }
+
+        var activeTrait = GetTraitTriggerKey('death_save_xp_trigger');
+        if (activeTrait) {
+            resultText += "<br>" + i18next.t('deathroll_xp_save');
+            document.getElementById("deathSaveXPTriggerButton").style.display = "block";
+            document.getElementById("deathSaveXPTriggerButton").onclick = function () { DeathSaveTraitActivated(activeTrait); };
+        }
+
+        SetupRollAcceptData("<p style = 'color:white' id= 'RollResultSmallText'>" + resultText + "</p>", function () {
+            PlayerDamageResult(true, rollResult.total);
+        });
     });
+}
+
+function RelaxDiceReroll() {
+    UpdateCharacterElement("IsRelaxed", false);
+    lastKnownVariables['IsRelaxed'] = false;
+    SetStatistic("Resurected", 1);
+    MakeDeathRoll('popups.character_death_roll_relaxed_survived');
+}
+
+function DeathSaveTraitActivated(activeTrait) {
+    CloseDiceRollPanel();
+    SetStatistic("XpLost", lastKnownVariables['XP']);
+    UpdateCharacterElement("XP", SafeParseInt(0));
+    RemoveCharacterElement("Traits/" + activeTrait);
+    SetStatistic("Resurected", 1);
+    AddToLog(i18next.t('popups.character_death_roll_trait_survived'));
 }
 
 function PlayerDamageResult(checkIfDead, deathRoll) {
@@ -5540,23 +5598,6 @@ function PlayerDamageResult(checkIfDead, deathRoll) {
     console.log("deathMod['Result']: " + deathMod['Result']);
 
     var characterDied = checkIfDead && (deathRoll <= (lastKnownVariables['Wounds'] + currentWoundDamage));
-
-    if (characterDied && SafeParseBool(lastKnownVariables['IsRelaxed'])) {
-        UpdateCharacterElement("IsRelaxed", false);
-        lastKnownVariables['IsRelaxed'] = false;
-        SetStatistic("Resurected", 1);
-        return "character_death_roll_relaxed_survived";
-    }
-
-    var deathSaveTrigger = GetTraitTriggerKey('death_save_xp_trigger');
-    if (characterDied && deathSaveTrigger != null) {
-        SetStatistic("XpLost", lastKnownVariables['XP']);
-        SetStatistic("XpLost", lastKnownVariables['XP']);
-        UpdateCharacterElement("XP", SafeParseInt(0));
-        RemoveCharacterElement("Traits/" + deathSaveTrigger);
-        SetStatistic("Resurected", 1);
-        return "character_death_roll_trait_survived";
-    }
 
     if (currentWoundDamage > 0)
         SetStatistic("DamageTaken", currentWoundDamage);
@@ -5619,7 +5660,6 @@ function PlayerDamageResult(checkIfDead, deathRoll) {
     AddToLog(resultstring);
     document.getElementById('toolkitDamageAmount').value = 0;
     toolkitDamageAmountChanged();
-    return null;
 }
 //===================================================================================================
 
@@ -6489,23 +6529,6 @@ function GetPresetItemByKey(itemReference) {
 //DICE ROLLS
 //===================================================================================================
 
-//Accept the current dice roll and report to the group
-var rollLogResultOnAcceptRoll = "";
-var fbUpdatesOnAcceptRoll = null;
-document.getElementById("acceptAndCloseDiceRollButton").addEventListener('click', (event) => {
-    document.getElementById('DiceBoxBackground').style.opacity = "0";
-    document.getElementById('DiceBoxBackground').style.pointerEvents = "none";
-    currentSkillCheckIsSpell = false;
-
-    if (rollLogResultOnAcceptRoll != "")
-        AddToLog(rollLogResultOnAcceptRoll);
-    rollLogResultOnAcceptRoll = "";
-    if (fbUpdatesOnAcceptRoll != null)
-        update(ref(db), fbUpdatesOnAcceptRoll);
-    fbUpdatesOnAcceptRoll = null;
-    currentSkillCheckIsOpposed = false;
-});
-
 document.getElementById('SkillCheckCustom').addEventListener('click', async (event) => {
 
     const { value: url } = await Swal.fire({
@@ -6925,7 +6948,6 @@ function HandleDamageEnemyAmount(damageString) {
             document.getElementById('RollResultLargeText').innerHTML = "<h1 id= 'RollResultLargeText'> <i class='fa-solid fa-burst'></i>" + rollResult.total + "</h1>";
 
             document.getElementById("acceptAndCloseDiceRollButton").style.display = "Block";
-            //TODO: Roll again button?
             HandleDamageEnemyAmount(rollResult.total);
         });
         return;
