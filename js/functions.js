@@ -318,3 +318,4 @@ function convertToPredetermined(rollStr) {
 
     return `${baseRoll}@${predetermined.join(',')}`;
 }
+
