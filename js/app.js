@@ -250,10 +250,10 @@ async function RollDice(diceToRoll, diceColorData, logReason, onRollCompleteCall
 
     var currentDiceRollData = [];
     currentDiceRollData['UID'] = user.uid;
-    currentDiceRollData['Reason'] = logReason; 
+    currentDiceRollData['Reason'] = logReason;
     currentDiceRollData['DiceToRoll'] = predetermined;
 
-    console.log("RollData: "+logReason); //TODO: logReason messes with with reroll 
+    console.log("RollData: " + logReason);
 
     set(ref(db, 'Parties/' + currentPartyID + '/ActiveDiceRoll'), currentDiceRollData);
     await sleep(400);
@@ -265,7 +265,7 @@ async function RollDice(diceToRoll, diceColorData, logReason, onRollCompleteCall
         setTimeout(() => {
             document.getElementById("acceptAndCloseDiceRollButton").style.display = "Block";
             document.getElementById("rerollDiceButton").style.display = "Block";
-            document.getElementById("rerollDiceButton").onclick = function () { RollDice(diceToRoll, logReason, onRollCompleteCallback); };
+            document.getElementById("rerollDiceButton").onclick = function () { RollDice(diceToRoll, diceColorData, logReason, onRollCompleteCallback); };
             onRollCompleteCallback(rollResult);
         }, "500");
     };
@@ -1061,8 +1061,8 @@ function SetupRollAcceptData(rollResultPreviewText, buttonCallback) {
     //Replace accept button effect with new callback
     console.log("acceptButtonRef: " + acceptButtonRef);
     acceptButtonRef.onclick = function () {
-        CloseDiceRollPanel();
         buttonCallback();
+        CloseDiceRollPanel();
     };
 }
 
@@ -1703,7 +1703,7 @@ document.getElementById("ImportButton").addEventListener("click", function (even
 
 document.querySelectorAll('.OpenManualButton').forEach(button => {
     button.addEventListener('click', async function () {
-        window.open('./manual/ENManual_11_07_25.pdf');
+        window.open('./manual/ENManual_26_09_25.pdf');
     });
 });
 
@@ -6822,6 +6822,12 @@ function SkillCheckActivate() {
         resultSmallString = "<p id= 'RollResultSmallText'></p>";
 
     SetupRollAcceptData(resultSmallString, function () {
+
+        console.log("currentSkillCheckIsSpell: "+currentSkillCheckIsSpell);
+        console.log("skillCheckSucceed: "+skillCheckSucceed);
+        if (currentSkillCheckIsSpell && skillCheckSucceed)
+            AddStress();
+
         AddToLog(skillcheckLogResult);
         ResetDiceRollInfo(false);
     });
@@ -7267,7 +7273,7 @@ document.querySelectorAll('.rollCombatOrder').forEach(button => {
 
         RollDice("2d6", ["#ff0000", "#0000ff"], i18next.t('popups.rolling_combat_order_explain'), function (rollResult) {
 
-            
+
             var pcRoll = rollResult.sets[0].rolls[0].value;
             var enemyRoll = rollResult.sets[0].rolls[1].value;
             var result = "";
