@@ -225,7 +225,11 @@ h3 {
 }
 
 .lightDiceState{
-    width: 70px;
+    width: 80px;
+}
+
+.lightDiceImage{
+    width: 60px;
 }
 
 .active-user-wrapper {

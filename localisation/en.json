@@ -32,7 +32,7 @@
       "By using this site, you agree to this use of your information."
     ]
   },
-  "accept_and_close": "Accept &<br>close",
+  "accept_and_close": "Accept<br>roll",
   "reroll_dice": "Reroll<br>dice",
   "reroll_relax_dice": "Use relaxed status to reroll",
   "death_save_xp_trigger_button": "Set XP to 0 to survive",
@@ -104,6 +104,7 @@
   "party_light_dice_check_button" : "Roll light dice for party",
   "permanent_light_dice_title": "Permanent light",
   "light_dice_held_explain": "Held by {{lightDiceBearers}}.",
+  "light_dice_total" : "Combined:",
   "light_dice_total_darkness": "Total<br>darkness",
   "light_dice_dim_light": "Dim<br>light",
   "light_dice_bright_light": "Bright<br>light",
@@ -430,6 +431,7 @@
   "removed_enemy_title": "Removed enemy",
   "timestamp_log": "On {{date}} at {{hour}}:{{minute}}",
   "xp_to_spend_level_up": "Spend {{xpToSpend}} xp to go from {{currentHD}} HD to {{newHD}}!",
+  "edit_enemies_button" : "Edit<br>Enemies",
   "edit_inventory_type_name_error": "Name must be {{minAmount}} and {{maxAmount}} characters long",
   "edit_inventory_type_spaces_error": "Size must be {{minAmount}} and {{maxAmount}} slots",
   "edit_inventory_type_limit_error": "Cannot go lower than {{minAmount}} or some items cannot fit. Remove them first.",

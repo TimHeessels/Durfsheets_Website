@@ -200,7 +200,6 @@ window.onload = async function () {
     });
     await diceBox.initialize();
     await miniDiceBox.initialize();
-
 }
 
 async function RollMiniDice(predeterminedRoll, explain) {
@@ -219,14 +218,12 @@ async function RollMiniDice(predeterminedRoll, explain) {
     };
 }
 
-async function RollDice(diceToRoll, diceColorData, logReason, onRollCompleteCallback) {
+async function RollDice(diceToRoll, theme, logReason, onRollCompleteCallback) {
     var predetermined = convertToPredetermined(diceToRoll);
     if (!predetermined.includes("d")) {
         onRollCompleteCallback(null);
         return;
     }
-
-    //TODO: Use diceColorData for color data on the dice
 
     //Reset all buttons
     document.getElementById("blunderButton").style.display = "none";
@@ -237,35 +234,30 @@ async function RollDice(diceToRoll, diceColorData, logReason, onRollCompleteCall
     document.getElementById("pushForStressButton").style.display = "none";
 
     //Reset all result text
-    document.getElementById('hardStressRollText').style.display = "none";
-    document.getElementById('RollResults').className = "RollingCurrentResult";
-    document.getElementById('RollResultLargeText').innerHTML = "<h1 id= 'RollResultLargeText'></h1>";
-    document.getElementById('RollResultBuffs').innerHTML = "<p id= 'RollResultBuffs'></p>";
-    document.getElementById('RollResultSmallText').innerHTML = "<p id= 'RollResultSmallText'></p>";
+    document.getElementById('skillCheckSucceedDiv').style.display = "none";
 
     //Reset panel
     document.getElementById('DiceBoxBackground').style.opacity = "1";
     document.getElementById('DiceBoxBackground').style.pointerEvents = "unset";
-    document.getElementById('skillCheckSucceedDiv').style.display = "none";
 
     var currentDiceRollData = [];
     currentDiceRollData['UID'] = user.uid;
     currentDiceRollData['Reason'] = logReason;
     currentDiceRollData['DiceToRoll'] = predetermined;
 
-    console.log("RollData: " + logReason);
 
     set(ref(db, 'Parties/' + currentPartyID + '/ActiveDiceRoll'), currentDiceRollData);
     await sleep(400);
     remove(ref(db, 'Parties/' + currentPartyID + '/ActiveDiceRoll'));
-    console.log("predetermined: " + predetermined);
+
+    //{colorset : theme != null ? theme : "default"}
 
     diceBox.roll(predetermined);
     diceBox.onRollComplete = (rollResult) => {
         setTimeout(() => {
             document.getElementById("acceptAndCloseDiceRollButton").style.display = "Block";
             document.getElementById("rerollDiceButton").style.display = "Block";
-            document.getElementById("rerollDiceButton").onclick = function () { RollDice(diceToRoll, diceColorData, logReason, onRollCompleteCallback); };
+            document.getElementById("rerollDiceButton").onclick = function () { RollDice(diceToRoll, theme, logReason, onRollCompleteCallback); };
             onRollCompleteCallback(rollResult);
         }, "500");
     };
@@ -443,6 +435,14 @@ function SetupApp() {
                     //Set user as active
                     var userStatusRef = ref(db, 'Parties/' + currentPartyID + '/activeUsers/' + user.uid);
                     set(userStatusRef, { userName: user.displayName, ImageURL: user.photoURL, online: true, lastActive: serverTimestamp(), SelectedCharacter: selectedCharacter });
+
+                    //Set latest activity for this party
+
+                    var timestamp = Date.now();
+                    var timestampReadable = formatTimestamp(timestamp);
+                    set(ref(db, 'Parties/' + currentPartyID + '/LastActivityDate'), timestamp);
+                    set(ref(db, 'Parties/' + currentPartyID + '/LastActivityDateReadable'), timestampReadable);
+
                     onDisconnect(userStatusRef).update({ online: false });
                 }
                 UpdateCharacterList(snapshot);
@@ -536,7 +536,6 @@ function SetupApp() {
         onValue(ref(db, 'Parties/' + currentPartyID + '/activeUsers'), (snapshot) => {
             if (!snapshot.exists())
                 return;
-            console.log("A user changed");
 
             activeUserList = snapshot.val();
             UpdateActiveUserList();
@@ -977,7 +976,7 @@ document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
                 count++;
             }
 
-            RollDice(lightDiceToRoll + "d6", null, i18next.t('popups.light_dice_check_title', { listofcharacters: FormatListToReadable(charNames) }), async function (rollResult) {
+            RollDice(lightDiceToRoll + "lightdice", "lightdice", i18next.t('popups.light_dice_check_title', { listofcharacters: FormatListToReadable(charNames) }), async function (rollResult) {
 
                 const updates = {};
 
@@ -1059,16 +1058,22 @@ function SetupRollAcceptData(rollResultPreviewText, buttonCallback) {
     document.getElementById('RollResultSmallText').innerHTML = rollResultPreviewText;
 
     //Replace accept button effect with new callback
-    console.log("acceptButtonRef: " + acceptButtonRef);
     acceptButtonRef.onclick = function () {
         buttonCallback();
         CloseDiceRollPanel();
     };
 }
 
+CloseDiceRollPanel();
 function CloseDiceRollPanel() {
     document.getElementById('DiceBoxBackground').style.opacity = "0";
     document.getElementById('DiceBoxBackground').style.pointerEvents = "none";
+    document.getElementById('hardStressRollText').style.display = "none";
+    document.getElementById('RollResults').className = "RollingCurrentResult";
+    document.getElementById('RollResultLargeText').innerHTML = "<h1 id= 'RollResultLargeText'></h1>";
+    document.getElementById('OpposedRollResultText').innerHTML = "<h2 id= 'OpposedRollResultText'></h2>";
+    document.getElementById('RollResultBuffs').innerHTML = "<p id= 'RollResultBuffs'></p>";
+    document.getElementById('RollResultSmallText').innerHTML = "<p id= 'RollResultSmallText'></p>";
     currentSkillCheckIsSpell = false;
     currentSkillCheckIsOpposed = false;
 }
@@ -1140,6 +1145,13 @@ function UserUpdated() {
             }
             set(ref(db, 'Users/' + user.uid + "/LastSeenVersion"), applicationVersion);
         });
+        var timestamp = Date.now();
+        var timestampReadable = formatTimestamp(timestamp);
+        console.log("timestamp: " + timestamp);
+        console.log("timestampReadable: " + timestampReadable);
+        set(ref(db, 'Users/' + user.uid + "/IsAnonymousAccount"), user.isAnonymous);
+        set(ref(db, 'Users/' + user.uid + "/LastActive"), timestamp);
+        set(ref(db, 'Users/' + user.uid + "/LastActiveReadable"), formatTimestamp(timestamp));
     } else {
         document.getElementById('LoggedOut').style.display = "flex";
         document.getElementById('LoggedIn').style.display = "none";
@@ -1492,8 +1504,6 @@ async function UpdateCharacterList(characterList) {
         allTorchBearingPlayers += i18next.t('light_dice_held_explain', { lightDiceBearers: FormatListToReadable(charNames) });
     }
 
-    var lightNeededBrightLight = (uniquePlayersThatNeedLight - lightDiceTotal);
-
     var lightState = "darkness";
     if (lightDiceTotal >= uniquePlayersThatNeedLight) {
         //Bright
@@ -1504,18 +1514,19 @@ async function UpdateCharacterList(characterList) {
         lightState = "dim";
     }
 
+    document.getElementById('currentLightAmount').innerHTML = i18next.t('light_dice_total') + ' <i class="fa-solid fa-sun"></i> ' + lightDiceTotal;
+
     document.getElementById('totalDarknessLightDice').style = "opacity:" + (lightState == "darkness" ? "1" : ".3");
-    document.getElementById('totalDarknessLightAmount').innerHTML = '<i class="fa-solid fa-sun"></i> ' + (lightDiceTotal == 0 ? "0" : "-" + lightDiceTotal);
+    document.getElementById('totalDarknessLightAmount').innerHTML = '<i class="fa-solid fa-sun"></i> 0';
 
     document.getElementById('dimLightLightDice').style = "opacity:" + (lightState == "dim" ? "1" : ".3");
-    document.getElementById('dimLightAmount').innerHTML = '<i class="fa-solid fa-sun"></i> ' + (lightDiceTotal == 0 ? "+1" : (lightDiceTotal < uniquePlayersThatNeedLight ? lightDiceTotal : ((uniquePlayersThatNeedLight - 1) - lightDiceTotal)));
+    document.getElementById('dimLightAmount').innerHTML = '<i class="fa-solid fa-sun"></i> ' + (((uniquePlayersThatNeedLight - 1) == 1) ? (uniquePlayersThatNeedLight - 1) : "1 - " + (uniquePlayersThatNeedLight - 1));
 
     document.getElementById('BrightLightLightDice').style = "opacity:" + (lightState == "bright" ? "1" : ".3");
-    document.getElementById('brightLightAmount').innerHTML = '<i class="fa-solid fa-sun"></i> ' + (lightDiceTotal >= uniquePlayersThatNeedLight ? lightDiceTotal : "+" + (uniquePlayersThatNeedLight - lightDiceTotal));
+    document.getElementById('brightLightAmount').innerHTML = '<i class="fa-solid fa-sun"></i> ' + uniquePlayersThatNeedLight + "+";
 
     document.getElementById("LightDiceExemptText").style.display = (uniquePlayersExcemptFromLightDice > 0) ? "block" : "none";
     document.getElementById("LightDiceExemptText").innerHTML = i18next.t('players_exempt_from_light_dice', { count: uniquePlayersExcemptFromLightDice })
-
 }
 
 function UpdateCharacterButtons() {
@@ -3638,8 +3649,6 @@ let HDDrainChangesRef = null;
 let WoundsChangesRef = null;
 let ArmorChangesRef = null;
 let XPChangesRef = null;
-let opposedRollsChangesA = null;
-let opposedRollsChangesB = null;
 let TraitChangesRef = null;
 let InventorySystemChangesRef = null;
 let ItemsChangesRef = null;
@@ -3653,17 +3662,17 @@ let switchingCharacter = false;
 
 //Select a specific character
 function SelectCharacter(idToSelect) {
+    if (idToSelect != -1 && switchingCharacter)
+        return;
 
     if (user != null)
         set(ref(db, 'Parties/' + currentPartyID + '/activeUsers/' + user.uid + "/SelectedCharacter"), idToSelect);
 
-    if (idToSelect != -1 && switchingCharacter)
-        return;
 
     document.getElementById('OpenEnemyMenu').style.display = (user.uid == activeGMIDID) ? "" : "none";
 
-    lastKnownVariables['Stats'] = null;
     selectedCharacter = idToSelect;
+    lastKnownVariables['Stats'] = null;
 
     //Disable all modals
     playerSelectModal.style.display = "none";
@@ -3679,23 +3688,26 @@ function SelectCharacter(idToSelect) {
     UpdateCharacterButtons();
 
     //The rest is only for valid characters
-    if (selectedCharacter == -1)
+    if (selectedCharacter == -1) {
+        OffAllCharacterListeners();
         return;
+    }
 
     currentOpenInventory = "";
     switchingCharacter = true;
     document.getElementById('Character').style.opacity = 0;
     ResetDiceRollInfo(true);
-    setTimeout(setFirebaseData, 200);
+    setTimeout(setCharacterFirebaseData, 200);
 }
 
-async function setFirebaseData() {
+async function setCharacterFirebaseData() {
     console.log("setFirebaseData");
     lastKnownVariables['HDDrain'] = 0;
     lastKnownVariables['Armor'] = [];
 
+    OffAllCharacterListeners();
+
     await FirebaseUpdateTraits();
-    await FirebaseUpdatePlayerNotes();
     await FirebaseUpdatePlayerNotes();
     await FirebaseUpdateCharacterName();
     await FirebaseUpdateCharacterType();
@@ -3720,6 +3732,49 @@ async function setFirebaseData() {
 
     document.getElementById('Character').style.opacity = 1;
     switchingCharacter = false;
+}
+
+function OffAllCharacterListeners() {
+    if (characterLoyaltyChangesRef)
+        off(characterLoyaltyChangesRef);
+    if (characterTypeChangesRef)
+        off(characterTypeChangesRef);
+    if (characterNameChangesRef)
+        off(characterNameChangesRef);
+    if (relaxStatusChangesRef)
+        off(relaxStatusChangesRef);
+    if (statisticsChangesRef)
+        off(statisticsChangesRef);
+    if (GoldChangesRef)
+        off(GoldChangesRef);
+    if (ArcaneStrikesChangesRef)
+        off(ArcaneStrikesChangesRef);
+    if (ArcaneBlocksChangesRef)
+        off(ArcaneBlocksChangesRef);
+    if (ArmorChangesRef)
+        off(ArmorChangesRef);
+    if (ItemsChangesRef)
+        off(ItemsChangesRef);
+    if (InventorySystemChangesRef)
+        off(InventorySystemChangesRef);
+    if (hirelingProffesionsChangesRef)
+        off(hirelingProffesionsChangesRef);
+    if (characterStateChangesRef)
+        off(characterStateChangesRef);
+    if (userNameChangesRef)
+        off(userNameChangesRef);
+    if (statsChangesRef)
+        off(statsChangesRef);
+    if (HDDrainChangesRef)
+        off(HDDrainChangesRef);
+    if (HDChangesRef)
+        off(HDChangesRef);
+    if (WoundsChangesRef)
+        off(WoundsChangesRef);
+    if (XPChangesRef)
+        off(XPChangesRef);
+    if (TraitChangesRef)
+        off(TraitChangesRef);
 }
 
 //-------------------------------------------------------------------------------------
@@ -3766,8 +3821,7 @@ function isCharacterNoteCursorActive() {
 
 function FirebaseUpdateCharacterName() {
     return new Promise((resolve, reject) => {
-        if (characterNameChangesRef)
-            off(characterNameChangesRef);
+
         characterNameChangesRef = ref(db, 'Parties/' + currentPartyID + '/CharactersBasic/' + selectedCharacter + "/CharacterName");
         onValue(characterNameChangesRef, (snapshot) => {
             lastKnownVariables['CharacterName'] = snapshot?.val() || "Name";
@@ -3779,8 +3833,7 @@ function FirebaseUpdateCharacterName() {
 
 function FirebaseUpdateCharacterType() {
     return new Promise((resolve, reject) => {
-        if (characterTypeChangesRef)
-            off(characterTypeChangesRef);
+
         characterTypeChangesRef = ref(db, 'Parties/' + currentPartyID + '/CharactersBasic/' + selectedCharacter + "/characterType");
         onValue(characterTypeChangesRef, (snapshot) => {
 
@@ -3822,8 +3875,7 @@ function FirebaseUpdateCharacterType() {
 
 function FirebaseUpdateCharacterLoyalty() {
     return new Promise((resolve, reject) => {
-        if (characterLoyaltyChangesRef)
-            off(characterLoyaltyChangesRef);
+
         characterLoyaltyChangesRef = ref(db, 'Parties/' + currentPartyID + '/CharactersBasic/' + selectedCharacter + "/CharacterLoyalty");
         onValue(characterLoyaltyChangesRef, (snapshot) => {
             var loyalToText = "Everyone";
@@ -3851,8 +3903,7 @@ function FirebaseUpdateCharacterLoyalty() {
 
 function FirebaseUpdateHirelingProffesion() {
     return new Promise((resolve, reject) => {
-        if (hirelingProffesionsChangesRef)
-            off(hirelingProffesionsChangesRef);
+
         hirelingProffesionsChangesRef = ref(db, 'Parties/' + currentPartyID + '/CharactersBasic/' + selectedCharacter + "/HirelingProffesion");
         onValue(hirelingProffesionsChangesRef, (snapshot) => {
 
@@ -3872,8 +3923,7 @@ function FirebaseUpdateHirelingProffesion() {
 
 function FirebaseUpdateCharacterState() {
     return new Promise((resolve, reject) => {
-        if (characterStateChangesRef)
-            off(characterStateChangesRef);
+
         characterStateChangesRef = ref(db, 'Parties/' + currentPartyID + '/CharactersBasic/' + selectedCharacter + "/characterState");
         onValue(characterStateChangesRef, (snapshot) => {
             lastKnownVariables['CharacterState'] = snapshot?.val() || "Active";
@@ -3885,8 +3935,7 @@ function FirebaseUpdateCharacterState() {
 
 function FirebaseUpdateUsername() {
     return new Promise((resolve, reject) => {
-        if (userNameChangesRef)
-            off(userNameChangesRef);
+
         userNameChangesRef = ref(db, 'Parties/' + currentPartyID + '/Characters/' + selectedCharacter + "/User");
         onValue(userNameChangesRef, (snapshot) => {
             lastKnownVariables['PlayerName'] = snapshot?.val() || "Party";
@@ -3898,8 +3947,7 @@ function FirebaseUpdateUsername() {
 
 function FirebaseUpdateStats() {
     return new Promise((resolve, reject) => {
-        if (statsChangesRef)
-            off(statsChangesRef);
+
         statsChangesRef = ref(db, 'Parties/' + currentPartyID + '/Characters/' + selectedCharacter + "/Stats");
         onValue(statsChangesRef, (snapshot) => {
             if (snapshot.val() != null) {
@@ -3945,8 +3993,7 @@ function FirebaseUpdateStats() {
 
 function FirebaseUpdateHDDrain() {
     return new Promise((resolve, reject) => {
-        if (HDDrainChangesRef)
-            off(HDDrainChangesRef);
+
         HDDrainChangesRef = ref(db, 'Parties/' + currentPartyID + '/CharactersBasic/' + selectedCharacter + "/HDDrain");
         onValue(HDDrainChangesRef, (snapshot) => {
             if (snapshot.exists()) {
@@ -3962,8 +4009,7 @@ function FirebaseUpdateHDDrain() {
 
 function FirebaseUpdateHD() {
     return new Promise((resolve, reject) => {
-        if (HDChangesRef)
-            off(HDChangesRef);
+
         HDChangesRef = ref(db, 'Parties/' + currentPartyID + '/CharactersBasic/' + selectedCharacter + "/HD");
         onValue(HDChangesRef, (snapshot) => {
             if (snapshot.exists()) {
@@ -3997,8 +4043,7 @@ function UpdateHDText() {
 
 function FirebaseUpdateWounds() {
     return new Promise((resolve, reject) => {
-        if (WoundsChangesRef)
-            off(WoundsChangesRef);
+
         WoundsChangesRef = ref(db, 'Parties/' + currentPartyID + '/CharactersBasic/' + selectedCharacter + "/Wounds");
         onValue(WoundsChangesRef, (snapshot) => {
             lastKnownVariables['Wounds'] = snapshot.val();
@@ -4013,8 +4058,7 @@ function FirebaseUpdateWounds() {
 
 function FirebaseUpdateXP() {
     return new Promise((resolve, reject) => {
-        if (XPChangesRef)
-            off(XPChangesRef);
+
         XPChangesRef = ref(db, 'Parties/' + currentPartyID + '/Characters/' + selectedCharacter + "/XP");
         onValue(XPChangesRef, (snapshot) => {
             lastKnownVariables['XP'] = SafeParseInt(snapshot?.val() || 0);
@@ -4052,8 +4096,7 @@ function FirebaseUpdateXP() {
 
 function FirebaseUpdateTraits() {
     return new Promise((resolve, reject) => {
-        if (TraitChangesRef)
-            off(TraitChangesRef);
+
         TraitChangesRef = ref(db, 'Parties/' + currentPartyID + '/Characters/' + selectedCharacter + "/Traits");
         onValue(TraitChangesRef, (snapshot) => {
             traitList = [];
@@ -4099,8 +4142,7 @@ function FirebaseUpdateTraits() {
 
 function FirebaseUpdateInventorySystem() {
     return new Promise((resolve, reject) => {
-        if (InventorySystemChangesRef)
-            off(InventorySystemChangesRef);
+
         InventorySystemChangesRef = ref(db, 'Parties/' + currentPartyID + '/Characters/' + selectedCharacter + "/InventorySystem");
         onValue(InventorySystemChangesRef, (snapshot) => {
             InventorySystem = snapshot?.val() || null;
@@ -4117,23 +4159,25 @@ function FirebaseUpdateInventorySystem() {
 
 function FirebaseUpdateItems() {
     return new Promise((resolve, reject) => {
-        if (ItemsChangesRef)
-            off(ItemsChangesRef);
-        ItemsChangesRef = ref(db, 'Parties/' + currentPartyID + '/Characters/' + selectedCharacter + "/Items");
-        onValue(ItemsChangesRef, (snapshot) => {
-            UpdateItemSlots(snapshot?.val() || []);
-            UpdateArcaneBoxes();
-            UpdateLightDiceInfo();
-            UpdateArmorInfo();
+
+        if (selectedCharacter != -1) {
+            ItemsChangesRef = ref(db, 'Parties/' + currentPartyID + '/Characters/' + selectedCharacter + "/Items");
+            onValue(ItemsChangesRef, (snapshot) => {
+                UpdateItemSlots(snapshot?.val() || []);
+                UpdateArcaneBoxes();
+                UpdateLightDiceInfo();
+                UpdateArmorInfo();
+                resolve();
+            });
+        }
+        else
             resolve();
-        });
     });
 }
 
 function FirebaseUpdateArmor() {
     return new Promise((resolve, reject) => {
-        if (ArmorChangesRef)
-            off(ArmorChangesRef);
+
         ArmorChangesRef = ref(db, 'Parties/' + currentPartyID + '/CharactersBasic/' + selectedCharacter + "/CurrentArmor");
         onValue(ArmorChangesRef, (snapshot) => {
             lastKnownVariables['Armor']['Current'] = SafeParseInt(snapshot?.val() || 0);
@@ -4145,8 +4189,7 @@ function FirebaseUpdateArmor() {
 
 function FirebaseUpdateArcaneBlocks() {
     return new Promise((resolve, reject) => {
-        if (ArcaneBlocksChangesRef)
-            off(ArcaneBlocksChangesRef);
+
         ArcaneBlocksChangesRef = ref(db, 'Parties/' + currentPartyID + '/Characters/' + selectedCharacter + "/ArcaneBlocksRemaining");
         onValue(ArcaneBlocksChangesRef, (snapshot) => {
             if (lastKnownVariables['Arcane'] == null) lastKnownVariables['Arcane'] = [];
@@ -4159,8 +4202,7 @@ function FirebaseUpdateArcaneBlocks() {
 
 function FirebaseUpdateArcaneStrikes() {
     return new Promise((resolve, reject) => {
-        if (ArcaneStrikesChangesRef)
-            off(ArcaneStrikesChangesRef);
+
         ArcaneStrikesChangesRef = ref(db, 'Parties/' + currentPartyID + '/Characters/' + selectedCharacter + "/ArcaneStrikesRemaining");
         onValue(ArcaneStrikesChangesRef, (snapshot) => {
             if (lastKnownVariables['Arcane'] == null) lastKnownVariables['Arcane'] = [];
@@ -4173,8 +4215,7 @@ function FirebaseUpdateArcaneStrikes() {
 
 function FirebaseUpdateGold() {
     return new Promise((resolve, reject) => {
-        if (GoldChangesRef)
-            off(GoldChangesRef);
+
         GoldChangesRef = ref(db, 'Parties/' + currentPartyID + '/Characters/' + selectedCharacter + "/Gold");
         onValue(GoldChangesRef, (snapshot) => {
             lastKnownVariables['Gold'] = SafeParseInt(snapshot?.val() || 0);
@@ -4188,8 +4229,7 @@ function FirebaseUpdateGold() {
 
 function FirebaseRelaxStatus() {
     return new Promise((resolve, reject) => {
-        if (relaxStatusChangesRef)
-            off(relaxStatusChangesRef);
+
         relaxStatusChangesRef = ref(db, 'Parties/' + currentPartyID + '/Characters/' + selectedCharacter + "/IsRelaxed");
         onValue(relaxStatusChangesRef, (snapshot) => {
             lastKnownVariables['IsRelaxed'] = SafeParseBool(snapshot?.val());
@@ -4201,8 +4241,6 @@ function FirebaseRelaxStatus() {
 
 function FirebaseUpdateStatistics() {
     return new Promise((resolve, reject) => {
-        if (statisticsChangesRef)
-            off(statisticsChangesRef);
         statisticsChangesRef = ref(db, "Parties/" + currentPartyID + "/Characters/" + selectedCharacter + "/Statistics");
         onValue(statisticsChangesRef, (snapshot) => {
             if (snapshot.exists())
@@ -5562,7 +5600,6 @@ function MakeDeathRoll(rollingReason) {
             resultText += "<br>" + i18next.t('deathroll_relaxed');
             document.getElementById("relaxDiceRerollButton").style.display = "block";
             document.getElementById("relaxDiceRerollButton").onclick = function () { RelaxDiceReroll(); };
-
         }
 
         var activeTrait = GetTraitTriggerKey('death_save_xp_trigger');
@@ -6623,8 +6660,14 @@ function PopupCheckSkillCheck(element, isOpposed, isCastingSpell) {
                 var roll = d20.roll("1d20");
                 var skillValue = SafeParseInt(activeEnemies[selectedEnemy]['Skill']);
                 currentOpposedEnemyRollResult = roll + skillValue;
+                //TODO: Set VS text here  + ": " + currentOpposedEnemyRollResult + ".";
+                document.getElementById('OpposedRollResultText').innerHTML = "<h2 id= 'RollResultLargeText'>" + activeEnemies[selectedEnemy]['EnemyName'] + ": " + currentOpposedEnemyRollResult + "</h2>";
+
             }
             SkillCheckStart(buffs, breaks);
+
+            //Initial
+
         }
     });
 }
@@ -6639,6 +6682,7 @@ function SkillCheckStart(diceBuff, diceBreak) {
     else
         RollDice('1d20+' + Math.abs(BuffBreakTotal) + 'd6', null, i18next.t('popups.character_rolling_skillcheck', { characterName: lastKnownVariables['CharacterName'], skillCheckTranslation: skillCheckTranslation }), SkillCheckComplete);
 
+    SetStatDiceResultText("??", 0, "??");
 }
 
 function SkillCheckComplete(rollResult) {
@@ -6716,6 +6760,17 @@ function StressRollComplete(rollResult) {
     SkillCheckActivate();
 }
 
+function SetStatDiceResultText(d20Result, highestBuff, totalValue) {
+    var statIcon = '<i class="fa-solid fa-chart-simple"></i>';
+    if (currentSkillCheck.includes("STR")) statIcon = '<i class="fa-solid fa-hand-fist"></i>';
+    if (currentSkillCheck.includes("DEX")) statIcon = '<i class="fa-solid fa-person-running"></i>';
+    if (currentSkillCheck.includes("WIL")) statIcon = '<i class="fa-solid fa-hat-wizard"></i>';
+
+    var combineBuffBreakText = ((highestBuff != 0) ? ((BuffBreakTotal > 0 ? " + " : " - ") + highestBuff + '<i class="fa-solid fa-dice-d6"></i>') : "");
+    document.getElementById('RollResultLargeText').innerHTML = "<h1 id= 'RollResultLargeText'>" + d20Result + ('<i class="fa-solid fa-dice-d20"></i>') + " + " + lastKnownVariables['Stats'][currentSkillCheck] + statIcon + combineBuffBreakText + " = " + totalValue + "</h1>";
+
+}
+
 function SkillCheckActivate() {
 
     var BuffsExplain = "";
@@ -6738,13 +6793,7 @@ function SkillCheckActivate() {
     document.getElementById("pushForStressButton").style.display = "Block";
     document.getElementById("acceptAndCloseDiceRollButton").style.display = "Block";
 
-    var statIcon = '<i class="fa-solid fa-chart-simple"></i>';
-    if (currentSkillCheck.includes("STR")) statIcon = '<i class="fa-solid fa-hand-fist"></i>';
-    if (currentSkillCheck.includes("DEX")) statIcon = '<i class="fa-solid fa-person-running"></i>';
-    if (currentSkillCheck.includes("WIL")) statIcon = '<i class="fa-solid fa-hat-wizard"></i>';
-
-    var combineBuffBreakText = ((D6Highest != 0) ? ((BuffBreakTotal > 0 ? " + " : " - ") + D6Highest + '<i class="fa-solid fa-dice-d6"></i>') : "");
-    document.getElementById('RollResultLargeText').innerHTML = "<h1 id= 'RollResultLargeText'>" + skillCheckD20result + ('<i class="fa-solid fa-dice-d20"></i>') + " + " + lastKnownVariables['Stats'][currentSkillCheck] + statIcon + combineBuffBreakText + " = " + lastSkillCheckTotalValue + "</h1>";
+    SetStatDiceResultText(skillCheckD20result, D6Highest, lastSkillCheckTotalValue);
 
     document.getElementById('RollResultBuffs').innerHTML = "<p id= 'RollResultBuffs'><p>" + BuffsExplain + "</p>";
 
@@ -6759,19 +6808,19 @@ function SkillCheckActivate() {
         var opposedRollType = currentSkillCheck;
 
         if (SafeParseInt(lastSkillCheckTotalValue) > SafeParseInt(currentOpposedEnemyRollResult)) {
-            skillCheckSucceedImage.src = "SVG/check-mark.svg"
-            document.getElementById('SkillCheckResultText').textContent = enemyName + " has rolled a total of " + currentOpposedEnemyRollResult + ".  If you accept the roll now, you will win!";
+            skillCheckSucceedImage.src = "SVG/check-mark.svg";
+            document.getElementById('SkillCheckResultText').textContent = "If you accept the roll now, you will win!";
 
             skillcheckLogResult = i18next.t('popups.opposed_check_result', { winnerName: lastKnownVariables['CharacterName'], skillType: opposedRollType, loserName: enemyName, highvalue: lastSkillCheckTotalValue, lowvalue: currentOpposedEnemyRollResult });
         }
         else if (SafeParseInt(lastSkillCheckTotalValue) == SafeParseInt(currentOpposedEnemyRollResult)) {
             skillCheckSucceedImage.src = "SVG/uncertainty.svg"
-            document.getElementById('SkillCheckResultText').textContent = enemyName + " has rolled a total of " + currentOpposedEnemyRollResult + ". It's a tie, the instigator of this opposed roll will win.";
+            document.getElementById('SkillCheckResultText').textContent = "It's a tie, the instigator of this opposed roll will win.";
             skillcheckLogResult = i18next.t('popups.opposed_check_result_tied', { characterA: lastKnownVariables['CharacterName'], skillType: opposedRollType, characterB: enemyName, sameValue: lastSkillCheckTotalValue });
         }
         else {
             skillCheckSucceedImage.src = "SVG/hazard-sign.svg"
-            document.getElementById('SkillCheckResultText').textContent = enemyName + " has rolled a total of " + currentOpposedEnemyRollResult + ". If you accept the roll now, you will fail!";
+            document.getElementById('SkillCheckResultText').textContent = "If you accept the roll now, you will fail!";
             skillcheckLogResult = i18next.t('popups.opposed_check_result', { winnerName: enemyName, skillType: opposedRollType, loserName: lastKnownVariables['CharacterName'], highvalue: currentOpposedEnemyRollResult, lowvalue: lastSkillCheckTotalValue });
         }
 
@@ -6823,8 +6872,8 @@ function SkillCheckActivate() {
 
     SetupRollAcceptData(resultSmallString, function () {
 
-        console.log("currentSkillCheckIsSpell: "+currentSkillCheckIsSpell);
-        console.log("skillCheckSucceed: "+skillCheckSucceed);
+        console.log("currentSkillCheckIsSpell: " + currentSkillCheckIsSpell);
+        console.log("skillCheckSucceed: " + skillCheckSucceed);
         if (currentSkillCheckIsSpell && skillCheckSucceed)
             AddStress();
 
@@ -7010,11 +7059,11 @@ function HandleDamageEnemyAmount(damageString) {
         logText += i18next.t('popups.player_damage_enemy_armor_depleted');
     }
     else if (woundDamage > 0 && armorDamage)
-        logText += i18next.t('popups.player_damage_enemy_armor_depleted_and_wounded', { woundDamage: woundDamage });
+        logText += " " + i18next.t('popups.player_damage_enemy_armor_depleted_and_wounded', { woundDamage: woundDamage });
     else if (armorDamage > 0)
-        logText += i18next.t('popups.player_damage_enemy_armor_damaged');
+        logText += " " + i18next.t('popups.player_damage_enemy_armor_damaged');
     else
-        logText += i18next.t('popups.player_damage_enemy_wounded', { woundDamage: woundDamage });
+        logText += " " + i18next.t('popups.player_damage_enemy_wounded', { woundDamage: woundDamage });
 
     if (enemyIsDead) {
         logText += " ";
@@ -7271,7 +7320,7 @@ document.querySelectorAll('.rollCombatOrder').forEach(button => {
             return;
         }
 
-        RollDice("2d6", ["#ff0000", "#0000ff"], i18next.t('popups.rolling_combat_order_explain'), function (rollResult) {
+        RollDice("2d6", null, i18next.t('popups.rolling_combat_order_explain'), function (rollResult) {
 
 
             var pcRoll = rollResult.sets[0].rolls[0].value;

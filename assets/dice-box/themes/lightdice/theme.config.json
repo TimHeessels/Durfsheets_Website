@@ -1,0 +1,20 @@
+{
+	"name": "Light Dice",
+	"systemName": "lightdice",
+	"author": "Frank Ali",
+  "version": 0.2,
+  "meshFile": "lightdice.json",
+	"material": {
+		"type": "color",
+		"diffuseTexture": {
+			"light": "diffuse-light.png",
+			"dark": "diffuse-dark.png"
+		},
+		"diffuseLevel": 1,
+		"bumpTexture": "normal.png",
+		"bumpLevel": 0.5,
+		"specularTexture": "specular.jpg",
+		"specularPower": 1
+	},
+	"diceAvailable": ["d6"]
+}

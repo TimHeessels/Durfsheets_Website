@@ -12,9 +12,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kalam&family=Roboto:wght@100;400;500&display=swap"
         rel="stylesheet">
-    <link type="text/css" rel="stylesheet" href="css/cssReset.css?v=14">
-    <link type="text/css" rel="stylesheet" href="css/style.css?v=14">
-    <link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=14">
+    <link type="text/css" rel="stylesheet" href="css/cssReset.css?v=15">
+    <link type="text/css" rel="stylesheet" href="css/style.css?v=15">
+    <link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=15">
     <link type="text/css" rel="stylesheet" href="css/toastify.min.css">
     <link type="text/css" rel="stylesheet" href="https://www.gstatic.com/firebasejs/ui/6.0.1/firebase-ui-auth.css" />
     <link type="text/css" rel="stylesheet" href="css/fireworkCSS.css" />
@@ -68,9 +68,8 @@
             <div class="RollingCurrentResult" id="RollResults">
                 <h3 style="margin-bottom: 10px;" static-i18n="results_title">Results</h3>
                 <h1 id="RollResultLargeText">6</h1>
-                <p id="RollResultSmallText">You've rolled a 1! If this roll was for an attack, your weapon is now
-                    broken.
-                </p>
+                <h2 id="OpposedRollResultText">6</h2>
+                <p id="RollResultSmallText">You've rolled a 1! If this roll was for an attack, your weapon is now                    broken.                </p>
                 <div id="skillCheckSucceedDiv"
                     style=" text-align: center; display: flex; align-items: center; justify-content: center;">
                     <img id="skillCheckSucceedImage" style="width: 50px;" src="SVG/check-mark.svg" alt="">
@@ -102,12 +101,12 @@
                     </button>
 
                     <button style="display: none;" class="ModuleButton" id="rerollDiceButton" style="display: block;">
-                        <img src="SVG/anticlockwise-rotation.svg" alt="">
+                        <img src="SVG/rolling-dice-cup.svg" alt="">
                         <p static-i18n="reroll_dice">Reroll</p>
                     </button>
                     <button style="display: none;" class="ModuleButton" id="acceptAndCloseDiceRollButton"
                         style="display: block;">
-                        <img src="SVG/check-mark.svg" alt="">
+                        <img src="SVG/rolling-dices.svg" alt="">
                         <p static-i18n="accept_and_close">Accept</p>
                     </button>
                 </div>
@@ -285,7 +284,7 @@
                     </div>
                     <div id="ActiveEnemiesButtons" style="margin-bottom: 80px;">
                         <button class="rollCombatOrder ModuleButton">
-                            <img src="SVG/rolling-dices.svg" alt="">
+                            <img src="SVG/fast-arrow.svg" alt="">
                             <p static-i18n="combat_order_button">Combat<br>Order</p>
                         </button>
                         <button id="removeAllEnemies" class="ModuleButton">
@@ -361,7 +360,7 @@
                             </div>
                             <div style="width: 100%;" class="extraBottomMargin">
                                 <button class="rollCombatOrder ModuleButton">
-                                    <img src="SVG/rolling-dices.svg" alt="">
+                                    <img src="SVG/fast-arrow.svg" alt="">
                                     <h3 static-i18n="combat_order_button">Combat<br>Order</h3>
                                 </button>
                                 <button id="moraleRollButton" class="ModuleButton">
@@ -813,19 +812,20 @@
                 <div id="BasicPartyInfo" class="FlexAlign" style="Display:none;">
                     <div class="roundedPanel">
                         <h2 static-i18n="party_light_dice_title">Light dice</h2>
+                                <p class="lightAmountOverview" id="currentLightAmount"></p>
                         <div style="display: flex; justify-content:center; gap:15px; margin: 10px;">
                             <div id="totalDarknessLightDice" class="lightDiceState">
-                                <img src="SVG/sight-disabled.svg" alt="">
+                                <img class="lightDiceImage" src="SVG/sight-disabled.svg" alt="">
                                 <p static-i18n="light_dice_total_darkness">Total darkness</p>
                                 <p class="lightAmountOverview" id="totalDarknessLightAmount"></p>
                             </div>
                             <div id="dimLightLightDice" class="lightDiceState">
-                                <img src="SVG/candlebright.svg" alt="">
+                                <img class="lightDiceImage" src="SVG/candlebright.svg" alt="">
                                 <p static-i18n="light_dice_dim_light">Dim light</p>
                                 <p class="lightAmountOverview" id="dimLightAmount"></p>
                             </div>
                             <div id="BrightLightLightDice" class="lightDiceState">
-                                <img src="SVG/barbed-sun.svg" alt="">
+                                <img class="lightDiceImage" src="SVG/barbed-sun.svg" alt="">
                                 <p static-i18n="light_dice_bright_light">Bright light</p>
                                 <p class="lightAmountOverview" id="brightLightAmount"></p>
                             </div>
@@ -1012,7 +1012,7 @@
             </div>
             <div id="PlayerNoEnemySelected" style="margin-bottom: 40px;">
                 <button class="rollCombatOrder ModuleButton">
-                    <img src="SVG/rolling-dices.svg" alt="">
+                    <img src="SVG/fast-arrow.svg" alt="">
                     <p static-i18n="combat_order_button">Combat<br>Order</p>
                 </button>
                 <button id="OpenEnemyMenu" class="ModuleButton">
@@ -1449,8 +1449,8 @@
             </div>
         </div>
     </div>
-    <script src="js/app.js?v=14" type="module"></script>
-    <script src="js/functions.js?v=14"></script>
+    <script src="js/app.js?v=15" type="module"></script>
+    <script src="js/functions.js?v=15"></script>
 </body>
 
 </html>
