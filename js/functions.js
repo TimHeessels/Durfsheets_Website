@@ -295,26 +295,26 @@ function isValidDice(input) {
 }
 
 function convertToPredetermined(rollStr) {
-    const diceRegex = /(\d+)d(\d+)/g;
+    // Match things like:
+    // 1d6, 2w10, 3test8, 4roll, 5dice (no sides)
+    const diceRegex = /(\d+)\s*([a-zA-Z]+)\s*(\d+)?/g;
     const predetermined = [];
     let match;
-    const parts = [];
 
     while ((match = diceRegex.exec(rollStr)) !== null) {
-        const [full, countStr, sidesStr] = match;
+        const [, countStr, sep, sidesStr] = match;
         const count = parseInt(countStr);
-        const sides = parseInt(sidesStr);
+        const sides = sidesStr ? parseInt(sidesStr) : null;
 
-        // Generate random dice results
+        // If no sides given, we can decide what to do
+        // Here we default to 6-sided dice
+        const effectiveSides = sides || 6;
+
         for (let i = 0; i < count; i++) {
-            predetermined.push(Math.floor(Math.random() * sides) + 1);
+            predetermined.push(Math.floor(Math.random() * effectiveSides) + 1);
         }
-
-        parts.push(full);
     }
 
-    // Reconstruct the base roll string (keeping any `+` or math operators)
-    const baseRoll = rollStr.replace(/\s/g, '').split(/@/)[0]; // remove whitespace and any accidental @ section
-
+    const baseRoll = rollStr.replace(/\s/g, '').split(/@/)[0];
     return `${baseRoll}@${predetermined.join(',')}`;
 }

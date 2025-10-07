@@ -15122,6 +15122,7 @@ const Ps = {
   lightdice: {
     name: "Light dice (1 = hit)",
     type: "d6",
+    //labels: ["X", " ", " ", " ", " ", " "],
     labels: ["X", " ", " ", " ", " ", " "],
     values: [1, 6],
     scale: 0.9

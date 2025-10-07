@@ -218,8 +218,12 @@ async function RollMiniDice(predeterminedRoll, explain) {
     };
 }
 
-async function RollDice(diceToRoll, theme, logReason, onRollCompleteCallback) {
+async function RollDice(diceToRoll, logReason, onRollCompleteCallback) {
+
+    console.log("diceToRoll: "+diceToRoll);
     var predetermined = convertToPredetermined(diceToRoll);
+
+    console.log("predetermined: "+predetermined);
     if (!predetermined.includes("d")) {
         onRollCompleteCallback(null);
         return;
@@ -257,7 +261,7 @@ async function RollDice(diceToRoll, theme, logReason, onRollCompleteCallback) {
         setTimeout(() => {
             document.getElementById("acceptAndCloseDiceRollButton").style.display = "Block";
             document.getElementById("rerollDiceButton").style.display = "Block";
-            document.getElementById("rerollDiceButton").onclick = function () { RollDice(diceToRoll, theme, logReason, onRollCompleteCallback); };
+            document.getElementById("rerollDiceButton").onclick = function () { RollDice(diceToRoll, logReason, onRollCompleteCallback); };
             onRollCompleteCallback(rollResult);
         }, "500");
     };
@@ -976,7 +980,7 @@ document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
                 count++;
             }
 
-            RollDice(lightDiceToRoll + "lightdice", "lightdice", i18next.t('popups.light_dice_check_title', { listofcharacters: FormatListToReadable(charNames) }), async function (rollResult) {
+            RollDice(lightDiceToRoll + "lightdice", i18next.t('popups.light_dice_check_title', { listofcharacters: FormatListToReadable(charNames) }), async function (rollResult) {
 
                 const updates = {};
 
@@ -5586,7 +5590,7 @@ function TakePlayerDamage() {
 }
 
 function MakeDeathRoll(rollingReason) {
-    RollDice(lastKnownVariables['HD'] + "d6", null, i18next.t('popups.' + rollingReason, { characterName: lastKnownVariables['CharacterName'], beatRoll: (lastKnownVariables['Wounds'] + currentWoundDamage) }), function (rollResult) {
+    RollDice(lastKnownVariables['HD'] + "d6", i18next.t('popups.' + rollingReason, { characterName: lastKnownVariables['CharacterName'], beatRoll: (lastKnownVariables['Wounds'] + currentWoundDamage) }), function (rollResult) {
 
         var isdead = (rollResult.total <= (lastKnownVariables['Wounds'] + currentWoundDamage));
         var resultText = isdead ? i18next.t('deathroll_will_kill') : i18next.t('deathroll_will_save');
@@ -5727,7 +5731,7 @@ document.getElementById('researchSpellButton').addEventListener('click', (event)
 
     ConfirmWindowPopup(i18next.t('popups.research_spell_confirm', { researchCost: (spellResearchCost), spellLevelToResearch: spellLevelToResearch }), function () {
         var eventHappened = false;
-        RollDice("1d6", null, i18next.t('popups.research_spell_event_roll_title', { characterName: lastKnownVariables['CharacterName'] }), function (rollResult) {
+        RollDice("1d6", i18next.t('popups.research_spell_event_roll_title', { characterName: lastKnownVariables['CharacterName'] }), function (rollResult) {
 
             eventHappened = rollResult.total == 6;
             var randomResearchEventName = null;
@@ -6578,7 +6582,7 @@ document.getElementById('SkillCheckCustom').addEventListener('click', async (eve
         NegativeAlert(i18next.t('popups.skill_check_enter_dice_error'));
         return;
     }
-    RollDice(url, null, i18next.t('popups.character_rolling_custom', { characterName: lastKnownVariables['CharacterName'], diceToRoll: url }), CustomRollComplete);
+    RollDice(url, i18next.t('popups.character_rolling_custom', { characterName: lastKnownVariables['CharacterName'], diceToRoll: url }), CustomRollComplete);
 });
 
 var currentSkillCheck = null;
@@ -6678,9 +6682,9 @@ function SkillCheckStart(diceBuff, diceBreak) {
     stressRoll = false;
     var skillCheckTranslation = i18next.t(currentSkillCheck.toLowerCase() + '_title');
     if (BuffBreakTotal == 0)
-        RollDice('1d20', null, i18next.t('popups.character_rolling_skillcheck', { characterName: lastKnownVariables['CharacterName'], skillCheckTranslation: skillCheckTranslation }), SkillCheckComplete);
+        RollDice('1d20', i18next.t('popups.character_rolling_skillcheck', { characterName: lastKnownVariables['CharacterName'], skillCheckTranslation: skillCheckTranslation }), SkillCheckComplete);
     else
-        RollDice('1d20+' + Math.abs(BuffBreakTotal) + 'd6', null, i18next.t('popups.character_rolling_skillcheck', { characterName: lastKnownVariables['CharacterName'], skillCheckTranslation: skillCheckTranslation }), SkillCheckComplete);
+        RollDice('1d20+' + Math.abs(BuffBreakTotal) + 'd6', i18next.t('popups.character_rolling_skillcheck', { characterName: lastKnownVariables['CharacterName'], skillCheckTranslation: skillCheckTranslation }), SkillCheckComplete);
 
     SetStatDiceResultText("??", 0, "??");
 }
@@ -6741,7 +6745,7 @@ document.getElementById('pushForStressButton').addEventListener('click', (event)
     }
     stressRoll = true;
     if (BuffBreakTotal >= 0)
-        RollDice("1d6", null, i18next.t('popups.character_rolling_pushed_skillcheck', { characterName: lastKnownVariables['CharacterName'] }), StressRollComplete);
+        RollDice("1d6", i18next.t('popups.character_rolling_pushed_skillcheck', { characterName: lastKnownVariables['CharacterName'] }), StressRollComplete);
     else if (skillCheckBuffs.length > 0) {
         skillCheckBuffs.pop();
         BuffBreakTotal++;
@@ -6998,7 +7002,7 @@ function HandleDamageEnemyAmount(damageString) {
 
     //Check if dice and roll if so
     if (CheckIfDiceInput(damageString)) {
-        RollDice(damageString, null, i18next.t('player_damage_enemy_amount', { characterName: lastKnownVariables['CharacterName'] }), function (rollResult) {
+        RollDice(damageString, i18next.t('player_damage_enemy_amount', { characterName: lastKnownVariables['CharacterName'] }), function (rollResult) {
 
             SetupRollAcceptData("<h1 id= 'RollResultLargeText'> <i class='fa-solid fa-burst'></i>" + rollResult.total + "</h1>", function () {
                 HandleDamageEnemyAmount(rollResult.total);
@@ -7320,7 +7324,7 @@ document.querySelectorAll('.rollCombatOrder').forEach(button => {
             return;
         }
 
-        RollDice("2d6", null, i18next.t('popups.rolling_combat_order_explain'), function (rollResult) {
+        RollDice("2d6", i18next.t('popups.rolling_combat_order_explain'), function (rollResult) {
 
 
             var pcRoll = rollResult.sets[0].rolls[0].value;
@@ -7407,7 +7411,7 @@ function UpdateEnemy(id, enemyToAdd) {
 document.getElementById("moraleRollButton").addEventListener("click", function (event) {
     if (selectedEnemy != -1) {
         if (activeEnemies[selectedEnemy] != null) {
-            RollDice("2d6", null, i18next.t('gm_roll_morale_title'), function (rollResult) {
+            RollDice("2d6", i18next.t('gm_roll_morale_title'), function (rollResult) {
 
                 var total = rollResult.total;
                 var morale = SafeParseInt(activeEnemies[selectedEnemy]['Morale']);
@@ -7750,7 +7754,7 @@ document.getElementById("SuppliesCityButton").addEventListener("click", function
 function rollForSupplies(dice, locationKey) {
     const message = i18next.t(`popups.supplies.${locationKey}.message`);
 
-    RollDice(dice, null, message, function (rollResult) {
+    RollDice(dice, message, function (rollResult) {
         let total = rollResult.total;
 
         const logMessage = i18next.t('popups.supplies.result_log', {
@@ -7789,7 +7793,7 @@ function RollForHirelings(settlementKey, normalRoll, doubleRoll, amountOfDice = 
     const message = i18next.t(`popups.hirelings.${settlementKey}.message`);
     const locationLabel = i18next.t(`popups.hirelings.${settlementKey}.label`);
 
-    RollDice(diceAmount, null, message, function (rollResult) {
+    RollDice(diceAmount, message, function (rollResult) {
         let result = [];
 
         rollResult.sets[0].rolls.forEach(die => {
