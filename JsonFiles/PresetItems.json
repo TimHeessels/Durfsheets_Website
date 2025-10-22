@@ -1,132 +1,331 @@
 {
-    "supply":{
+    "supply": {
         "ItemValue": 10,
-        "SpecialItemTag": "supply"
+        "SpecialItemTag": "supply",
+        "category": "tool"
     },
-    "leather_armor":{
+    "silver_sword": {
+        "BoxSize": 2,
+        "ItemValue": 100,
+        "WeaponValue": 3,
+        "category": "weapon"
+    },
+    "wool_gambeson": {
         "ArmorValue": 3,
-        "ItemValue": 20
+        "ItemValue": 20,
+        "category": "armor"
     },
-    "chain_armor":{
+    "leather_armor": {
+        "ArmorValue": 3,
+        "ItemValue": 20,
+        "category": "armor"
+    },
+    "chain_armor": {
         "ArmorValue": 5,
         "BoxSize": 2,
-        "ItemValue": 50
+        "ItemValue": 50,
+        "category": "armor"
     },
-    "plate_armor":{
+    "plate_armor": {
         "ArmorValue": 7,
         "BoxSize": 3,
         "IsBroken": false,
-        "ItemValue": 200
+        "ItemValue": 200,
+        "category": "armor"
     },
-   "shield":{
+    "shield": {
         "DamageReduction": 1,
-        "IsBroken": false,
-        "ItemValue": 10
+        "ItemValue": 10,
+        "category": "armor"
     },
-    "spiked_shield":{
+    "spiked_shield": {
         "DamageReduction": 1,
-        "IsBroken": false,
-        "ItemValue": 20
+        "ItemValue": 20,
+        "category": "armor"
     },
-    "sling":{
+    "sling": {
         "ItemValue": 2,
-        "WeaponValue": 2
+        "WeaponValue": 2,
+        "category": "weapon"
     },
-    "blowpipe":{
+    "blowpipe": {
         "ItemValue": 2,
-        "WeaponValue": 2
+        "WeaponValue": 2,
+        "category": "weapon"
     },
-    "dart":{
+    "dart": {
         "ItemValue": 2,
-        "WeaponValue": 2
+        "WeaponValue": 2,
+        "category": "weapon"
     },
-    "dagger":{
+    "dagger": {
         "ItemValue": 5,
-        "WeaponValue": 3
+        "WeaponValue": 3,
+        "category": "weapon"
     },
-    "club":{
+    "club": {
         "ItemValue": 5,
-        "WeaponValue": 3
+        "WeaponValue": 3,
+        "category": "weapon"
     },
-    "staff":{
+    "staff": {
         "ItemValue": 5,
-        "WeaponValue": 3
+        "WeaponValue": 3,
+        "category": "weapon"
     },
-    "sickle":{
+    "sickle": {
         "ItemValue": 5,
-        "WeaponValue": 3
+        "WeaponValue": 3,
+        "category": "weapon"
     },
-    "sword":{
+    "silver_sickle": {
+        "ItemValue": 50,
+        "WeaponValue": 3,
+        "category": "weapon"
+    },
+    "sword": {
         "BoxSize": 2,
         "ItemValue": 10,
-        "WeaponValue": 3
+        "WeaponValue": 3,
+        "category": "weapon"
     },
-    "axe":{
+    "axe": {
         "BoxSize": 2,
         "ItemValue": 10,
-        "WeaponValue": 4
+        "WeaponValue": 4,
+        "category": "weapon"
     },
-    "mace":{
+    "mace": {
         "BoxSize": 2,
         "ItemValue": 10,
-        "WeaponValue": 4
+        "WeaponValue": 4,
+        "category": "weapon"
     },
-    "spear":{
+    "spear": {
         "BoxSize": 2,
         "ItemValue": 10,
-        "WeaponValue": 4
+        "WeaponValue": 4,
+        "category": "weapon"
     },
-    "greatsword":{
+    "greatsword": {
         "BoxSize": 3,
         "ItemValue": 15,
-        "WeaponValue": 5
+        "WeaponValue": 5,
+        "category": "weapon"
     },
-    "halberd":{
+    "halberd": {
         "BoxSize": 3,
         "ItemValue": 15,
-        "WeaponValue": 5
+        "WeaponValue": 5,
+        "category": "weapon"
     },
-    "warhammer":{
+    "warhammer": {
         "BoxSize": 3,
         "ItemValue": 15,
-        "WeaponValue": 5
+        "WeaponValue": 5,
+        "category": "weapon"
     },
-    "bow":{
+    "bow": {
         "BoxSize": 2,
         "ItemValue": 35,
-        "WeaponValue": 3
+        "WeaponValue": 3,
+        "category": "weapon"
     },
-    "crossbow":{
+    "crossbow": {
         "BoxSize": 3,
         "ItemValue": 30,
-        "WeaponValue": 4
+        "WeaponValue": 4,
+        "category": "weapon"
     },
-    "pistol":{
+    "pistol": {
         "BoxSize": 2,
         "ItemValue": 100,
-        "WeaponValue": 5
+        "WeaponValue": 5,
+        "category": "weapon"
     },
-    "ammo":{
-        "ItemValue": 5
+    "ammo": {
+        "ItemValue": 5,
+        "category": "weapon"
     },
-    "flask_oil":{
-        "ItemValue": 10
+    "flask_oil": {
+        "ItemValue": 10,
+        "category": "weapon"
     },
-    "flask_holy_water":{
-        "ItemValue": 50
+    "flask_holy_water": {
+        "ItemValue": 50,
+        "category": "consumable"
     },
-    "torch":{
+    "torch": {
         "DepletableLightDice": 2,
-        "ItemValue": 5
+        "ItemValue": 5,
+        "category": "tool"
     },
-    "lantern":{
+    "lantern": {
         "DepletableLightDice": 5,
-        "ItemValue": 5
+        "ItemValue": 5,
+        "category": "tool"
     },
-    "stack_100_gold":{
-        "ItemValue": 100
+    "stack_100_gold": {
+        "ItemValue": 100,
+        "category": "valuable"
     },
-    "empty_spellbook":{
-        "ItemValue": 200
+    "spellbook": {
+        "ItemValue": 200,
+        "category": "magic"
+    },
+    "magic_wand": {
+        "category": "magic"
+    },
+    "spell_scroll": {
+        "category": "magic"
+    },
+    "stick_world_tree": {
+        "category": "magic",
+        "IsMagical": true
+    },
+    "glass_snow_globe": {
+        "category": "magic",
+        "IsMagical": true
+    },
+    "fire_crackers": {
+        "category": "tool"
+    },
+    "extendable_ladder": {
+        "category": "tool"
+    },
+    "secret_handshake_society": {
+        "category": "oddity"
+    },
+    "fake_beard": {
+        "category": "oddity"
+    },
+    "bird_cage": {
+        "category": "oddity"
+    },
+    "treasure_map": {
+        "category": "oddity"
+    },
+    "flamboyant_hat": {
+        "category": "oddity"
+    },
+    "playing_cards": {
+        "category": "oddity"
+    },
+    "ancient_cheese": {
+        "category": "oddity"
+    },
+    "bottled_lightning": {
+        "category": "magic"
+    },
+    "puffed_rice": {
+        "category": "oddity"
+    },
+    "glass_eye": {
+        "category": "oddity"
+    },
+    "polished_onyx": {
+        "category": "magic"
+    },
+    "sachet_chilly": {
+        "category": "oddity"
+    },
+    "tourist_guide": {
+        "category": "oddity"
+    },
+    "super_glue": {
+        "category": "oddity"
+    },
+    "jug_troll_pee": {
+        "category": "oddity"
+    },
+    "ear_trumpet": {
+        "category": "oddity"
+    },
+    "dried_octo": {
+        "category": "oddity"
+    },
+    "set_dentures": {
+        "category": "oddity"
+    },
+    "pillow": {
+        "category": "oddity"
+    },
+    "sack_chicken_feet": {
+        "category": "oddity"
+    },
+    "toy_mouse": {
+        "category": "oddity"
+    },
+    "laser_pointer": {
+        "category": "oddity"
+    },
+    "bee_bottle": {
+        "category": "oddity"
+    },
+    "fluorescent_paint": {
+        "category": "oddity"
+    },
+    "mini_city": {
+        "category": "oddity"
+    },
+    "poison_frog": {
+        "category": "oddity"
+    },
+    "brass_doorstopper": {
+        "category": "oddity"
+    },
+    "tonic_health": {
+        "category": "consumable"
+    },
+    "lute_inscribed": {
+        "category": "oddity"
+    },
+    "sledgehammer": {
+        "category": "tool"
+    },
+    "grappling_hook": {
+        "category": "tool"
+    },
+    "whisky_bottle": {
+        "category": "consumable"
+    },
+    "smoke_bomb": {
+        "category": "tool"
+    },
+    "lockpicks": {
+        "category": "tool"
+    },
+    "bear_trap": {
+        "category": "tool"
+    },
+    "deer_jerky_two": {
+        "category": "consumable"
+    },
+    "vial_of_poison": {
+        "category": "tool"
+    },
+    "bundle_rope": {
+        "category": "tool"
+    },
+    "invisibility_potion": {
+        "category": "consumable"
+    },
+    "slug_potion": {
+        "category": "consumable"
+    },
+    "dramatic_cape": {
+        "category": "oddity"
+    },
+    "crystal_ball": {
+        "category": "magic"
+    },
+    "alchemy_kit": {
+        "category": "tool"
+    },
+    "alchemy_vial": {
+        "category": "tool"
+    },
+    "cone_shaped_hat": {
+        "category": "oddity"
     }
 }

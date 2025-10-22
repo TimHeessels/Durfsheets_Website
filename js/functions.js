@@ -202,18 +202,18 @@ function FormatListToReadable(listToFormat) {
 }
 
 function formatTimestamp(unixTimestamp) {
-  // Convert to milliseconds
-  const date = new Date(unixTimestamp);
+    // Convert to milliseconds
+    const date = new Date(unixTimestamp);
 
-  // Example: "Mon, Sep 23, 2025, 14:35"
-  return date.toLocaleString("en-GB", { // en-GB defaults to 24h
-    weekday: "short",   // "Wed"
-    day: "numeric",     // "24"
-    month: "short",     // "Sep"
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false
-  });
+    // Example: "Mon, Sep 23, 2025, 14:35"
+    return date.toLocaleString("en-GB", { // en-GB defaults to 24h
+        weekday: "short",   // "Wed"
+        day: "numeric",     // "24"
+        month: "short",     // "Sep"
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+    });
 }
 
 function generateDistinctColors(count) {
@@ -301,6 +301,10 @@ function convertToPredetermined(rollStr) {
     const predetermined = [];
     let match;
 
+    rollStr = sanitizeDiceString(rollStr);
+    console.log("rollStr: "+rollStr);
+    if (rollStr == "") return "";
+
     while ((match = diceRegex.exec(rollStr)) !== null) {
         const [, countStr, sep, sidesStr] = match;
         const count = parseInt(countStr);
@@ -317,4 +321,18 @@ function convertToPredetermined(rollStr) {
 
     const baseRoll = rollStr.replace(/\s/g, '').split(/@/)[0];
     return `${baseRoll}@${predetermined.join(',')}`;
+}
+
+function sanitizeDiceString(input) {
+    const allowed = [4, 6, 8, 10, 12, 20, 100];
+    return input.replace(/(\d+)d(\d+)/gi, (match, count, sides) => {
+        sides = parseInt(sides, 10);
+        count = parseInt(count, 10);
+
+        if (!allowed.includes(sides)) {
+            console.warn(`Unsupported die: d${sides}, skipping`);
+            return ""; // or "0d6" to do nothing
+        }
+        return `${count}d${sides}`;
+    });
 }

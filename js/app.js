@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-app.js";
-import { getDatabase, set, update, remove, get, ref, push, onValue, onChildAdded, onChildChanged, off, increment, serverTimestamp, onDisconnect } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-database.js";
+import { getDatabase, child, set, update, remove, get, ref, push, onValue, onChildAdded, onChildChanged, off, increment, serverTimestamp, onDisconnect } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-database.js";
 import { getAuth, sendPasswordResetEmail, updateProfile, signInWithPopup, signInAnonymously, GoogleAuthProvider, signOut, deleteUser, fetchSignInMethodsForEmail, signInWithEmailAndPassword, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-auth.js";
 
 
@@ -44,7 +44,6 @@ var blunderTableAmount = 36;
 var hirelingPossibleBackgrounds = 20;
 var hirelingPossibleQuirks = 20;
 var character_possible_names = 100;
-var logoutNotificationTimer = [];
 var traitList = [];
 var sessionTotalXP = 0;
 var sessionTotalGold = 0;
@@ -220,11 +219,12 @@ async function RollMiniDice(predeterminedRoll, explain) {
 
 async function RollDice(diceToRoll, logReason, onRollCompleteCallback) {
 
-    console.log("diceToRoll: "+diceToRoll);
+    console.log("diceToRoll: " + diceToRoll);
     var predetermined = convertToPredetermined(diceToRoll);
 
-    console.log("predetermined: "+predetermined);
+    console.log("predetermined: " + predetermined);
     if (!predetermined.includes("d")) {
+        NegativeAlert(i18next.t('popups.unsuportedDice'));
         onRollCompleteCallback(null);
         return;
     }
@@ -258,6 +258,7 @@ async function RollDice(diceToRoll, logReason, onRollCompleteCallback) {
 
     diceBox.roll(predetermined);
     diceBox.onRollComplete = (rollResult) => {
+        console.log(rollResult);
         setTimeout(() => {
             document.getElementById("acceptAndCloseDiceRollButton").style.display = "Block";
             document.getElementById("rerollDiceButton").style.display = "Block";
@@ -296,7 +297,6 @@ function SetupApp() {
     app = initializeApp(betaType == "internal" ? firebaseConfigPrivate : firebaseConfigBeta);
     db = getDatabase(app);
     auth = getAuth(app);
-    const overlay = document.getElementById('changelogOverlay');
 
     //Setup authentication
     auth.onAuthStateChanged((changedUser) => {
@@ -306,6 +306,8 @@ function SetupApp() {
                 ChangeUsernamePopup();
         UserUpdated();
     });
+
+    const overlay = document.getElementById('changelogOverlay');
 
     //Set credits and changelog
     document.getElementById("CreditsDurfVersion").innerHTML = i18next.t('durf_sheets_version', { applicationVersion: applicationVersion }) + '<a href="#" id="changeLogView">(' + i18next.t('see_changelog_link') + ')</a>';
@@ -407,347 +409,336 @@ function SetupApp() {
     tippy('#toolkitTabButtonNotes', { content: i18next.t('tooltips.toolkitTabButtonNotes') });
 
     ResetDiceRollInfo(true);
+}
 
-    var captured = /partyID=([^&]+)/.exec(window.location.href);
-    if (captured != null)
-        captured = captured[1];
-    currentPartyID = captured ? captured : '';
+function SetupActiveParty() {
 
-    //Setup active party
-    if (currentPartyID != '') {
-        onValue(ref(db, 'Parties/' + currentPartyID + '/PartyName'), (snapshot) => {
-            if (snapshot != null)
-                partyName = snapshot.val();
-            document.getElementById('PartyNameString').innerHTML = partyName;
-            document.getElementById('partyNameTitle').innerHTML = partyName;
-        });
+    onValue(ref(db, 'Parties/' + currentPartyID + '/PartyName'), (snapshot) => {
+        if (snapshot != null)
+            partyName = snapshot.val();
+        document.getElementById('PartyNameString').innerHTML = partyName;
+        document.getElementById('partyNameTitle').innerHTML = partyName;
 
-        document.getElementById('PartyIDString').innerHTML = currentPartyID;
+        const REF = ref(db, "Users/" + user.uid + "/PreviousParties/" + currentPartyID);
+        set(REF, partyName);
+    });
 
-        //Check entire party list
-        onValue(ref(db, 'Parties/' + currentPartyID + '/CharactersBasic'), (snapshot) => {
+    document.getElementById('PartyIDString').innerHTML = currentPartyID;
 
-            if (snapshot != null) {
-                if (firebaseCharacterBasic != null)
-                    firebaseCharacterBasicLastData = firebaseCharacterBasic;
-                firebaseCharacterBasic = snapshot.val();
-                validParty = true;
-                if (user != null) {
-                    const REF = ref(db, "Users/" + user.uid + "/PreviousParties/" + currentPartyID);
-                    set(REF, partyName);
+    //Check entire party list
+    onValue(ref(db, 'Parties/' + currentPartyID + '/CharactersBasic'), (snapshot) => {
 
-                    //Set user as active
-                    var userStatusRef = ref(db, 'Parties/' + currentPartyID + '/activeUsers/' + user.uid);
-                    set(userStatusRef, { userName: user.displayName, ImageURL: user.photoURL, online: true, lastActive: serverTimestamp(), SelectedCharacter: selectedCharacter });
+        if (snapshot != null) {
+            if (firebaseCharacterBasic != null)
+                firebaseCharacterBasicLastData = firebaseCharacterBasic;
+            firebaseCharacterBasic = snapshot.val();
+            validParty = true;
+            UpdateCharacterList(snapshot);
+            SetActiveClasses();
+        }
+        else {
+            firebaseCharacterBasic = [];
+            firebaseCharacterBasicLastData = {};
+            NoPartyFound();
+        }
+    });
 
-                    //Set latest activity for this party
-
-                    var timestamp = Date.now();
-                    var timestampReadable = formatTimestamp(timestamp);
-                    set(ref(db, 'Parties/' + currentPartyID + '/LastActivityDate'), timestamp);
-                    set(ref(db, 'Parties/' + currentPartyID + '/LastActivityDateReadable'), timestampReadable);
-
-                    onDisconnect(userStatusRef).update({ online: false });
-                }
-                UpdateCharacterList(snapshot);
-                SetActiveClasses();
-            }
-            else {
-                firebaseCharacterBasic = [];
-                firebaseCharacterBasicLastData = {};
-                NoPartyFound();
-            }
-        });
-
-        //Log
-        notificationCount = 0;
+    //Log
+    notificationCount = 0;
+    isPageFocused = true;
+    window.addEventListener("focus", () => {
         isPageFocused = true;
-        window.addEventListener("focus", () => {
-            isPageFocused = true;
-            resetTitle();
-        });
-        window.addEventListener("blur", () => {
-            isPageFocused = false;
-        });
-        const logRef = ref(db, 'Parties/' + currentPartyID + '/Log');
-        logList = [];
-        originalTitle = "Durf Sheets";
-        get(logRef).then((snapshot) => {
+        resetTitle();
+    });
+    window.addEventListener("blur", () => {
+        isPageFocused = false;
+    });
+    const logRef = ref(db, 'Parties/' + currentPartyID + '/Log');
+    logList = [];
+    originalTitle = "Durf Sheets";
+    get(logRef).then((snapshot) => {
 
-            //Build initial log
-            const existingKeys = new Set();
-            if (snapshot.exists()) {
-                snapshot.forEach((childSnapshot) => {
-                    existingKeys.add(childSnapshot.key);
-                    logList.push(childSnapshot.val());
-                });
-            }
-            logList = logList.reverse();
-            BuildLog();
+        //Build initial log
+        const existingKeys = new Set();
+        if (snapshot.exists()) {
+            snapshot.forEach((childSnapshot) => {
+                existingKeys.add(childSnapshot.key);
+                logList.push(childSnapshot.val());
+            });
+        }
+        logList = logList.reverse();
+        BuildLog();
 
-            // Now listen for new children being added to the log and show toast
-            onChildAdded(logRef, (snapshot) => {
-                if (!existingKeys.has(snapshot.key)) {
-                    var element = snapshot.val();
-                    logList.unshift(element);
-                    LogUpdateToast(element['Change']); //Show log updates  
-                    BuildLog();
-                    if (!isPageFocused) {
-                        originalTitle = element['Change'];
-                        document.title = element['Change'];
-                        notificationCount++;
-                        updateTitle();
-                    }
+        // Now listen for new children being added to the log and show toast
+        onChildAdded(logRef, (snapshot) => {
+            if (!existingKeys.has(snapshot.key)) {
+                var element = snapshot.val();
+                logList.unshift(element);
+                LogUpdateToast(element['Change']); //Show log updates  
+                BuildLog();
+                if (!isPageFocused) {
+                    originalTitle = element['Change'];
+                    document.title = element['Change'];
+                    notificationCount++;
+                    updateTitle();
                 }
-            });
-        });
-
-        //Session recap    
-        const sessionRecapRef = ref(db, 'Parties/' + currentPartyID + '/SessionRecaps');
-        sessionRecapList = [];
-        get(sessionRecapRef).then((snapshot) => {
-
-            //Build initial log
-            const existingKeys = new Set();
-            if (snapshot.exists()) {
-                snapshot.forEach((childSnapshot) => {
-                    existingKeys.add(childSnapshot.key);
-                    sessionRecapList.push(childSnapshot.val());
-                });
-            }
-            sessionRecapList = sessionRecapList.reverse();
-            BuildSessionRecap();
-
-            // Now listen for new children being added to the log and show toast
-            onChildAdded(sessionRecapRef, (snapshot) => {
-                if (!existingKeys.has(snapshot.key)) {
-                    var element = snapshot.val();
-                    sessionRecapList.unshift(element);
-                    BuildSessionRecap();
-                }
-            });
-        });
-
-
-        onValue(ref(db, "Parties/" + currentPartyID + "/GameMaster/GMID"), (snapshot) => {
-            if (!snapshot.exists())
-                return;
-            activeGMIDID = snapshot.val();
-            UpdateActiveUserList();
-        });
-
-        //Update active users
-        onValue(ref(db, 'Parties/' + currentPartyID + '/activeUsers'), (snapshot) => {
-            if (!snapshot.exists())
-                return;
-
-            activeUserList = snapshot.val();
-            UpdateActiveUserList();
-        });
-
-        //Update active monsters
-        onValue(ref(db, 'Parties/' + currentPartyID + '/ActiveEnemies'), (snapshot) => {
-            activeEnemies = snapshot.val();
-            UpdateActiveEnemylist();
-        });
-
-        fetch('JsonFiles/PresetItems.json')
-            .then(response => response.json())
-            .then(data => {
-                databasePresetItems = data;
-
-                if (databasePresetItems != null) {
-                    UpdatePresetItemList();
-                }
-            })
-            .catch(error => {
-                console.error('Error loading PresetItems.json:', error);
-            });
-
-        fetch('JsonFiles/PresetEnemyList.json')
-            .then(response => response.json())
-            .then(data => {
-                databasePresetEnemies = data;
-
-                if (databasePresetEnemies != null) {
-                    UpdatePresetEnemyList();
-                }
-            })
-            .catch(error => {
-                console.error('Error loading PresetEnemyList.json:', error);
-            });
-
-        fetch('JsonFiles/PresetSpells.json')
-            .then(response => response.json())
-            .then(data => {
-                databasePresetSpells = data;
-                if (databasePresetSpells != null) {
-                    UpdatePresetSpellList();
-                }
-            })
-            .catch(error => {
-                console.error('Error loading PresetSpells.json:', error);
-            });
-
-        //Setup character generation stuff
-        fetch('JsonFiles/CharacterGenerator.json')
-            .then(response => response.json())
-            .then(data => {
-                databaseCharacterGenerator = data;
-                UpdatePresetTraitList();
-            })
-            .catch(error => {
-                console.error('Error loading CharacterGenerator.json:', error);
-            });
-
-        //Update the game master notes
-        gmNoteQuill.setSelection(null);
-        gmNoteQuill.setText(i18next.t('enter_notes_here_explain'));
-
-        if (gmNotesChangesRef)
-            off(gmNotesChangesRef);
-        gmNotesChangesRef = ref(db, 'Parties/' + currentPartyID + '/GameMaster/Notes');
-        onValue(gmNotesChangesRef, (snapshot) => {
-            if (snapshot.exists()) {
-                if (!isGMNoteCursorActive())
-                    gmNoteQuill.setContents(snapshot.val());
             }
         });
+    });
 
-        //Setup session info
-        console.log("Session");
-        if (sessionChangesRef)
-            off(sessionChangesRef);
-        sessionChangesRef = ref(db, 'Parties/' + currentPartyID + '/GameMaster/Session');
-        onValue(sessionChangesRef, (snapshot) => {
+    //Session recap    
+    const sessionRecapRef = ref(db, 'Parties/' + currentPartyID + '/SessionRecaps');
+    sessionRecapList = [];
+    get(sessionRecapRef).then((snapshot) => {
 
-            document.getElementById("TreasureCollectedList").innerHTML = "";
-            document.getElementById("SessionEnemiesDefeatedList").innerHTML = "";
-            document.getElementById("SessionTotalRewards").innerHTML = i18next.t('nothing_title');
+        //Build initial log
+        const existingKeys = new Set();
+        if (snapshot.exists()) {
+            snapshot.forEach((childSnapshot) => {
+                existingKeys.add(childSnapshot.key);
+                sessionRecapList.push(childSnapshot.val());
+            });
+        }
+        sessionRecapList = sessionRecapList.reverse();
+        BuildSessionRecap();
 
-            console.log("snapshot.exists(): " + snapshot.exists());
-
-            totalXP = 0;
-            totalGold = 0;
-            if (snapshot.exists()) {
-
-                //Enemies
-                var defeatedEnemies = snapshot.val()['DefeatedEnemies'];
-                if (defeatedEnemies != null) {
-                    for (const [key, value] of Object.entries(defeatedEnemies)) {
-                        var xp = SafeParseInt(value['HD']);
-                        document.getElementById("SessionEnemiesDefeatedList").innerHTML += "<div style='display: flex;'><div  class='StatBorder'><h4 class='StatBorderText'>" + value['EnemyName'] + "</h4><p>" + (xp * 25) + "</p></div><button style='margin:5px; min-height:0;' id='RemoveSessionEnemy" + key + "' class='ModuleButton'>X</button></div>";
-                        totalXP += (xp * 25);
-                    }
-                    document.getElementById("SessionEnemiesDefeatedList").innerHTML += "<div style='display: flex;'><div class='StatBorder'><h4 class='StatBorderText'>Total xp</h4><p>" + totalXP + "</p></div></div>";
-                    for (const [key, value] of Object.entries(defeatedEnemies)) {
-                        document.getElementById("RemoveSessionEnemy" + key).onclick = function () {
-                            RemoveDeadEnemyFromSession(value['EnemyName'], key);
-                        };
-                    }
-                }
-
-                //Treasure
-                var treasure = snapshot.val()['Treasure'];
-                if (treasure != null) {
-                    for (const [key, value] of Object.entries(treasure)) {
-                        document.getElementById("TreasureCollectedList").innerHTML += "<div style='display: flex; gap:10px;'><div id='ChangePrice" + key + "' class='StatBorder HoverEffect'><h4 class='StatBorderText'>" + value['ItemName'] + "</h4><p>" + value['ItemValue'] + "</p></div><button style='margin:5px; min-height:0;' id='RemoveTreasure" + key + "' class='ModuleButton'>X</button></div>";
-                        totalGold += SafeParseInt(value['ItemValue']);
-                    }
-                    document.getElementById("TreasureCollectedList").innerHTML += "<div style='display: flex; gap:10px;'><div class='StatBorder'><h4 class='StatBorderText'>Total gold & xp</h4><p>" + totalGold + "</p></div></div>";
-                    for (const [key, value] of Object.entries(treasure)) {
-                        document.getElementById("RemoveTreasure" + key).onclick = function () {
-                            RemoveTreasureFromPile(value['ItemName'], key);
-                        };
-                        document.getElementById("ChangePrice" + key).onclick = function () {
-                            ChangeTreasureValue(value['ItemName'], key);
-                        };
-                    }
-                }
-
-                //Total
-                totalXP += totalGold;
-            }
-            sessionTotalXP = totalXP;
-            sessionTotalGold = totalGold;
-
-            document.getElementById("SessionTotalRewards").innerHTML = i18next.t('session_total_rewards_title', { totalXP: totalXP, totalGold: totalGold });
-
-            if (!document.getElementById('manualRewardEnter').checked) {
-                if (sessionTotalGold < 1 && sessionTotalXP < 1)
-                    document.getElementById("gmGiveRewardButton").innerHTML = i18next.t('end_session_button');
-                else
-                    document.getElementById("gmGiveRewardButton").innerHTML = i18next.t('end_session_button_with_share', { goldAmount: sessionTotalGold, xpAmount: sessionTotalXP });
+        // Now listen for new children being added to the log and show toast
+        onChildAdded(sessionRecapRef, (snapshot) => {
+            if (!existingKeys.has(snapshot.key)) {
+                var element = snapshot.val();
+                sessionRecapList.unshift(element);
+                BuildSessionRecap();
             }
         });
+    });
 
-        //Setup mirror dice for when other users roll
-        if (activeDiceRollChangesRef)
-            off(activeDiceRollChangesRef);
-        activeDiceRollChangesRef = ref(db, 'Parties/' + currentPartyID + '/ActiveDiceRoll');
-        onValue(activeDiceRollChangesRef, (snapshot) => {
-            if (snapshot.exists() && user != null) {
-                var data = snapshot.val();
-                if (user.uid != data.UID)
-                    RollMiniDice(data.DiceToRoll, data.Reason);
+
+    onValue(ref(db, "Parties/" + currentPartyID + "/GameMaster/GMID"), (snapshot) => {
+        if (!snapshot.exists())
+            return;
+        activeGMIDID = snapshot.val();
+        UpdateActiveUserList();
+    });
+
+    //Update active users
+    onValue(ref(db, 'Parties/' + currentPartyID + '/activeUsers'), (snapshot) => {
+        if (!snapshot.exists())
+            return;
+
+        activeUserList = snapshot.val();
+        UpdateActiveUserList();
+    });
+
+    //Update active monsters
+    onValue(ref(db, 'Parties/' + currentPartyID + '/ActiveEnemies'), (snapshot) => {
+        activeEnemies = snapshot.val();
+        UpdateActiveEnemylist();
+    });
+
+    fetch('JsonFiles/PresetItems.json')
+        .then(response => response.json())
+        .then(data => {
+            databasePresetItems = data;
+
+            if (databasePresetItems != null) {
+                UpdatePresetItemList();
             }
+        })
+        .catch(error => {
+            console.error('Error loading PresetItems.json:', error);
         });
 
-        //Trait modifiers
-        const container = document.getElementById("modifiersContainer");
+    fetch('JsonFiles/PresetEnemyList.json')
+        .then(response => response.json())
+        .then(data => {
+            databasePresetEnemies = data;
 
-        const onModifierChange = (id, sign, value) => {
-            TraitModifierChanged(id, sign, value);
-        };
+            if (databasePresetEnemies != null) {
+                UpdatePresetEnemyList();
+            }
+        })
+        .catch(error => {
+            console.error('Error loading PresetEnemyList.json:', error);
+        });
 
-        traitModifiers.forEach(id => {
-            const signToggle = `
+    fetch('JsonFiles/PresetSpells.json')
+        .then(response => response.json())
+        .then(data => {
+            databasePresetSpells = data;
+            if (databasePresetSpells != null) {
+                UpdatePresetSpellList();
+            }
+        })
+        .catch(error => {
+            console.error('Error loading PresetSpells.json:', error);
+        });
+
+    //Setup character generation stuff
+    fetch('JsonFiles/CharacterGenerator.json')
+        .then(response => response.json())
+        .then(data => {
+            databaseCharacterGenerator = data;
+            UpdatePresetTraitList();
+        })
+        .catch(error => {
+            console.error('Error loading CharacterGenerator.json:', error);
+        });
+
+    //Update the game master notes
+    gmNoteQuill.setSelection(null);
+    gmNoteQuill.setText(i18next.t('enter_notes_here_explain'));
+
+    if (gmNotesChangesRef)
+        off(gmNotesChangesRef);
+    gmNotesChangesRef = ref(db, 'Parties/' + currentPartyID + '/GameMaster/Notes');
+    onValue(gmNotesChangesRef, (snapshot) => {
+        if (snapshot.exists()) {
+            if (!isGMNoteCursorActive())
+                gmNoteQuill.setContents(snapshot.val());
+        }
+    });
+
+    //Setup session info
+    console.log("Session");
+    if (sessionChangesRef)
+        off(sessionChangesRef);
+    sessionChangesRef = ref(db, 'Parties/' + currentPartyID + '/GameMaster/Session');
+    onValue(sessionChangesRef, (snapshot) => {
+
+        document.getElementById("TreasureCollectedList").innerHTML = "";
+        document.getElementById("SessionEnemiesDefeatedList").innerHTML = "";
+        document.getElementById("SessionTotalRewards").innerHTML = i18next.t('nothing_title');
+
+        console.log("snapshot.exists(): " + snapshot.exists());
+
+        totalXP = 0;
+        totalGold = 0;
+        if (snapshot.exists()) {
+
+            //Enemies
+            var defeatedEnemies = snapshot.val()['DefeatedEnemies'];
+            if (defeatedEnemies != null) {
+                for (const [key, value] of Object.entries(defeatedEnemies)) {
+                    var xp = SafeParseInt(value['HD']);
+                    document.getElementById("SessionEnemiesDefeatedList").innerHTML += "<div style='display: flex;'><div  class='StatBorder'><h4 class='StatBorderText'>" + value['EnemyName'] + "</h4><p>" + (xp * 25) + "</p></div><button style='margin:5px; min-height:0;' id='RemoveSessionEnemy" + key + "' class='ModuleButton'>X</button></div>";
+                    totalXP += (xp * 25);
+                }
+                document.getElementById("SessionEnemiesDefeatedList").innerHTML += "<div style='display: flex;'><div class='StatBorder'><h4 class='StatBorderText'>Total xp</h4><p>" + totalXP + "</p></div></div>";
+                for (const [key, value] of Object.entries(defeatedEnemies)) {
+                    document.getElementById("RemoveSessionEnemy" + key).onclick = function () {
+                        RemoveDeadEnemyFromSession(value['EnemyName'], key);
+                    };
+                }
+            }
+
+            //Treasure
+            var treasure = snapshot.val()['Treasure'];
+            if (treasure != null) {
+                for (const [key, value] of Object.entries(treasure)) {
+                    document.getElementById("TreasureCollectedList").innerHTML += "<div style='display: flex; gap:10px;'><div id='ChangePrice" + key + "' class='StatBorder HoverEffect'><h4 class='StatBorderText'>" + value['ItemName'] + "</h4><p>" + value['ItemValue'] + "</p></div><button style='margin:5px; min-height:0;' id='RemoveTreasure" + key + "' class='ModuleButton'>X</button></div>";
+                    totalGold += SafeParseInt(value['ItemValue']);
+                }
+                document.getElementById("TreasureCollectedList").innerHTML += "<div style='display: flex; gap:10px;'><div class='StatBorder'><h4 class='StatBorderText'>Total gold & xp</h4><p>" + totalGold + "</p></div></div>";
+                for (const [key, value] of Object.entries(treasure)) {
+                    document.getElementById("RemoveTreasure" + key).onclick = function () {
+                        RemoveTreasureFromPile(value['ItemName'], key);
+                    };
+                    document.getElementById("ChangePrice" + key).onclick = function () {
+                        ChangeTreasureValue(value['ItemName'], key);
+                    };
+                }
+            }
+
+            //Total
+            totalXP += totalGold;
+        }
+        sessionTotalXP = totalXP;
+        sessionTotalGold = totalGold;
+
+        document.getElementById("SessionTotalRewards").innerHTML = i18next.t('session_total_rewards_title', { totalXP: totalXP, totalGold: totalGold });
+
+        if (!document.getElementById('manualRewardEnter').checked) {
+            if (sessionTotalGold < 1 && sessionTotalXP < 1)
+                document.getElementById("gmGiveRewardButton").innerHTML = i18next.t('end_session_button');
+            else
+                document.getElementById("gmGiveRewardButton").innerHTML = i18next.t('end_session_button_with_share', { goldAmount: sessionTotalGold, xpAmount: sessionTotalXP });
+        }
+    });
+
+    //Setup mirror dice for when other users roll
+    if (activeDiceRollChangesRef)
+        off(activeDiceRollChangesRef);
+    activeDiceRollChangesRef = ref(db, 'Parties/' + currentPartyID + '/ActiveDiceRoll');
+    onValue(activeDiceRollChangesRef, (snapshot) => {
+        if (snapshot.exists() && user != null) {
+            var data = snapshot.val();
+            if (user.uid != data.UID)
+                RollMiniDice(data.DiceToRoll, data.Reason);
+        }
+    });
+
+    //Trait modifiers
+    const container = document.getElementById("modifiersContainer");
+
+    const onModifierChange = (id, sign, value) => {
+        TraitModifierChanged(id, sign, value);
+    };
+
+    traitModifiers.forEach(id => {
+        const signToggle = `
     <select name="${id}_sign" id="${id}_sign">
       <option value="-">${i18next.t('short_words.less')}</option>
       <option value="+">${i18next.t('short_words.more')}</option>
     </select>`;
 
-            const valueInput = `<input style="width:70px;" name="${id}_value" id="${id}_value" value="0"  />`;
+        const valueInput = `<input style="width:70px;" name="${id}_value" id="${id}_value" value="0"  />`;
 
-            //Set default values
-            var defaultValue = 0;
-            if (id == "write_down_spells_mod") defaultValue = defaultValues['write_down_spells'];
-            if (id == "crit_number_mod") defaultValue = defaultValues['critNumber'];
-            if (id == "xp_mod") defaultValue = defaultValues['xpToNextLevel'];
-            if (id == "healing_night_rest_mod") defaultValue = defaultValues['healingNightRest'];
-            if (id == "stress_night_rest_mod") defaultValue = defaultValues['stressReleaseNightRest'];
+        //Set default values
+        var defaultValue = 0;
+        if (id == "write_down_spells_mod") defaultValue = defaultValues['write_down_spells'];
+        if (id == "crit_number_mod") defaultValue = defaultValues['critNumber'];
+        if (id == "xp_mod") defaultValue = defaultValues['xpToNextLevel'];
+        if (id == "healing_night_rest_mod") defaultValue = defaultValues['healingNightRest'];
+        if (id == "stress_night_rest_mod") defaultValue = defaultValues['stressReleaseNightRest'];
 
-            const html = i18next.t(`trait_modifier.${id}`, {
-                signToggle,
-                valueInput,
-                defaultValue,
-                interpolation: { escapeValue: false }
-            });
-
-            const wrapper = document.createElement("div");
-            wrapper.id = id + "_div";
-            wrapper.innerHTML = html;
-            container.appendChild(wrapper);
-
-            // Add event listeners AFTER inserting into DOM
-            const signEl = document.getElementById(`${id}_sign`);
-            const valueEl = document.getElementById(`${id}_value`);
-
-            const triggerChange = () => {
-                const sign = signEl.value;
-                madeTraitModChanges = true;
-                onModifierChange(id, sign, valueEl.value);
-            };
-
-            signEl.addEventListener("change", triggerChange);
-            valueEl.addEventListener("input", triggerChange);
+        const html = i18next.t(`trait_modifier.${id}`, {
+            signToggle,
+            valueInput,
+            defaultValue,
+            interpolation: { escapeValue: false }
         });
 
-        TogglePartyOverview(true);
-    }
-    else {
-        NoPartyFound();
-    }
+        const wrapper = document.createElement("div");
+        wrapper.id = id + "_div";
+        wrapper.innerHTML = html;
+        container.appendChild(wrapper);
+
+        // Add event listeners AFTER inserting into DOM
+        const signEl = document.getElementById(`${id}_sign`);
+        const valueEl = document.getElementById(`${id}_value`);
+
+        const triggerChange = () => {
+            const sign = signEl.value;
+            madeTraitModChanges = true;
+            onModifierChange(id, sign, valueEl.value);
+        };
+
+        signEl.addEventListener("change", triggerChange);
+        valueEl.addEventListener("input", triggerChange);
+    });
+
+    //Set user as active
+    var userStatusRef = ref(db, 'Parties/' + currentPartyID + '/activeUsers/' + user.uid);
+    set(userStatusRef, { userName: user.displayName, ImageURL: user.photoURL, online: true, lastActive: serverTimestamp(), SelectedCharacter: selectedCharacter });
+    onDisconnect(userStatusRef).update({ online: false });
+
+    //Set latest activity for this party
+    var timestamp = Date.now();
+    var timestampReadable = formatTimestamp(timestamp);
+    set(ref(db, 'Parties/' + currentPartyID + '/LastActivityDate'), timestamp);
+    set(ref(db, 'Parties/' + currentPartyID + '/LastActivityDateReadable'), timestampReadable);
+
+    TogglePartyOverview(true);
 }
 
 function TraitModifierChanged(id, sign, value) {
@@ -1092,22 +1083,37 @@ function ForgetSavedParty(partyID, partyName) {
     });
 }
 
+
 function UserUpdated() {
     console.log("user: " + user);
-    if (user) {
+
+    if (user) { //A user has logged in or changer their info       
+
+        //Setup active party
+        var captured = /partyID=([^&]+)/.exec(window.location.href);
+        if (captured != null)
+            captured = captured[1];
+        currentPartyID = captured ? captured : '';
+
+        //Setup active party
+        if (currentPartyID != '') {
+            SetupActiveParty();
+        }
+        else {
+            NoPartyFound();
+        }
+
         document.getElementById('UserNameString').innerHTML = user.displayName;
         document.getElementById('LoggedInAsText').innerHTML = i18next.t('loggedin_as_text', { userName: user.displayName });
         document.getElementById('LoggedOut').style.display = "none";
         document.getElementById('LoggedIn').style.display = "flex";
 
-        console.log("DB: " + db);
-
         onValue(ref(db, 'Users/' + user.uid + "/PreviousParties"), (snapshot) => {
             if (snapshot.exists()) {
                 previousPartyIds = snapshot.val();
                 document.getElementById('PartySelectMenuButtons').innerHTML = "";
-                for (const [key, value] of Object.entries(previousPartyIds)) {
 
+                for (const [key, value] of Object.entries(previousPartyIds)) {
                     var newButtonholder = document.createElement("div");
                     newButtonholder.style.textAlign = "left";
                     document.getElementById('PartySelectMenuButtons').appendChild(newButtonholder);
@@ -1130,10 +1136,16 @@ function UserUpdated() {
                     document.getElementById('OpenExistingParty' + key).onclick = function () { SetRoomNameAndReload(key); }
                     document.getElementById('ForgetParty' + key).onclick = function () { ForgetSavedParty(key, value); }
                 }
+
+                //TODO: Remove any deleted parties
             } else {
                 console.log("No data available");
+                //TODO: Show none text
             }
         });
+
+
+
         get(ref(db, 'Users/' + user.uid + "/LastSeenVersion")).then((snapshot) => {
             var updates = "";
             if (snapshot.exists()) {
@@ -1160,6 +1172,13 @@ function UserUpdated() {
         document.getElementById('LoggedOut').style.display = "flex";
         document.getElementById('LoggedIn').style.display = "none";
     }
+}
+
+function DoesPartyIDExist(keyToCheck) {
+    // Suppose you want to check if the key "inventory" exists
+    get(child(ref(db, "Parties"), keyToCheck)).then((snapshot) => {
+        return (snapshot.exists());
+    });
 }
 
 var quilFormats = [
@@ -1344,7 +1363,6 @@ function BuildLog() {
     else
         FullLogWindow.innerHTML += "<button class='ModuleButton' id='ToggleLogSizeButton'>" + i18next.t('show_full_log_button') + "</button>";
     document.getElementById("ToggleLogSizeButton").addEventListener("click", ToggleLogSize);
-
 }
 
 function ToggleLogSize() {
@@ -1440,6 +1458,8 @@ function SetPanelScale() {
 }
 
 function SetActiveClasses() {
+
+    document.getElementById('CreditsPanel').style.display = partyOverviewOpen ? "block" : "none";
     document.getElementById('PartyOverviewBox').style.display = partyOverviewOpen ? "none" : "block";
     document.getElementById('CenterPageContent').style.display = partyOverviewOpen ? "none" : "inline";
     document.getElementById('BasicPartyInfo').style.display = (partyOverviewOpen && validParty) ? "flex" : "none";
@@ -1517,6 +1537,11 @@ async function UpdateCharacterList(characterList) {
         //Dim
         lightState = "dim";
     }
+
+    const buttons = document.querySelectorAll('.LightDiceCheckAll');
+    buttons.forEach(btn => btn.style.display = uniquePlayersThatNeedLight > 0 ? "unset" : "none");
+
+    document.getElementById('LightDiceVisuals').style.display = uniquePlayersThatNeedLight > 0 ? "flex" : "none";
 
     document.getElementById('currentLightAmount').innerHTML = i18next.t('light_dice_total') + ' <i class="fa-solid fa-sun"></i> ' + lightDiceTotal;
 
@@ -1797,12 +1822,17 @@ document.getElementById("AddNewCharacterButton").addEventListener("click", funct
     }
     SetNewCharacterType("Player");
     createCharacterModal.style.display = "block";
+});
+
+
+var generatedCharacterInfo = {};
+var generatedCharacterBasicInfo = {};
+var generatedEquipment = {};
+document.getElementById("RerollCharacterGeneration").addEventListener("click", function (event) { GenerateCharacter(); });
+function GenerateCharacter() {
     var randomInt = Math.floor(Math.random() * character_possible_names);
     document.getElementById('modalCharacterName').textContent = i18next.t('character_generation.character_names.character_name_' + randomInt + '_title');
 
-});
-
-document.getElementById("ActuallyCreateCharacterButton").addEventListener("click", function (event) {
     let characterType = document.getElementById('DropdownTypeNewCharacterString').dataset.typeReference;
     if (characterType == null || characterType == "" || characterType == "player")
         characterType = "Player";
@@ -1821,37 +1851,49 @@ document.getElementById("ActuallyCreateCharacterButton").addEventListener("click
         return;
     }
 
-    createCharacterModal.style.display = "none";
+    generatedEquipment = {};
+    generatedEquipment['General'] = {};
+    generatedEquipment['STR'] = {};
+    generatedEquipment['DEX'] = {};
+    generatedEquipment['WIL'] = {};
+    generatedCharacterBasicInfo = {};
+    generatedCharacterBasicInfo['CharacterName'] = playerName;
+    generatedCharacterBasicInfo['CurrentArmor'] = 0;
+    generatedCharacterBasicInfo['MaxArmor'] = 0;
+    generatedCharacterBasicInfo['HD'] = 1;
+    generatedCharacterBasicInfo['Wounds'] = 0;
+    generatedCharacterBasicInfo['characterType'] = characterType;
+    generatedCharacterBasicInfo['HirelingProffesion'] = hirelingProfession;
+    generatedCharacterBasicInfo['characterState'] = "Active";
+    generatedCharacterBasicInfo['DepletableLightDiceActive'] = 0;
+    generatedCharacterBasicInfo['PermanentLightDiceActive'] = 0;
 
-    var newCharacterBasicInfo = {};
-    newCharacterBasicInfo['CharacterName'] = playerName;
-    newCharacterBasicInfo['CurrentArmor'] = 0;
-    newCharacterBasicInfo['MaxArmor'] = 0;
-    newCharacterBasicInfo['HD'] = 1;
-    newCharacterBasicInfo['Wounds'] = 0;
-    newCharacterBasicInfo['characterType'] = characterType;
-    newCharacterBasicInfo['HirelingProffesion'] = hirelingProfession;
-    newCharacterBasicInfo['characterState'] = "Active";
-    newCharacterBasicInfo['DepletableLightDiceActive'] = 0;
-    newCharacterBasicInfo['PermanentLightDiceActive'] = 0;
+    generatedCharacterInfo = {};
+    generatedCharacterInfo['User'] = userName;
+    generatedCharacterInfo['Gold'] = 0;
 
-    var newCharacterInfo = {};
-    newCharacterInfo['User'] = userName;
-    newCharacterInfo['Gold'] = 0;
-
-    newCharacterInfo['Stats'] = {};
+    generatedCharacterInfo['Stats'] = {};
     var randomSkill = 1 + Math.floor(Math.random() * 6);
     var randomSTR = 1 + Math.floor(Math.random() * 3);
     var randomDEX = 1 + Math.floor(Math.random() * 3);
     var randomWIL = 1 + Math.floor(Math.random() * 3);
-    newCharacterInfo['Stats']['DEX'] = (characterType != "Player") ? randomSkill : randomDEX;
-    newCharacterInfo['Stats']['STR'] = (characterType != "Player") ? randomSkill : randomSTR;
-    newCharacterInfo['Stats']['WIL'] = (characterType != "Player") ? randomSkill : randomWIL;
-    newCharacterInfo['XP'] = 0;
-    newCharacterInfo['Items'] = {};
+    generatedCharacterInfo['Stats']['DEX'] = (characterType != "Player") ? randomSkill : randomDEX;
+    generatedCharacterInfo['Stats']['STR'] = (characterType != "Player") ? randomSkill : randomSTR;
+    generatedCharacterInfo['Stats']['WIL'] = (characterType != "Player") ? randomSkill : randomWIL;
+    generatedCharacterInfo['XP'] = 0;
+    generatedCharacterInfo['Items'] = {};
+
+    document.getElementById('characterGenTraitPreviewText').innerHTML = "X";
+    document.getElementById('characterGenBackgroundPreviewText').innerHTML = "X";
+    document.getElementById('characterGenStatPreviewText').innerHTML = "X"
+    document.getElementById('characterGenEquipmentPreviewText').innerHTML = "X";
 
     if (characterType == "Player") {
-        newCharacterInfo['Gold'] = 0; (d20.roll("2d6") * 2) * 5;
+
+        //newCharacterInfo['Gold'] = 0; (d20.roll("2d6") * 2) * 5; //TODO: Gold comes from random items table
+        document.getElementById('characterGenEquipmentPreviewText').innerHTML = generatedCharacterInfo['Gold'] + " " + i18next.t('gold_title');
+
+        //Generate random trait based on Stats
         var randomTraitID = 0;
         var statSum = (randomDEX + randomSTR + randomWIL);
         if (statSum <= 4) {
@@ -1866,33 +1908,28 @@ document.getElementById("ActuallyCreateCharacterButton").addEventListener("click
             //Regular
             randomTraitID = Math.floor(Math.random() * 36);
         }
-
-        newCharacterInfo['Traits'] = {};
+        generatedCharacterInfo['Traits'] = {};
         var newTrait = [];
         newTrait['TraitEffect'] = i18next.t('character_generation.character_traits.trait_' + randomTraitID + '_description');
         newTrait['TraitName'] = i18next.t('character_generation.character_traits.trait_' + randomTraitID + '_title');
-
-
-        newCharacterInfo['Traits'][GetUniqueID()] = newTrait;
-
-        //Add a starting weapon
-        newCharacterInfo['Items'][GetUniqueID()] = GetPresetItemByKey(document.getElementById('DropdownNewCharacterStartingWeapon').dataset.weaponReference.toLowerCase());
+        generatedCharacterInfo['Traits'][GetUniqueID()] = newTrait;
+        document.getElementById('characterGenTraitPreviewText').innerHTML = newTrait["TraitName"] + " - " + newTrait["TraitEffect"];
 
         //Generate random item(s) from the general belongings table
-        var randomBelonging = databaseCharacterGenerator['GeneralBelongings'][Math.floor(Math.random() * Object.keys(databaseCharacterGenerator['GeneralBelongings']).length)];
-        if (Array.isArray(randomBelonging)) {
-            randomBelonging.forEach(element => {
-                var randomID = GetUniqueID();
-                newCharacterInfo['Items'][randomID] = GetPresetItemByKey(element);
-                console.log("Array Item " + newCharacterInfo['Items'][randomID]['ItemName']);
-            });
-        } else {
-            var randomID = GetUniqueID();
-            newCharacterInfo['Items'][randomID] = GetPresetItemByKey(randomBelonging);
-            console.log("Item " + newCharacterInfo['Items'][randomID]['ItemName']);
+        var belongings = databaseCharacterGenerator["GeneralBelongings"];
+        var randomSet = belongings[Math.floor(Math.random() * belongings.length)];
+
+        // Iterate over all items in the set
+        for (const [itemName, value] of Object.entries(randomSet)) {
+            if (value.isPet) {
+                //somehow generate a pet on creation and attach
+                GeneratePetCharacterCreation(highestStat);
+            }
+            else
+                generatedEquipment['General'][GetUniqueID()] = GenerateItemCharacterCreation(itemName, value.goldValue, value.overrideInfo, value.randomSpells);
         }
 
-        //Genetate an item from the highest stat table
+        //Generate an item from the highest stat table
         const values = [randomSTR, randomDEX, randomWIL];
         const max = Math.max(randomSTR, randomDEX, randomWIL);
         const tiedIndices = values.map((v, i) => v === max ? i : -1).filter(i => i !== -1);
@@ -1900,54 +1937,178 @@ document.getElementById("ActuallyCreateCharacterButton").addEventListener("click
         var highestStat = "STR";
         if (randomIndex == 1) highestStat = "DEX";
         if (randomIndex == 2) highestStat = "WIL";
-        var randomHighestBelongingIndex = Math.floor(Math.random() * Object.keys(databaseCharacterGenerator[highestStat + 'Belongings']).length);
-        var highestStatBelonging = databaseCharacterGenerator[highestStat + 'Belongings'][randomHighestBelongingIndex];
-        if (Array.isArray(highestStatBelonging)) {
-            highestStatBelonging.forEach(element => {
-                var randomID = GetUniqueID();
-                newCharacterInfo['Items'][randomID] = GetPresetItemByKey(element);
-                console.log("Array Item " + newCharacterInfo['Items'][randomID]['ItemName']);
-            });
-        } else {
-            var randomID = GetUniqueID();
-            newCharacterInfo['Items'][randomID] = GetPresetItemByKey(highestStatBelonging);
-            console.log("Item " + newCharacterInfo['Items'][randomID]['ItemName']);
 
-            //Add two random spells of tier 0 and 1 to spellbooks
-            if (highestStatBelonging == "spellbook") {
-                newCharacterInfo['Items'][randomID]['Spells'][GetUniqueID()] = GetRandomSpell(0);
-                newCharacterInfo['Items'][randomID]['Spells'][GetUniqueID()] = GetRandomSpell(1);
+        //Generate random item(s) from the general belongings table
+        characterStats.forEach(element => {
+            console.log("element: " + element);
+            belongings = databaseCharacterGenerator[element + 'Belongings'];
+            randomSet = belongings[Math.floor(Math.random() * belongings.length)];
+
+            // Iterate over all items in the set
+            for (const [itemName, value] of Object.entries(randomSet)) {
+                if (value.isPet) {
+                    //somehow generate a pet on creation and attach
+                    GeneratePetCharacterCreation(element);
+                }
+                else {
+                    var amount = value.amount ?? 1;
+                    for (let index = 0; index < amount; index++) {
+                        generatedEquipment[element][GetUniqueID()] = GenerateItemCharacterCreation(itemName, value.goldValue, value.overrideInfo, value.randomSpells);
+                    }
+                }
             }
-        }
+        });
+
+        DisplaySelectedItemGenType(highestStat);
+
+        //Display generated stats
+        document.getElementById('characterGenStatPreviewText').innerHTML = "STR: " + generatedCharacterInfo['Stats']['STR']
+            + "<br>DEX: " + generatedCharacterInfo['Stats']['DEX']
+            + "<br>WIL: " + generatedCharacterInfo['Stats']['WIL'];
+
+        document.getElementById('characterGenBackgroundPreviewText').innerHTML = "X";
     }
-    if (characterType == "Hireling") {
-        if (newCharacterBasicInfo['HirelingProffesion'] == "Warrior") {
-            newCharacterInfo['Items'][GetUniqueID()] = GetPresetItemByKey("dagger");
+    else if (characterType == "Hireling") {
+        if (generatedCharacterBasicInfo['HirelingProffesion'] == "Warrior") {
+            generatedCharacterInfo['Items'][GetUniqueID()] = GetPresetItemByKey("dagger");
+            document.getElementById('characterGenEquipmentPreviewText').innerHTML = i18next.t('item_dagger_title');
         }
 
-        if (newCharacterBasicInfo['HirelingProffesion'] == "Magic_user") {
-            newCharacterInfo['Items'][GetUniqueID()] = GenerateRandomSpellbook();
+        if (generatedCharacterBasicInfo['HirelingProffesion'] == "Magic_user") {
+            var randomSpellbook = GenerateRandomSpellbook();
+            generatedCharacterInfo['Items'][GetUniqueID()] = randomSpellbook;
+
+            var spellNames = [];
+            for (const [spellKey, currentSpell] of Object.entries(randomSpellbook['Spells'])) {
+                spellNames.push(currentSpell['SpellName']);
+                //currentSpell['SpellEffect']
+                //currentSpell['SpellLevel']
+            }
+            document.getElementById('characterGenEquipmentPreviewText').innerHTML = i18next.t('preset_items.spellbook_name') + " " + i18next.t('containing_title') + " " + FormatListToReadable(spellNames);
         }
 
         //Add background as trait
-        newCharacterInfo['Traits'] = {};
+        generatedCharacterInfo['Traits'] = {};
         let newTrait = [];
         newTrait["TraitName"] = "Background";
         newTrait["TraitEffect"] = i18next.t('character_generation.hireling_backgrounds.background_' + Math.floor(Math.random() * hirelingPossibleBackgrounds) + '_title');
-        newCharacterInfo['Traits'][GetUniqueID()] = newTrait;
+        generatedCharacterInfo['Traits'][GetUniqueID()] = newTrait;
+        document.getElementById('characterGenTraitPreviewText').innerHTML = newTrait["TraitName"] + " - " + newTrait["TraitEffect"];
 
         newTrait = [];
         newTrait["TraitName"] = "Quirk";
         newTrait["TraitEffect"] = i18next.t('character_generation.hireling_quirks.quirks_' + Math.floor(Math.random() * hirelingPossibleQuirks) + '_title');
-        newCharacterInfo['Traits'][GetUniqueID()] = newTrait;
+        generatedCharacterInfo['Traits'][GetUniqueID()] = newTrait;
+        document.getElementById('characterGenBackgroundPreviewText').innerHTML = newTrait["TraitName"] + " - " + newTrait["TraitEffect"];
 
+        //Display generated stuff
+        document.getElementById('characterGenStatPreviewText').innerHTML = "SKILL: " + generatedCharacterInfo['Stats']['STR'];
+    }
+}
+
+function DisplaySelectedItemGenType(statType) {
+
+    var htmlText = "<ul>";
+    console.log("length " + Object.entries(generatedEquipment['General']).length);
+    for (const [key, value] of Object.entries(generatedEquipment['General'])) {
+        htmlText += "<li style='list-style-type: disc;'>";
+        htmlText += value['ItemName'];
+        if (value['Spells']) {
+            var spellNames = [];
+            for (const [spellKey, currentSpell] of Object.entries(value['Spells'])) {
+                spellNames.push(currentSpell['SpellName']);
+                //currentSpell['SpellEffect']
+                //currentSpell['SpellLevel']
+            }
+            htmlText += " " + i18next.t('containing_title') + " " + FormatListToReadable(spellNames);
+        }
+        if (value['ExtraInfo']) htmlText += ", " + value['ExtraInfo'];
+
+        htmlText += " " + i18next.t('general_belongings') + "<br>";
+        htmlText += "</li>";
+    }
+    for (const [key, value] of Object.entries(generatedEquipment[statType])) {
+        htmlText += "<li style='list-style-type: disc;'>";
+        htmlText += value['ItemName'];
+        if (value['Spells']) {
+            var spellNames = [];
+            for (const [spellKey, currentSpell] of Object.entries(value['Spells'])) {
+                spellNames.push(currentSpell['SpellName']);
+                //currentSpell['SpellEffect']
+                //currentSpell['SpellLevel']
+            }
+            htmlText += " " + i18next.t('containing_title') + " " + FormatListToReadable(spellNames);
+        }
+        if (value['ExtraInfo']) htmlText += ", " + value['ExtraInfo'];
+
+        htmlText += " " + i18next.t(statType + '_belongings') + "<br>";
+        htmlText += "</li>";
+    }
+    htmlText += "</ul>";
+
+    htmlText += "<br>" + i18next.t('explain_highest_starting_stat');
+    document.getElementById('characterGenEquipmentPreviewText').innerHTML = htmlText;
+
+
+    var buttonDiv = document.createElement("div");
+    characterStats.forEach(element => {
+        var switchGeneratedTypeButton = document.createElement("button");
+        switchGeneratedTypeButton.style = "margin-right: 20px;  margin-top: 10px;";
+        switchGeneratedTypeButton.textContent = element; //TODO: translate
+        switchGeneratedTypeButton.addEventListener("click", function (event) {
+            DisplaySelectedItemGenType(element);
+        });
+        switchGeneratedTypeButton.className = "ModuleButton" + (element == statType ? " selectedButton" : "");
+        buttonDiv.appendChild(switchGeneratedTypeButton);
+
+    });
+    document.getElementById('characterGenEquipmentPreviewText').appendChild(buttonDiv);
+
+    generatedCharacterInfo['Items'] = Object.assign(
+        {},
+        generatedEquipment['General'],
+        generatedEquipment[statType]
+    );
+}
+
+function GenerateItemCharacterCreation(itemKey, goldValue, overrideInfo, randomSpells) {
+    var returnItem = GetPresetItemByKey(itemKey);
+
+    //Add two random spells of tier 0 and 1 to spellbooks
+    if (randomSpells) {
+        returnItem['Spells'] = [];
+        for (let i = 0; i < randomSpells.length; i++) {
+            returnItem['Spells'][GetUniqueID()] = GetRandomSpell(randomSpells[i]);
+        }
     }
 
+    if (goldValue) {
+        returnItem['ItemName'] = goldValue + " " + returnItem['ItemName'];
+        returnItem['ItemValue'] = goldValue;
+    }
+
+    console.log("overrideInfo: " + overrideInfo);
+    if (overrideInfo)
+        returnItem['ExtraInfo'] = i18next.t('preset_items.' + overrideInfo);
+
+    return returnItem;
+}
+
+function GeneratePetCharacterCreation(tableReference) {
+
+    document.getElementById('characterGenEquipmentPreviewText').innerHTML += " " + "You get a pet!" + i18next.t(tableReference + '_belongings');
+}
+
+document.getElementById("ActuallyCreateCharacterButton").addEventListener("click", function (event) {
+
+    createCharacterModal.style.display = "none";
+    partySettingsModal.style.display = "none";
+
     var randomID = GetUniqueID();
-    set(ref(db, "Parties/" + currentPartyID + "/Characters/" + randomID), newCharacterInfo);
-    set(ref(db, "Parties/" + currentPartyID + "/CharactersBasic/" + randomID), newCharacterBasicInfo);
+    set(ref(db, "Parties/" + currentPartyID + "/Characters/" + randomID), generatedCharacterInfo);
+    set(ref(db, "Parties/" + currentPartyID + "/CharactersBasic/" + randomID), generatedCharacterBasicInfo);
     SelectCharacter(randomID);
-    AddToLog(i18next.t('welcome_message_new_character', { characterName: newCharacterBasicInfo['CharacterName'] }));
+    AddToLog(i18next.t('welcome_message_new_character', { characterName: generatedCharacterBasicInfo['CharacterName'] }));
 });
 
 function GenerateRandomSpellbook() {
@@ -2685,7 +2846,7 @@ async function AddItemPopup(presetItem, showItemEditName) {
                         inventoryTypeName = i18next.t('short_words.backpack');
                     else
                         inventoryTypeName = value.InventoryTypeName;
-                    addItemSelectInventory.innerHTML += '<label><input type="radio" name="inventoryTypeSelectToggle" value="' + key + '" ' + (key == 'backpack' ? 'checked' : '') + '>' + inventoryTypeName + '</label>';
+                    addItemSelectInventory.innerHTML += '<label><input type="radio" name="inventoryTypeSelectToggle" value="' + key + '" ' + (key == currentOpenInventory ? 'checked' : '') + '>' + inventoryTypeName + '</label>';
                 }
             }
 
@@ -5156,17 +5317,6 @@ document.getElementById("loyalToButton").addEventListener("click", inputEvt => {
     OpenCharacterSelectScreen((lastKnownVariables['CharacterType'] == "Vehicle" || lastKnownVariables['CharacterType'] == "Storage") ? i18next.t('ownedby_selectnew_title', { characterName: lastKnownVariables['CharacterName'] }) : i18next.t('loyalto_selectnew_title', { characterName: lastKnownVariables['CharacterName'] }), "selectNewLoyalty", true);
 });
 
-
-//New character starting weapons
-const dropdownsStartingWeapons = ["Dagger", "Staff"];
-document.getElementById('DropdownNewCharacterStartingWeapon').dataset.weaponReference = dropdownsStartingWeapons[0];
-dropdownsStartingWeapons.forEach(function (startingWeapon) {
-    document.getElementById(`NewCharacterStartingWeapon${startingWeapon}`).addEventListener("click", function () {
-        document.getElementById('DropdownNewCharacterStartingWeapon').dataset.weaponReference = startingWeapon;
-        document.getElementById('DropdownNewCharacterStartingWeapon').textContent = i18next.t('item_' + startingWeapon.toLowerCase() + '_title');
-    });
-});
-
 //Character type for new characters
 const dropdownsCharTypes = ["Player", "Pet", "Hireling", "Vehicle", "Storage"];
 document.getElementById('DropdownTypeNewCharacterString').dataset.typeReference = dropdownsCharTypes[0];
@@ -5178,9 +5328,9 @@ dropdownsCharTypes.forEach(function (characterType) {
 
 function SetNewCharacterType(characterType) {
     document.getElementById('DropdownTypeNewCharacterString').dataset.typeReference = characterType;
-    document.getElementById('DropdownTypeNewCharacterString').textContent = i18next.t('type_' + characterType.toLowerCase() + '_title_other');
+    document.getElementById('DropdownTypeNewCharacterString').textContent = i18next.t('type_' + characterType.toLowerCase() + '_title_one');
     document.getElementById('NewHirelingProfession').style.display = characterType == "Hireling" ? "block" : "none";
-    document.getElementById('NewCharacterStartingWeapon').style.display = characterType == "Player" ? "block" : "none";
+    GenerateCharacter();
 }
 
 //Character type
@@ -5216,7 +5366,8 @@ dropdownsHirlingProfessions.forEach(function (professionType) {
     });
     document.getElementById(`DropdownNewHirelingType${professionType}`).addEventListener("click", function () {
         document.getElementById('DropdownNewHirelingTypeString').dataset.typeReference = professionType;
-        document.getElementById('DropdownNewHirelingTypeString').textContent = i18next.t('profession_' + professionType + '_title');
+        document.getElementById('DropdownNewHirelingTypeString').textContent = i18next.t("profession_" + (professionType.toLowerCase() + "_title"));
+        GenerateCharacter();
     });
 });
 
@@ -6389,8 +6540,11 @@ function RestoreStuff(restoreType, restoreStats, restoreHD, restoreWounds, resto
         { key: "HD", value: lastKnownVariables['HD'], isBasic: true },
         { key: "HDDrain", value: lastKnownVariables['HDDrain'], isBasic: true },
         { key: "Stats/STR", value: lastKnownVariables['Stats']['STR'], isBasic: false },
+        { key: "Stats/STRDrain", value: lastKnownVariables['Stats']['STRDrain'], isBasic: false },
         { key: "Stats/DEX", value: lastKnownVariables['Stats']['DEX'], isBasic: false },
+        { key: "Stats/DEXDrain", value: lastKnownVariables['Stats']['DEXDrain'], isBasic: false },
         { key: "Stats/WIL", value: lastKnownVariables['Stats']['WIL'], isBasic: false },
+        { key: "Stats/WILDrain", value: lastKnownVariables['Stats']['WILDrain'], isBasic: false },
     ]);
 
     //Combine the results to show to the player

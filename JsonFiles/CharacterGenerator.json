@@ -1,55 +1,317 @@
 {
-  "DEXBelongings": [
-    "blowpipe",
-    "light_armor",
-    "a_set_of_lockpicks",
-    "invisibility_potion",
-    "vial_of_poison",
-    [
-      "bow",
-      "ammo"
-    ]
-  ],
   "GeneralBelongings": [
-    "sack_chicken_feet",
-    "makeup_set",
-    "toy_mouse",
-    "glass_eye",
-    "mini_goose",
-    "bee_bottle",
-    "stick_world_tree",
-    "fluorescent_paint",
-    "bomb",
-    "spyglass",
-    "tourist_guide",
-    "soap",
-    "dog",
-    "jug_troll_pee",
-    "taxidermied_penguin",
-    "chili_powder",
-    "cult_diary",
-    "super_glue_barrel",
-    "ancient_cheese",
-    "tonic_health"
+    {
+      "stick_world_tree": {}
+    },
+    {
+      "glass_snow_globe": {}
+    },
+    {
+      "dog": {
+        "isPet": true
+      }
+    },
+    {
+      "taxidermied_penguin": {}
+    },
+    {
+      "fire_crackers": {}
+    },
+    {
+      "extendable_ladder": {}
+    },
+    {
+      "secret_handshake_society": {}
+    },
+    {
+      "fake_beard": {}
+    },
+    {
+      "bird_cage": {}
+    },
+    {
+      "treasure_map": {}
+    },
+    {
+      "flamboyant_hat": {}
+    },
+    {
+      "playing_cards": {}
+    },
+    {
+      "ancient_cheese": {}
+    },
+    {
+      "sack_chicken_feet": {}
+    },
+    {
+      "makeup_set": {}
+    },
+    {
+      "toy_mouse": {}
+    },
+    {
+      "glass_eye": {}
+    },
+    {
+      "polished_onyx": {}
+    },
+    {
+      "sachet_chilly": {}
+    },
+    {
+      "tourist_guide": {}
+    },
+    {
+      "super_glue": {}
+    },
+    {
+      "jug_troll_pee": {}
+    },
+    {
+      "ear_trumpet": {}
+    },
+    {
+      "mini_goose": {
+        "isPet": true
+      }
+    },
+    {
+      "golden_glitter": {}
+    },
+    {
+      "set_dentures": {}
+    },
+    {
+      "pillow": {}
+    },
+    {
+      "sack_chicken_feet": {}
+    },
+    {
+      "toy_mouse": {}
+    },
+    {
+      "laser_pointer": {}
+    },
+    {
+      "bee_bottle": {}
+    },
+    {
+      "fluorescent_paint": {}
+    },
+    {
+      "mini_city": {}
+    },
+    {
+      "poison_frog": {}
+    },
+    {
+      "brass_doorstopper": {}
+    },
+    {
+      "tonic_health": {}
+    }
   ],
   "STRBelongings": [
-    "silver_sword",
-    "medium_armor",
-    "flail",
-    "heavy_armor",
-    "halberd",
-    "spiked_shield"
+    {
+      "sword": {},
+      "spiked_shield": {},
+      "lantern": {},
+      "flask_oil": {},
+      "gold": {
+        "goldValue": 20
+      }
+    },
+    {
+      "wool_gambeson": {},
+      "halberd": {},
+      "lute_inscribed": {},
+      "torch": {},
+      "gold": {
+        "goldValue": 30
+      }
+    },
+    {
+      "leather_armor": {},
+      "halberd": {},
+      "spear": {},
+      "supply": {
+        "amount": 2
+      },
+      "gold": {
+        "goldValue": 25
+      }
+    },
+    {
+      "chain_armor": {},
+      "axe": {
+        "amount": 2
+      },
+      "torch": {},
+      "flask_oil": {},
+      "gold": {
+        "goldValue": 15
+      }
+    },
+    {
+      "chain_armor": {},
+      "greatsword": {},
+      "sledgehammer": {},
+      "supply": {
+        "amount": 2
+      },
+      "gold": {
+        "goldValue": 10
+      }
+    },
+    {
+      "plate_armor": {
+        "overrideInfo": "plate_armor_inherited_info"
+      },
+      "warhammer": {},
+      "supply": {},
+      "gold": {
+        "goldValue": 5
+      }
+    }
+  ],
+  "DEXBelongings": [
+    {
+      "pistol": {},
+      "ammo": {},
+      "grappling_hook": {},
+      "whisky_bottle": {},
+      "supply": {},
+      "gold": {
+        "goldValue": 35
+      }
+    },
+    {
+      "leather_armor": {},
+      "dagger": {
+        "amount": 2
+      },
+      "smoke_bomb": {},
+      "supply": {
+        "amount": 2
+      },
+      "gold": {
+        "goldValue": 30
+      }
+    },
+    {
+      "lockpicks": {},
+      "sword": {},
+      "supply": {},
+      "gold": {
+        "goldValue": 60,
+        "overrideInfo": "clearly_stolen_info"
+      }
+    },
+    {
+      "bow": {},
+      "ammo": {},
+      "bear_trap": {},
+      "torch": {},
+      "deer_jerky_two": {},
+      "gold": {
+        "goldValue": 10
+      }
+    },
+    {
+      "leather_armor": {},
+      "crossbow": {},
+      "ammo": {},
+      "vial_of_poison": {},
+      "gold": {
+        "goldValue": 25
+      }
+    },
+    {
+      "blowpipe": {},
+      "bundle_rope": {},
+      "lockpicks": {},
+      "invisibility_potion": {},
+      "gold": {
+        "goldValue": 20
+      }
+    }
   ],
   "WILBelongings": [
-    [
-      "two_rings",
-      "two_rings"
-    ],
-    "random_scroll",
-    "slug_potion",
-    "crystal_ball",
-    "homunculus",
-    "spellbook"
+    {
+      "spell_scroll": {
+        "randomSpells": [
+          1
+        ]
+      },
+      "dagger": {},
+      "slug_potion": {},
+      "lantern": {},
+      "flask_oil": {},
+      "gold": {
+        "goldValue": 20
+      }
+    },
+    {
+      "spell_scroll": {
+        "randomSpells": [
+          2
+        ]
+      },
+      "staff": {},
+      "dramatic_cape": {},
+      "supply": {
+        "amount": 2
+      },
+      "gold": {
+        "goldValue": 25
+      }
+    },
+    {
+      "crystal_ball": {},
+      "silver_sword": {},
+      "supply": {
+        "amount": 2
+      },
+      "gold": {
+        "goldValue": 30
+      }
+    },
+    {
+      "alchemy_kit": {},
+      "alchemy_vial": {
+        "amount": 2
+      },
+      "silver_sickle": {},
+      "supply": {},
+      "gold": {
+        "goldValue": 15
+      }
+    },
+    {
+      "mace": {},
+      "homunculus": {
+        "isPet": true
+      },
+      "flask_holy_water": {},
+      "supply": {},
+      "gold": {
+        "goldValue": 25
+      }
+    },
+    {
+      "spellbook": {
+        "randomSpells": [
+          0,
+          1
+        ]
+      },
+      "magic_wand": {},
+      "gold": {
+        "goldValue": 10
+      }
+    }
   ],
   "TraitList": {
     "0": {
