@@ -8,7 +8,15 @@
     },
     {
       "dog": {
-        "isPet": true
+        "petStats": {
+          "HD": 1,
+          "Skill": 2,
+          "Items": {
+            "Bite": {
+              "WeaponValue": 3
+            }
+          }
+        }
       }
     },
     {
@@ -73,7 +81,15 @@
     },
     {
       "mini_goose": {
-        "isPet": true
+        "petStats": {
+          "HD": 0,
+          "Skill": 1,
+          "Items": {
+            "Bite": {
+              "WeaponValue": 1
+            }
+          }
+        }
       }
     },
     {
@@ -292,7 +308,15 @@
     {
       "mace": {},
       "homunculus": {
-        "isPet": true
+        "petStats": {
+          "HD": 1,
+          "Skill": 2,
+          "Items": {
+            "Claws": {
+              "WeaponValue": 2
+            }
+          }
+        }
       },
       "flask_holy_water": {},
       "supply": {},

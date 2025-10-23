@@ -4,7 +4,7 @@ import { getAuth, sendPasswordResetEmail, updateProfile, signInWithPopup, signIn
 
 
 //Version numbering
-var applicationVersion = 15;
+var applicationVersion = 16;
 
 //VARIABLES
 const itemTipInstances = [];
@@ -1790,11 +1790,15 @@ document.getElementById("RemoveCharacterButton").addEventListener("click", funct
 
     var charName = lastKnownVariables['CharacterName'];
     ConfirmWindowPopup(i18next.t('popups.confirm_remove_character', { charName: charName }), function () {
+        var characterToDelete = selectedCharacter;
         DeleteAllCharacterImages();
+        SelectCharacter(-1); //TODO: Find a way to kick everyone off this character
+
+        const updates = {};
+        updates["Parties/" + currentPartyID + "/Characters/" + characterToDelete] = null;
+        updates["Parties/" + currentPartyID + "/CharactersBasic/" + characterToDelete] = null;
+        update(ref(db), updates);
         InformationAlert(i18next.t('popups.remove_character_success', { charName: charName }));
-        remove(ref(db, "Parties/" + currentPartyID + "/Characters/" + selectedCharacter));
-        remove(ref(db, "Parties/" + currentPartyID + "/CharactersBasic/" + selectedCharacter));
-        SelectCharacter(-1);
     });
 });
 
@@ -1869,7 +1873,7 @@ function GenerateCharacter() {
     generatedCharacterBasicInfo['PermanentLightDiceActive'] = 0;
 
     generatedCharacterInfo = {};
-    generatedCharacterInfo['User'] = userName;
+    generatedCharacterInfo['User'] = user.displayName ?? "Party";
     generatedCharacterInfo['Gold'] = 0;
 
     generatedCharacterInfo['Stats'] = {};
@@ -1921,12 +1925,10 @@ function GenerateCharacter() {
 
         // Iterate over all items in the set
         for (const [itemName, value] of Object.entries(randomSet)) {
-            if (value.isPet) {
-                //somehow generate a pet on creation and attach
-                GeneratePetCharacterCreation(highestStat);
-            }
-            else
-                generatedEquipment['General'][GetUniqueID()] = GenerateItemCharacterCreation(itemName, value.goldValue, value.overrideInfo, value.randomSpells);
+            var genId = GetUniqueID();
+            generatedEquipment['General'][genId] = GenerateItemCharacterCreation(itemName, value.goldValue, value.overrideInfo, value.randomSpells);
+            if (value.petStats)
+                generatedEquipment['General'][genId]['PetStats'] = value.petStats;
         }
 
         //Generate an item from the highest stat table
@@ -1946,20 +1948,15 @@ function GenerateCharacter() {
 
             // Iterate over all items in the set
             for (const [itemName, value] of Object.entries(randomSet)) {
-                if (value.isPet) {
-                    //somehow generate a pet on creation and attach
-                    GeneratePetCharacterCreation(element);
-                }
-                else {
-                    var amount = value.amount ?? 1;
-                    for (let index = 0; index < amount; index++) {
-                        generatedEquipment[element][GetUniqueID()] = GenerateItemCharacterCreation(itemName, value.goldValue, value.overrideInfo, value.randomSpells);
-                    }
-                }
+                var genId = GetUniqueID();
+                generatedEquipment[element][genId] = GenerateItemCharacterCreation(itemName, value.goldValue, value.overrideInfo, value.randomSpells);
+                if (value.petStats)
+                    generatedEquipment[element][genId]['PetStats'] = value.petStats;
             }
+
         });
 
-        DisplaySelectedItemGenType(highestStat);
+        DisplaySelectedItemGenType(highestStat,values);
 
         //Display generated stats
         document.getElementById('characterGenStatPreviewText').innerHTML = "STR: " + generatedCharacterInfo['Stats']['STR']
@@ -2006,7 +2003,7 @@ function GenerateCharacter() {
     }
 }
 
-function DisplaySelectedItemGenType(statType) {
+function DisplaySelectedItemGenType(statType,statValues) {
 
     var htmlText = "<ul>";
     console.log("length " + Object.entries(generatedEquipment['General']).length);
@@ -2044,6 +2041,7 @@ function DisplaySelectedItemGenType(statType) {
         htmlText += " " + i18next.t(statType + '_belongings') + "<br>";
         htmlText += "</li>";
     }
+
     htmlText += "</ul>";
 
     htmlText += "<br>" + i18next.t('explain_highest_starting_stat');
@@ -2056,7 +2054,7 @@ function DisplaySelectedItemGenType(statType) {
         switchGeneratedTypeButton.style = "margin-right: 20px;  margin-top: 10px;";
         switchGeneratedTypeButton.textContent = element; //TODO: translate
         switchGeneratedTypeButton.addEventListener("click", function (event) {
-            DisplaySelectedItemGenType(element);
+            DisplaySelectedItemGenType(element,statValues);
         });
         switchGeneratedTypeButton.className = "ModuleButton" + (element == statType ? " selectedButton" : "");
         buttonDiv.appendChild(switchGeneratedTypeButton);
@@ -2094,21 +2092,73 @@ function GenerateItemCharacterCreation(itemKey, goldValue, overrideInfo, randomS
     return returnItem;
 }
 
-function GeneratePetCharacterCreation(tableReference) {
-
-    document.getElementById('characterGenEquipmentPreviewText').innerHTML += " " + "You get a pet!" + i18next.t(tableReference + '_belongings');
-}
-
 document.getElementById("ActuallyCreateCharacterButton").addEventListener("click", function (event) {
-
     createCharacterModal.style.display = "none";
     partySettingsModal.style.display = "none";
 
-    var randomID = GetUniqueID();
-    set(ref(db, "Parties/" + currentPartyID + "/Characters/" + randomID), generatedCharacterInfo);
-    set(ref(db, "Parties/" + currentPartyID + "/CharactersBasic/" + randomID), generatedCharacterBasicInfo);
-    SelectCharacter(randomID);
-    AddToLog(i18next.t('welcome_message_new_character', { characterName: generatedCharacterBasicInfo['CharacterName'] }));
+    //TODO: Filter all pets from the list and create seperate characters for them
+
+    const updates = {};
+
+    var randomCharacterID = GetUniqueID();
+    console.log("generatedCharacterInfo: " + generatedCharacterInfo);
+    console.log("generatedCharacterBasicInfo: " + generatedCharacterBasicInfo);
+    updates["Parties/" + currentPartyID + "/Characters/" + randomCharacterID] = generatedCharacterInfo;
+    updates["Parties/" + currentPartyID + "/CharactersBasic/" + randomCharacterID] = generatedCharacterBasicInfo;
+
+    var petsList = [];
+    var keysToRemove = [];
+
+    for (const [itemKey, value] of Object.entries(generatedCharacterInfo['Items'])) {
+        if (value['PetStats']) {
+            console.log("Has pet");
+            //TODO: Remove this item from the list
+
+            keysToRemove.push(itemKey)
+
+            var newPetBasicInfo = {};
+            newPetBasicInfo['CharacterName'] = value['ItemName'];
+            petsList.push(value['ItemName']);
+            //newPetBasicInfo['CurrentArmor'] = 0;
+            //newPetBasicInfo['MaxArmor'] = 0;
+            newPetBasicInfo['HD'] = SafeParseInt(value['PetStats']['HD']);
+            //newPetBasicInfo['Wounds'] = 0;
+            newPetBasicInfo['characterType'] = "Pet";
+            //newPetBasicInfo['HirelingProffesion'] = hirelingProfession;
+            newPetBasicInfo['characterState'] = "Active";
+            //newPetBasicInfo['DepletableLightDiceActive'] = 0;
+            //newPetBasicInfo['PermanentLightDiceActive'] = 0;
+            newPetBasicInfo['CharacterLoyalty'] = randomCharacterID; //Set the pet to be loyal to this character
+
+            var newPetInfo = {};
+            newPetInfo['User'] = user.displayName ?? "Party";
+            //newPetInfo['Gold'] = 0;
+
+            newPetInfo['Stats'] = {};
+            newPetInfo['Stats']['DEX'] = SafeParseInt(value['PetStats']['Skill']);
+            newPetInfo['Stats']['STR'] = SafeParseInt(value['PetStats']['Skill']);
+            newPetInfo['Stats']['WIL'] = SafeParseInt(value['PetStats']['Skill']);
+            //newPetInfo['XP'] = 0;
+            newPetInfo['Items'] = {}; //TODO: Add (attack) item from character generator
+
+            var randomPetID = GetUniqueID();
+            updates["Parties/" + currentPartyID + "/Characters/" + randomPetID] = newPetInfo;
+            updates["Parties/" + currentPartyID + "/CharactersBasic/" + randomPetID] = newPetBasicInfo;
+        }
+    }
+    keysToRemove.forEach(element => {
+        generatedCharacterInfo['Items'][element] = null;
+    });
+
+
+    update(ref(db), updates);
+
+
+    SelectCharacter(randomCharacterID);
+    if (petsList.length > 0)
+        AddToLog(i18next.t('welcome_message_new_character_with_pets' + (petsList.length > 1 ? "_other" : "_one"), { characterName: generatedCharacterBasicInfo['CharacterName'], petsNames: FormatListToReadable(petsList) }));
+    else
+        AddToLog(i18next.t('welcome_message_new_character', { characterName: generatedCharacterBasicInfo['CharacterName'] }));
 });
 
 function GenerateRandomSpellbook() {
@@ -6687,7 +6737,7 @@ function GetDefaultItemClass(itemName = "New item", ExtraInfo = "", SpecialItemT
     itemClass['BoxSize'] = 1;
     itemClass['ItemSize'] = 1;
     itemClass['IsBroken'] = false;
-    itemClass['ItemValue'] = 0;
+    itemClass['ItemValue'] = 1;
     itemClass['WeaponValue'] = 0;
     itemClass['ArmorValue'] = 0;
     itemClass['DepletableLightDice'] = 0;
@@ -7647,7 +7697,7 @@ function TryOpenGMTools() {
 
         } else {
             ConfirmWindowPopup(i18next.t('popups.set_gamemaster_confirm'), function () {
-                AddToLog(i18next.t('popups.user_replaced_success'));
+                AddToLog(i18next.t('popups.user_replaced_success', { userName: user.displayName }));
                 set(ref(db, "Parties/" + currentPartyID + "/GameMaster/GMID"), user.uid);
                 OpenGMTools();
             });
