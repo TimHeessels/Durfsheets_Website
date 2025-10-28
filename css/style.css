@@ -443,7 +443,7 @@ a.close-button {
 
 #DiceRollPanel {
     position: fixed;
-    top: 40%;
+    top: 30%;
     left: 50%;
     transform: translate(-50%, -50%);
     height: 50vh;
@@ -451,6 +451,20 @@ a.close-button {
     background: url("../img/DiceBox.png");
     background-size: contain;
 }
+
+#RollResults p{
+    font-size: 1.8vh;
+}
+#RollResults h1{
+    font-size: 4vh;
+}
+#RollResults h2{
+    font-size: 1.6vh;
+}
+#RollResults h3{
+    font-size: 3vh;
+}
+
 
 #MiniDiceRollPanel {
     pointer-events: none;
@@ -1287,6 +1301,13 @@ div.OverflowScroll {
 }
 
 /* Media query */
+
+
+@media only screen and (max-height: 600px) {
+#RollResults img{
+    display: none;
+}
+}
 
 @media only screen and (max-width: 1730px) {
 
