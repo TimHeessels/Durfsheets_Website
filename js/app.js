@@ -1874,6 +1874,7 @@ function GenerateCharacter() {
 
     generatedCharacterInfo = {};
     generatedCharacterInfo['User'] = user.displayName ?? "Party";
+    document.getElementById('modalPlayerName').textContent = generatedCharacterInfo['User'];
     generatedCharacterInfo['Gold'] = 0;
 
     generatedCharacterInfo['Stats'] = {};
@@ -1956,7 +1957,7 @@ function GenerateCharacter() {
 
         });
 
-        DisplaySelectedItemGenType(highestStat,values);
+        DisplaySelectedItemGenType(highestStat, values);
 
         //Display generated stats
         document.getElementById('characterGenStatPreviewText').innerHTML = "STR: " + generatedCharacterInfo['Stats']['STR']
@@ -2003,7 +2004,7 @@ function GenerateCharacter() {
     }
 }
 
-function DisplaySelectedItemGenType(statType,statValues) {
+function DisplaySelectedItemGenType(statType, statValues) {
 
     var htmlText = "<ul>";
     console.log("length " + Object.entries(generatedEquipment['General']).length);
@@ -2054,7 +2055,7 @@ function DisplaySelectedItemGenType(statType,statValues) {
         switchGeneratedTypeButton.style = "margin-right: 20px;  margin-top: 10px;";
         switchGeneratedTypeButton.textContent = element; //TODO: translate
         switchGeneratedTypeButton.addEventListener("click", function (event) {
-            DisplaySelectedItemGenType(element,statValues);
+            DisplaySelectedItemGenType(element, statValues);
         });
         switchGeneratedTypeButton.className = "ModuleButton" + (element == statType ? " selectedButton" : "");
         buttonDiv.appendChild(switchGeneratedTypeButton);
@@ -2093,10 +2094,23 @@ function GenerateItemCharacterCreation(itemKey, goldValue, overrideInfo, randomS
 }
 
 document.getElementById("ActuallyCreateCharacterButton").addEventListener("click", function (event) {
+
+    var characterName = document.getElementById('modalCharacterName').textContent;
+    var playerName = document.getElementById('modalPlayerName').textContent;
+
+    console.log("characterName: "+characterName + ", playerName: "+playerName);
+
+    if (characterName == "" || playerName == "")
+    {
+        NegativeAlert(i18next.t('popups.name_cannot_be_empty_title'));
+        return;
+    }
+
+    generatedCharacterBasicInfo['CharacterName'] = characterName;
+    generatedCharacterInfo['User'] = playerName;
+
     createCharacterModal.style.display = "none";
     partySettingsModal.style.display = "none";
-
-    //TODO: Filter all pets from the list and create seperate characters for them
 
     const updates = {};
 
@@ -2111,9 +2125,6 @@ document.getElementById("ActuallyCreateCharacterButton").addEventListener("click
 
     for (const [itemKey, value] of Object.entries(generatedCharacterInfo['Items'])) {
         if (value['PetStats']) {
-            console.log("Has pet");
-            //TODO: Remove this item from the list
-
             keysToRemove.push(itemKey)
 
             var newPetBasicInfo = {};
@@ -3778,12 +3789,11 @@ function addCharacterButton(id, characterInfo) {
     if (!exemptFromLightDice)
         uniquePlayersThatNeedLight++;
 
-
     characterButtons[id] = buttonElement;
     characterButtons[id].id = id;
     characterButtons[id].className = "CharacterButton ModuleButton DisableBackgroundImage";
 
-    var imgURL = characterInfo['CharacterImageLink']?.url;
+    var imgURL = characterInfo['CharacterImageLink']?.square?.url;
     if (imgURL != null && imgURL != undefined)
         characterButtons[id].style.backgroundImage = "url('" + imgURL + "')"; //Add timestamp to forceload the latest image
     else
@@ -5627,37 +5637,111 @@ async function UploadImageToImgur(file, callback) {
         return;
     }
 
-    const formData = new FormData();
-    formData.append("image", file);
-
-    const res = await fetch("https://api.imgur.com/3/image", {
-        method: "POST",
-        headers: {
-            Authorization: `Client-ID ${IMGUR_CLIENT_ID}`
-        },
-        body: formData
-    });
-
-    const data = await res.json();
-
-    if (!data.success) {
-        callback(null);
-        return;
+    // --- Resize image to 512x512 ---
+    async function resizeImageTo512(file) {
+        const img = await createImageBitmap(file);
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+        const size = 512;
+        canvas.width = canvas.height = size;
+        ctx.drawImage(img, 0, 0, size, size);
+        return await new Promise((resolve) => canvas.toBlob(resolve, "image/png", 1.0));
     }
 
-    let returnInfo = [];
-    const { link, deletehash } = data.data;
-    returnInfo.url = link;
-    returnInfo.deletehash = deletehash;
-    returnInfo.timestamp = Date.now();
-    callback(returnInfo);
+    // --- Create transparent circular token with border ---
+    async function makeCircularVersion(file, borderColor = "#000", borderWidth = 8) {
+        const img = await createImageBitmap(file);
+        const size = 512;
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+        canvas.width = canvas.height = size;
+
+        // Transparent background (already default)
+        ctx.clearRect(0, 0, size, size);
+
+        // Draw circular clipped image
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(size / 2, size / 2, size / 2 - borderWidth / 2, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+
+        ctx.drawImage(img, 0, 0, size, size);
+        ctx.restore();
+
+        // Border on top
+        ctx.lineWidth = borderWidth;
+        ctx.strokeStyle = borderColor;
+        ctx.beginPath();
+        ctx.arc(size / 2, size / 2, size / 2 - borderWidth / 2, 0, Math.PI * 2);
+        ctx.stroke();
+
+        return await new Promise((resolve) => canvas.toBlob(resolve, "image/png", 1.0));
+    }
+
+    // --- Upload blob to Imgur ---
+    async function uploadBlobToImgur(blob) {
+        const formData = new FormData();
+        formData.append("image", blob);
+
+        const res = await fetch("https://api.imgur.com/3/image", {
+            method: "POST",
+            headers: {
+                Authorization: `Client-ID ${IMGUR_CLIENT_ID}`
+            },
+            body: formData
+        });
+
+        const data = await res.json();
+        if (!data.success) return null;
+
+        const { link, deletehash } = data.data;
+        return { url: link, deletehash, timestamp: Date.now() };
+    }
+
+    try {
+        // --- Process images ---
+        const squareBlob = await resizeImageTo512(file);
+        const tokenBlob = await makeCircularVersion(squareBlob, "#222", 6);
+
+        // --- Upload both ---
+        const squareInfo = await uploadBlobToImgur(squareBlob);
+        const tokenInfo = await uploadBlobToImgur(tokenBlob);
+
+        const returnInfo = {
+            square: squareInfo,
+            token: tokenInfo
+        };
+
+        callback(returnInfo);
+    } catch (err) {
+        console.error("Upload failed:", err);
+        callback(null);
+    }
 }
 
 async function DeleteCurrentCharacterImage() {
     if (selectedCharacter == -1)
         return;
 
-    await get(ref(db, 'Parties/' + currentPartyID + '/CharactersBasic/' + selectedCharacter + "/CharacterImageLink")).then(async (snapshot) => {
+    await get(ref(db, 'Parties/' + currentPartyID + '/CharactersBasic/' + selectedCharacter + "/CharacterImageLink/square")).then(async (snapshot) => {
+        if (snapshot.exists()) {
+            var deletehash = snapshot.val()['deletehash'];
+            if (deletehash != null) {
+                const res = await fetch(`https://api.imgur.com/3/image/${deletehash}`, {
+                    method: 'DELETE',
+                    headers: {
+                        Authorization: `Client-ID ${IMGUR_CLIENT_ID}`
+                    }
+                });
+
+                if (res.ok) {
+                    alert(i18next.t('popups.upload_image_deleted'));
+                }
+            }
+        }
+    });
+    await get(ref(db, 'Parties/' + currentPartyID + '/CharactersBasic/' + selectedCharacter + "/CharacterImageLink/token")).then(async (snapshot) => {
         if (snapshot.exists()) {
             var deletehash = snapshot.val()['deletehash'];
             if (deletehash != null) {
@@ -7368,7 +7452,6 @@ function UpdateActiveEnemylist() {
     if (!hasEnemys)
         document.getElementById('GMEnemyList').innerHTML = "<p>" + i18next.t('no_active_enemies_title') + "</p>";
 
-    document.getElementById('ActiveEnemiesButtons').style.display = hasEnemys && (selectedEnemy == -1) ? "block" : "none";
     document.getElementById('PlayerEnemyPanel').style.display = hasEnemys ? "block" : "none";
     UpdateInspectEnemyPanel();
 }
@@ -7402,7 +7485,6 @@ function InspectEnemy(enemyID) {
 
 function UpdateInspectEnemyPanel() {
     document.getElementById("InspectingEnemyPanel").style.display = (selectedEnemy != -1 ? "inline" : "none");
-    document.getElementById("AddEnemyPanel").style.display = (selectedEnemy != -1 ? "none" : "inline");
     document.getElementById("PlayerDamageEnemyPanel").style.display = (selectedEnemy != -1 ? "inline" : "none");
     document.getElementById("PlayerNoEnemySelected").style.display = (selectedEnemy == -1 ? "inline" : "none");
 
@@ -7430,7 +7512,6 @@ function UpdateInspectEnemyPanel() {
             }
             hasEnemy = true;
         }
-    document.getElementById('ActiveEnemiesButtons').style.display = hasEnemy && (selectedEnemy == -1) ? "block" : "none";
 }
 
 document.getElementById('spawnEnemyName').addEventListener('input', inspectEnemyChanged);

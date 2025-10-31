@@ -282,17 +282,7 @@
                     <h2 static-i18n="active_enemy_title">Active enemies</h2>
                     <div id="GMEnemyList" style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
                         <!--Enemies get spawned here-->
-                    </div>
-                    <div id="ActiveEnemiesButtons" style="margin-bottom: 80px;">
-                        <button class="rollCombatOrder ModuleButton">
-                            <img src="SVG/fast-arrow.svg" alt="">
-                            <p static-i18n="combat_order_button">Combat<br>Order</p>
-                        </button>
-                        <button id="removeAllEnemies" class="ModuleButton">
-                            <img src="SVG/icarus.svg" alt="">
-                            <p static-i18n="purge_enemies_button">Purge<br>Enemies</p>
-                        </button>
-                    </div>
+                    </div>                    
                     <div id="InspectingEnemyPanel" style="display: none;">
                         <div id="AddCustomEnemy" style="display: flex; flex-wrap: wrap; gap: 0px 10px;">
                             <div class="BoxFullWidth" style="border:none">
@@ -305,7 +295,7 @@
                             <div style="display: flex; gap: 30px; width: 100%;">
                                 <div style="border:none">
                                     <div class="ItemInspectLeftTitle">
-                                        <h1 static-i18n="stats_title">Stats</h1>
+                                        <h3 static-i18n="stats_title">Stats</h3>
                                     </div>
                                     <div class="StatBlockList">
                                         <div class="StatBorder HoverEffect">
@@ -359,6 +349,7 @@
                                     <div id="EnemyInfo-editor-container"></div>
                                 </div>
                             </div>
+                        <h3 static-i18n="settings_for_this_enemy">Settings for this npc</h3>
                             <div style="width: 100%;" class="extraBottomMargin">
                                 <button class="rollCombatOrder ModuleButton">
                                     <img src="SVG/fast-arrow.svg" alt="">
@@ -378,6 +369,18 @@
                                 </button>
                             </div>
                         </div>
+                    </div>
+
+                    <div id="ActiveEnemiesButtons" style="margin-bottom: 40px; margin-top: 40px;">
+                        <h3 static-i18n="settings_for_all_enemies">Settings for all enemies</h3>
+                        <button class="rollCombatOrder ModuleButton">
+                            <img src="SVG/fast-arrow.svg" alt="">
+                            <p static-i18n="combat_order_button">Combat<br>Order</p>
+                        </button>
+                        <button id="removeAllEnemies" class="ModuleButton">
+                            <img src="SVG/icarus.svg" alt="">
+                            <p static-i18n="purge_enemies_button">Purge<br>Enemies</p>
+                        </button>
                     </div>
 
                     <div id="AddEnemyPanel">
