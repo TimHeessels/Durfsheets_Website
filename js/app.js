@@ -850,10 +850,6 @@ document.getElementById("submitEmailLogin").addEventListener("click", async () =
             return;
         }
 
-        methods.forEach(element => {
-            console.log("element: " + element);
-        });
-
         if (methods.length > 0) {
             const result = await signInWithEmailAndPassword(auth, email, password);
             user = result.user;
@@ -1943,7 +1939,6 @@ function GenerateCharacter() {
 
         //Generate random item(s) from the general belongings table
         characterStats.forEach(element => {
-            console.log("element: " + element);
             belongings = databaseCharacterGenerator[element + 'Belongings'];
             randomSet = belongings[Math.floor(Math.random() * belongings.length)];
 
@@ -2098,10 +2093,9 @@ document.getElementById("ActuallyCreateCharacterButton").addEventListener("click
     var characterName = document.getElementById('modalCharacterName').textContent;
     var playerName = document.getElementById('modalPlayerName').textContent;
 
-    console.log("characterName: "+characterName + ", playerName: "+playerName);
+    console.log("characterName: " + characterName + ", playerName: " + playerName);
 
-    if (characterName == "" || playerName == "")
-    {
+    if (characterName == "" || playerName == "") {
         NegativeAlert(i18next.t('popups.name_cannot_be_empty_title'));
         return;
     }
@@ -2770,7 +2764,7 @@ function UpdatePresetTraitList() {
     }
 
     //Update the list for the first time
-    updateSearchList("searchTraitInput", "searchTraitList");
+    updateSearchList("searchTraitInput", "searchTraitList",presetItemCategoriesActive);
 }
 
 function GetSpellEffectWithX(stringToConvert, currentWil) {
@@ -2802,9 +2796,53 @@ document.getElementById("createNewItemButton").addEventListener("click", functio
     //AddItem(emptyItem, 1, false, true, true);
 });
 
+function AddCategoryButton(categoryName) {
+    allItemPresetCategories.push(categoryName);
+    var newButton = document.createElement("Button");
+    newButton.id = "SelectPresetItemCategory_" + categoryName;
+    newButton.classList.add("ModuleButton");
+    newButton.classList.add("type-button");
+    newButton.textContent = i18next.t('item_category_' + categoryName);
+    newButton.addEventListener("click", async function (event) {
+        SelectPresetItemCategory(categoryName);
+    });
+    document.getElementById('ItemSearchCategoryButtons').appendChild(newButton);
+}
+
+var presetItemCategoriesActive = [];
+var allItemPresetCategories = [];
+function SelectPresetItemCategory(categoryName) {
+    if (categoryName == "all") {
+        presetItemCategoriesActive = ["all"];
+    }
+    else {
+        // Remove "all" if it exists
+        presetItemCategoriesActive = presetItemCategoriesActive.filter(c => c !== "all");
+
+        // Toggle category
+        if (presetItemCategoriesActive.includes(categoryName)) {
+            presetItemCategoriesActive = presetItemCategoriesActive.filter(c => c !== categoryName);
+        } else {
+            presetItemCategoriesActive.push(categoryName);
+        }
+    }
+    if (presetItemCategoriesActive.length <= 0)
+        presetItemCategoriesActive = ["all"];
+
+    allItemPresetCategories.forEach(element => {
+        
+        document.getElementById('SelectPresetItemCategory_' + element).className = "ModuleButton type-button "
+        if (presetItemCategoriesActive.includes(element))
+            document.getElementById('SelectPresetItemCategory_' + element).className += "selectedButton"
+    });
+
+    
+    updateSearchList("searchItemInput", "searchItemList",presetItemCategoriesActive);
+}
 
 //This rebuilds the list of preset items
 function UpdatePresetItemList() {
+
     //Add all preset items to the search list
     var ul = document.getElementById("searchItemList");
     while (ul.firstChild) {
@@ -2816,6 +2854,7 @@ function UpdatePresetItemList() {
         li.appendChild(document.createTextNode(''));
         var completeItemName = "";
         let presetItem = GetPresetItemByKey(presetItemKey);
+
         //Item name
         completeItemName = '<a nohref><div class = "SearchRowWide"> <b class="BoldTitle">' + presetItem.ItemName + '</b></div>';
 
@@ -2825,16 +2864,14 @@ function UpdatePresetItemList() {
         //Item size
         var itemSize = SafeParseInt(presetItem.BoxSize);
         if (itemSize <= 0) itemSize = 1;
-        if (itemSize > 1)
-            completeItemName += '<div class= "SearchRowNarrow">' + itemSize + ' slots</div>';
-        else
-            completeItemName += '<div class= "SearchRowNarrow">' + itemSize + ' slot</div>';
+            completeItemName += '<div class= "SearchRowNarrow">' + itemSize + '</div>';
 
         //Item cost
         var itemPrice = SafeParseInt(presetItem.ItemValue);
         completeItemName += '<div class= "SearchRowNarrow">' + itemPrice + ' gold</div></a>';
 
         li.innerHTML = completeItemName;
+        li.dataset.presetcategory = presetItemData.category;
 
         li.addEventListener("click", async function (event) {
             console.log("presetItemKey: " + presetItemKey);
@@ -2853,7 +2890,18 @@ function UpdatePresetItemList() {
     }
 
     //Update the list for the first time
-    updateSearchList("searchItemInput", "searchItemList");
+    updateSearchList("searchItemInput", "searchItemList",presetItemCategoriesActive);
+
+    //Setup preset item categories
+    document.getElementById('ItemSearchCategoryButtons').innerHTML = "";
+    AddCategoryButton("all");
+    AddCategoryButton("tool");
+    AddCategoryButton("weapon");
+    AddCategoryButton("armor");
+    AddCategoryButton("consumable");
+    AddCategoryButton("magic");
+    AddCategoryButton("oddity");
+    SelectPresetItemCategory("all");
 }
 
 async function AddItemPopup(presetItem, showItemEditName) {
@@ -3079,7 +3127,7 @@ function UpdatePresetEnemyList() {
     }
 
     //Update the list for the first time
-    updateSearchList("searchEnemyInput", "searchEnemyList");
+    updateSearchList("searchEnemyInput", "searchEnemyList",null);
 }
 
 //This rebuilds the list of preset spells
@@ -3116,7 +3164,7 @@ function UpdatePresetSpellList(addAsScroll) {
     }
 
     //Update the list for the first time
-    updateSearchList("searchSpellInput", "searchSpellList");
+    updateSearchList("searchSpellInput", "searchSpellList",presetItemCategoriesActive);
 }
 
 function EditAndSavePresetSpell(i) {

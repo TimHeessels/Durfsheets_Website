@@ -53,7 +53,11 @@ h3 {
     }
 }
 
-
+#ItemSearchCategoryButtons {
+display: flex;
+  gap: 5px;
+  margin-bottom: 20px;
+}
 
 /*Login */
 #EmailModal {
@@ -219,16 +223,16 @@ h3 {
     width: 300px;
 }
 
-.lightAmountOverview{
+.lightAmountOverview {
     margin: 9px;
     font-size: 1.2em;
 }
 
-.lightDiceState{
+.lightDiceState {
     width: 80px;
 }
 
-.lightDiceImage{
+.lightDiceImage {
     width: 60px;
 }
 
@@ -452,16 +456,19 @@ a.close-button {
     background-size: contain;
 }
 
-#RollResults p{
+#RollResults p {
     font-size: 1.8vh;
 }
-#RollResults h1{
+
+#RollResults h1 {
     font-size: 4vh;
 }
-#RollResults h2{
+
+#RollResults h2 {
     font-size: 1.6vh;
 }
-#RollResults h3{
+
+#RollResults h3 {
     font-size: 3vh;
 }
 
@@ -1301,12 +1308,10 @@ div.OverflowScroll {
 }
 
 /* Media query */
-
-
 @media only screen and (max-height: 600px) {
-#RollResults img{
-    display: none;
-}
+    #RollResults img {
+        display: none;
+    }
 }
 
 @media only screen and (max-width: 1730px) {

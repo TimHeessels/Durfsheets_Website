@@ -28,7 +28,7 @@ function distributeAmount(totalAmount, shares) {
 }
 
 //Search update
-function updateSearchList(input, list) {
+function updateSearchList(input, list, categoryListToCheck) {
     // Declare variables
     var input, filter, ul, li, a, i, txtValue;
     input = document.getElementById(input);
@@ -40,7 +40,12 @@ function updateSearchList(input, list) {
     for (i = 0; i < li.length; i++) {
         a = li[i].getElementsByTagName("a")[0];
         txtValue = a.textContent || a.innerText;
-        if (txtValue.toUpperCase().indexOf(filter) > -1) {
+
+        var canDisplay = true;
+        if (categoryListToCheck != null)
+            canDisplay = categoryListToCheck.includes(li[i].dataset.presetcategory) || categoryListToCheck.includes("all");
+
+        if (txtValue.toUpperCase().indexOf(filter) > -1 || canDisplay) {
             li[i].style.display = "";
         } else {
             li[i].style.display = "none";
@@ -302,7 +307,7 @@ function convertToPredetermined(rollStr) {
     let match;
 
     rollStr = sanitizeDiceString(rollStr);
-    console.log("rollStr: "+rollStr);
+    console.log("rollStr: " + rollStr);
     if (rollStr == "") return "";
 
     while ((match = diceRegex.exec(rollStr)) !== null) {

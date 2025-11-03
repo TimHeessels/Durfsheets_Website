@@ -282,7 +282,7 @@
                     <h2 static-i18n="active_enemy_title">Active enemies</h2>
                     <div id="GMEnemyList" style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
                         <!--Enemies get spawned here-->
-                    </div>                    
+                    </div>
                     <div id="InspectingEnemyPanel" style="display: none;">
                         <div id="AddCustomEnemy" style="display: flex; flex-wrap: wrap; gap: 0px 10px;">
                             <div class="BoxFullWidth" style="border:none">
@@ -349,7 +349,7 @@
                                     <div id="EnemyInfo-editor-container"></div>
                                 </div>
                             </div>
-                        <h3 static-i18n="settings_for_this_enemy">Settings for this npc</h3>
+                            <h3 static-i18n="settings_for_this_enemy">Settings for this npc</h3>
                             <div style="width: 100%;" class="extraBottomMargin">
                                 <button class="rollCombatOrder ModuleButton">
                                     <img src="SVG/fast-arrow.svg" alt="">
@@ -1398,13 +1398,18 @@
             <div style="display:none;" class="ToolkitPage" id="toolkitTabItems">
                 <h2 static-i18n="create_new_item_button">Create a new item</h2>
                 <br>
-                <button class="ModuleButton" id="createNewItemButton" static-i18n="create_new_item_button">Create a new
-                    item</button>
+                <button class="ModuleButton" id="createNewItemButton">
+                    <img src="SVG/pencil-brush.svg" alt="">
+                    <p static-i18n="create_new_item_button">Create a new
+                        item</p>
+                </button>
                 <br>
                 <br>
                 <h2 static-i18n="add_item_from_durf_manual_explain">Add an item from the durf manual</h2>
                 <input class=BarSearchInput type="text" id="searchItemInput"
                     onkeyup="updateSearchList('searchItemInput','searchItemList')" placeholder="Search for items..">
+                <div id="ItemSearchCategoryButtons">
+                </div>
                 <div class="BarSearchList">
                     <div class="SearchRowWide BoldTitle" static-i18n="short_words.name">Name</div>
                     <div class="SearchRowWide BoldTitle" static-i18n="short_words.effect">Effect</div>
