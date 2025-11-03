@@ -45,7 +45,8 @@ function updateSearchList(input, list, categoryListToCheck) {
         if (categoryListToCheck != null)
             canDisplay = categoryListToCheck.includes(li[i].dataset.presetcategory) || categoryListToCheck.includes("all");
 
-        if (txtValue.toUpperCase().indexOf(filter) > -1 || canDisplay) {
+        console.log("canDisplay: "+canDisplay);
+        if (txtValue.toUpperCase().indexOf(filter) > -1 && canDisplay) {
             li[i].style.display = "";
         } else {
             li[i].style.display = "none";

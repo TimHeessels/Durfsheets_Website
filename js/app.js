@@ -2764,7 +2764,7 @@ function UpdatePresetTraitList() {
     }
 
     //Update the list for the first time
-    updateSearchList("searchTraitInput", "searchTraitList",presetItemCategoriesActive);
+    UpdateSearchListItems();
 }
 
 function GetSpellEffectWithX(stringToConvert, currentWil) {
@@ -2830,14 +2830,17 @@ function SelectPresetItemCategory(categoryName) {
         presetItemCategoriesActive = ["all"];
 
     allItemPresetCategories.forEach(element => {
-        
+
         document.getElementById('SelectPresetItemCategory_' + element).className = "ModuleButton type-button "
         if (presetItemCategoriesActive.includes(element))
             document.getElementById('SelectPresetItemCategory_' + element).className += "selectedButton"
     });
 
-    
-    updateSearchList("searchItemInput", "searchItemList",presetItemCategoriesActive);
+    UpdateSearchListItems();
+}
+
+function UpdateSearchListItems() {
+    updateSearchList("searchItemInput", "searchItemList", presetItemCategoriesActive);
 }
 
 //This rebuilds the list of preset items
@@ -2864,7 +2867,7 @@ function UpdatePresetItemList() {
         //Item size
         var itemSize = SafeParseInt(presetItem.BoxSize);
         if (itemSize <= 0) itemSize = 1;
-            completeItemName += '<div class= "SearchRowNarrow">' + itemSize + '</div>';
+        completeItemName += '<div class= "SearchRowNarrow">' + itemSize + '</div>';
 
         //Item cost
         var itemPrice = SafeParseInt(presetItem.ItemValue);
@@ -2890,7 +2893,7 @@ function UpdatePresetItemList() {
     }
 
     //Update the list for the first time
-    updateSearchList("searchItemInput", "searchItemList",presetItemCategoriesActive);
+    UpdateSearchListItems();
 
     //Setup preset item categories
     document.getElementById('ItemSearchCategoryButtons').innerHTML = "";
@@ -2902,6 +2905,13 @@ function UpdatePresetItemList() {
     AddCategoryButton("magic");
     AddCategoryButton("oddity");
     SelectPresetItemCategory("all");
+
+    //Link onkey events
+
+    document.getElementById('searchItemInput').addEventListener("keyup", function (event) {
+        UpdateSearchListItems();
+    });
+
 }
 
 async function AddItemPopup(presetItem, showItemEditName) {
@@ -3127,7 +3137,7 @@ function UpdatePresetEnemyList() {
     }
 
     //Update the list for the first time
-    updateSearchList("searchEnemyInput", "searchEnemyList",null);
+    updateSearchList("searchEnemyInput", "searchEnemyList", null);
 }
 
 //This rebuilds the list of preset spells
@@ -3164,7 +3174,7 @@ function UpdatePresetSpellList(addAsScroll) {
     }
 
     //Update the list for the first time
-    updateSearchList("searchSpellInput", "searchSpellList",presetItemCategoriesActive);
+    updateSearchList("searchSpellInput", "searchSpellList", null);
 }
 
 function EditAndSavePresetSpell(i) {
