@@ -4,7 +4,7 @@ import { getAuth, sendPasswordResetEmail, updateProfile, signInWithPopup, signIn
 
 
 //Version numbering
-var applicationVersion = 16;
+var applicationVersion = 17;
 
 //VARIABLES
 const itemTipInstances = [];
@@ -1025,7 +1025,6 @@ document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
                     for (const [characterKey, characterValue] of Object.entries(uniquePlayersWithLightItems)) {
 
                         //Loop through all this characters items and randomly remove light dice from the items that have light dice and are equipped.
-
                         await get(ref(db, 'Parties/' + currentPartyID + '/Characters/' + characterKey + "/Items")).then(async (snapshot) => {
                             if (snapshot.exists()) {
                                 var newLightDiceTotal = 0;
@@ -1061,7 +1060,7 @@ document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
                                 }
                                 await sleep(50);
                                 //Update new total light dice for this character
-                                updates['Parties/' + currentPartyID + '/CharactersBasic/' + characterKey + "/DepletableLightDiceActive"] = newLightDiceResult;
+                                updates['Parties/' + currentPartyID + '/CharactersBasic/' + characterKey + "/DepletableLightDiceActive"] = newLightDiceTotal;
                             }
                         });
                         count++;
@@ -7024,12 +7023,14 @@ function PopupCheckSkillCheck(element, isCastingSpell) {
     currentSkillCheck = element;
     currentSkillCheckIsSpell = isCastingSpell;
 
-    console.log("currentSkillCheckIsSpell: " + currentSkillCheckIsSpell + ",isCastingSpell:  " + isCastingSpell);
+    console.log("currentSkillCheckIsSpell: " + currentSkillCheckIsSpell + ",isCastingSpell:  " + isCastingSpell + ", currentSkillCheck: " + currentSkillCheck);
 
     var buttonText = i18next.t(currentSkillCheck.toLowerCase() + '_check_button');
     if (currentSkillCheckIsSpell) buttonText = i18next.t('roll_for_spell_title');
 
-    var showOpposedRollExplain = Object.keys(activeEnemies).length > 0 && selectedEnemy == -1 && !currentSkillCheckIsSpell;
+    var showOpposedRollExplain = false;
+    if (activeEnemies != null)
+        showOpposedRollExplain = Object.keys(activeEnemies).length > 0 && selectedEnemy == -1 && !currentSkillCheckIsSpell;
     console.log("showOpposedRollExplain: " + showOpposedRollExplain);
 
     Swal.fire({
@@ -7400,7 +7401,7 @@ document.getElementById('ChangePartyNameButton').addEventListener("click", async
 });
 
 //GM TOOLS
-function HandleDamageEnemyAmount(damageString) {
+async function HandleDamageEnemyAmount(damageString) {
     var playerDamageAmount = 0;
 
     console.log("Check " + damageString);
@@ -7417,6 +7418,17 @@ function HandleDamageEnemyAmount(damageString) {
     }
     else
         playerDamageAmount = SafeParseInt(damageString);
+
+    //Check if double damage
+    const { isConfirmed } = await Swal.fire({
+        title: i18next.t('popups.deal_damage_confirm', { enemyName: activeEnemies[selectedEnemy]['EnemyName'] }),
+        showCancelButton: true,
+        confirmButtonText: i18next.t('popups.deal_damage_confirm_normal', { result: playerDamageAmount }),
+        cancelButtonText: i18next.t('popups.deal_damage_confirm_double', { result: (playerDamageAmount * 2) }),
+    });
+    if (!isConfirmed) {
+        playerDamageAmount = playerDamageAmount * 2;
+    }
 
     var damageReduce = SafeParseInt(activeEnemies[selectedEnemy]['DamageReduction']);
     playerDamageAmount -= damageReduce;
@@ -7923,7 +7935,7 @@ function OpenGMTools() {
         let characterType = value['characterType'] ?? "Player";
         let characterState = value['characterState'];
 
-        if ((characterType !== "Player" && characterType !== "Hireling") || characterState === "Dead") continue;
+        if ((characterType !== "Player" && characterType !== "Hireling") || characterState === "Dead" || characterState === "Retired") continue;
         if (characterType === "Hireling") {
             if (value['HirelingProffesion'] == null || value['HirelingProffesion'] === dropdownsHirlingProfessions[0]) continue;
         }
@@ -7932,13 +7944,16 @@ function OpenGMTools() {
         if (characterState === "Away") {
             stateSuffix = " (" + i18next.t('status_away') + ")";
         }
+        if (characterState === "Dead") {
+            stateSuffix = " (" + i18next.t('status_dead') + ")";
+        }
         else if (characterType === "Hireling") {
             stateSuffix = ` (${i18next.t('profession_' + value['HirelingProffesion'].toLowerCase() + "_title")})`;
         }
         let characterName = value['CharacterName'] + stateSuffix;
 
 
-        const isChecked = characterState !== "Away" ? 'checked="true"' : '';
+        const isChecked = characterState == "Active" ? 'checked="true"' : '';
         const checkboxHTML = `
             <div class="character-item">
                 <input type="checkbox" id="checkbox${characterID}" name="checkbox${characterID}" value="${characterID}" ${isChecked}>
