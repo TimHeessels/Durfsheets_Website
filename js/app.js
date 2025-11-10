@@ -293,7 +293,7 @@ const firebaseConfigPrivate = {
 };
 function SetupApp() {
 
-    var betaType = "internal"; //internal or external
+    var betaType = "external"; //internal or external
 
     // Initialize Firebase
     app = initializeApp(betaType == "internal" ? firebaseConfigPrivate : firebaseConfigBeta);
@@ -7409,7 +7409,6 @@ async function HandleDamageEnemyAmount(damageString) {
     //Check if dice and roll if so
     if (CheckIfDiceInput(damageString)) {
         RollDice(damageString, i18next.t('player_damage_enemy_amount', { characterName: lastKnownVariables['CharacterName'] }), function (rollResult) {
-
             SetupRollAcceptData("<h1 id= 'RollResultLargeText'> <i class='fa-solid fa-burst'></i>" + rollResult.total + "</h1>", function () {
                 HandleDamageEnemyAmount(rollResult.total);
             });
