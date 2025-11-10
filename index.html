@@ -19,6 +19,7 @@
     <link type="text/css" rel="stylesheet" href="https://www.gstatic.com/firebasejs/ui/6.0.1/firebase-ui-auth.css" />
     <link type="text/css" rel="stylesheet" href="css/fireworkCSS.css" />
     <link type="text/css" rel="stylesheet" href="css/quill.snow.css" />
+    <link type="text/css" rel="stylesheet" href="css/bubbler.min.css" />
     <link rel="apple-touch-icon" sizes="76x76" href="./apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png">
@@ -35,6 +36,7 @@
     <script src="https://unpkg.com/i18next@23.4.6/i18next.min.js"></script>
     <script src="https://unpkg.com/i18next-http-backend@1.4.2/i18nextHttpBackend.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="js/bubbler.min.js"></script>
 </head>
 
 <body>
@@ -968,8 +970,6 @@
             <div id="FullSessionRecapWindow"></div>
         </div>
         <div id="CreditsPanel">
-            <a href="https://www.kickstarter.com/projects/emielboven/durf/" target="_blank"><img
-                    style="width:450px; margin: 70px;" src="img/kickstarter.png" alt=""></a>
             <p static-i18n="durf_made_by" data-url="https://emielboven.itch.io/">Durf is made by <a
                     href="https://emielboven.itch.io/" target="blank">Emiel Boven</a></p>
             <p static-i18n="this_site_made_by" data-url="https://timheessels.com/">This site is made by <a
@@ -986,48 +986,13 @@
             <div static-i18n="party_overview_title" class="NamePanel">Party
                 overview</div>
         </button>
-        <div class="WhitePage" id="PlayerEnemyPanel">
-            <h2 static-i18n="current_encounter_title">Current encounter</h2>
-            <p static-i18n="encounter_explain_text">Select an opponent to deal damage to it.</p><br>
-            <div id="PlayerEnemyList" style="display: flex; gap: 10px; margin-bottom: 30px; flex-wrap: wrap;">
-                <!--Enemies get spawned here-->
-            </div>
-            <div id="PlayerDamageEnemyPanel" class="BoxFullWidth" style="border:none; display: none;">
-                <div style="display:flex; gap: 30px;">
-                    <div>
-                        <h3 static-i18n="roll_for_attack_title">Make an opposed roll</h3>
-                        <p static-i18n="roll_for_attack_explain">You can roll for attack using the<br>skill check tool
-                            to see if you hit!</p>
-                        <br>
-
-                        <button id="OpposeRollSTR" class="ModuleButton">
-                            <i class="fontAwesomeIcon fa-solid fa-hand-fist"></i>
-                            <p static-i18n="str_title">STR</p>
-                        </button>
-                        <button id="OpposeRollDEX" class="ModuleButton">
-                            <i class="fontAwesomeIcon fa-solid fa-running"></i>
-                            <p static-i18n="dex_title">DEX</p>
-                        </button>
-                        <button id="OpposeRollWIL" class="ModuleButton">
-                            <i class="fontAwesomeIcon fa-solid fa-hat-wizard"></i>
-                            <p static-i18n="wil_title">WIL</p>
-                        </button>
-
-                    </div>
-                    <div>
-                        <h3 static-i18n="damage_enemy_title">Deal damage with items</h3>
-                        <p static-i18n="damage_enemy_explain">You can roll for attack using the<br>skill check tool
-                            to see if you hit!</p>
-                        <br>
-                        <div id="DamageEnemyItemButtons" style="margin-bottom: 20px; display: flex; gap:10px">
-                            <!--Filled in by code-->
-                        </div>
-                        <button class="ModuleButton" id="CustomDamageButton" type="button"
-                            static-i18n="damage_enemy_custom_button"></button>
-                    </div>
+        <div class="WhitePage" id="CurrentEncounterPanel">
+            <div id="currentEncounterList">
+                <h2 static-i18n="current_encounter_title">Current encounter</h2>
+                <p static-i18n="encounter_explain_text">Select an opponent to deal damage to it.</p><br>
+                <div id="PlayerEnemyList" style="display: flex; gap: 10px; margin-bottom: 30px; flex-wrap: wrap;">
+                    <!--Enemies get spawned here-->
                 </div>
-            </div>
-            <div id="PlayerNoEnemySelected" style="margin-bottom: 40px;">
                 <button class="rollCombatOrder ModuleButton">
                     <img src="SVG/fast-arrow.svg" alt="">
                     <p static-i18n="combat_order_button">Combat<br>Order</p>
@@ -1036,6 +1001,25 @@
                     <img src="SVG/goblin-head.svg" alt="">
                     <p static-i18n="edit_enemies_button">Edit<br>Enemies</p>
                 </button>
+            </div>
+            <div>
+                <div id="PlayerDamageEnemyPanel" class="BoxFullWidth" style="border:none; display: none;">
+                    <div style="display:flex; gap: 30px; flex-wrap: wrap;">
+                        <div>
+                            <h3 id="SelectedEnemyTitle">Deal damage with items</h3>
+                            <p static-i18n="damage_enemy_explain">You can roll for attack using the<br>skill check tool
+                                to see if you hit!</p>
+                            <br>
+
+                            <h4 static-i18n="PlayerDamageEnemyTitle"></h4>
+                            <div id="DamageEnemyItemButtons" style="margin-bottom: 20px; display: flex; gap:10px">
+                                <!--Filled in by code-->
+                            </div>
+                            <h4 static-i18n="EnemyDamagePlayerTitle" style="margin-top: 40px;"></h4>
+                            <button class="ModuleButton" id="openNegativeEffects" static-i18n="enemy_damage_player_button"></button>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
         <div id="FullCharacterPanel" class="WhitePage">
@@ -1134,7 +1118,8 @@
                         <div id="HDBox" class="DoubleBox">
                             <div class="DoubleBoxLeftSize">
                                 <div id="HDTitleBox" class="BlackBox"><i class="fa-solid fa-heart"
-                                        aria-hidden="true"></i></div>
+                                        aria-hidden="true"></i>
+                                </div>
                                 <div class="HoverEffect WhiteBox BlueFont" id="CurrentHDString"></div>
                             </div>
                             <div class="DoubleBoxLeftSize">
@@ -1183,7 +1168,8 @@
                         </div>
                         <div class="Spells OverflowScroll">
                             <div class="BoxBottomTitle" id="spellsTitle" style="cursor: help;"
-                                static-i18n="spells_title">Spells</div>
+                                static-i18n="spells_title">
+                                Spells</div>
                             <div id="SpellListID">
                             </div>
                         </div>
@@ -1212,9 +1198,6 @@
                 </button>
                 <button class="ModuleButton" id="toolkitTabButtonItems"><img src="SVG/battle-gear.svg" alt="">
                     <p static-i18n="add_items_button">Add<br>items</p>
-                </button>
-                <button class="ModuleButton" id="toolkitTabButtonSkillCheck"><img src="SVG/die.svg" alt="">
-                    <p static-i18n="skill_check_button">Skill<br>Check</p>
                 </button>
                 <button class="ModuleButton" id="toolkitTabButtonCharacterSettings"><img src="SVG/character.svg" alt="">
                     <p static-i18n="character_settings_button">Character<br>Settings</p>
@@ -1348,7 +1331,8 @@
                 </div>
                 <p id="ToolkitTakeGoldGainInfo"></p>
                 <button class="ModuleButton" style="display:none" id="gainGoldButton"
-                    static-i18n="gain_gold_button">Gain gold</button>
+                    static-i18n="gain_gold_button">Gain
+                    gold</button>
 
                 <br><br>
                 <h2 static-i18n="spend_gold_button">Spend gold</h2>
@@ -1361,7 +1345,8 @@
                 <p id="ToolkitSpendInfo"></p><br>
 
                 <button class="ModuleButton" style="display:none" id="spendGoldButton"
-                    static-i18n="spend_gold_button">Gain gold</button>
+                    static-i18n="spend_gold_button">Gain
+                    gold</button>
                 <button class="ModuleButton" style="display:none" id="transferGoldButton"
                     static-i18n="give_to_character_gold_button">Give to other character</button>
 
@@ -1417,33 +1402,6 @@
                 </div>
                 <ul class=BarSearchList id="searchItemList">
                 </ul>
-            </div>
-            <div style="display:none;" class="ToolkitPage" id="toolkitTabSkillCheck">
-
-                <h2 static-i18n="skill_check_title">Skill check</h2>
-                <p class="extraBottomMargin" static-i18n="skill_check_explain"> </p>
-                <p style="color:red" id="hardStressRollText" class="extraBottomMargin"></p>
-
-                <button id="SkillCheckSTR" class="ModuleButton">
-                    <i class="fontAwesomeIcon fa-solid fa-hand-fist"></i>
-                    <p static-i18n="str_check_title">STR</p>
-                </button>
-                <button id="SkillCheckDEX" class="ModuleButton">
-                    <i class="fontAwesomeIcon fa-solid fa-running"></i>
-                    <p static-i18n="dex_check_title">STR</p>
-                </button>
-                <button id="SkillCheckWIL" class="ModuleButton">
-                    <i class="fontAwesomeIcon fa-solid fa-hat-wizard"></i>
-                    <p static-i18n="wil_check_title">STR</p>
-                </button>
-                <button id="CastSpellCheck" class="ModuleButton">
-                    <i class="fontAwesomeIcon fa-solid fa-wand-magic"></i>
-                    <p static-i18n="spell_check_title">STR</p>
-                </button>
-                <button id="SkillCheckCustom" class="ModuleButton">
-                    <i class="fontAwesomeIcon fa-solid fa-dice"></i>
-                    <p static-i18n="custom_title">STR</p>
-                </button>
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabCharacterSettings">
 
