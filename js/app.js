@@ -293,7 +293,7 @@ const firebaseConfigPrivate = {
 };
 function SetupApp() {
 
-    var betaType = "external"; //internal or external
+    var betaType = "internal"; //internal or external
 
     // Initialize Firebase
     app = initializeApp(betaType == "internal" ? firebaseConfigPrivate : firebaseConfigBeta);
@@ -7029,6 +7029,7 @@ function PopupCheckSkillCheck(element, isCastingSpell) {
     if (currentSkillCheckIsSpell) buttonText = i18next.t('roll_for_spell_title');
 
     var showOpposedRollExplain = false;
+    var canMakeOpposedRoll = !currentSkillCheckIsSpell && selectedEnemy != -1 && Object.keys(activeEnemies).length > 0;
     if (activeEnemies != null)
         showOpposedRollExplain = Object.keys(activeEnemies).length > 0 && selectedEnemy == -1 && !currentSkillCheckIsSpell;
     console.log("showOpposedRollExplain: " + showOpposedRollExplain);
@@ -7054,8 +7055,9 @@ function PopupCheckSkillCheck(element, isCastingSpell) {
                 </div>
             </div>
             `,
-        showDenyButton: !currentSkillCheckIsSpell && selectedEnemy != -1 && Object.keys(activeEnemies).length > 0,
-        denyButtonText: i18next.t('opposed_roll_make', { enemyName: selectedEnemy != -1 ? activeEnemies[selectedEnemy]['EnemyName'] : "X" }),
+        showDenyButton: showOpposedRollExplain || canMakeOpposedRoll,
+        denyButtonColor: canMakeOpposedRoll ? "rgb(112, 102, 224)" : "rgba(112, 102, 224, 0.29)",
+        denyButtonText: selectedEnemy != -1 ? i18next.t('opposed_roll_make', { enemyName: activeEnemies[selectedEnemy]['EnemyName'] }) : i18next.t('opposed_roll_make_disabled'),
         confirmButtonText: buttonText,
         didOpen: () => {
             let buffs = 0, breaks = 0;
@@ -7082,7 +7084,15 @@ function PopupCheckSkillCheck(element, isCastingSpell) {
             currentSkillCheckIsOpposed = false;
             SkillCheckStart(buffs, breaks);
         }
+        if (result.isCanceled) {
+            console.log("Canceled");
+        }
         if (result.isDenied) {
+            if (!canMakeOpposedRoll) {
+                NegativeAlert(i18next.t('skill_check_explain'));
+                return;
+            }
+
             currentSkillCheckIsOpposed = true;
             var roll = d20.roll("1d20");
             var skillValue = SafeParseInt(activeEnemies[selectedEnemy]['Skill']);

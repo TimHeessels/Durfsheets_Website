@@ -389,6 +389,7 @@
   "open_manual_title": "Durfsheets<br>Manual",
   "roll_for_attack_title": "Opposed roll",
   "opposed_roll_make": "Make opposed roll against {{enemyName}}",
+  "opposed_roll_make_disabled": "Make opposed roll (select an enemy)",
   "roll_for_spell_title": "Cast a spell",
   "level_up_button": "Level up!",
   "gm_notes_explain": "Only the active GM can see these notes.",
