@@ -7230,18 +7230,18 @@ function SkillCheckActivate() {
 
         if (SafeParseInt(lastSkillCheckTotalValue) > SafeParseInt(currentOpposedEnemyRollResult)) {
             skillCheckSucceedImage.src = "SVG/check-mark.svg";
-            document.getElementById('SkillCheckResultText').textContent = i18next.t('opposed_roll_win', { enemyName });
+            document.getElementById('SkillCheckResultText').textContent = i18next.t('opposed_roll_winner', { winnerName: lastKnownVariables['CharacterName'], loserName: enemyName });
 
             skillcheckLogResult = i18next.t('popups.opposed_check_result', { winnerName: lastKnownVariables['CharacterName'], skillType: opposedRollType, loserName: enemyName, highvalue: lastSkillCheckTotalValue, lowvalue: currentOpposedEnemyRollResult });
         }
         else if (SafeParseInt(lastSkillCheckTotalValue) == SafeParseInt(currentOpposedEnemyRollResult)) {
             skillCheckSucceedImage.src = "SVG/uncertainty.svg"
-            document.getElementById('SkillCheckResultText').textContent = i18next.t('opposed_roll_tie', { enemyName });
+            document.getElementById('SkillCheckResultText').textContent = i18next.t('opposed_roll_tie', { characterName: lastKnownVariables['CharacterName'], enemyName });
             skillcheckLogResult = i18next.t('popups.opposed_check_result_tied', { characterA: lastKnownVariables['CharacterName'], skillType: opposedRollType, characterB: enemyName, sameValue: lastSkillCheckTotalValue });
         }
         else {
             skillCheckSucceedImage.src = "SVG/hazard-sign.svg"
-            document.getElementById('SkillCheckResultText').textContent = i18next.t('opposed_roll_fail', { enemyName });
+            document.getElementById('SkillCheckResultText').textContent = i18next.t('opposed_roll_winner', { winnerName: enemyName, loserName: lastKnownVariables['CharacterName'] });
             skillcheckLogResult = i18next.t('popups.opposed_check_result', { winnerName: enemyName, skillType: opposedRollType, loserName: lastKnownVariables['CharacterName'], highvalue: currentOpposedEnemyRollResult, lowvalue: lastSkillCheckTotalValue });
         }
 

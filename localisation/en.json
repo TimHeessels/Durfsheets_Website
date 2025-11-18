@@ -295,9 +295,8 @@
   "PlayerDamageEnemyTitle": "Deal damage to this NPC",
   "EnemyDamagePlayerTitle": "Take damage from this NPC",
   "enemy_damage_player_button": "Open negative effects",
-  "opposed_roll_win": "You'll win the opposed check against the {{enemyName}}!",
-  "opposed_roll_tie": "It's a tie, the instigator of this opposed roll will win.",
-  "opposed_roll_fail": "{{enemyName}} will win the opposed roll!",
+  "opposed_roll_tie": "It's a tie between {{characterName}} and {{enemyName}}, the instigator of this opposed roll will win.",
+  "opposed_roll_winner": "{{winnerName}} will win the opposed roll against {{loserName}}!",
   "str_check_title": "(Opposed) STR Check",
   "str_check_button": "STR Check (16 or higher)",
   "str_max_title": "Max STR reached",
@@ -472,9 +471,9 @@
   "full_rest_entire_party": "Full rest for entire party",
   "full_rest_entire_party_explain": "Press the button to give each character in the party a full rest at once",
   "popups": {
-    "deal_damage_confirm" : "Deal damage to {{enemyName}}?",
-    "deal_damage_confirm_normal" : "{{result}} (Normal hit)",
-    "deal_damage_confirm_double" : "{{result}} (Critical hit)",
+    "deal_damage_confirm": "Deal damage to {{enemyName}}?",
+    "deal_damage_confirm_normal": "{{result}} (Normal hit)",
+    "deal_damage_confirm_double": "{{result}} (Critical hit)",
     "unsuportedDice": "The dice you're tring to roll isn't available here.",
     "supplies": {
       "village": {
@@ -569,7 +568,6 @@
     "skill_check_result_20": "The D20 roll was a critical success!",
     "skill_check_result_1": "The D20 roll was a critical fail!",
     "clear_opposed_roll_confirm": "It looks like there is an opposed roll going on. Clear and start over?",
-    "opposed_check_accepted": "{{ownName}} rolled an opposed {{skillType}} roll of {{ownValue}}. Who is gonna oppose them?",
     "opposed_check_result": "{{winnerName}} won an opposed {{skillType}} roll against {{loserName}}! {{highvalue}} against {{lowvalue}}",
     "opposed_check_result_tied": "{{characterA}} and {{characterB}} tied in an opposed {{skillType}} roll! Both rolled {{sameValue}}, the instigator will win!",
     "spell_cast_result_success": "{{characterName}} successfully cast a spell with a result of {{lastSkillCheckTotalValue}}.",
