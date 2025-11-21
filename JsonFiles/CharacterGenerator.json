@@ -1,4 +1,10 @@
 {
+  "classes": [
+    {
+      "class_none": {},
+      "class_warior": {}
+    }
+  ],
   "GeneralBelongings": [
     {
       "stick_world_tree": {}

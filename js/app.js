@@ -1877,7 +1877,11 @@ function GenerateCharacter() {
 
     let hirelingProfession = document.getElementById('DropdownNewHirelingTypeString').dataset.typeReference;
     if (hirelingProfession == null || hirelingProfession == "")
-        hirelingProfession = "Torch_bearer";
+        hirelingProfession = dropdownsHirlingProfessions[0];
+
+    let playerClass = document.getElementById('DropdownNewPlayerClassString').dataset.typeReference;
+    if (playerClass == null || playerClass == "")
+        playerClass = dropdownsPlayerClasses[0];
 
     let userName = LimitStringLength(document.getElementById('modalPlayerName').textContent);
     if (userName == null || userName == "" || userName == "party")
@@ -1922,15 +1926,16 @@ function GenerateCharacter() {
     generatedCharacterInfo['XP'] = 0;
     generatedCharacterInfo['Items'] = {};
 
-    document.getElementById('characterGenTraitPreviewText').innerHTML = "X";
-    document.getElementById('characterGenBackgroundPreviewText').innerHTML = "X";
-    document.getElementById('characterGenStatPreviewText').innerHTML = "X"
-    document.getElementById('characterGenEquipmentPreviewText').innerHTML = "X";
+    document.getElementById('characterGenTraitPreviewText').innerHTML = i18next.t('short_words.none');
+    document.getElementById('characterGenStatPreviewText').innerHTML = i18next.t('short_words.none');
+    document.getElementById('characterGenEquipmentPreviewText').innerHTML = i18next.t('short_words.none');
 
     if (characterType == "Player") {
 
         //newCharacterInfo['Gold'] = 0; (d20.roll("2d6") * 2) * 5; //TODO: Gold comes from random items table
         document.getElementById('characterGenEquipmentPreviewText').innerHTML = generatedCharacterInfo['Gold'] + " " + i18next.t('gold_title');
+
+        generatedCharacterInfo['Class'] = playerClass;
 
         //Generate random trait based on Stats
         var randomTraitID = 0;
@@ -1952,7 +1957,8 @@ function GenerateCharacter() {
         newTrait['TraitEffect'] = i18next.t('character_generation.character_traits.trait_' + randomTraitID + '_description');
         newTrait['TraitName'] = i18next.t('character_generation.character_traits.trait_' + randomTraitID + '_title');
         generatedCharacterInfo['Traits'][GetUniqueID()] = newTrait;
-        document.getElementById('characterGenTraitPreviewText').innerHTML = newTrait["TraitName"] + " - " + newTrait["TraitEffect"];
+        document.getElementById('characterGenTraitPreviewText').innerHTML = '<ul><li style="list-style-type: disc;">' + newTrait["TraitName"] + " - " + newTrait["TraitEffect"] + "</li><ul>";
+        document.getElementById('characterGenTraitPreviewText').innerHTML += "<br>" + (playerClass == dropdownsPlayerClasses[0] ? i18next.t('explain_highest_starting_traits') : i18next.t('explain_class_starting_traits'));
 
         //Generate random item(s) from the general belongings table
         var belongings = databaseCharacterGenerator["GeneralBelongings"];
@@ -1993,11 +1999,9 @@ function GenerateCharacter() {
         DisplaySelectedItemGenType(highestStat, values);
 
         //Display generated stats
-        document.getElementById('characterGenStatPreviewText').innerHTML = "STR: " + generatedCharacterInfo['Stats']['STR']
-            + "<br>DEX: " + generatedCharacterInfo['Stats']['DEX']
-            + "<br>WIL: " + generatedCharacterInfo['Stats']['WIL'];
-
-        document.getElementById('characterGenBackgroundPreviewText').innerHTML = "X";
+        document.getElementById('characterGenStatPreviewText').innerHTML = '<ul><li style="list-style-type: disc;">STR: ' + generatedCharacterInfo['Stats']['STR']
+            + '</li><li style="list-style-type: disc;">DEX: ' + generatedCharacterInfo['Stats']['DEX']
+            + '</li><li style="list-style-type: disc;">WIL: ' + generatedCharacterInfo['Stats']['WIL'] + "</li></ul>";
     }
     else if (characterType == "Hireling") {
         if (generatedCharacterBasicInfo['HirelingProffesion'] == "Warrior") {
@@ -2024,16 +2028,16 @@ function GenerateCharacter() {
         newTrait["TraitName"] = "Background";
         newTrait["TraitEffect"] = i18next.t('character_generation.hireling_backgrounds.background_' + Math.floor(Math.random() * hirelingPossibleBackgrounds) + '_title');
         generatedCharacterInfo['Traits'][GetUniqueID()] = newTrait;
-        document.getElementById('characterGenTraitPreviewText').innerHTML = newTrait["TraitName"] + " - " + newTrait["TraitEffect"];
+        document.getElementById('characterGenTraitPreviewText').innerHTML = '<ul><li style="list-style-type: disc;">' + newTrait["TraitName"] + " - " + newTrait["TraitEffect"] + "</li>";
 
         newTrait = [];
         newTrait["TraitName"] = "Quirk";
         newTrait["TraitEffect"] = i18next.t('character_generation.hireling_quirks.quirks_' + Math.floor(Math.random() * hirelingPossibleQuirks) + '_title');
         generatedCharacterInfo['Traits'][GetUniqueID()] = newTrait;
-        document.getElementById('characterGenBackgroundPreviewText').innerHTML = newTrait["TraitName"] + " - " + newTrait["TraitEffect"];
+        document.getElementById('characterGenTraitPreviewText').innerHTML += "<li>" + newTrait["TraitName"] + " - " + newTrait["TraitEffect"] + "</li><ul>";
 
         //Display generated stuff
-        document.getElementById('characterGenStatPreviewText').innerHTML = "SKILL: " + generatedCharacterInfo['Stats']['STR'];
+        document.getElementById('characterGenStatPreviewText').innerHTML = '<ul><li style="list-style-type: disc;">SKILL: ' + generatedCharacterInfo['Stats']['STR'] + "</li></ul>";
     }
 }
 
@@ -2075,26 +2079,28 @@ function DisplaySelectedItemGenType(statType, statValues) {
         htmlText += " " + i18next.t(statType + '_belongings') + "<br>";
         htmlText += "</li>";
     }
-
     htmlText += "</ul>";
-
-    htmlText += "<br>" + i18next.t('explain_highest_starting_stat');
     document.getElementById('characterGenEquipmentPreviewText').innerHTML = htmlText;
 
+    //Only show the stat select buttons when needed.
+    if (generatedCharacterInfo['Class'] == dropdownsPlayerClasses[0]) {
+        document.getElementById('characterGenEquipmentPreviewText').innerHTML += "<br>" + i18next.t('explain_highest_starting_stat');
+        var buttonDiv = document.createElement("div");
+        characterStats.forEach(element => {
+            var switchGeneratedTypeButton = document.createElement("button");
+            switchGeneratedTypeButton.style = "margin-right: 20px;  margin-top: 10px;";
+            switchGeneratedTypeButton.textContent = element; //TODO: translate
+            switchGeneratedTypeButton.addEventListener("click", function (event) {
+                DisplaySelectedItemGenType(element, statValues);
+            });
+            switchGeneratedTypeButton.className = "ModuleButton" + (element == statType ? " selectedButton" : "");
+            buttonDiv.appendChild(switchGeneratedTypeButton);
 
-    var buttonDiv = document.createElement("div");
-    characterStats.forEach(element => {
-        var switchGeneratedTypeButton = document.createElement("button");
-        switchGeneratedTypeButton.style = "margin-right: 20px;  margin-top: 10px;";
-        switchGeneratedTypeButton.textContent = element; //TODO: translate
-        switchGeneratedTypeButton.addEventListener("click", function (event) {
-            DisplaySelectedItemGenType(element, statValues);
         });
-        switchGeneratedTypeButton.className = "ModuleButton" + (element == statType ? " selectedButton" : "");
-        buttonDiv.appendChild(switchGeneratedTypeButton);
-
-    });
-    document.getElementById('characterGenEquipmentPreviewText').appendChild(buttonDiv);
+        document.getElementById('characterGenEquipmentPreviewText').appendChild(buttonDiv);
+    }
+    else
+        document.getElementById('characterGenEquipmentPreviewText').innerHTML += "<br>" + i18next.t('explain_class_starting_gear');
 
     generatedCharacterInfo['Items'] = Object.assign(
         {},
@@ -5273,7 +5279,7 @@ function UpdateItemSlots(itemToFill) {
     const addTypeButton = document.createElement("button");
     addTypeButton.classList.add('ModuleButton');
     addTypeButton.id = "addInventoryTypeButton";
-    addTypeButton.innerHTML = "add<br>new";
+    addTypeButton.innerHTML = i18next.t('addNewInventoryType');
     addTypeButton.addEventListener("click", function (event) {
         AddNewInventoryType(GetUniqueID(), 10);
     });
@@ -5510,9 +5516,15 @@ dropdownsCharTypes.forEach(function (characterType) {
 });
 
 function SetNewCharacterType(characterType) {
+    //Reset specific stuff to default when switching character type
     document.getElementById('DropdownTypeNewCharacterString').dataset.typeReference = characterType;
     document.getElementById('DropdownTypeNewCharacterString').textContent = i18next.t('type_' + characterType.toLowerCase() + '_title_one');
+    document.getElementById('DropdownNewPlayerClassString').dataset.typeReference = dropdownsPlayerClasses[0];
+    document.getElementById('DropdownNewPlayerClassString').textContent = i18next.t("class_" + dropdownsPlayerClasses[0].toLowerCase() + "_title");
+    document.getElementById('DropdownNewHirelingTypeString').dataset.typeReference = dropdownsHirlingProfessions[0];
+    document.getElementById('DropdownNewHirelingTypeString').textContent = i18next.t("profession_" + (dropdownsHirlingProfessions[0].toLowerCase() + "_title"));
     document.getElementById('NewHirelingProfession').style.display = characterType == "Hireling" ? "block" : "none";
+    document.getElementById('NewPlayerClass').style.display = characterType == "Player" ? "block" : "none";
     GenerateCharacter();
 }
 
@@ -5553,6 +5565,20 @@ dropdownsHirlingProfessions.forEach(function (professionType) {
         GenerateCharacter();
     });
 });
+
+
+//Player classes
+const dropdownsPlayerClasses = ["None", "Warrior"];
+document.getElementById('DropdownNewPlayerClassString').dataset.typeReference = dropdownsPlayerClasses[0];
+dropdownsPlayerClasses.forEach(function (professionType) {
+    document.getElementById(`DropdownNewPlayerClass${professionType}`).addEventListener("click", function () {
+        console.log("Change starting class");
+        document.getElementById('DropdownNewPlayerClassString').dataset.typeReference = professionType;
+        document.getElementById('DropdownNewPlayerClassString').textContent = i18next.t("class_" + (professionType.toLowerCase() + "_title"));
+        GenerateCharacter();
+    });
+});
+
 
 document.getElementById("SKILLString").addEventListener("click", inputEvt => {
     let text;
