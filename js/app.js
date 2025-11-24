@@ -1869,11 +1869,14 @@ var generatedEquipment = {};
 document.getElementById("RerollCharacterGeneration").addEventListener("click", function (event) { GenerateCharacter(); });
 function GenerateCharacter() {
     var randomInt = Math.floor(Math.random() * character_possible_names);
-    document.getElementById('modalCharacterName').textContent = i18next.t('character_generation.character_names.character_name_' + randomInt + '_title');
-
     let characterType = document.getElementById('DropdownTypeNewCharacterString').dataset.typeReference;
     if (characterType == null || characterType == "" || characterType == "player")
         characterType = "Player";
+
+    if (characterType == "Player")
+        document.getElementById('modalCharacterName').textContent = i18next.t('character_generation.character_names.character_name_' + randomInt + '_title');
+    else if (characterType == "Pet")
+        document.getElementById('modalCharacterName').textContent = i18next.t('character_generation.pet_names.pet_name_' + randomInt + '_title');
 
     let hirelingProfession = document.getElementById('DropdownNewHirelingTypeString').dataset.typeReference;
     if (hirelingProfession == null || hirelingProfession == "")
@@ -1951,7 +1954,7 @@ function GenerateCharacter() {
             randomTraitID = Math.floor(Math.random() * 36);
         }
         generatedCharacterInfo['Traits'] = {};
-        var newTrait = [];
+        var newTrait = {};
         var newTraitID = GetUniqueID();
         newTrait['TraitEffect'] = i18next.t('character_generation.character_traits.trait_' + randomTraitID + '_description');
         newTrait['TraitName'] = i18next.t('character_generation.character_traits.trait_' + randomTraitID + '_title');
@@ -1960,13 +1963,20 @@ function GenerateCharacter() {
             generatedCharacterInfo['Traits'][newTraitID]['TraitModifiers'] = databaseCharacterGenerator['TraitList'][randomTraitID]['TraitModifiers'];
 
         if (playerArchetype != "None") {
-            newTrait = [];
-            newTraitID = GetUniqueID();
-            newTrait['TraitEffect'] = i18next.t('character_generation.character_traits.trait_' + playerArchetype.toLocaleLowerCase() + '_description');
-            newTrait['TraitName'] = i18next.t('character_generation.character_traits.trait_' + playerArchetype.toLocaleLowerCase() + '_title');
-            generatedCharacterInfo['Traits'][newTraitID] = newTrait;
-            if (databaseCharacterGenerator['TraitList'][randomTraitID]['TraitModifiers']) //Add modifiers if there are any
-                generatedCharacterInfo['Traits'][newTraitID]['TraitModifiers'] = databaseCharacterGenerator['TraitList'][playerArchetype.toLocaleLowerCase()]['TraitModifiers'];
+            var archetypeData = databaseCharacterGenerator['archetypes']['archetype_' + playerArchetype.toLocaleLowerCase()];
+            var archetypeTraitList = [];
+            if (archetypeData['traits'])
+                archetypeTraitList = archetypeData['traits'];
+
+            archetypeTraitList.forEach(element => {
+                newTraitID = GetUniqueID();
+                newTrait = {};
+                newTrait['TraitEffect'] = i18next.t('character_generation.character_traits.trait_' + element + '_description');
+                newTrait['TraitName'] = i18next.t('character_generation.character_traits.trait_' + element + '_title');
+                generatedCharacterInfo['Traits'][newTraitID] = newTrait;
+                if (databaseCharacterGenerator['TraitList'][element]['TraitModifiers']) //Add modifiers if there are any
+                    generatedCharacterInfo['Traits'][newTraitID]['TraitModifiers'] = databaseCharacterGenerator['TraitList'][playerArchetype.toLocaleLowerCase()]['TraitModifiers'];
+            });
         }
 
         //Display list of all traits
@@ -2066,13 +2076,13 @@ function GenerateCharacter() {
 
         //Add background as trait
         generatedCharacterInfo['Traits'] = {};
-        let newTrait = [];
+        let newTrait = {};
         newTrait["TraitName"] = "Background";
         newTrait["TraitEffect"] = i18next.t('character_generation.hireling_backgrounds.background_' + Math.floor(Math.random() * hirelingPossibleBackgrounds) + '_title');
         generatedCharacterInfo['Traits'][GetUniqueID()] = newTrait;
         document.getElementById('characterGenTraitPreviewText').innerHTML = '<ul><li style="list-style-type: disc;">' + newTrait["TraitName"] + " - " + newTrait["TraitEffect"] + "</li>";
 
-        newTrait = [];
+        newTrait = {};
         newTrait["TraitName"] = "Quirk";
         newTrait["TraitEffect"] = i18next.t('character_generation.hireling_quirks.quirks_' + Math.floor(Math.random() * hirelingPossibleQuirks) + '_title');
         generatedCharacterInfo['Traits'][GetUniqueID()] = newTrait;
@@ -2143,7 +2153,7 @@ function DisplaySelectedItemGenType(tableName, statValues) {
         document.getElementById('characterGenEquipmentPreviewText').appendChild(buttonDiv);
     }
     else
-        document.getElementById('characterGenEquipmentPreviewText').innerHTML += "<br>" + i18next.t('explain_class_starting_gear');
+        document.getElementById('characterGenEquipmentPreviewText').innerHTML += "<br>" + i18next.t('explain_archetype_starting_gear');
 
     generatedCharacterInfo['Items'] = Object.assign(
         {},
@@ -2196,10 +2206,6 @@ document.getElementById("ActuallyCreateCharacterButton").addEventListener("click
     const updates = {};
 
     var randomCharacterID = GetUniqueID();
-    console.log("generatedCharacterInfo: " + generatedCharacterInfo);
-    console.log("generatedCharacterBasicInfo: " + generatedCharacterBasicInfo);
-    updates["Parties/" + currentPartyID + "/Characters/" + randomCharacterID] = generatedCharacterInfo;
-    updates["Parties/" + currentPartyID + "/CharactersBasic/" + randomCharacterID] = generatedCharacterBasicInfo;
 
     var petsList = [];
     var keysToRemove = [];
@@ -2242,6 +2248,8 @@ document.getElementById("ActuallyCreateCharacterButton").addEventListener("click
         generatedCharacterInfo['Items'][element] = null;
     });
 
+    updates["Parties/" + currentPartyID + "/Characters/" + randomCharacterID] = generatedCharacterInfo;
+    updates["Parties/" + currentPartyID + "/CharactersBasic/" + randomCharacterID] = generatedCharacterBasicInfo;
 
     update(ref(db), updates);
 
@@ -2823,13 +2831,12 @@ function UpdatePresetTraitList() {
     }
 
     for (const [key, value] of Object.entries(databaseCharacterGenerator['TraitList'])) {
-        console.log("Trait key: " + key);
         var li = document.createElement("li");
         li.appendChild(document.createTextNode(''));
         var completeTraitName = "";
         var traitEffect = i18next.t('character_generation.character_traits.trait_' + key + '_description');
         var traitName = i18next.t('character_generation.character_traits.trait_' + key + '_title');
-        var traitType = i18next.t('short_words.' + databaseCharacterGenerator['TraitList'][key]['type']);
+        var traitType = i18next.t('trait_type.' + databaseCharacterGenerator['TraitList'][key]['type']);
         //Trait name
         completeTraitName = '<a nohref><div class = "SearchRowWide"> <b class="BoldTitle">' + traitName + '</b></div>';
 
@@ -5565,7 +5572,7 @@ function SetNewCharacterType(characterType) {
     document.getElementById('DropdownTypeNewCharacterString').dataset.typeReference = characterType;
     document.getElementById('DropdownTypeNewCharacterString').textContent = i18next.t('type_' + characterType.toLowerCase() + '_title_one');
     document.getElementById('DropdownNewPlayerArchetypeString').dataset.typeReference = dropdownsPlayerArchetypes[0];
-    document.getElementById('DropdownNewPlayerArchetypeString').textContent = i18next.t("class_" + dropdownsPlayerArchetypes[0].toLowerCase() + "_title");
+    document.getElementById('DropdownNewPlayerArchetypeString').textContent = i18next.t("archetype_" + dropdownsPlayerArchetypes[0].toLowerCase() + "_title");
     document.getElementById('DropdownNewHirelingTypeString').dataset.typeReference = dropdownsHirlingProfessions[0];
     document.getElementById('DropdownNewHirelingTypeString').textContent = i18next.t("profession_" + (dropdownsHirlingProfessions[0].toLowerCase() + "_title"));
     document.getElementById('NewHirelingProfession').style.display = characterType == "Hireling" ? "block" : "none";
@@ -5613,13 +5620,13 @@ dropdownsHirlingProfessions.forEach(function (professionType) {
 
 
 //Player classes
-const dropdownsPlayerArchetypes = ["None", "Warrior"];
+const dropdownsPlayerArchetypes = ["None", "Fighter", "Thief", "Wizard", "Priest", "Brawler", "Ranger", "Bard", "Alchemist", "Barbarian"];
 document.getElementById('DropdownNewPlayerArchetypeString').dataset.typeReference = dropdownsPlayerArchetypes[0];
 dropdownsPlayerArchetypes.forEach(function (archetype) {
     document.getElementById(`DropdownNewPlayerArchetype${archetype}`).addEventListener("click", function () {
-        console.log("Change starting class");
+        console.log("Change starting archetype");
         document.getElementById('DropdownNewPlayerArchetypeString').dataset.typeReference = archetype;
-        document.getElementById('DropdownNewPlayerArchetypeString').textContent = i18next.t("class_" + (archetype.toLowerCase() + "_title"));
+        document.getElementById('DropdownNewPlayerArchetypeString').textContent = i18next.t("archetype_" + (archetype.toLowerCase() + "_title"));
         GenerateCharacter();
     });
 });

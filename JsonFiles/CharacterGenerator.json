@@ -1,10 +1,60 @@
 {
-  "classes": [
-    {
-      "class_none": {},
-      "class_warior": {}
+  "archetypes": {
+    "archetype_none": {},
+    "archetype_fighter": {
+      "traits": [
+        "multiattack"
+      ]
+    },
+    "archetype_thief": {
+      "traits": [
+        "thieflike",
+        "sneakattack"
+      ]
+    },
+    "archetype_wizard": {
+      "traits": [
+        "scrolllearned",
+        "memorize"
+      ]
+    },
+    "archetype_priest": {
+      "traits": [
+        "magicalweapons",
+        "undeadbuff"
+      ]
+    },
+    "archetype_brawler": {
+      "traits": [
+        "improvizer"
+      ]
+    },
+    "archetype_ranger": {
+      "traits": [
+        "trophy",
+        "lonewolf"
+      ]
+    },
+    "archetype_bard": {
+      "traits": [
+        "musicalinterlude",
+        "storytime"
+      ]
+    },
+    "archetype_alchemist": {
+      "traits": [
+        "portablealchemy",
+        "perfectlydistilled"
+      ]
+    },
+    "archetype_barbarian": {
+      "traits": [
+        "rage",
+        "ragedmelee",
+        "ragedsurvival"
+      ]
     }
-  ],
+  },
   "GeneralBelongings": [
     {
       "stick_world_tree": {}
@@ -581,7 +631,55 @@
         }
       }
     },
-    "warrior": {
+    "multiattack": {
+      "type": "archetype_effect"
+    },
+    "thieflike": {
+      "type": "archetype_effect"
+    },
+    "sneakattack": {
+      "type": "archetype_effect"
+    },
+    "scrolllearned": {
+      "type": "archetype_effect"
+    },
+    "memorize": {
+      "type": "archetype_effect"
+    },
+    "magicalweapons": {
+      "type": "archetype_effect"
+    },
+    "undeadbuff": {
+      "type": "archetype_effect"
+    },
+    "improvizer": {
+      "type": "archetype_effect"
+    },
+    "trophy": {
+      "type": "archetype_effect"
+    },
+    "lonewolf": {
+      "type": "archetype_effect"
+    },
+    "musicalinterlude": {
+      "type": "archetype_effect"
+    },
+    "storytime": {
+      "type": "archetype_effect"
+    },
+    "portablealchemy": {
+      "type": "archetype_effect"
+    },
+    "perfectlydistilled": {
+      "type": "archetype_effect"
+    },
+    "rage": {
+      "type": "archetype_effect"
+    },
+    "ragedmelee": {
+      "type": "archetype_effect"
+    },
+    "ragedsurvival": {
       "type": "archetype_effect"
     }
   }
