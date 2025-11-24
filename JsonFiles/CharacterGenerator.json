@@ -580,6 +580,9 @@
           "value": "100"
         }
       }
+    },
+    "warrior": {
+      "type": "archetype_effect"
     }
   }
 }

@@ -44,7 +44,7 @@ var blunderTableAmount = 36;
 var hirelingPossibleBackgrounds = 20;
 var hirelingPossibleQuirks = 20;
 var character_possible_names = 100;
-var traitList = [];
+var selecterCharTraitList = [];
 var sessionTotalXP = 0;
 var sessionTotalGold = 0;
 var totalXP = 0;
@@ -1879,9 +1879,9 @@ function GenerateCharacter() {
     if (hirelingProfession == null || hirelingProfession == "")
         hirelingProfession = dropdownsHirlingProfessions[0];
 
-    let playerClass = document.getElementById('DropdownNewPlayerClassString').dataset.typeReference;
-    if (playerClass == null || playerClass == "")
-        playerClass = dropdownsPlayerClasses[0];
+    let playerArchetype = document.getElementById('DropdownNewPlayerArchetypeString').dataset.typeReference;
+    if (playerArchetype == null || playerArchetype == "")
+        playerArchetype = dropdownsPlayerArchetypes[0];
 
     let userName = LimitStringLength(document.getElementById('modalPlayerName').textContent);
     if (userName == null || userName == "" || userName == "party")
@@ -1931,11 +1931,9 @@ function GenerateCharacter() {
     document.getElementById('characterGenEquipmentPreviewText').innerHTML = i18next.t('short_words.none');
 
     if (characterType == "Player") {
-
-        //newCharacterInfo['Gold'] = 0; (d20.roll("2d6") * 2) * 5; //TODO: Gold comes from random items table
         document.getElementById('characterGenEquipmentPreviewText').innerHTML = generatedCharacterInfo['Gold'] + " " + i18next.t('gold_title');
 
-        generatedCharacterInfo['Class'] = playerClass;
+        generatedCharacterInfo['Archetype'] = playerArchetype;
 
         //Generate random trait based on Stats
         var randomTraitID = 0;
@@ -1954,12 +1952,32 @@ function GenerateCharacter() {
         }
         generatedCharacterInfo['Traits'] = {};
         var newTrait = [];
+        var newTraitID = GetUniqueID();
         newTrait['TraitEffect'] = i18next.t('character_generation.character_traits.trait_' + randomTraitID + '_description');
         newTrait['TraitName'] = i18next.t('character_generation.character_traits.trait_' + randomTraitID + '_title');
-        generatedCharacterInfo['Traits'][GetUniqueID()] = newTrait;
-        document.getElementById('characterGenTraitPreviewText').innerHTML = '<ul><li style="list-style-type: disc;">' + newTrait["TraitName"] + " - " + newTrait["TraitEffect"] + "</li><ul>";
-        document.getElementById('characterGenTraitPreviewText').innerHTML += "<br>" + (playerClass == dropdownsPlayerClasses[0] ? i18next.t('explain_highest_starting_traits') : i18next.t('explain_class_starting_traits'));
+        generatedCharacterInfo['Traits'][newTraitID] = newTrait;
+        if (databaseCharacterGenerator['TraitList'][randomTraitID]['TraitModifiers']) //Add modifiers if there are any
+            generatedCharacterInfo['Traits'][newTraitID]['TraitModifiers'] = databaseCharacterGenerator['TraitList'][randomTraitID]['TraitModifiers'];
 
+        if (playerArchetype != "None") {
+            newTrait = [];
+            newTraitID = GetUniqueID();
+            newTrait['TraitEffect'] = i18next.t('character_generation.character_traits.trait_' + playerArchetype.toLocaleLowerCase() + '_description');
+            newTrait['TraitName'] = i18next.t('character_generation.character_traits.trait_' + playerArchetype.toLocaleLowerCase() + '_title');
+            generatedCharacterInfo['Traits'][newTraitID] = newTrait;
+            if (databaseCharacterGenerator['TraitList'][randomTraitID]['TraitModifiers']) //Add modifiers if there are any
+                generatedCharacterInfo['Traits'][newTraitID]['TraitModifiers'] = databaseCharacterGenerator['TraitList'][playerArchetype.toLocaleLowerCase()]['TraitModifiers'];
+        }
+
+        //Display list of all traits
+        var htmlText = "<ul>";
+        for (const [key, value] of Object.entries(generatedCharacterInfo['Traits'])) {
+            htmlText += "<li style='list-style-type: disc;'>";
+            htmlText += value['TraitName'] + ": " + value['TraitEffect'];
+            htmlText += "</li>";
+        }
+        htmlText += "</ul>";
+        document.getElementById('characterGenTraitPreviewText').innerHTML = htmlText;
         //Generate random item(s) from the general belongings table
         var belongings = databaseCharacterGenerator["GeneralBelongings"];
         var randomSet = belongings[Math.floor(Math.random() * belongings.length)];
@@ -1981,22 +1999,46 @@ function GenerateCharacter() {
         if (randomIndex == 1) highestStat = "DEX";
         if (randomIndex == 2) highestStat = "WIL";
 
-        //Generate random item(s) from the general belongings table
+        //Generate random item(s) from the highest stat table
         characterStats.forEach(element => {
             belongings = databaseCharacterGenerator[element + 'Belongings'];
-            randomSet = belongings[Math.floor(Math.random() * belongings.length)];
+            if (belongings != null) {
+                randomSet = belongings[Math.floor(Math.random() * belongings.length)];
 
-            // Iterate over all items in the set
-            for (const [itemName, value] of Object.entries(randomSet)) {
-                var genId = GetUniqueID();
-                generatedEquipment[element][genId] = GenerateItemCharacterCreation(itemName, value.goldValue, value.overrideInfo, value.randomSpells);
-                if (value.petStats)
-                    generatedEquipment[element][genId]['PetStats'] = value.petStats;
+                // Iterate over all items in the set
+                for (const [itemName, value] of Object.entries(randomSet)) {
+                    var genId = GetUniqueID();
+                    generatedEquipment[element][genId] = GenerateItemCharacterCreation(itemName, value.goldValue, value.overrideInfo, value.randomSpells);
+                    if (value.petStats)
+                        generatedEquipment[element][genId]['PetStats'] = value.petStats;
+                }
             }
-
+            else
+                console.log("There are no items for the " + element + " stat.");
         });
 
-        DisplaySelectedItemGenType(highestStat, values);
+        //Generate random item(s) from the chosen classes table
+        dropdownsPlayerArchetypes.forEach(element => {
+            if (element != "None") { //Skip none as it should not have class items
+                belongings = databaseCharacterGenerator[element + 'Belongings'];
+                if (belongings != null) {
+                    randomSet = belongings[Math.floor(Math.random() * belongings.length)];
+
+                    // Iterate over all items in the set
+                    for (const [itemName, value] of Object.entries(randomSet)) {
+                        var genId = GetUniqueID();
+                        generatedEquipment[element][genId] = GenerateItemCharacterCreation(itemName, value.goldValue, value.overrideInfo, value.randomSpells);
+                        if (value.petStats)
+                            generatedEquipment[element][genId]['PetStats'] = value.petStats;
+                    }
+                }
+                else
+                    console.log("There are no items for the " + element + " class.");
+            }
+        });
+
+        //Display the correct item list for highest stat, or class if selected other than None
+        DisplaySelectedItemGenType(generatedCharacterInfo['Archetype'] == "None" ? highestStat : generatedCharacterInfo['Archetype'], values);
 
         //Display generated stats
         document.getElementById('characterGenStatPreviewText').innerHTML = '<ul><li style="list-style-type: disc;">STR: ' + generatedCharacterInfo['Stats']['STR']
@@ -2036,12 +2078,13 @@ function GenerateCharacter() {
         generatedCharacterInfo['Traits'][GetUniqueID()] = newTrait;
         document.getElementById('characterGenTraitPreviewText').innerHTML += "<li>" + newTrait["TraitName"] + " - " + newTrait["TraitEffect"] + "</li><ul>";
 
-        //Display generated stuff
-        document.getElementById('characterGenStatPreviewText').innerHTML = '<ul><li style="list-style-type: disc;">SKILL: ' + generatedCharacterInfo['Stats']['STR'] + "</li></ul>";
     }
+    if (characterType == "Hireling" || characterType == "Pet")
+        document.getElementById('characterGenStatPreviewText').innerHTML = '<ul><li style="list-style-type: disc;">SKILL: ' + generatedCharacterInfo['Stats']['STR'] + "</li></ul>";
+
 }
 
-function DisplaySelectedItemGenType(statType, statValues) {
+function DisplaySelectedItemGenType(tableName, statValues) {
 
     var htmlText = "<ul>";
     console.log("length " + Object.entries(generatedEquipment['General']).length);
@@ -2062,40 +2105,40 @@ function DisplaySelectedItemGenType(statType, statValues) {
         htmlText += " " + i18next.t('general_belongings') + "<br>";
         htmlText += "</li>";
     }
-    for (const [key, value] of Object.entries(generatedEquipment[statType])) {
-        htmlText += "<li style='list-style-type: disc;'>";
-        htmlText += value['ItemName'];
-        if (value['Spells']) {
-            var spellNames = [];
-            for (const [spellKey, currentSpell] of Object.entries(value['Spells'])) {
-                spellNames.push(currentSpell['SpellName']);
-                //currentSpell['SpellEffect']
-                //currentSpell['SpellLevel']
+    if (generatedEquipment[tableName])
+        for (const [key, value] of Object.entries(generatedEquipment[tableName])) {
+            htmlText += "<li style='list-style-type: disc;'>";
+            htmlText += value['ItemName'];
+            if (value['Spells']) {
+                var spellNames = [];
+                for (const [spellKey, currentSpell] of Object.entries(value['Spells'])) {
+                    spellNames.push(currentSpell['SpellName']);
+                    //currentSpell['SpellEffect']
+                    //currentSpell['SpellLevel']
+                }
+                htmlText += " " + i18next.t('containing_title') + " " + FormatListToReadable(spellNames);
             }
-            htmlText += " " + i18next.t('containing_title') + " " + FormatListToReadable(spellNames);
-        }
-        if (value['ExtraInfo']) htmlText += ", " + value['ExtraInfo'];
+            if (value['ExtraInfo']) htmlText += ", " + value['ExtraInfo'];
 
-        htmlText += " " + i18next.t(statType + '_belongings') + "<br>";
-        htmlText += "</li>";
-    }
+            htmlText += " " + i18next.t(tableName + '_belongings') + "<br>";
+            htmlText += "</li>";
+        }
     htmlText += "</ul>";
     document.getElementById('characterGenEquipmentPreviewText').innerHTML = htmlText;
 
     //Only show the stat select buttons when needed.
-    if (generatedCharacterInfo['Class'] == dropdownsPlayerClasses[0]) {
+    if (generatedCharacterInfo['Archetype'] == dropdownsPlayerArchetypes[0]) {
         document.getElementById('characterGenEquipmentPreviewText').innerHTML += "<br>" + i18next.t('explain_highest_starting_stat');
         var buttonDiv = document.createElement("div");
         characterStats.forEach(element => {
             var switchGeneratedTypeButton = document.createElement("button");
             switchGeneratedTypeButton.style = "margin-right: 20px;  margin-top: 10px;";
-            switchGeneratedTypeButton.textContent = element; //TODO: translate
+            switchGeneratedTypeButton.innerHTML = i18next.t(element.toLocaleLowerCase() + "_title"); //TODO: Display highest
             switchGeneratedTypeButton.addEventListener("click", function (event) {
                 DisplaySelectedItemGenType(element, statValues);
             });
-            switchGeneratedTypeButton.className = "ModuleButton" + (element == statType ? " selectedButton" : "");
+            switchGeneratedTypeButton.className = "ModuleButton" + (element == tableName ? " selectedButton" : "");
             buttonDiv.appendChild(switchGeneratedTypeButton);
-
         });
         document.getElementById('characterGenEquipmentPreviewText').appendChild(buttonDiv);
     }
@@ -2105,7 +2148,7 @@ function DisplaySelectedItemGenType(statType, statValues) {
     generatedCharacterInfo['Items'] = Object.assign(
         {},
         generatedEquipment['General'],
-        generatedEquipment[statType]
+        generatedEquipment[tableName]
     );
 }
 
@@ -2520,13 +2563,13 @@ var traitInspecting = -1;
 var currentTraitModifiers = {};
 var madeTraitModChanges = false;
 function EditTraitButton(traitKey) {
-    if (traitList[traitKey] == null)
+    if (selecterCharTraitList[traitKey] == null)
         return;
     madeTraitModChanges = false;
     traitInspecting = traitKey;
     editTraitModal.style.display = "block";
-    document.getElementById("inspectTraitName").textContent = traitList[traitKey]['TraitName'];
-    document.getElementById("inspectTraitEffect").textContent = traitList[traitKey]['TraitEffect'];
+    document.getElementById("inspectTraitName").textContent = selecterCharTraitList[traitKey]['TraitName'];
+    document.getElementById("inspectTraitEffect").textContent = selecterCharTraitList[traitKey]['TraitEffect'];
 
     //Reset all the 0 first
 
@@ -2541,8 +2584,8 @@ function EditTraitButton(traitKey) {
     });
 
     currentTraitModifiers = {};
-    if (traitList[traitKey]['TraitModifiers'] != null)
-        for (const [key, value] of Object.entries(traitList[traitKey]['TraitModifiers'])) {
+    if (selecterCharTraitList[traitKey]['TraitModifiers'] != null)
+        for (const [key, value] of Object.entries(selecterCharTraitList[traitKey]['TraitModifiers'])) {
             const signEl = document.getElementById(`${key}_sign`);
             const valueEl = document.getElementById(`${key}_value`);
             if (signEl && valueEl) {
@@ -2555,10 +2598,10 @@ function EditTraitButton(traitKey) {
     document.getElementById('death_save_xp_trigger').checked = false;
     document.getElementById('combine_buffs_trigger').checked = false;
     document.getElementById('no_lightdice_check_trigger').checked = false;
-    if (traitList[traitKey]['TraitTriggers'] != null) {
-        document.getElementById('death_save_xp_trigger').checked = SafeParseBool(traitList[traitKey]['TraitTriggers']['death_save_xp_trigger']);
-        document.getElementById('combine_buffs_trigger').checked = SafeParseBool(traitList[traitKey]['TraitTriggers']['combine_buffs_trigger']);
-        document.getElementById('no_lightdice_check_trigger').checked = SafeParseBool(traitList[traitKey]['TraitTriggers']['no_lightdice_check_trigger']);
+    if (selecterCharTraitList[traitKey]['TraitTriggers'] != null) {
+        document.getElementById('death_save_xp_trigger').checked = SafeParseBool(selecterCharTraitList[traitKey]['TraitTriggers']['death_save_xp_trigger']);
+        document.getElementById('combine_buffs_trigger').checked = SafeParseBool(selecterCharTraitList[traitKey]['TraitTriggers']['combine_buffs_trigger']);
+        document.getElementById('no_lightdice_check_trigger').checked = SafeParseBool(selecterCharTraitList[traitKey]['TraitTriggers']['no_lightdice_check_trigger']);
     }
 }
 document.getElementById('death_save_xp_trigger').addEventListener("change", function () { madeTraitModChanges = true; });
@@ -2568,10 +2611,10 @@ document.getElementById('no_lightdice_check_trigger').addEventListener("change",
 document.getElementById("RemoveTraitButton").addEventListener("click", function (event) {
     if (traitInspecting == -1)
         return;
-    if (traitList[traitInspecting] == null)
+    if (selecterCharTraitList[traitInspecting] == null)
         return;
-    ConfirmWindowPopup(i18next.t('popups.remove_trait_confirm', { traitName: traitList[traitInspecting]['TraitName'] }), function () {
-        AddToLog(i18next.t('popups.remove_trait_success', { characterName: lastKnownVariables['CharacterName'], traitName: traitList[traitInspecting]['TraitName'] }));
+    ConfirmWindowPopup(i18next.t('popups.remove_trait_confirm', { traitName: selecterCharTraitList[traitInspecting]['TraitName'] }), function () {
+        AddToLog(i18next.t('popups.remove_trait_success', { characterName: lastKnownVariables['CharacterName'], traitName: selecterCharTraitList[traitInspecting]['TraitName'] }));
         RemoveCharacterElement("Traits/" + traitInspecting);
         CheckIfExemptFromLightDice();
         editTraitModal.style.display = "none";
@@ -2588,12 +2631,12 @@ function CheckIfExemptFromLightDice() {
 //Adds a new spell to the spell list and updates in database
 function AddTrait(traitToAdd, inspectAfter = false) {
     var newTraitID = GetUniqueID();
-    traitList[newTraitID] = traitToAdd;
+    selecterCharTraitList[newTraitID] = traitToAdd;
     UpdateCharacterElement("Traits/" + newTraitID, traitToAdd);
     if (inspectAfter)
         EditTraitButton(newTraitID);
     else {
-        AddToLog(i18next.t('popups.character_new_trait', { characterName: lastKnownVariables['CharacterName'], traitName: traitList[traitInspecting]['TraitName'] }));
+        AddToLog(i18next.t('popups.character_new_trait', { characterName: lastKnownVariables['CharacterName'], traitName: selecterCharTraitList[traitInspecting]['TraitName'] }));
     }
 }
 
@@ -2654,25 +2697,25 @@ function SaveEdittedSpell() {
     RebuildItemSpellList();
 }
 
-function SavePresetTrait(newPresetTraitIndex) {
-    var traitEffect = i18next.t('character_generation.character_traits.trait_' + newPresetTraitIndex + '_description');
-    var traitName = i18next.t('character_generation.character_traits.trait_' + newPresetTraitIndex + '_title');
+function SavePresetTrait(characterTraitReference) {
+    var traitEffect = i18next.t('character_generation.character_traits.trait_' + characterTraitReference + '_description');
+    var traitName = i18next.t('character_generation.character_traits.trait_' + characterTraitReference + '_title');
     document.getElementById("inspectTraitName").textContent = traitName;
     document.getElementById("inspectTraitEffect").textContent = traitEffect;
 
     currentTraitModifiers = {};
 
-    if (databaseCharacterGenerator['TraitList'][newPresetTraitIndex]['TraitModifiers'] != null) {
-        console.log("Add " + databaseCharacterGenerator['TraitList'][newPresetTraitIndex]['TraitModifiers']);
-        currentTraitModifiers = databaseCharacterGenerator['TraitList'][newPresetTraitIndex]['TraitModifiers'];
+    if (databaseCharacterGenerator['TraitList'][characterTraitReference]['TraitModifiers'] != null) {
+        console.log("Add " + databaseCharacterGenerator['TraitList'][characterTraitReference]['TraitModifiers']);
+        currentTraitModifiers = databaseCharacterGenerator['TraitList'][characterTraitReference]['TraitModifiers'];
     }
 
-    if (databaseCharacterGenerator['TraitList'][newPresetTraitIndex]['TraitTriggers'] != null) {
+    if (databaseCharacterGenerator['TraitList'][characterTraitReference]['TraitTriggers'] != null) {
         // add databaseCharacterGenerator['TraitList'][newPresetTraitIndex]['TraitTriggers']
-        console.log("Add " + databaseCharacterGenerator['TraitList'][newPresetTraitIndex]['TraitTriggers']);
-        document.getElementById('death_save_xp_trigger').checked = databaseCharacterGenerator['TraitList'][newPresetTraitIndex]['TraitTriggers']['death_save_xp_trigger'] != null;
-        document.getElementById('combine_buffs_trigger').checked = databaseCharacterGenerator['TraitList'][newPresetTraitIndex]['TraitTriggers']['combine_buffs_trigger'] != null;
-        document.getElementById('no_lightdice_check_trigger').checked = databaseCharacterGenerator['TraitList'][newPresetTraitIndex]['TraitTriggers']['no_lightdice_check_trigger'] != null;
+        console.log("Add " + databaseCharacterGenerator['TraitList'][characterTraitReference]['TraitTriggers']);
+        document.getElementById('death_save_xp_trigger').checked = databaseCharacterGenerator['TraitList'][characterTraitReference]['TraitTriggers']['death_save_xp_trigger'] != null;
+        document.getElementById('combine_buffs_trigger').checked = databaseCharacterGenerator['TraitList'][characterTraitReference]['TraitTriggers']['combine_buffs_trigger'] != null;
+        document.getElementById('no_lightdice_check_trigger').checked = databaseCharacterGenerator['TraitList'][characterTraitReference]['TraitTriggers']['no_lightdice_check_trigger'] != null;
     }
 
     madeTraitModChanges = true;
@@ -2684,7 +2727,7 @@ function GetTraitModifier(modifier) {
     var totalNumber = 0;
     var resultDict = {};
     resultDict['TraitName'] = "";
-    for (const [key, value] of Object.entries(traitList)) {
+    for (const [key, value] of Object.entries(selecterCharTraitList)) {
         if (!value['TraitModifiers'])
             continue;
         var asd = value['TraitModifiers'][modifier];
@@ -2705,7 +2748,7 @@ function GetTraitModifier(modifier) {
 }
 
 function GetTraitTriggerKey(trigger) {
-    for (const [key, value] of Object.entries(traitList)) {
+    for (const [key, value] of Object.entries(selecterCharTraitList)) {
         if (!value['TraitTriggers'])
             continue;
         var asd = value['TraitTriggers'][trigger];
@@ -2719,7 +2762,7 @@ function GetTraitTriggerKey(trigger) {
 function SaveEdittedTrait() {
     if (traitInspecting == -1)
         return;
-    if (traitList[traitInspecting] == null)
+    if (selecterCharTraitList[traitInspecting] == null)
         return;
 
     var traitName = LimitStringLength(document.getElementById("inspectTraitName").textContent, 250);
@@ -2731,29 +2774,29 @@ function SaveEdittedTrait() {
 
     var hasChanges = false;
 
-    if (traitName != traitList[traitInspecting]['TraitName']) {
-        traitList[traitInspecting]['TraitName'] = traitName;
+    if (traitName != selecterCharTraitList[traitInspecting]['TraitName']) {
+        selecterCharTraitList[traitInspecting]['TraitName'] = traitName;
         hasChanges = true;
     }
-    if (traitEffect != traitList[traitInspecting]['TraitEffect']) {
-        traitList[traitInspecting]['TraitEffect'] = traitEffect;
+    if (traitEffect != selecterCharTraitList[traitInspecting]['TraitEffect']) {
+        selecterCharTraitList[traitInspecting]['TraitEffect'] = traitEffect;
         hasChanges = true;
     }
     if (madeTraitModChanges) {
-        traitList[traitInspecting]['TraitModifiers'] = currentTraitModifiers;
+        selecterCharTraitList[traitInspecting]['TraitModifiers'] = currentTraitModifiers;
         hasChanges = true;
     }
-    traitList[traitInspecting]['TraitTriggers'] = {};
+    selecterCharTraitList[traitInspecting]['TraitTriggers'] = {};
     if (document.getElementById('death_save_xp_trigger').checked)
-        traitList[traitInspecting]['TraitTriggers']['death_save_xp_trigger'] = true;
+        selecterCharTraitList[traitInspecting]['TraitTriggers']['death_save_xp_trigger'] = true;
     if (document.getElementById('combine_buffs_trigger').checked)
-        traitList[traitInspecting]['TraitTriggers']['combine_buffs_trigger'] = true;
+        selecterCharTraitList[traitInspecting]['TraitTriggers']['combine_buffs_trigger'] = true;
     if (document.getElementById('no_lightdice_check_trigger').checked)
-        traitList[traitInspecting]['TraitTriggers']['no_lightdice_check_trigger'] = true;
+        selecterCharTraitList[traitInspecting]['TraitTriggers']['no_lightdice_check_trigger'] = true;
 
     if (hasChanges) {
-        AddToLog(i18next.t('popups.trait_updated_title', { characterName: lastKnownVariables['CharacterName'], traitName: traitList[traitInspecting]['TraitName'] }));
-        UpdateCharacterElement("Traits/" + traitInspecting, traitList[traitInspecting]);
+        AddToLog(i18next.t('popups.trait_updated_title', { characterName: lastKnownVariables['CharacterName'], traitName: selecterCharTraitList[traitInspecting]['TraitName'] }));
+        UpdateCharacterElement("Traits/" + traitInspecting, selecterCharTraitList[traitInspecting]);
     }
 
     traitInspecting = -1;
@@ -2778,13 +2821,15 @@ function UpdatePresetTraitList() {
     while (ul.firstChild) {
         ul.removeChild(ul.firstChild);
     }
-    for (let i = 0; i < Object.keys(databaseCharacterGenerator['TraitList']).length; i++) {
+
+    for (const [key, value] of Object.entries(databaseCharacterGenerator['TraitList'])) {
+        console.log("Trait key: " + key);
         var li = document.createElement("li");
         li.appendChild(document.createTextNode(''));
         var completeTraitName = "";
-        var traitEffect = i18next.t('character_generation.character_traits.trait_' + i + '_description');
-        var traitName = i18next.t('character_generation.character_traits.trait_' + i + '_title');
-        var traitType = i18next.t('short_words.' + databaseCharacterGenerator['TraitList'][i]['type']);
+        var traitEffect = i18next.t('character_generation.character_traits.trait_' + key + '_description');
+        var traitName = i18next.t('character_generation.character_traits.trait_' + key + '_title');
+        var traitType = i18next.t('short_words.' + databaseCharacterGenerator['TraitList'][key]['type']);
         //Trait name
         completeTraitName = '<a nohref><div class = "SearchRowWide"> <b class="BoldTitle">' + traitName + '</b></div>';
 
@@ -2801,7 +2846,7 @@ function UpdatePresetTraitList() {
         li.innerHTML = completeTraitName;
 
         li.addEventListener("click", function (event) {
-            SavePresetTrait(i);
+            SavePresetTrait(key);
         });
 
         ul.appendChild(li);
@@ -4437,7 +4482,7 @@ function FirebaseUpdateTraits() {
 
         TraitChangesRef = ref(db, 'Parties/' + currentPartyID + '/Characters/' + selectedCharacter + "/Traits");
         onValue(TraitChangesRef, (snapshot) => {
-            traitList = [];
+            selecterCharTraitList = [];
             if (snapshot.val() == null)
                 document.getElementById('TraitListID').innerHTML = "<p class = 'BlueFont smallMargin'>" + i18next.t('no_traits_error') + "</p>";
             else {
@@ -4459,7 +4504,7 @@ function FirebaseUpdateTraits() {
                                 traitModsActive++;
                             }
                         }
-                        traitList[key] = value;
+                        selecterCharTraitList[key] = value;
 
                         const div = document.createElement('div');
                         div.className = "HoverEffect SpellSlot smallMargin";
@@ -5519,12 +5564,12 @@ function SetNewCharacterType(characterType) {
     //Reset specific stuff to default when switching character type
     document.getElementById('DropdownTypeNewCharacterString').dataset.typeReference = characterType;
     document.getElementById('DropdownTypeNewCharacterString').textContent = i18next.t('type_' + characterType.toLowerCase() + '_title_one');
-    document.getElementById('DropdownNewPlayerClassString').dataset.typeReference = dropdownsPlayerClasses[0];
-    document.getElementById('DropdownNewPlayerClassString').textContent = i18next.t("class_" + dropdownsPlayerClasses[0].toLowerCase() + "_title");
+    document.getElementById('DropdownNewPlayerArchetypeString').dataset.typeReference = dropdownsPlayerArchetypes[0];
+    document.getElementById('DropdownNewPlayerArchetypeString').textContent = i18next.t("class_" + dropdownsPlayerArchetypes[0].toLowerCase() + "_title");
     document.getElementById('DropdownNewHirelingTypeString').dataset.typeReference = dropdownsHirlingProfessions[0];
     document.getElementById('DropdownNewHirelingTypeString').textContent = i18next.t("profession_" + (dropdownsHirlingProfessions[0].toLowerCase() + "_title"));
     document.getElementById('NewHirelingProfession').style.display = characterType == "Hireling" ? "block" : "none";
-    document.getElementById('NewPlayerClass').style.display = characterType == "Player" ? "block" : "none";
+    document.getElementById('NewPlayerArchetype').style.display = characterType == "Player" ? "block" : "none";
     GenerateCharacter();
 }
 
@@ -5568,13 +5613,13 @@ dropdownsHirlingProfessions.forEach(function (professionType) {
 
 
 //Player classes
-const dropdownsPlayerClasses = ["None", "Warrior"];
-document.getElementById('DropdownNewPlayerClassString').dataset.typeReference = dropdownsPlayerClasses[0];
-dropdownsPlayerClasses.forEach(function (professionType) {
-    document.getElementById(`DropdownNewPlayerClass${professionType}`).addEventListener("click", function () {
+const dropdownsPlayerArchetypes = ["None", "Warrior"];
+document.getElementById('DropdownNewPlayerArchetypeString').dataset.typeReference = dropdownsPlayerArchetypes[0];
+dropdownsPlayerArchetypes.forEach(function (archetype) {
+    document.getElementById(`DropdownNewPlayerArchetype${archetype}`).addEventListener("click", function () {
         console.log("Change starting class");
-        document.getElementById('DropdownNewPlayerClassString').dataset.typeReference = professionType;
-        document.getElementById('DropdownNewPlayerClassString').textContent = i18next.t("class_" + (professionType.toLowerCase() + "_title"));
+        document.getElementById('DropdownNewPlayerArchetypeString').dataset.typeReference = archetype;
+        document.getElementById('DropdownNewPlayerArchetypeString').textContent = i18next.t("class_" + (archetype.toLowerCase() + "_title"));
         GenerateCharacter();
     });
 });
