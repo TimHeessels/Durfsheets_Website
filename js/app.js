@@ -24,6 +24,8 @@ var user;
 let gmNotesChangesRef = null;
 let sessionChangesRef = null;
 let activeDiceRollChangesRef = null;
+let hasBookKeeperRef = null;
+let hasBookKeeper = false;
 var partyName = "";
 var app;
 var db;
@@ -715,6 +717,25 @@ function SetupActiveParty() {
             if (user.uid != data.UID)
                 RollMiniDice(data.DiceToRoll, data.Reason);
         }
+    });
+
+    //Bookkeeper    
+    if (hasBookKeeperRef)
+        off(hasBookKeeperRef);
+    hasBookKeeperRef = ref(db, 'Parties/' + currentPartyID + '/HasBookKeeper');
+    onValue(hasBookKeeperRef, (snapshot) => {
+        if (snapshot.exists() && user != null) {
+            hasBookKeeper = snapshot.val() || false;
+        }
+        else
+            hasBookKeeper = false;
+        if (hasBookKeeper)
+            document.getElementById("bookKeeperState").textContent = i18next.t('book_keeper_active');
+        else
+            document.getElementById("bookKeeperState").textContent = "";
+
+        document.getElementById("hireBookKeeper").textContent = hasBookKeeper ? i18next.t('fire_bookkeeper_button') : i18next.t('hire_bookkeeper_button');
+        UpdateTaxCost();
     });
 
     //Trait modifiers
@@ -4404,13 +4425,7 @@ function FirebaseUpdateHD() {
         onValue(HDChangesRef, (snapshot) => {
             if (snapshot.exists()) {
                 lastKnownVariables['HD'] = SafeParseInt(snapshot.val());
-                var taxTrait = GetTraitModifier('tax_deduction_mod');
-                var taxChange = taxTrait['Result'];
-                var taxPay = SafeParseInt((lastKnownVariables['HD'] * 30) + taxChange);
-                if (taxChange == 0)
-                    document.getElementById("TaxCostText").textContent = i18next.t('tax_pay_explain', { cost: taxPay });
-                else
-                    document.getElementById("TaxCostText").textContent = i18next.t('tax_pay_explain_changed', { oldCost: (taxPay - taxChange), cost: taxPay, traitName: taxTrait['TraitName'] });
+                UpdateTaxCost();
             }
             else
                 lastKnownVariables['HD'] = 0;
@@ -4418,6 +4433,20 @@ function FirebaseUpdateHD() {
             resolve();
         });
     });
+}
+
+function UpdateTaxCost() {
+    var taxTrait = GetTraitModifier('tax_deduction_mod');
+    var taxChange = taxTrait['Result'];
+    var taxPay = SafeParseInt((lastKnownVariables['HD'] * 30) + taxChange);
+    if (taxChange == 0)
+        document.getElementById("TaxCostText").textContent = i18next.t('tax_pay_explain', { cost: taxPay });
+    else
+        document.getElementById("TaxCostText").textContent = i18next.t('tax_pay_explain_changed', { oldCost: (taxPay - taxChange), cost: taxPay, traitName: taxTrait['TraitName'] });
+
+    if (hasBookKeeper)
+        document.getElementById("TaxCostText").innerHTML += "<br>" + i18next.t('tax_pay_halved', { cost: Math.round(taxPay * .5) });
+
 }
 
 function UpdateHDText() {
@@ -6456,9 +6485,15 @@ document.getElementById('spendGoldButton').addEventListener('click', (event) => 
     toolkitGoldAmountChanged();
 });
 
+document.getElementById('hireBookKeeper').addEventListener('click', (event) => {    
+    set(ref(db, 'Parties/' + currentPartyID + '/HasBookKeeper'), !hasBookKeeper);
+});
+
 document.getElementById('payTaxesButton').addEventListener('click', (event) => {
     var taxAmount = 30 * lastKnownVariables['HD'];
     taxAmount = SafeParseInt(taxAmount + GetTraitModifier('tax_deduction_mod')['Result']);
+    if (hasBookKeeper)
+        taxAmount = Math.round(taxAmount * .5);
 
     ConfirmWindowPopup(i18next.t('popups.pay_taxes_confirm', { goldAmount: taxAmount }), function () {
         var newGoldAmount = lastKnownVariables['Gold'] - taxAmount;
