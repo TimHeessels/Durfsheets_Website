@@ -2510,10 +2510,15 @@ function CloseConfirmPlayerMenu() {
     playerSelectOption = "";
 }
 
-
 document.getElementById("transferGoldButton").addEventListener("click", function (event) {
     var goldSpendText = document.getElementById('toolkitGoldSpend').value;
     var goldSpendAmount = SafeParseInt(goldSpendText, 0, 999999);
+    if (goldSpendAmount < 1)
+        return;
+    if ((lastKnownVariables['Gold'] - goldSpendAmount < 0)) {
+        NegativeAlert(i18next.t('spend_gold_failed'));
+        return;
+    }
     OpenCharacterSelectScreen(i18next.t('popups.pick_trading_character_gold', { goldSpendAmount: goldSpendAmount }), "transferGold");
 });
 
@@ -6394,19 +6399,12 @@ function toolkitGoldAmountChanged() {
         return;
     }
 
-    document.getElementById('gainGoldButton').style = "display:none";
-    document.getElementById('spendGoldButton').style = "display:none";
-    document.getElementById('transferGoldButton').style = "display:none";
-    document.getElementById('goldGainAlsoGainXPBox').style = "display:none";
     document.getElementById('ToolkitTakeGoldGainInfo').innerHTML = "";
     document.getElementById('ToolkitSpendInfo').innerHTML = "";
 
     if (goldGainedAmount > 0) {
-        if (selectedCharacter != -1)
-            document.getElementById('goldGainAlsoGainXPBox').style = "display:unset";
-        else
+        if (selectedCharacter == -1)
             document.getElementById('goldGainAlsoGainXP').checked = false;
-        document.getElementById('gainGoldButton').style = "display:block";
 
         if (document.getElementById('goldGainAlsoGainXP').checked) {
             if (lastKnownVariables['XP'] > GetNextLevelXP(lastKnownVariables['HD']))
@@ -6426,20 +6424,16 @@ function toolkitGoldAmountChanged() {
         }
     }
     if (goldSpendAmount > 0) {
-        if (lastKnownVariables['Gold'] - goldSpendAmount >= 0) {
-            document.getElementById('spendGoldButton').style = "display:block";
-            document.getElementById('transferGoldButton').style = "display:block";
-        }
-        else {
+        if (lastKnownVariables['Gold'] - goldSpendAmount < 0) {
             document.getElementById('ToolkitSpendInfo').innerHTML = i18next.t('spend_gold_failed');
-            document.getElementById('spendGoldButton').style = "display:none";
-            document.getElementById('transferGoldButton').style = "display:none";
         }
     }
 }
 
 document.getElementById('gainGoldButton').addEventListener('click', (event) => {
     var goldIncreaseAmount = SafeParseInt(document.getElementById('toolkitGoldGain').value);
+    if (goldIncreaseAmount == 0)
+        return;
     const updates = [];
     updates.push({
         key: "Gold",
@@ -6476,6 +6470,12 @@ document.getElementById('spendGoldButton').addEventListener('click', (event) => 
     var goldAmount = SafeParseInt(document.getElementById('toolkitGoldSpend').value, -9999999, 9999999);
     goldAmount = Math.abs(goldAmount);
     var newGoldAmount = lastKnownVariables['Gold'] - goldAmount;
+    if (goldAmount == 0)
+        return;
+    if (newGoldAmount < 0) {
+        NegativeAlert(i18next.t('spend_gold_failed'));
+        return;
+    }
     SetStatistic("OtherSpendGold", goldAmount);
     UpdateCharacterElement("Gold", SafeParseInt(newGoldAmount, 0, 9999999));
 
@@ -6485,7 +6485,7 @@ document.getElementById('spendGoldButton').addEventListener('click', (event) => 
     toolkitGoldAmountChanged();
 });
 
-document.getElementById('hireBookKeeper').addEventListener('click', (event) => {    
+document.getElementById('hireBookKeeper').addEventListener('click', (event) => {
     set(ref(db, 'Parties/' + currentPartyID + '/HasBookKeeper'), !hasBookKeeper);
 });
 
