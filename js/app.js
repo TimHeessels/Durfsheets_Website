@@ -4002,12 +4002,12 @@ function addCharacterButton(id, characterInfo) {
     if (charState == "Dead")
         charType = "Dead";
 
-
     var existingParent = document.getElementById("characterWrapper_" + charLoyalty);
 
     //New
     var categoryType = charType;
-    var foo = document.getElementById("Type" + categoryType);
+    var extraText = charType == "Hireling" ? characterInfo['HirelingProffesion'] : "";
+    var foo = document.getElementById("Type" + categoryType + extraText);
     if (categoryType != "Player") {
 
         if (existingParent != null) {
@@ -4024,18 +4024,21 @@ function addCharacterButton(id, characterInfo) {
         var partyList = document.getElementById("PartyListOther");
         if (foo == null) {
             var newTypeDiv = document.createElement("Div");
-            newTypeDiv.id = "Type" + categoryType + "Parent";
+            newTypeDiv.id = "Type" + categoryType + extraText + "Parent";
             partyList.appendChild(newTypeDiv);
             var newTitle = document.createElement("H3");
 
             if (categoryType == "Retired" || categoryType == "Dead")
                 newTitle.textContent = i18next.t('status_' + (categoryType.toLowerCase()));
             else
-                newTitle.textContent = i18next.t('type_' + (categoryType.toLowerCase() + '_title_other'));
+                if (extraText == "")
+                    newTitle.textContent = i18next.t('type_' + (categoryType.toLowerCase() + '_title_other'));
+                else
+                    newTitle.textContent = i18next.t('profession_' + (extraText.toLowerCase() + '_title')) + " " + i18next.t('type_hireling_title_other');
 
             newTypeDiv.appendChild(newTitle);
             var newTypeListDiv = document.createElement("Div");
-            newTypeListDiv.id = "Type" + categoryType;
+            newTypeListDiv.id = "Type" + categoryType + extraText;
             newTypeDiv.appendChild(newTypeListDiv);
             foo = newTypeListDiv;
         }
