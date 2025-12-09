@@ -6026,6 +6026,10 @@ var currentWoundDamage = 0;
 var currentArmorDamage = 0;
 
 function toolkitDamageAmountChanged() {
+
+    if (selectedCharacter == -1)
+        return;
+
     var damageString = document.getElementById('toolkitDamageAmount').value;
 
     if (isNaN(damageString) || damageString == "" || damageString < 1) {
@@ -7853,6 +7857,19 @@ function GetWellnessState(armor, hd, wounds, damage, getColor) {
     if (currentState >= 0.8) return i18next.t('wellnessstate_0') + (damage > 0 ? ' <i class="fa-solid fa-burst" aria-hidden="true">' + damage + '</i>' : "");
     return "??";
 }
+
+document.getElementById('rollNPCCheck').addEventListener('click', function () {
+    if (selectedEnemy == -1)
+        return;
+
+    var roll = d20.roll("1d20");
+    var skillValue = SafeParseInt(activeEnemies[selectedEnemy]['Skill']);
+    var resultValue = roll + skillValue;
+    if (resultValue >= 16)
+        AddToLog(i18next.t('npc_skillcheck_result_won', { value: resultValue, enemyName: activeEnemies[selectedEnemy]['EnemyName'] }));
+    else
+        AddToLog(i18next.t('npc_skillcheck_result_lost', { value: resultValue, enemyName: activeEnemies[selectedEnemy]['EnemyName'] }));
+});
 
 document.querySelectorAll('.rollCombatOrder').forEach(button => {
     button.addEventListener('click', function () {
