@@ -90,7 +90,7 @@ var enemyStatblocks = [
     "Armor",
     "DamageReduction",
     "Skill",
-    "Morale"
+    "Morale",
 ];
 
 //Default values
@@ -3761,6 +3761,19 @@ function ToggledEnemyDead() {
             AddToLog(i18next.t('popups.enemy_died_title', { enemyName: activeEnemies[selectedEnemy]['EnemyName'] }));
         else
             AddToLog(i18next.t('popups.enemy_resurrected_title', { enemyName: activeEnemies[selectedEnemy]['EnemyName'] }));
+    }
+}
+
+document.getElementById("inspectEnemyStatVisible").onchange = ToggledEnemyVisible;
+function ToggledEnemyVisible() {
+    var newEnemyVisibleState = SafeParseBool(document.getElementById("inspectEnemyStatVisible").checked);
+    if (SafeParseBool(activeEnemies[selectedEnemy]['VisibleToPlayer']) != newEnemyVisibleState) {
+        activeEnemies[selectedEnemy]['VisibleToPlayer'] = newEnemyVisibleState;
+        UpdateEnemy(selectedEnemy, activeEnemies[selectedEnemy]);
+        if (newEnemyVisibleState)
+            AddToLog(i18next.t('popups.enemy_visible_title', { enemyName: activeEnemies[selectedEnemy]['EnemyName'] }));
+        else
+            AddToLog(i18next.t('popups.enemy_invisible_title', { enemyName: activeEnemies[selectedEnemy]['EnemyName'] }));
     }
 }
 
@@ -7680,9 +7693,10 @@ function setMarkdownAsHtml(markdown, quillInstance) {
 }
 
 function UpdateActiveEnemylist() {
-    document.getElementById('GMEnemyList').innerHTML = "";
+    document.getElementById('VisibleGMEnemyList').innerHTML = "";
+    document.getElementById('InvisibleGMEnemyList').innerHTML = "";
     document.getElementById('PlayerEnemyList').innerHTML = "";
-    var hasEnemys = false;
+    var hasVisibleEnemys = false;
     var enemyExists = false;
     if (activeEnemies != null)
         for (const [key, value] of Object.entries(activeEnemies)) {
@@ -7693,7 +7707,6 @@ function UpdateActiveEnemylist() {
                 enemyExists = true;
             }
             buttonElClickable.onclick = function () { InspectEnemy(key); }
-            document.getElementById('GMEnemyList').appendChild(buttonElClickable);
 
             var buttonEl = CreateEnemyButton(value, false);
             buttonEl.id = "playerEnemyInspect" + key;
@@ -7701,16 +7714,19 @@ function UpdateActiveEnemylist() {
                 buttonEl.className = "ModuleButton selectedButton";
             buttonEl.onclick = function () { InspectEnemy(key); }
 
-            document.getElementById('PlayerEnemyList').appendChild(buttonEl);
-            hasEnemys = true;
+            if (SafeParseBool(value['VisibleToPlayer'])) {
+                document.getElementById('VisibleGMEnemyList').appendChild(buttonElClickable);
+                document.getElementById('PlayerEnemyList').appendChild(buttonEl);
+            hasVisibleEnemys = true;
+            }
+            else
+                document.getElementById('InvisibleGMEnemyList').appendChild(buttonElClickable);
+
         }
     if (!enemyExists)
         selectedEnemy = -1;
 
-    if (!hasEnemys)
-        document.getElementById('GMEnemyList').innerHTML = "<p>" + i18next.t('no_active_enemies_title') + "</p>";
-
-    document.getElementById('CurrentEncounterPanel').style.display = hasEnemys ? "flex" : "none";
+    document.getElementById('CurrentEncounterPanel').style.display = hasVisibleEnemys ? "flex" : "none";
     UpdateInspectEnemyPanel();
 }
 
@@ -7771,6 +7787,8 @@ function UpdateInspectEnemyPanel() {
                 SetEnemyStatBlock('Skill', value['Skill']);
                 SetEnemyStatBlock('Morale', value['Morale']);
                 document.getElementById("inspectEnemyStatIsKilled").checked = SafeParseBool(value['IsDead']);
+                document.getElementById("inspectEnemyStatVisible").checked = SafeParseBool(value['VisibleToPlayer']);
+
             }
         }
 }
@@ -7922,7 +7940,9 @@ document.getElementById("OpenEnemyMenu").addEventListener("click", function (eve
 });
 
 document.getElementById("addCustomMonster").addEventListener("click", function (event) {
-    UpdateEnemy(GetUniqueID(), GetCustomMonster(i18next.t('unknown_enemy')));
+    var randomID = GetUniqueID();
+    UpdateEnemy(randomID, GetCustomMonster(i18next.t('unknown_enemy')));
+    InspectEnemy(randomID);
 });
 
 function GetCustomMonster(enemyName) {
@@ -7935,6 +7955,7 @@ function GetCustomMonster(enemyName) {
     newEnemy['Wounds'] = 0;
     newEnemy['Notes'] = "";
     newEnemy['IsDead'] = false;
+    newEnemy['VisibleToPlayer'] = false;
     return newEnemy;
 }
 

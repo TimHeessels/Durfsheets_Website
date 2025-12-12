@@ -281,9 +281,23 @@
                     <button class="ModuleButton" id="gmGiveRewardButton">End session</button>
                 </div>
                 <div style="display:none;" class="ToolkitPage" id="gmKitEnemies">
-                    <h2 static-i18n="active_enemy_title">Active enemies</h2>
-                    <div id="GMEnemyList" style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
-                        <!--Enemies get spawned here-->
+                    <div style="display: flex;  gap: 40px;">
+                        <div style="min-width: 200px;">
+                            <h2 static-i18n="visible_enemies_title">Visible enemies</h2>
+                            <p style="margin-bottom: 10px;" static-i18n="visible_enemies_explain"></p>
+                            <div id="VisibleGMEnemyList"
+                                style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
+                                <!--Enemies get spawned here-->
+                            </div>
+                        </div>
+                        <div>
+                            <h2 static-i18n="invisible_enemies_title">Visible enemies</h2>
+                            <p style="margin-bottom: 10px;" static-i18n="invisible_enemies_explain"></p>
+                            <div id="InvisibleGMEnemyList"
+                                style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
+                                <!--Enemies get spawned here-->
+                            </div>
+                        </div>
                     </div>
                     <div id="InspectingEnemyPanel" style="display: none;">
                         <div id="AddCustomEnemy" style="display: flex; flex-wrap: wrap; gap: 0px 10px;">
@@ -343,6 +357,13 @@
                                             <h4 class="StatBorderText" static-i18n="status_dead">&nbsp;Dead: </h4>
                                             <input type="checkbox" id="inspectEnemyStatIsKilled"
                                                 name="inspectEnemyStatIsKilled">
+                                        </div>
+                                        <div class="StatBorder">
+                                            <img class="StatSVG" src="SVG/semi-closed-eye.svg" alt="">
+                                            <h4 class="StatBorderText" static-i18n="status_visible">&nbsp;Invisible:
+                                            </h4>
+                                            <input type="checkbox" id="inspectEnemyStatVisible"
+                                                name="inspectEnemyStatVisible">
                                         </div>
                                     </div>
                                 </div>
