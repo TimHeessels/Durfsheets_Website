@@ -5235,7 +5235,7 @@ function UpdateItemSlots(itemToFill) {
                 button.id = 'DamageEnemyButton' + refID;
                 button.textContent = `${thisItemName} - ${thisItemWeaponValue} dmg`;
                 button.addEventListener("click", function () {
-                    HandleDamageEnemyAmount(thisItemWeaponValue);
+                    HandleDamageEnemyAmount(thisItemWeaponValue, thisItemName);
                 });
                 document.getElementById('DamageEnemyItemButtons').appendChild(button);
             }
@@ -7544,7 +7544,7 @@ document.getElementById('ChangePartyNameButton').addEventListener("click", async
 });
 
 //GM TOOLS
-async function HandleDamageEnemyAmount(damageString) {
+async function HandleDamageEnemyAmount(damageString, weaponName = "") {
     var playerDamageAmount = 0;
 
     console.log("Check " + damageString);
@@ -7553,7 +7553,7 @@ async function HandleDamageEnemyAmount(damageString) {
     if (CheckIfDiceInput(damageString)) {
         RollDice(damageString, i18next.t('player_damage_enemy_amount', { characterName: lastKnownVariables['CharacterName'] }), function (rollResult) {
             SetupRollAcceptData("<h1 id= 'RollResultLargeText'> <i class='fa-solid fa-burst'></i>" + rollResult.total + "</h1>", function () {
-                HandleDamageEnemyAmount(rollResult.total);
+                HandleDamageEnemyAmount(rollResult.total, weaponName);
             });
         });
         return;
@@ -7612,11 +7612,18 @@ async function HandleDamageEnemyAmount(damageString) {
         enemyIsDead = false;
 
     var logText = "";
-    if (damageReduce > 0)
-        logText = i18next.t('popups.player_damage_to_enemy_reduced', { characterName: lastKnownVariables['CharacterName'], damageAmount: (playerDamageAmount + damageReduce), reducedDamage: playerDamageAmount, enemyName: activeEnemies[selectedEnemy]['EnemyName'] });
-    else
-        logText = i18next.t('popups.player_damage_to_enemy', { characterName: lastKnownVariables['CharacterName'], damageAmount: (playerDamageAmount + damageReduce), enemyName: activeEnemies[selectedEnemy]['EnemyName'] });
-
+    if (weaponName != "") {
+        if (damageReduce > 0)
+            logText = i18next.t('popups.player_damage_to_enemy_reduced_weapon', { weaponName, characterName: lastKnownVariables['CharacterName'], damageAmount: (playerDamageAmount + damageReduce), reducedDamage: playerDamageAmount, enemyName: activeEnemies[selectedEnemy]['EnemyName'] });
+        else
+            logText = i18next.t('popups.player_damage_to_enemy_weapon', { weaponName, characterName: lastKnownVariables['CharacterName'], damageAmount: (playerDamageAmount + damageReduce), enemyName: activeEnemies[selectedEnemy]['EnemyName'] });
+    }
+    else {
+        if (damageReduce > 0)
+            logText = i18next.t('popups.player_damage_to_enemy_reduced', { characterName: lastKnownVariables['CharacterName'], damageAmount: (playerDamageAmount + damageReduce), reducedDamage: playerDamageAmount, enemyName: activeEnemies[selectedEnemy]['EnemyName'] });
+        else
+            logText = i18next.t('popups.player_damage_to_enemy', { characterName: lastKnownVariables['CharacterName'], damageAmount: (playerDamageAmount + damageReduce), enemyName: activeEnemies[selectedEnemy]['EnemyName'] });
+    }
     if (activeEnemies[selectedEnemy]['Armor'] == 0 && woundDamage == 0 && armorDamage > 0) {
         logText += " ";
         logText += i18next.t('popups.player_damage_enemy_armor_depleted');
@@ -7717,7 +7724,7 @@ function UpdateActiveEnemylist() {
             if (SafeParseBool(value['VisibleToPlayer'])) {
                 document.getElementById('VisibleGMEnemyList').appendChild(buttonElClickable);
                 document.getElementById('PlayerEnemyList').appendChild(buttonEl);
-            hasVisibleEnemys = true;
+                hasVisibleEnemys = true;
             }
             else
                 document.getElementById('InvisibleGMEnemyList').appendChild(buttonElClickable);
