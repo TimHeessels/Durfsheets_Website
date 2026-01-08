@@ -7546,6 +7546,7 @@ document.getElementById('ChangePartyNameButton').addEventListener("click", async
 //GM TOOLS
 async function HandleDamageEnemyAmount(damageString, weaponName = "") {
     var playerDamageAmount = 0;
+    var ignoreArmor = false;
 
     console.log("Check " + damageString);
 
@@ -7561,16 +7562,60 @@ async function HandleDamageEnemyAmount(damageString, weaponName = "") {
     else
         playerDamageAmount = SafeParseInt(damageString);
 
-    //Check if double damage
-    const { isConfirmed } = await Swal.fire({
+    //Check for crit and direct damage
+    await Swal.fire({
         title: i18next.t('popups.deal_damage_confirm', { enemyName: activeEnemies[selectedEnemy]['EnemyName'] }),
+        html: `
+    <div style="text-align:left">
+      <label>
+        <input type="radio" name="myRadio" value="dealDamageNormal" checked>
+         ${i18next.t('popups.deal_damage_confirm_normal', { result: playerDamageAmount })}
+      </label><br>
+      <label>
+        <input type="radio" name="myRadio" value="dealDamageCrit">
+         ${i18next.t('popups.deal_damage_confirm_double', { result: (playerDamageAmount * 2) })}
+      </label>
+      <label>
+        <input type="checkbox" id="directDamageCheckbox">
+         ${i18next.t('popups.deal_damage_direct')}
+      </label>
+    </div>
+  `,
+        focusConfirm: false,
         showCancelButton: true,
-        confirmButtonText: i18next.t('popups.deal_damage_confirm_normal', { result: playerDamageAmount }),
-        cancelButtonText: i18next.t('popups.deal_damage_confirm_double', { result: (playerDamageAmount * 2) }),
+        confirmButtonText: 'Submit',
+        preConfirm: () => {
+            const radio = document.querySelector('input[name="myRadio"]:checked');
+            const checkbox = document.getElementById('directDamageCheckbox');
+
+            if (!radio) {
+                Swal.showValidationMessage('Please select an option');
+                return false;
+            }
+
+            return {
+                selectedOption: radio.value,
+                checkboxChecked: checkbox.checked
+            };
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            console.log(result.value);
+
+            console.log("Radio: " + result.value.selectedOption);
+            if (result.value.selectedOption === "dealDamageCrit")
+                playerDamageAmount = playerDamageAmount * 2;
+
+            ignoreArmor = result.value.checkboxChecked;
+        }
+        else {
+            console.log("Canceled dealing damage");
+            playerDamageAmount = 0;
+        }
     });
-    if (!isConfirmed) {
-        playerDamageAmount = playerDamageAmount * 2;
-    }
+
+    if (playerDamageAmount <= 0)
+        return;
 
     var damageReduce = SafeParseInt(activeEnemies[selectedEnemy]['DamageReduction']);
     playerDamageAmount -= damageReduce;
@@ -7588,16 +7633,19 @@ async function HandleDamageEnemyAmount(damageString, weaponName = "") {
 
     var enemyCurrentArmor = SafeParseInt(activeEnemies[selectedEnemy]['Armor']);
     var armorDamage = 0;
-    var woundDamage = playerDamageAmount - enemyCurrentArmor;
+    var woundDamage = playerDamageAmount;
     if (woundDamage < 0)
         woundDamage = 0;
-    if (playerDamageAmount >= enemyCurrentArmor)
-        armorDamage = enemyCurrentArmor;
-    else
-        armorDamage = playerDamageAmount;
+    if (!ignoreArmor) {
+        woundDamage -= enemyCurrentArmor;
+        if (playerDamageAmount >= enemyCurrentArmor)
+            armorDamage = enemyCurrentArmor;
+        else
+            armorDamage = playerDamageAmount;
 
-    if (armorDamage < 0)
-        armorDamage = 0;
+        if (armorDamage < 0)
+            armorDamage = 0;
+    }
 
     if (activeEnemies[selectedEnemy]['Damage'] == null)
         activeEnemies[selectedEnemy]['Damage'] = 0;

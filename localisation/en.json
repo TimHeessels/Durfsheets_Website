@@ -506,6 +506,7 @@
     "deal_damage_confirm": "Deal damage to {{enemyName}}?",
     "deal_damage_confirm_normal": "{{result}} (Normal hit)",
     "deal_damage_confirm_double": "{{result}} (Critical hit)",
+    "deal_damage_direct": "Direct damage (ignore armor)",
     "unsuportedDice": "The dice you're tring to roll isn't available here.",
     "supplies": {
       "village": {
