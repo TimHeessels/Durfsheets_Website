@@ -4,7 +4,7 @@ import { getAuth, sendPasswordResetEmail, updateProfile, signInWithPopup, signIn
 
 
 //Version numbering
-var applicationVersion = 17;
+var applicationVersion = 18;
 
 //VARIABLES
 const itemTipInstances = [];
@@ -37,6 +37,8 @@ var firebaseCharacterBasic = [];
 var currentPartyID;
 var logList = [];
 var sessionRecapList = [];
+var worldEventList = [];
+var worldEvents = [];
 var originalTitle = "Durf Sheets";
 let notificationCount = 0;
 let isPageFocused = true;
@@ -553,6 +555,13 @@ function SetupActiveParty() {
             }
         });
     });
+
+    onValue(ref(db, 'Parties/' + currentPartyID + '/WorldEvents'), (snapshot) => {
+        worldEvents = snapshot.val();
+        UpdateGMActiveEventList();
+        BuildRumoursWindow();
+    });
+
 
 
     onValue(ref(db, "Parties/" + currentPartyID + "/GameMaster/GMID"), (snapshot) => {
@@ -1374,13 +1383,11 @@ function UpdateActiveUserList() {
     UpdateCharacterButtons();
 }
 
-var fullSizeLog = false;
 const FullLogWindow = document.getElementById("FullLogWindow");
 function BuildLog() {
 
     FullLogWindow.innerHTML = null;
     var firstEntry = true;
-    var limit = fullSizeLog ? logList.length : 5;
     var current = 0;
 
     if (logList.length < 1) {
@@ -1389,8 +1396,6 @@ function BuildLog() {
     }
 
     logList.forEach(element => {
-        if (current > limit)
-            return;
         var logEntreeDiv = document.createElement('div');
         logEntreeDiv.className = 'logEntry' + (firstEntry ? " firstLogEntry" : "");
 
@@ -1408,39 +1413,20 @@ function BuildLog() {
         firstEntry = false;
         current++;
     });
-
-    //Only show 'show more' button when there is actually more to show
-    if (logList.length < 6)
-        return;
-
-    if (fullSizeLog)
-        FullLogWindow.innerHTML += "<button class='ModuleButton' id='ToggleLogSizeButton'>" + i18next.t('show_compact_log_button') + "</button>";
-    else
-        FullLogWindow.innerHTML += "<button class='ModuleButton' id='ToggleLogSizeButton'>" + i18next.t('show_full_log_button') + "</button>";
-    document.getElementById("ToggleLogSizeButton").addEventListener("click", ToggleLogSize);
 }
 
-function ToggleLogSize() {
-    fullSizeLog = !fullSizeLog;
-    BuildLog();
-}
-
-var fullSizeSessionRecap = false;
 const FullSessionRecapWindow = document.getElementById("FullSessionRecapWindow");
 function BuildSessionRecap() {
     FullSessionRecapWindow.innerHTML = null;
     var firstEntry = true;
-    var limit = fullSizeSessionRecap ? sessionRecapList.length : 1;
     var current = 0;
 
     if (sessionRecapList.length < 1) {
-        FullSessionRecapWindow.innerHTML += i18next.t('session_empty_title');
+        FullSessionRecapWindow.innerHTML += "<br><br>" + i18next.t('session_empty_title');
         return;
     }
 
     sessionRecapList.forEach(element => {
-        if (current > limit)
-            return;
 
         var logEntreeDiv = document.createElement('div');
         logEntreeDiv.className = 'logEntry' + (firstEntry ? " firstLogEntry" : "");
@@ -1464,18 +1450,47 @@ function BuildSessionRecap() {
     //Only show 'show more' button when there is actually more to show
     if (sessionRecapList.length < 2)
         return;
-
-    if (fullSizeSessionRecap)
-        document.getElementById("FullSessionRecapWindow").innerHTML += "<button class='ModuleButton' id='ToggleSessionRecapSizeButton'>" + i18next.t('show_compact_session_button') + "</button>";
-    else
-        document.getElementById("FullSessionRecapWindow").innerHTML += "<button class='ModuleButton' id='ToggleSessionRecapSizeButton'>" + i18next.t('show_full_session_button') + "</button>";
-    document.getElementById("ToggleSessionRecapSizeButton").addEventListener("click", ToggleSesionRecapSize);
-
 }
 
-function ToggleSesionRecapSize() {
-    fullSizeSessionRecap = !fullSizeSessionRecap;
-    BuildSessionRecap();
+const FullRumourWindow = document.getElementById("RumoursLogWindow");
+function BuildRumoursWindow() {
+    FullRumourWindow.innerHTML = null;
+    var firstEntry = true;
+    var current = 0;
+    var visible = false;
+
+    if (worldEvents != null)
+        for (const [key, value] of Object.entries(worldEvents)) {
+            if (value['VisibleToPlayer'] && value['EventType'] == "rumour") {
+                visible = true;
+                var logEntreeDiv = document.createElement('div');
+                logEntreeDiv.className = 'logEntry' + (firstEntry ? " firstLogEntry" : "");
+
+                // newEnemy['EventName'] = eventName;
+                // newEnemy['EventSource'] = "Unknown";
+                // newEnemy['EventType'] = "Unknown";
+
+                var logP = document.createElement('p');
+                logP.innerHTML = value['EventSource'] + " - " + value['EventName'];
+                logP.style = "font-weight: bold;  margin-bottom: 5px;";
+                logEntreeDiv.appendChild(logP);
+
+                var changeP = document.createElement('p');
+                changeP.className = "logEntryDate";
+                changeP.innerHTML = value['EventContent'];
+                changeP.style = "font-style: italic;  font-size: .8em;";
+                logEntreeDiv.appendChild(changeP);
+                FullRumourWindow.appendChild(logEntreeDiv);
+
+                firstEntry = false;
+                current++;
+            }
+        }
+
+    if (Object.entries(worldEvents).length < 1 || !visible) {
+        FullRumourWindow.innerHTML += "<br><br>" + i18next.t('rumours_empty_title');
+        return;
+    }
 }
 
 
@@ -7449,7 +7464,7 @@ function SkillCheckActivate() {
 //===================================================================================================
 
 //List panels
-var listPanelItems = ["FullLogWindow", "FullSessionRecapWindow"];
+var listPanelItems = ["FullLogWindow", "FullSessionRecapWindow", "RumoursLogWindow"];
 listPanelItems.forEach(element => {
     var toOpen = "open" + element;
     document.getElementById(toOpen).addEventListener("click", function (event) { SetListPanelButtonActive(element) });
@@ -7574,7 +7589,7 @@ async function HandleDamageEnemyAmount(damageString, weaponName = "") {
       <label>
         <input type="radio" name="myRadio" value="dealDamageCrit">
          ${i18next.t('popups.deal_damage_confirm_double', { result: (playerDamageAmount * 2) })}
-      </label>
+      </label><br><br>
       <label>
         <input type="checkbox" id="directDamageCheckbox">
          ${i18next.t('popups.deal_damage_direct')}
@@ -8101,6 +8116,94 @@ function RemoveEnemy(id) {
     InformationAlert(i18next.t('popups.remove_enemy_success', { enemyName: enemyName }), i18next.t('removed_enemy_title'), false);
 }
 
+//Events
+
+document.getElementById("AddWorldEventButton").addEventListener("click", function (event) {
+    var randomID = GetUniqueID();
+    UpdateEvent(randomID, GetEmptyEvent(i18next.t('unknown_event')));
+    InspectEvent(randomID);
+});
+
+function UpdateEvent(id, eventToUpdate) {
+    console.log("eventToUpdate: " + eventToUpdate);
+    set(ref(db, "Parties/" + currentPartyID + "/WorldEvents/" + id), eventToUpdate);
+}
+
+var selectedEvent = -1;
+function UpdateGMActiveEventList() {
+    document.getElementById("AddWorldEventPanel").style.display = (selectedEvent == -1 ? "inline" : "none");
+    document.getElementById("editEventPanel").style.display = (selectedEvent != -1 ? "inline" : "none");
+
+    document.getElementById('VisibleGMWorldEvents').innerHTML = "";
+    document.getElementById('InvisibleGMWorldEvents').innerHTML = "";
+
+    var eventExists = false;
+    if (worldEvents != null)
+        for (const [key, value] of Object.entries(worldEvents)) {
+            var buttonElClickable = CreateGMEventButton(value, true);
+            buttonElClickable.id = "gmEventInspect" + key;
+            if (selectedEvent == key) {
+                buttonElClickable.className = "ModuleButton selectedButton";
+                eventExists = true;
+                document.getElementById('eventName').textContent = value['EventName'];
+                document.getElementById('eventGiver').textContent = value['EventSource'];                
+                document.getElementById('eventContent').textContent = value['eventContent'];
+                document.getElementById('eventTypeSetting').textContent = value['EventType'];
+                document.getElementById('eventIsVisible').checked = value['VisibleToPlayer'];
+            }
+            buttonElClickable.onclick = function () { InspectEvent(key); }
+
+            if (SafeParseBool(value['VisibleToPlayer'])) {
+                document.getElementById('VisibleGMWorldEvents').appendChild(buttonElClickable);
+            }
+            else
+                document.getElementById('InvisibleGMWorldEvents').appendChild(buttonElClickable);
+        }
+
+    if (!eventExists)
+        selectedEvent = -1;
+}
+
+function CreateGMEventButton(value) {
+    var returnButton = document.createElement("button");
+    returnButton.style = "display: flex; ";
+    returnButton.className = "ModuleButton";
+
+    var namePanelDiv = document.createElement("div");
+    namePanelDiv.className = "NamePanel";
+    returnButton.appendChild(namePanelDiv);
+
+    var eventName = document.createElement("p");
+    eventName.textContent = value['EventName'];
+    namePanelDiv.appendChild(eventName);
+
+    var eventTypeP = document.createElement("p");
+    eventTypeP.className = "ShortStats";
+    eventTypeP.innerHTML = value['EventType'];
+    returnButton.style = "display: flex; background-color: black; color: white;";
+
+    namePanelDiv.appendChild(eventTypeP);
+    return returnButton;
+}
+
+function InspectEvent(eventID) {
+    if (selectedEvent == eventID)
+        selectedEvent = -1;
+    else
+        selectedEvent = eventID;
+    UpdateGMActiveEventList();
+}
+
+function GetEmptyEvent(eventName) {
+    var newEvent = [];
+    newEvent['EventName'] = eventName;
+    newEvent['EventSource'] = "Unknown";
+    newEvent['EventContent'] = "Unknown";
+    newEvent['EventType'] = "Unknown";
+    newEvent['VisibleToPlayer'] = false;
+    return newEvent;
+}
+
 var GMToolsModal = document.getElementById("GMToolsModal");
 //Add new character
 document.getElementById("GMToolsButton").addEventListener("click", function (event) {
@@ -8200,7 +8303,7 @@ function OpenGMTools() {
 //Click events
 //TOOLKIT BUTTONS
 var activeTab = -1;
-var gmTabButtons = ["GiveRewards", "Enemies", "Notes", "Downtime"];
+var gmTabButtons = ["GiveRewards", "Enemies", "Downtime", "WorldEvents", "Notes"];
 gmTabButtons.forEach(element => {
     document.getElementById("gmKitButton" + element).addEventListener("click", function (event) {
         ToggleGMTab(element);
@@ -8375,6 +8478,8 @@ document.getElementById("addCustomSessionEnemy").addEventListener("click", async
             NegativeAlert(i18next.t('popups.enemy_name_too_short_error'));
     }
 });
+
+
 
 ///
 ///Supplies

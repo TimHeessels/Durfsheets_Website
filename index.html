@@ -214,6 +214,9 @@
                     <button class="ModuleButton" id="gmKitButtonDowntime"> <img src="SVG/village.svg" alt="">
                         <p static-i18n="down_time_button">Down<br>time</p>
                     </button>
+                    <button class="ModuleButton" id="gmKitButtonWorldEvents"> <img src="SVG/newspaper.svg" alt="">
+                        <p static-i18n="world_events_button">World<br>events</p>
+                    </button>
                     <button class="ModuleButton" id="gmKitButtonNotes"> <img src="SVG/notebook.svg" alt="">
                         <p static-i18n="take_notes_button">Take<br>notes</p>
                     </button>
@@ -478,6 +481,84 @@
                         <button id="HirelingsCityButton" class="ModuleButton">
                             <img src="SVG/elven-castle.svg" alt="">
                             <p static-i18n="hireling_roll_city_title">City<br>2d6</p>
+                        </button>
+                    </div>
+                </div>
+
+                <div style="display:none;" class="ToolkitPage" id="gmKitWorldEvents">
+                    <div style="display: flex;  gap: 40px;">
+                        <div style="min-width: 200px;">
+                            <h2 static-i18n="visible_worldevents_title">Visible world events</h2>
+                            <p style="margin-bottom: 10px;" static-i18n="visible_enemies_explain"></p>
+                            <div id="VisibleGMWorldEvents"
+                                style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
+                                <!--Events get spawned here-->
+                            </div>
+                        </div>
+                        <div>
+                            <h2 static-i18n="invisible_worldevents_title">Invisible world events</h2>
+                            <p style="margin-bottom: 10px;" static-i18n="invisible_enemies_explain"></p>
+                            <div id="InvisibleGMWorldEvents"
+                                style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
+                                <!--Events get spawned here-->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="AddWorldEventPanel">
+                        <h2 static-i18n="add_worldevent_title">Add world event</h2>
+                        <p style="margin-bottom: 10px;" static-i18n="add_worldevents_explain"></p>
+                        <button id="AddWorldEventButton" class="ModuleButton" style="width: 200px;"
+                            static-i18n="add_worldevent_title">Add world event</button>
+                    </div>
+
+                    <div id="editEventPanel" style="display: none;">
+                        <h2 static-i18n="edit_world_events_title">Edit world event</h2>
+
+
+                        <div class="BoxFullWidth" style="border:none">
+                            <div class="ItemInspectLeftTitle">
+                                <h3 static-i18n="event_name_title">Event name</h3>
+                            </div>
+                            <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
+                                id="eventName">Rune Gateway</div>
+                        </div>
+                        <div class="BoxFullWidth" style="border:none">
+                            <div class="ItemInspectLeftTitle">
+                                <h3 static-i18n="event_source_title">Event source</h3>
+                            </div>
+                            <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
+                                id="eventGiver">The collector</div>
+                        </div>
+
+                        <div class="BoxFullWidth" style="border:none">
+                            <div class="ItemInspectLeftTitle">
+                                <h3 static-i18n="event_title">Event</h3>
+                            </div>
+                            <div style="font-size:1.3em !important;" contenteditable="true"
+                                class="editable ItemInspectRightText BlueFont multi-line" id="eventContent">You need to
+                                make a
+                                keystone.</div>
+                        </div>
+
+                        <div class="StatBlockList">
+                            <div class="StatBorder HoverEffect">
+                                <i class="fa-solid fa-ear-listen"></i>
+                                <h4 class="StatBorderText" static-i18n="event_type_title">
+                                    Event type:</h4>
+                                <p id="eventTypeSetting">?</p>
+                            </div>
+                            <div class="StatBorder">
+                                <img class="StatSVG" src="SVG/semi-closed-eye.svg" alt="">
+                                <h4 class="StatBorderText" static-i18n="status_visible">&nbsp;Invisible:
+                                </h4>
+                                <input type="checkbox" id="eventIsVisible" name="eventIsVisible">
+                            </div>
+                        </div>
+
+                        <button id="removeEvent" class="ModuleButton">
+                            <img src="SVG/trash-can.svg" alt="">
+                            <p static-i18n="remove_event_button">Remove<br>Event</p>
                         </button>
                     </div>
                 </div>
@@ -1011,12 +1092,17 @@
                         src="SVG/archive-research.svg" alt="">
                     <p static-i18n="log_title">Activity<br>log</p>
                 </button>
+                <button class="ModuleButton" id="openRumoursLogWindow" style="display: block;"> <img
+                        src="SVG/human-ear.svg" alt="">
+                    <p static-i18n="rumours_title">Rumours<br>log</p>
+                </button>
                 <button class="ModuleButton" id="openFullSessionRecapWindow" style="display: block;"> <img
                         src="SVG/treasure-map.svg" alt="">
                     <p static-i18n="session_recap_title">Session<br>recaps</p>
                 </button>
             </div>
             <div id="FullLogWindow"></div>
+            <div id="RumoursLogWindow"></div>
             <div id="FullSessionRecapWindow"></div>
         </div>
         <div id="CreditsPanel">
