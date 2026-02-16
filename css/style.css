@@ -479,7 +479,7 @@ a.close-button {
     transition: .5s;
     z-index: 98;
     position: fixed;
-    right: 20px;
+    right: 150px;
     bottom: 20px;
 }
 

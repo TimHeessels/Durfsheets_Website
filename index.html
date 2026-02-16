@@ -541,19 +541,27 @@
                                 keystone.</div>
                         </div>
 
-                        <div class="StatBlockList">
-                            <div class="StatBorder HoverEffect">
-                                <i class="fa-solid fa-ear-listen"></i>
-                                <h4 class="StatBorderText" static-i18n="event_type_title">
-                                    Event type:</h4>
-                                <p id="eventTypeSetting">?</p>
+                        <div style="display: flex; gap: 30px">
+                            <div>
+                                <h3 class="EventTypeText" static-i18n="type_title">Type</h3>
+                                <div class="StatBorder">
+                                    <img class="StatSVG" src="SVG/semi-closed-eye.svg" alt="">
+                                    <h4 class="StatBorderText" static-i18n="status_visible">&nbsp;Invisible:
+                                    </h4>
+                                    <input type="checkbox" id="eventIsVisible" name="eventIsVisible">
+                                </div>
                             </div>
-                            <div class="StatBorder">
-                                <img class="StatSVG" src="SVG/semi-closed-eye.svg" alt="">
-                                <h4 class="StatBorderText" static-i18n="status_visible">&nbsp;Invisible:
-                                </h4>
-                                <input type="checkbox" id="eventIsVisible" name="eventIsVisible">
+                            <div class="dropdown" style="border:none; display: block;">
+                                <h3 class="EventTypeText" static-i18n="type_title">Type</h3>
+                                <p class="EventTypeText BlueFont" id="DropdownEventTypeString">???</p>
+                                <div class="dropdown-content">
+                                    <button class="ModuleButton" id="DropdownEventTypeRumour"
+                                        static-i18n="rumours_title">Rumour</button>
+                                    <button class="ModuleButton" id="DropdownEventTypeQuest"
+                                        static-i18n="quest_title">Quest</button>
+                                </div>
                             </div>
+
                         </div>
 
                         <button id="removeEvent" class="ModuleButton">
@@ -1003,6 +1011,12 @@
                             </button>
                         </div>
                     </div>
+                    <div class="roundedPanel" id="questPanel">
+                        <h2 static-i18n="active_quests_title">Active quests</h2>
+                        <div id="ActiveQuests" style="height: 230px; overflow: auto;">
+
+                        </div>
+                    </div>
                     <div class="roundedPanel">
                         <h2 static-i18n="users_active_title">Users active</h2>
                         <div id="ActiveUsers" style="display: flex; flex-wrap: wrap; justify-content: center;"></div>
@@ -1094,7 +1108,7 @@
                 </button>
                 <button class="ModuleButton" id="openRumoursLogWindow" style="display: block;"> <img
                         src="SVG/human-ear.svg" alt="">
-                    <p static-i18n="rumours_title">Rumours<br>log</p>
+                    <p static-i18n="rumours_log_title">Rumours<br>log</p>
                 </button>
                 <button class="ModuleButton" id="openFullSessionRecapWindow" style="display: block;"> <img
                         src="SVG/treasure-map.svg" alt="">

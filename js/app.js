@@ -560,6 +560,7 @@ function SetupActiveParty() {
         worldEvents = snapshot.val();
         UpdateGMActiveEventList();
         BuildRumoursWindow();
+        BuildQuestsWindow();
     });
 
 
@@ -1461,7 +1462,7 @@ function BuildRumoursWindow() {
 
     if (worldEvents != null)
         for (const [key, value] of Object.entries(worldEvents)) {
-            if (value['VisibleToPlayer'] && value['EventType'] == "rumour") {
+            if (value['VisibleToPlayer'] && value['EventType'] == "Rumour") {
                 visible = true;
                 var logEntreeDiv = document.createElement('div');
                 logEntreeDiv.className = 'logEntry' + (firstEntry ? " firstLogEntry" : "");
@@ -1491,6 +1492,38 @@ function BuildRumoursWindow() {
         FullRumourWindow.innerHTML += "<br><br>" + i18next.t('rumours_empty_title');
         return;
     }
+}
+
+function BuildQuestsWindow() {
+    document.getElementById('ActiveQuests').innerHTML = null;
+    var visible = false;
+
+    if (worldEvents != null)
+        for (const [key, value] of Object.entries(worldEvents)) {
+            if (value['VisibleToPlayer'] && value['EventType'] == "Quest") {
+                visible = true;
+                var logEntreeDiv = document.createElement('div');
+                logEntreeDiv.style = "margin-top:15px";
+
+                // newEnemy['EventName'] = eventName;
+                // newEnemy['EventSource'] = "Unknown";
+                // newEnemy['EventType'] = "Unknown";
+
+                var logP = document.createElement('p');
+                logP.innerHTML = value['EventSource'] + " - " + value['EventName'];
+                logP.style = "font-weight: bold;  margin-bottom: 5px;";
+                logEntreeDiv.appendChild(logP);
+
+                var changeP = document.createElement('p');
+                changeP.innerHTML = value['EventContent'];
+                changeP.style = "font-style: italic;  font-size: .8em;";
+                logEntreeDiv.appendChild(changeP);
+                document.getElementById('ActiveQuests').appendChild(logEntreeDiv);
+
+            }
+        }
+
+    document.getElementById('questPanel').style.display = visible ? "block" : "none";
 }
 
 
@@ -8145,10 +8178,19 @@ function UpdateGMActiveEventList() {
             if (selectedEvent == key) {
                 buttonElClickable.className = "ModuleButton selectedButton";
                 eventExists = true;
-                document.getElementById('eventName').textContent = value['EventName'];
-                document.getElementById('eventGiver').textContent = value['EventSource'];                
-                document.getElementById('eventContent').textContent = value['eventContent'];
-                document.getElementById('eventTypeSetting').textContent = value['EventType'];
+
+                if (value['EventName'] != document.getElementById('eventName').textContent)
+                    document.getElementById('eventName').textContent = value['EventName'];
+
+                if (value['EventSource'] != document.getElementById('eventGiver').textContent)
+                    document.getElementById('eventGiver').textContent = value['EventSource'];
+
+                if (value['EventContent'] != document.getElementById('eventContent').textContent)
+                    document.getElementById('eventContent').textContent = value['EventContent'];
+
+                if (value['EventType'] != document.getElementById('DropdownEventTypeString').textContent)
+                    document.getElementById('DropdownEventTypeString').textContent = value['EventType'];
+
                 document.getElementById('eventIsVisible').checked = value['VisibleToPlayer'];
             }
             buttonElClickable.onclick = function () { InspectEvent(key); }
@@ -8184,6 +8226,44 @@ function CreateGMEventButton(value) {
 
     namePanelDiv.appendChild(eventTypeP);
     return returnButton;
+}
+
+document.getElementById('eventName').addEventListener('input', EventNameChanged);
+document.getElementById('eventGiver').addEventListener('input', EventSourceChanged);
+document.getElementById('eventContent').addEventListener('input', EventContentChanged);
+document.getElementById('eventIsVisible').addEventListener('input', ToggleEventVisible);
+
+document.getElementById('DropdownEventTypeRumour').addEventListener("click", function () {
+    EventTextChanged("EventType", "Rumour");
+});
+document.getElementById('DropdownEventTypeQuest').addEventListener("click", function () {
+    EventTextChanged("EventType", "Quest");
+});
+
+function EventNameChanged() {
+    EventTextChanged("EventName", LimitStringLength(document.getElementById("eventName").textContent));
+}
+function EventSourceChanged() {
+    EventTextChanged("EventSource", LimitStringLength(document.getElementById("eventGiver").textContent));
+}
+function EventContentChanged() {
+    EventTextChanged("EventContent", LimitStringLength(document.getElementById("eventContent").textContent));
+}
+function ToggleEventVisible() {
+    EventTextChanged("VisibleToPlayer", document.getElementById('eventIsVisible').checked);
+}
+
+function EventTextChanged(eventParameter, newValue) {
+    if (selectedEvent == -1)
+        return;
+
+    if (worldEvents[selectedEvent] == null)
+        return;
+
+    var eventName = worldEvents[selectedEvent];
+    eventName[eventParameter] = newValue;
+
+    UpdateEvent(selectedEvent, eventName);
 }
 
 function InspectEvent(eventID) {
