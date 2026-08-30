@@ -76,7 +76,10 @@ export async function RollDice(diceToRoll, logReason, onRollCompleteCallback, th
     var predetermined = convertToPredetermined(diceToRoll);
 
     console.log("predetermined: " + predetermined);
-    if (!predetermined.includes("d")) {
+    //Reject anything that will not put dice on the table. As well as unsupported
+    //notation this catches "0d6" and "NaNd6", which parse but produce no dice and
+    //would leave callers with an empty rollResult.sets.
+    if (!predetermined.includes("d") || !/[1-9]\d*d\d+/.test(predetermined)) {
         NegativeAlert(i18next.t('popups.unsuportedDice'));
         onRollCompleteCallback(null);
         return;

@@ -795,8 +795,21 @@ document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
             //const themeColors = generateDistinctColors(Object.entries(uniquePlayersWithLightItems).length); 
             var count = 0;
             for (const [key, value] of Object.entries(lightDice.uniquePlayersWithLightItems)) {
-                lightDiceToRoll += value['DepletableLightDiceActive'];
+                //SafeParseInt: DepletableLightDiceActive is only written for characters
+                //whose sheet has been opened, so it is missing for the rest and would
+                //make the whole sum NaN. Permanent light dice are deliberately not
+                //counted here - they never burn out, so they are never rolled for.
+                lightDiceToRoll += SafeParseInt(value['DepletableLightDiceActive']);
                 count++;
+            }
+
+            //Everyone's light could be permanent, which never burns out. There is
+            //then nothing to roll, and rolling "0d6" would put no dice on the table
+            //and leave the result handler with an empty result set.
+            if (lightDiceToRoll < 1) {
+                set(ref(fb.db, 'Parties/' + session.currentPartyID + '/LDRollActive'), false);
+                NegativeAlert(i18next.t('popups.no_light_dice_error'), i18next.t('popups.no_light_title'));
+                return;
             }
 
             RollDice(lightDiceToRoll + "d6", i18next.t('popups.light_dice_check_title', { listofcharacters: FormatListToReadable(charNames) }), async function (rollResult) {
