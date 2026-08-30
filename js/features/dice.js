@@ -12,6 +12,7 @@ import DiceBox from '../vendor/dice-box-threejs.es.js?v=20';
 import { NegativeAlert, convertToPredetermined, sleep } from '../lib/helpers.js?v=20';
 import { ref, set, remove } from '../core/firebase.js?v=20';
 import { fb, session } from '../core/state.js?v=20';
+import { getDiceTheme, DEFAULT_DICE_THEME } from '../core/dice-themes.js?v=20';
 
 let skillCheckRerollHandler = null;
 
@@ -41,13 +42,25 @@ window.onload = async function () {
     await miniDiceBox.initialize();
 }
 
-export async function RollMiniDice(predeterminedRoll, explain) {
+
+/**
+ * Apply a dice theme to a box. Themes are colour/material only - see
+ * core/dice-themes.js. Called before every roll so each roll can look
+ * different; passing no theme restores the default styling.
+ */
+async function ApplyDiceTheme(box, theme) {
+    const colorset = getDiceTheme(theme);
+    await box.updateConfig({ theme_customColorset: colorset });
+}
+
+export async function RollMiniDice(predeterminedRoll, explain, theme = null) {
 
     document.getElementById('MiniDiceRollPanel').style.opacity = "1";
     document.getElementById('MiniDiceRollPanel').style.pointerEvents = "unset";
     document.getElementById('MiniRollReason').innerHTML = explain;
     await sleep(200);
 
+    await ApplyDiceTheme(miniDiceBox, theme);
     miniDiceBox.roll(predeterminedRoll);
     miniDiceBox.onRollComplete = (rollResult) => {
         setTimeout(() => {
@@ -57,7 +70,7 @@ export async function RollMiniDice(predeterminedRoll, explain) {
     };
 }
 
-export async function RollDice(diceToRoll, logReason, onRollCompleteCallback) {
+export async function RollDice(diceToRoll, logReason, onRollCompleteCallback, theme = null) {
 
     console.log("diceToRoll: " + diceToRoll);
     var predetermined = convertToPredetermined(diceToRoll);
@@ -90,21 +103,22 @@ export async function RollDice(diceToRoll, logReason, onRollCompleteCallback) {
     currentDiceRollData['UID'] = session.user.uid;
     currentDiceRollData['Reason'] = logReason;
     currentDiceRollData['DiceToRoll'] = predetermined;
+    //Mirrored so other players' mini dice use the same theme.
+    currentDiceRollData['Theme'] = theme != null ? theme : DEFAULT_DICE_THEME;
 
 
     set(ref(fb.db, 'Parties/' + session.currentPartyID + '/ActiveDiceRoll'), currentDiceRollData);
     await sleep(400);
     remove(ref(fb.db, 'Parties/' + session.currentPartyID + '/ActiveDiceRoll'));
 
-    //{colorset : theme != null ? theme : "default"}
-
+    await ApplyDiceTheme(diceBox, theme);
     diceBox.roll(predetermined);
     diceBox.onRollComplete = (rollResult) => {
         console.log(rollResult);
         setTimeout(() => {
             document.getElementById("acceptAndCloseDiceRollButton").style.display = "flex";
             document.getElementById("rerollDiceButton").style.display = "flex";
-            document.getElementById("rerollDiceButton").onclick = function () { RollDice(diceToRoll, logReason, onRollCompleteCallback); };
+            document.getElementById("rerollDiceButton").onclick = function () { RollDice(diceToRoll, logReason, onRollCompleteCallback, theme); };
             onRollCompleteCallback(rollResult);
         }, "500");
     };
@@ -113,7 +127,7 @@ export async function RollDice(diceToRoll, logReason, onRollCompleteCallback) {
 //Adds extra dice to the roll that is already on the table, leaving the dice that are
 //already there untouched. Resolves with ONLY the newly added dice, each carrying the
 //'id' the dice box gave it so it can be removed again later.
-export async function AddDice(diceToRoll, logReason) {
+export async function AddDice(diceToRoll, logReason, theme = null) {
 
     var predetermined = convertToPredetermined(diceToRoll);
 
@@ -136,12 +150,15 @@ export async function AddDice(diceToRoll, logReason) {
     currentDiceRollData['UID'] = session.user.uid;
     currentDiceRollData['Reason'] = logReason;
     currentDiceRollData['DiceToRoll'] = predetermined;
+    //Mirrored so other players' mini dice use the same theme.
+    currentDiceRollData['Theme'] = theme != null ? theme : DEFAULT_DICE_THEME;
 
     set(ref(fb.db, 'Parties/' + session.currentPartyID + '/ActiveDiceRoll'), currentDiceRollData);
     await sleep(400);
     remove(ref(fb.db, 'Parties/' + session.currentPartyID + '/ActiveDiceRoll'));
 
     //add() keeps the dice already in the box and only throws the new ones.
+    await ApplyDiceTheme(diceBox, theme);
     var addedDice = await diceBox.add(predetermined);
     await sleep(500);
 
