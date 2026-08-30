@@ -12,7 +12,7 @@ import {
 } from './lib/helpers.js?v=20';
 import { updateSearchList } from './lib/dom-helpers.js?v=20';
 import d20 from './lib/d20.js?v=20';
-import { applicationVersion, firebaseConfigBeta, firebaseConfigPrivate, IMGUR_CLIENT_ID } from './core/config.js?v=20';
+import { applicationVersion, betaType, firebaseConfigBeta, firebaseConfigPrivate, IMGUR_CLIENT_ID } from './core/config.js?v=20';
 import {
     intItemStatsDict, stringValueStatsDict, boolItemStatsDict, enemyStatblocks,
     defaultValues, traitModifiers, characterStats, researchEventsAmount,
@@ -300,8 +300,6 @@ function RerollSkillCheck() {
 
 //Firebase setup
 function SetupApp() {
-
-    var betaType = "internal"; //internal or external
 
     // Initialize Firebase
     app = initializeApp(betaType == "internal" ? firebaseConfigPrivate : firebaseConfigBeta);
