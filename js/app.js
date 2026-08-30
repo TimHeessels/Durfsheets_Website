@@ -200,8 +200,8 @@ async function RemoveDiceFromBox(diceIndexes) {
 //the player has built up. Hard stress is already baked into BuffBreakTotal by the first
 //roll, so it is passed back in as a plain buff/break count to avoid counting it twice.
 function RerollSkillCheck() {
-    var buffs = ui.BuffBreakTotal > 0 ? BuffBreakTotal : 0;
-    var breaks = ui.BuffBreakTotal < 0 ? -BuffBreakTotal : 0;
+    var buffs = ui.BuffBreakTotal > 0 ? ui.BuffBreakTotal : 0;
+    var breaks = ui.BuffBreakTotal < 0 ? -ui.BuffBreakTotal : 0;
     SkillCheckStart(buffs + CountHardStress(), breaks);
 }
 
