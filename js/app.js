@@ -5600,6 +5600,19 @@ document.getElementById('DeleteImageButton').addEventListener('click', function 
     });
 });
 
+//TOOLKIT STUFF
+//===================================================================================================
+//===================================================================================================
+
+//TAKE DAMAGE
+//===================================================================================================
+document.getElementById('toolkitDamageAmount').addEventListener('input', toolkitDamageAmountChanged);
+document.getElementById('ignoreArmorCheckbox').addEventListener('change', toolkitDamageAmountChanged);
+document.getElementById('ignoreShieldsCheckbox').addEventListener('change', toolkitDamageAmountChanged);
+
+var currentWoundDamage = 0;
+var currentArmorDamage = 0;
+
 function toolkitDamageAmountChanged() {
 
     if (character.selectedCharacter == -1)

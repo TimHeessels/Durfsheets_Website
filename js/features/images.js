@@ -151,16 +151,3 @@ export async function DeletePartyFolder() {
     //TODO: Delete all images of all characters on the server
     console.log("Delete all images of all characters on the server");
 }
-
-//TOOLKIT STUFF
-//===================================================================================================
-//===================================================================================================
-
-//TAKE DAMAGE
-//===================================================================================================
-document.getElementById('toolkitDamageAmount').addEventListener('input', toolkitDamageAmountChanged);
-document.getElementById('ignoreArmorCheckbox').addEventListener('change', toolkitDamageAmountChanged);
-document.getElementById('ignoreShieldsCheckbox').addEventListener('change', toolkitDamageAmountChanged);
-
-var currentWoundDamage = 0;
-var currentArmorDamage = 0;
