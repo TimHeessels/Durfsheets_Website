@@ -816,7 +816,7 @@ document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
                 count++;
             }
 
-            RollDice(lightDiceToRoll + "d6", i18next.t('popups.light_dice_check_title', { listofcharacters: FormatListToReadable(charNames) }), async function (rollResult) {
+            RollDice(lightDiceToRoll + "lightdice", i18next.t('popups.light_dice_check_title', { listofcharacters: FormatListToReadable(charNames) }), async function (rollResult) {
 
                 const updates = {};
 
@@ -887,7 +887,7 @@ document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
                     update(ref(fb.db), updates);
                     AddToLog(totalResultText);
                 });
-            }, "lightdice");
+            });
         });
     });
 });

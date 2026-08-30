@@ -44,13 +44,18 @@ window.onload = async function () {
 
 
 /**
- * Apply a dice theme to a box. Themes are colour/material only - see
- * core/dice-themes.js. Called before every roll so each roll can look
- * different; passing no theme restores the default styling.
+ * Apply an optional colour theme to a box before rolling.
+ *
+ * Themes restyle dice (colour, texture, material) but never change their faces -
+ * custom faces come from a custom die TYPE in the notation, e.g. "3lightdice".
+ * See core/dice-themes.js for both mechanisms.
  */
 async function ApplyDiceTheme(box, theme) {
-    const colorset = getDiceTheme(theme);
-    await box.updateConfig({ theme_customColorset: colorset });
+    //No theme means leave the box exactly as configured. Applying the default
+    //colorset here instead would restyle every untinted roll, so don't.
+    if (theme == null || theme === DEFAULT_DICE_THEME)
+        return;
+    await box.updateConfig({ theme_customColorset: getDiceTheme(theme) });
 }
 
 export async function RollMiniDice(predeterminedRoll, explain, theme = null) {
@@ -76,10 +81,12 @@ export async function RollDice(diceToRoll, logReason, onRollCompleteCallback, th
     var predetermined = convertToPredetermined(diceToRoll);
 
     console.log("predetermined: " + predetermined);
-    //Reject anything that will not put dice on the table. As well as unsupported
-    //notation this catches "0d6" and "NaNd6", which parse but produce no dice and
-    //would leave callers with an empty rollResult.sets.
-    if (!predetermined.includes("d") || !/[1-9]\d*d\d+/.test(predetermined)) {
+    //Reject anything that will not put dice on the table. The count must be a
+    //positive number followed by a die type: that covers plain "3d6" and the
+    //custom types registered in the dice-box bundle, such as "3lightdice", while
+    //still catching "0lightdice" and "NaNd6" - those parse but produce no dice and
+    //would leave callers dereferencing an empty rollResult.sets.
+    if (!predetermined.includes("d") || !/[1-9]\d*[a-z]+\d*/i.test(predetermined)) {
         NegativeAlert(i18next.t('popups.unsuportedDice'));
         onRollCompleteCallback(null);
         return;
