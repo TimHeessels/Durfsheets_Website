@@ -7,7 +7,8 @@
 //    Registered in the dice systems table inside
 //    js/vendor/dice-box-threejs.es.js, alongside the built-in d4..d100. Each
 //    entry sets the face labels, so this is the only way to change what is
-//    PRINTED on a die. Light dice are defined there as:
+//    PRINTED on a die. DurfSheets' own types are declared in core/custom-dice.js,
+//    e.g. light dice:
 //
 //        lightdice: {
 //            name: "Light dice (1 = hit)",
@@ -18,9 +19,9 @@
 //        }
 //
 //    A die type is used by putting it straight in the notation - "3lightdice"
-//    rolls three of them. To add another, add an entry to that table and use
-//    its key in the notation. NOTE: that file is a vendored third-party bundle,
-//    so re-record any additions before replacing it with a newer release.
+//    rolls three of them. Definitions live in core/custom-dice.js and are
+//    injected into the vendored bundle by tools/patch-dicebox.mjs, so they
+//    survive a library update - see that file for the workflow.
 //
 // 2. COLOUR THEMES (this file)
 //    A dice-box "colorset": body/pip/outline colours plus texture and material.

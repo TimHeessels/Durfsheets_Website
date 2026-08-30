@@ -13100,7 +13100,7 @@ class wn extends le {
     const A = y - p.dot(t);
     for (let F = 0; F < _.length; F++) {
       let P = p.dot(_[F]) + A;
-      if (P <= s && (console.log(`clamped: depth=${P} to minDist=${s}`), P = s), P <= o) {
+      if (P <= s && (P = s), P <= o) {
         const G = _[F];
         if (P <= 1e-6) {
           const z = {
@@ -15122,7 +15122,6 @@ const Ps = {
   lightdice: {
     name: "Light dice (1 = hit)",
     type: "d6",
-    //labels: ["X", " ", " ", " ", " ", " "],
     labels: ["X", " ", " ", " ", " ", " "],
     values: [1, 6],
     scale: 0.9
