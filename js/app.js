@@ -4,7 +4,7 @@ import { getAuth, sendPasswordResetEmail, updateProfile, signInWithPopup, signIn
 
 
 //Version numbering
-var applicationVersion = 18;
+var applicationVersion = 20;
 
 //VARIABLES
 const itemTipInstances = [];
@@ -37,7 +37,6 @@ var firebaseCharacterBasic = [];
 var currentPartyID;
 var logList = [];
 var sessionRecapList = [];
-var worldEventList = [];
 var worldEvents = [];
 var originalTitle = "Durf Sheets";
 let notificationCount = 0;
@@ -242,6 +241,8 @@ async function RollDice(diceToRoll, logReason, onRollCompleteCallback) {
     document.getElementById("deathSaveXPTriggerButton").style.display = "none";
     document.getElementById("relaxDiceRerollButton").style.display = "none";
     document.getElementById("pushForStressButton").style.display = "none";
+    document.getElementById("addBuffButton").style.display = "none";
+    document.getElementById("addBreakButton").style.display = "none";
 
     //Reset all result text
     document.getElementById('skillCheckSucceedDiv').style.display = "none";
@@ -266,12 +267,76 @@ async function RollDice(diceToRoll, logReason, onRollCompleteCallback) {
     diceBox.onRollComplete = (rollResult) => {
         console.log(rollResult);
         setTimeout(() => {
-            document.getElementById("acceptAndCloseDiceRollButton").style.display = "Block";
-            document.getElementById("rerollDiceButton").style.display = "Block";
+            document.getElementById("acceptAndCloseDiceRollButton").style.display = "flex";
+            document.getElementById("rerollDiceButton").style.display = "flex";
             document.getElementById("rerollDiceButton").onclick = function () { RollDice(diceToRoll, logReason, onRollCompleteCallback); };
             onRollCompleteCallback(rollResult);
         }, "500");
     };
+}
+
+//Adds extra dice to the roll that is already on the table, leaving the dice that are
+//already there untouched. Resolves with ONLY the newly added dice, each carrying the
+//'id' the dice box gave it so it can be removed again later.
+async function AddDice(diceToRoll, logReason) {
+
+    var predetermined = convertToPredetermined(diceToRoll);
+
+    if (!predetermined.includes("d")) {
+        NegativeAlert(i18next.t('popups.unsuportedDice'));
+        return null;
+    }
+
+    //Reset all buttons
+    document.getElementById("blunderButton").style.display = "none";
+    document.getElementById("acceptAndCloseDiceRollButton").style.display = "none";
+    document.getElementById("rerollDiceButton").style.display = "none";
+    document.getElementById("deathSaveXPTriggerButton").style.display = "none";
+    document.getElementById("relaxDiceRerollButton").style.display = "none";
+    document.getElementById("pushForStressButton").style.display = "none";
+    document.getElementById("addBuffButton").style.display = "none";
+    document.getElementById("addBreakButton").style.display = "none";
+
+    var currentDiceRollData = [];
+    currentDiceRollData['UID'] = user.uid;
+    currentDiceRollData['Reason'] = logReason;
+    currentDiceRollData['DiceToRoll'] = predetermined;
+
+    set(ref(db, 'Parties/' + currentPartyID + '/ActiveDiceRoll'), currentDiceRollData);
+    await sleep(400);
+    remove(ref(db, 'Parties/' + currentPartyID + '/ActiveDiceRoll'));
+
+    //add() keeps the dice already in the box and only throws the new ones.
+    var addedDice = await diceBox.add(predetermined);
+    await sleep(500);
+
+    document.getElementById("acceptAndCloseDiceRollButton").style.display = "flex";
+
+    //Rerolling has to restart the whole check: the frozen dice and the added ones are one
+    //pool now, so there is no single notation left for RollDice to throw again.
+    document.getElementById("rerollDiceButton").style.display = "flex";
+    document.getElementById("rerollDiceButton").onclick = function () { RerollSkillCheck(); };
+
+    return addedDice;
+}
+
+//Takes dice back off the table without touching the ones that stay. diceIndexes are indexes
+//into the dice box's own list, which is the order the dice were added in.
+async function RemoveDiceFromBox(diceIndexes) {
+    if (diceIndexes.length == 0)
+        return;
+
+    await diceBox.remove(diceIndexes);
+    await sleep(200);
+}
+
+//Throws the d20 and the whole current buff/break pool again, keeping the buffs and breaks
+//the player has built up. Hard stress is already baked into BuffBreakTotal by the first
+//roll, so it is passed back in as a plain buff/break count to avoid counting it twice.
+function RerollSkillCheck() {
+    var buffs = BuffBreakTotal > 0 ? BuffBreakTotal : 0;
+    var breaks = BuffBreakTotal < 0 ? -BuffBreakTotal : 0;
+    SkillCheckStart(buffs + CountHardStress(), breaks);
 }
 
 //Firebase setup
@@ -1488,7 +1553,7 @@ function BuildRumoursWindow() {
             }
         }
 
-    if (Object.entries(worldEvents).length < 1 || !visible) {
+    if (!visible) {
         FullRumourWindow.innerHTML += "<br><br>" + i18next.t('rumours_empty_title');
         return;
     }
@@ -3621,7 +3686,7 @@ function SaveItem() {
 
     //Set name
     var itemName = LimitStringLength(document.getElementById("inspectItemName").textContent);
-    var itemExtraInfo = LimitStringLength(document.getElementById("inspectItemExtraInfo").textContent, 300);
+    var itemExtraInfo = LimitStringLength(document.getElementById("inspectItemExtraInfo").textContent, 600);
     if (itemName.length < 1) {
         NegativeAlert(i18next.t('popups.edit_item_no_name'));
         return;
@@ -5615,6 +5680,8 @@ function ResetDiceRollInfo(hideResults) {
         document.getElementById("blunderButton").style.display = "none";
         document.getElementById("acceptAndCloseDiceRollButton").style.display = "none";
         document.getElementById("pushForStressButton").style.display = "none";
+        document.getElementById("addBuffButton").style.display = "none";
+        document.getElementById("addBreakButton").style.display = "none";
     }
 }
 
@@ -6199,14 +6266,14 @@ function MakeDeathRoll(rollingReason) {
 
         if (SafeParseBool(lastKnownVariables['IsRelaxed'])) {
             resultText += "<br>" + i18next.t('deathroll_relaxed');
-            document.getElementById("relaxDiceRerollButton").style.display = "block";
+            document.getElementById("relaxDiceRerollButton").style.display = "flex";
             document.getElementById("relaxDiceRerollButton").onclick = function () { RelaxDiceReroll(); };
         }
 
         var activeTrait = GetTraitTriggerKey('death_save_xp_trigger');
         if (activeTrait) {
             resultText += "<br>" + i18next.t('deathroll_xp_save');
-            document.getElementById("deathSaveXPTriggerButton").style.display = "block";
+            document.getElementById("deathSaveXPTriggerButton").style.display = "flex";
             document.getElementById("deathSaveXPTriggerButton").onclick = function () { DeathSaveTraitActivated(activeTrait); };
         }
 
@@ -6269,7 +6336,7 @@ function PlayerDamageResult(checkIfDead, deathRoll) {
         i18next.t('popups.character_death_check_result_success_explain', { deathRoll: deathRoll, rollNeeded: rollNeeded })) + "</p>";
 
 
-    document.getElementById("acceptAndCloseDiceRollButton").style.display = "Block";
+    document.getElementById("acceptAndCloseDiceRollButton").style.display = "flex";
 
     const updates = [];
     if (currentArmorDamage > 0) {
@@ -7200,92 +7267,142 @@ function CastSpellCheck() {
 }
 
 var currentOpposedEnemyRollResult = 0;
+
+//Only NPCs the GM has revealed, and that are still alive, can be rolled against.
+function IsEnemyTargetable(value) {
+    return value != null && SafeParseBool(value['VisibleToPlayer']) && !SafeParseBool(value['IsDead']);
+}
+
+function GetPlayerVisibleEnemies() {
+    if (activeEnemies == null) return [];
+    return Object.entries(activeEnemies).filter(([key, value]) => IsEnemyTargetable(value));
+}
+
+function GetEnemyDisplayName(value) {
+    var enemyNumber = value['EnemyNumber'];
+    if (enemyNumber == null || enemyNumber === "") enemyNumber = "?";
+    return "[" + enemyNumber + "] " + value['EnemyName'];
+}
+
+function CreateSkillCheckOption(id, optionText, isChecked) {
+    var wrapper = document.createElement("div");
+
+    var input = document.createElement("input");
+    input.type = "radio";
+    input.name = "skillCheckTarget";
+    input.className = "HiddenRadioButton";
+    input.id = id;
+    input.checked = isChecked;
+    wrapper.appendChild(input);
+
+    var label = document.createElement("label");
+    label.className = "SkillCheckOption";
+    label.htmlFor = id;
+
+    var nameSpan = document.createElement("span");
+    nameSpan.className = "SkillCheckOptionName";
+    nameSpan.textContent = optionText;
+    label.appendChild(nameSpan);
+
+    wrapper.appendChild(label);
+    return wrapper;
+}
+
 function PopupCheckSkillCheck(element, isCastingSpell) {
     currentSkillCheck = element;
     currentSkillCheckIsSpell = isCastingSpell;
 
-    console.log("currentSkillCheckIsSpell: " + currentSkillCheckIsSpell + ",isCastingSpell:  " + isCastingSpell + ", currentSkillCheck: " + currentSkillCheck);
+    var elementLabel = i18next.t(currentSkillCheck.toLowerCase() + '_title');
+    var plainCheckText = currentSkillCheckIsSpell ? i18next.t('roll_for_spell_title') : i18next.t(currentSkillCheck.toLowerCase() + '_check_button');
 
-    var buttonText = i18next.t(currentSkillCheck.toLowerCase() + '_check_button');
-    if (currentSkillCheckIsSpell) buttonText = i18next.t('roll_for_spell_title');
+    //Spells never allow an opposed roll, so they show neither the enemy list nor the empty-state note.
+    var visibleEnemies = currentSkillCheckIsSpell ? [] : GetPlayerVisibleEnemies();
+    var showOpposedSection = visibleEnemies.length > 0;
+    var showNoEnemiesText = !currentSkillCheckIsSpell && !showOpposedSection;
 
-    var showOpposedRollExplain = false;
-    var canMakeOpposedRoll = !currentSkillCheckIsSpell && selectedEnemy != -1 && Object.keys(activeEnemies).length > 0;
-    if (activeEnemies != null)
-        showOpposedRollExplain = Object.keys(activeEnemies).length > 0 && selectedEnemy == -1 && !currentSkillCheckIsSpell;
-    console.log("showOpposedRollExplain: " + showOpposedRollExplain);
+    //The selection can go stale while the popup is open (Firebase sync, GM deletes or hides an NPC).
+    var IsSelectable = (key) => key != -1 && activeEnemies != null && IsEnemyTargetable(activeEnemies[key]);
 
     Swal.fire({
         html: `
-            <div style="display:flex; flex-direction:column; gap:16px; align-items:center;">
-            <p>${showOpposedRollExplain ? i18next.t('skill_check_explain') : ""}</p>
-                <!-- Buffs -->
-                <div style="display:flex; align-items:center; gap:12px;">
-                <span style="min-width:60px; text-align:right;">${i18next.t('buffs_title')}</span> 
-                <button type="button" id="buffMinus" class="swal2-deny">-</button>
-                <span id="buffCount">0</span>
-                <button type="button" id="buffPlus" class="swal2-confirm">+</button>
-                </div>
-
-                <!-- Breaks -->
-                <div style="display:flex; align-items:center; gap:12px;">
-                <span style="min-width:60px; text-align:right;">${i18next.t('breaks_title')}</span>
-                <button type="button" id="breakMinus" class="swal2-deny">-</button>
-                <span id="breakCount">0</span>
-                <button type="button" id="breakPlus" class="swal2-confirm">+</button>
-                </div>
+            <div class="SkillCheckPopup">
+                <div id="skillCheckPlainOption"></div>
+                ${showOpposedSection || showNoEnemiesText ? `
+                <p class="SkillCheckSectionLabel">${i18next.t('opposed_roll_against_label', { element: elementLabel })}</p>` : ``}
+                ${showOpposedSection ? `
+                <div class="SkillCheckOptionList" id="skillCheckOptionList"></div>` : ``}
+                ${showNoEnemiesText ? `
+                <p class="SkillCheckEmptyText">${i18next.t('opposed_roll_no_enemies_explain')}</p>` : ``}
             </div>
             `,
-        showDenyButton: showOpposedRollExplain || canMakeOpposedRoll,
-        denyButtonColor: canMakeOpposedRoll ? "rgb(112, 102, 224)" : "rgba(112, 102, 224, 0.29)",
-        denyButtonText: selectedEnemy != -1 ? i18next.t('opposed_roll_make', { enemyName: activeEnemies[selectedEnemy]['EnemyName'] }) : i18next.t('opposed_roll_make_disabled'),
-        confirmButtonText: buttonText,
+        showDenyButton: false,
+        showCancelButton: true,
+        cancelButtonText: i18next.t('short_words.cancel'),
+        confirmButtonText: plainCheckText,
+        width: 600,
         didOpen: () => {
-            let buffs = 0, breaks = 0;
+            const confirmButton = Swal.getConfirmButton();
+            const plainOptionEl = document.getElementById('skillCheckPlainOption');
+            const listEl = document.getElementById('skillCheckOptionList');
 
-            const updateUI = () => {
-                document.getElementById('buffCount').innerText = buffs;
-                document.getElementById('breakCount').innerText = breaks;
+            const RenderModalState = () => {
+                var selected = IsSelectable(selectedEnemy) ? selectedEnemy : -1;
+
+                confirmButton.textContent = selected != -1
+                    ? i18next.t('opposed_roll_button', { element: elementLabel, enemyName: GetEnemyDisplayName(activeEnemies[selected]) })
+                    : plainCheckText;
+
+                //The plain, unopposed check sits above the enemy list as its own option.
+                plainOptionEl.innerHTML = "";
+                var plainOption = CreateSkillCheckOption("skillCheckTargetNone", plainCheckText, selected == -1);
+                plainOption.querySelector("input").onchange = function () {
+                    if (selectedEnemy != -1)
+                        InspectEnemy(selectedEnemy); //InspectEnemy toggles, so this deselects
+                    RenderModalState();
+                };
+                plainOptionEl.appendChild(plainOption);
+
+                if (listEl == null)
+                    return;
+
+                listEl.innerHTML = "";
+
+                GetPlayerVisibleEnemies().forEach(([key, value]) => {
+                    var enemyOption = CreateSkillCheckOption("skillCheckTarget" + key, GetEnemyDisplayName(value), selected == key);
+                    enemyOption.querySelector("input").onchange = function () {
+                        if (selectedEnemy != key)
+                            InspectEnemy(key);
+                        RenderModalState();
+                    };
+                    listEl.appendChild(enemyOption);
+                });
             };
 
-            document.getElementById('buffMinus').addEventListener('click', () => { if (buffs > 0) buffs--; updateUI(); });
-            document.getElementById('buffPlus').addEventListener('click', () => { buffs++; updateUI(); });
-
-            document.getElementById('breakMinus').addEventListener('click', () => { if (breaks > 0) breaks--; updateUI(); });
-            document.getElementById('breakPlus').addEventListener('click', () => { breaks++; updateUI(); });
-
-            updateUI();
+            RenderModalState();
         }
     }).then((result) => {
+        if (!result.isConfirmed)
+            return;
 
-        var buffs = parseInt(document.getElementById("buffCount").innerText, 10);
-        var breaks = parseInt(document.getElementById("breakCount").innerText, 10);
+        var selected = IsSelectable(selectedEnemy) ? selectedEnemy : -1;
 
-        if (result.isConfirmed) {
+        if (selected == -1) {
             currentSkillCheckIsOpposed = false;
-            SkillCheckStart(buffs, breaks);
+            SkillCheckStart(0, 0);
+            return;
         }
-        if (result.isCanceled) {
-            console.log("Canceled");
-        }
-        if (result.isDenied) {
-            if (!canMakeOpposedRoll) {
-                NegativeAlert(i18next.t('skill_check_explain'));
-                return;
-            }
 
-            currentSkillCheckIsOpposed = true;
-            var roll = d20.roll("1d20");
-            var skillValue = SafeParseInt(activeEnemies[selectedEnemy]['Skill']);
-            currentOpposedEnemyRollResult = roll + skillValue;
-            document.getElementById('OpposedRollResultText').innerHTML = "<h2 id= 'RollResultLargeText'>" + activeEnemies[selectedEnemy]['EnemyName'] + ": " + currentOpposedEnemyRollResult + "</h2>";
-            SkillCheckStart(buffs, breaks);
-        }
+        currentSkillCheckIsOpposed = true;
+        var roll = d20.roll("1d20");
+        var skillValue = SafeParseInt(activeEnemies[selected]['Skill']);
+        currentOpposedEnemyRollResult = roll + skillValue;
+        document.getElementById('OpposedRollResultText').innerHTML = "<h2 id= 'RollResultLargeText'>" + activeEnemies[selected]['EnemyName'] + ": " + currentOpposedEnemyRollResult + "</h2>";
+        SkillCheckStart(0, 0);
     });
 }
 
 function SkillCheckStart(diceBuff, diceBreak) {
-    diceBreak + CountHardStress();
+    diceBreak += CountHardStress();
     BuffBreakTotal = diceBuff - diceBreak;
     stressRoll = false;
     var skillCheckTranslation = i18next.t(currentSkillCheck.toLowerCase() + '_title');
@@ -7301,6 +7418,7 @@ function SkillCheckComplete(rollResult) {
     if (stressRoll)
         return;
     skillCheckBuffs = [];
+    skillCheckDiceIds = [];
 
     rollResult.sets.forEach(set => {
         if (set.type == "d20") {
@@ -7309,6 +7427,7 @@ function SkillCheckComplete(rollResult) {
         else
             set.rolls.forEach(die => {
                 skillCheckBuffs.push(die.value);
+                skillCheckDiceIds.push(die.id);
             });
     });
     SkillCheckActivate();
@@ -7339,11 +7458,14 @@ var lastSkillCheckTotalValue;
 var BuffBreakTotal = 0;
 var skillCheckD20result = 1;
 var skillCheckBuffs = [];
+//Dice box indexes of the buff/break dice, lined up 1:1 with skillCheckBuffs so a die can be
+//taken back off the table again.
+var skillCheckDiceIds = [];
 var stressRoll = false;
 
 document.getElementById('pushForStressButton').addEventListener('click', (event) => {
 
-    if (BuffBreakTotal > 0 && skillCheckBuffs.includes(6)) {
+    if (SkillCheckDiceAtLimit(1)) {
         NegativeAlert(i18next.t('popups.push_limit_reached_error'), i18next.t('popups.push_limit_reached_title'));
         return;
     }
@@ -7351,24 +7473,97 @@ document.getElementById('pushForStressButton').addEventListener('click', (event)
         NegativeAlert(i18next.t('popups.push_no_space_error'), i18next.t('popups.push_limit_reached_title'));
         return;
     }
-    stressRoll = true;
-    if (BuffBreakTotal >= 0)
-        RollDice("1d6", i18next.t('popups.character_rolling_pushed_skillcheck', { characterName: lastKnownVariables['CharacterName'] }), StressRollComplete);
-    else if (skillCheckBuffs.length > 0) {
-        skillCheckBuffs.pop();
-        BuffBreakTotal++;
-        SkillCheckActivate();
-    }
+    AddSkillCheckDie(1, 'popups.character_rolling_pushed_skillcheck');
 });
 
-function StressRollComplete(rollResult) {
-    rollResult.sets.forEach(set => {
-        set.rolls.forEach(die => {
-            skillCheckBuffs.push(die.value);
-        });
+document.getElementById('addBuffButton').addEventListener('click', (event) => {
+
+    if (SkillCheckDiceAtLimit(1)) {
+        NegativeAlert(i18next.t('popups.push_limit_reached_error'), i18next.t('popups.push_limit_reached_title'));
+        return;
+    }
+    AddSkillCheckDie(1, 'popups.character_rolling_buffed_skillcheck');
+});
+
+document.getElementById('addBreakButton').addEventListener('click', (event) => {
+
+    if (SkillCheckDiceAtLimit(-1)) {
+        NegativeAlert(i18next.t('popups.break_limit_reached_error'), i18next.t('popups.break_limit_reached_title'));
+        return;
+    }
+    AddSkillCheckDie(-1, 'popups.character_rolling_broken_skillcheck');
+});
+
+//Adding another die on the winning side can never change the result once a 6 is already showing.
+function SkillCheckDiceAtLimit(direction) {
+    return BuffBreakTotal * direction > 0 && skillCheckBuffs.includes(6);
+}
+
+//Buffs and breaks cancel each other 1 to 1, so a buff thrown while breaks are on the table
+//would just cancel one out again. Instead of rolling a die that is doomed to cancel, we take
+//the opposing die straight back off the table. That keeps the pool at |buffs - breaks| dice
+//and doubles as the way to remove a buff or break you added by mistake.
+async function AddSkillCheckDie(direction, logReasonKey) {
+    if (BuffBreakTotal * direction < 0) {
+        RemoveSkillCheckDie(direction);
+        return;
+    }
+
+    var logReason = i18next.t(logReasonKey, { characterName: lastKnownVariables['CharacterName'] });
+    stressRoll = true;
+
+    //Same side as before: keep the frozen dice and add a single new one to the box.
+    var addedDice = await AddDice("1d6", logReason);
+    if (addedDice == null)
+        return;
+
+    BuffBreakTotal += direction;
+
+    addedDice.forEach(die => {
+        skillCheckBuffs.push(die.value);
+        skillCheckDiceIds.push(die.id);
     });
 
-    BuffBreakTotal++;
+    SkillCheckActivate();
+}
+
+//Greys a button out while pressing it could not change the outcome.
+function SetSkillCheckButtonDisabled(buttonId, isDisabled) {
+    var button = document.getElementById(buttonId);
+
+    button.disabled = isDisabled;
+    button.classList.toggle("DisabledRollButton", isDisabled);
+}
+
+//Buttons swap between adding and removing, so their label, icon and colour follow what
+//they do next.
+function SetSkillCheckDieButtonText(buttonId, translationKey, addIcon, isRemoving) {
+    var button = document.getElementById(buttonId);
+    var label = button.querySelector("p");
+    var icon = button.querySelector("img");
+
+    label.setAttribute("static-i18n", translationKey);
+    label.innerHTML = i18next.t(translationKey);
+
+    icon.src = isRemoving ? "SVG/trash-can.svg" : addIcon;
+    button.classList.toggle("RemoveDieButton", isRemoving);
+}
+
+//Cancels out the most recently added die on the opposing side by taking it off the table.
+async function RemoveSkillCheckDie(direction) {
+    var removedIndex = skillCheckDiceIds.length - 1;
+    if (removedIndex < 0)
+        return;
+
+    await RemoveDiceFromBox([skillCheckDiceIds[removedIndex]]);
+
+    skillCheckDiceIds.splice(removedIndex, 1);
+    skillCheckBuffs.splice(removedIndex, 1);
+    BuffBreakTotal += direction;
+
+    if (BuffBreakTotal == 0)
+        stressRoll = false;
+
     SkillCheckActivate();
 }
 
@@ -7402,8 +7597,26 @@ function SkillCheckActivate() {
 
     lastSkillCheckTotalValue = skillCheckD20result + SafeParseInt(lastKnownVariables['Stats'][currentSkillCheck]) + (BuffBreakTotal > 0 ? D6Highest : -D6Highest);
 
-    document.getElementById("pushForStressButton").style.display = "Block";
-    document.getElementById("acceptAndCloseDiceRollButton").style.display = "Block";
+    document.getElementById("pushForStressButton").style.display = "flex";
+    document.getElementById("addBuffButton").style.display = "flex";
+    document.getElementById("addBreakButton").style.display = "flex";
+
+    //When breaks are on the table a buff cancels one instead of adding a die, so the button
+    //says what it will actually do.
+    var buffCancels = BuffBreakTotal < 0;
+    var breakCancels = BuffBreakTotal > 0;
+    SetSkillCheckDieButtonText("addBuffButton", buffCancels ? 'remove_break_button' : 'add_buff_button', "SVG/upgrade.svg", buffCancels);
+    SetSkillCheckDieButtonText("addBreakButton", breakCancels ? 'remove_buff_button' : 'add_break_button', "SVG/broken-axe.svg", breakCancels);
+
+    //On a plain check the best a buff can ever add is a 6, so once even that falls short of
+    //16 there is no point in letting the player spend stress or buffs on it. Removing a break
+    //still helps, and combined buffs have no ceiling, so neither is blocked.
+    var buffIsHopeless = !currentSkillCheckIsOpposed && !combineDice && !buffCancels &&
+        skillCheckD20result + SafeParseInt(lastKnownVariables['Stats'][currentSkillCheck]) + 6 < 16;
+
+    SetSkillCheckButtonDisabled("pushForStressButton", buffIsHopeless);
+    SetSkillCheckButtonDisabled("addBuffButton", buffIsHopeless);
+    document.getElementById("acceptAndCloseDiceRollButton").style.display = "flex";
 
     SetStatDiceResultText(skillCheckD20result, D6Highest, lastSkillCheckTotalValue);
 
@@ -8151,6 +8364,15 @@ function RemoveEnemy(id) {
 
 //Events
 
+
+document.getElementById("removeEventButton").addEventListener("click", function (event) {
+    if (selectedEvent == -1)
+        return;    
+    set(ref(db, "Parties/" + currentPartyID + "/WorldEvents/" + selectedEvent), null);
+    selectedEvent = -1;
+    UpdateGMActiveEventList();
+});
+
 document.getElementById("AddWorldEventButton").addEventListener("click", function (event) {
     var randomID = GetUniqueID();
     UpdateEvent(randomID, GetEmptyEvent(i18next.t('unknown_event')));
@@ -8279,7 +8501,7 @@ function GetEmptyEvent(eventName) {
     newEvent['EventName'] = eventName;
     newEvent['EventSource'] = "Unknown";
     newEvent['EventContent'] = "Unknown";
-    newEvent['EventType'] = "Unknown";
+    newEvent['EventType'] = "Rumour";
     newEvent['VisibleToPlayer'] = false;
     return newEvent;
 }

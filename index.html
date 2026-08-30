@@ -12,9 +12,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kalam&family=Roboto:wght@100;400;500&display=swap"
         rel="stylesheet">
-    <link type="text/css" rel="stylesheet" href="css/cssReset.css?v=17">
-    <link type="text/css" rel="stylesheet" href="css/style.css?v=17">
-    <link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=17">
+    <link type="text/css" rel="stylesheet" href="css/cssReset.css?v=20">
+    <link type="text/css" rel="stylesheet" href="css/style.css?v=20">
+    <link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=20">
     <link type="text/css" rel="stylesheet" href="css/toastify.min.css">
     <link type="text/css" rel="stylesheet" href="https://www.gstatic.com/firebasejs/ui/6.0.1/firebase-ui-auth.css" />
     <link type="text/css" rel="stylesheet" href="css/fireworkCSS.css" />
@@ -80,35 +80,43 @@
                 </div>
                 <br>
                 <p id="RollResultBuffs" class="extraBottomMargin"></p>
-                <div style="display: flex; gap: 20px; justify-content: center;">
-                    <button style="display: none;" class="ModuleButton" id="pushForStressButton"
-                        style="display: block;">
+                <div class="RollResultButtons">
+                    <button style="display: none;" class="ModuleButton RollResultButton" id="pushForStressButton">
                         <img src="SVG/surprised.svg" alt="">
                         <p static-i18n="push_for_stress_button">Push yourself<br>for 1 stress</p>
                     </button>
 
-                    <button style="display: none;" class="ModuleButton" id="blunderButton" style="display: block;">
+                    <button style="display: none;" class="ModuleButton RollResultButton" id="addBuffButton">
+                        <img src="SVG/upgrade.svg" alt="">
+                        <p static-i18n="add_buff_button">Add buff</p>
+                    </button>
+
+                    <button style="display: none;" class="ModuleButton RollResultButton" id="addBreakButton">
+                        <img src="SVG/broken-axe.svg" alt="">
+                        <p static-i18n="add_break_button">Add break</p>
+                    </button>
+
+                    <button style="display: none;" class="ModuleButton RollResultButton" id="blunderButton">
                         <img src="SVG/explosive-meeting.svg" alt="">
                         <p static-i18n="roll_on_blunder_button">Roll blunder</p>
                     </button>
 
-                    <button style="display: none;" class="ModuleButton" id="relaxDiceRerollButton"
-                        style="display: block;">
+                    <button style="display: none;" class="ModuleButton RollResultButton" id="relaxDiceRerollButton">
                         <img src="SVG/anticlockwise-rotation.svg" alt="">
                         <p static-i18n="reroll_relax_dice">Use relaxed status to reroll</p>
                     </button>
-                    <button style="display: none;" class="ModuleButton" id="deathSaveXPTriggerButton"
-                        style="display: block;">
+                    <button style="display: none;" class="ModuleButton RollResultButton"
+                        id="deathSaveXPTriggerButton">
                         <img src="SVG/angel-wings.svg" alt="">
                         <p static-i18n="death_save_xp_trigger_button">save</p>
                     </button>
 
-                    <button style="display: none;" class="ModuleButton" id="rerollDiceButton" style="display: block;">
+                    <button style="display: none;" class="ModuleButton RollResultButton" id="rerollDiceButton">
                         <img src="SVG/rolling-dice-cup.svg" alt="">
                         <p static-i18n="reroll_dice">Reroll</p>
                     </button>
-                    <button style="display: none;" class="ModuleButton" id="acceptAndCloseDiceRollButton"
-                        style="display: block;">
+                    <button style="display: none;" class="ModuleButton RollResultButton"
+                        id="acceptAndCloseDiceRollButton">
                         <img src="SVG/rolling-dices.svg" alt="">
                         <p static-i18n="accept_and_close">Accept</p>
                     </button>
@@ -564,7 +572,7 @@
 
                         </div>
 
-                        <button id="removeEvent" class="ModuleButton">
+                        <button id="removeEventButton" class="ModuleButton">
                             <img src="SVG/trash-can.svg" alt="">
                             <p static-i18n="remove_event_button">Remove<br>Event</p>
                         </button>
@@ -885,7 +893,7 @@
                     </div>
                     <div class="StatBorder HoverEffect">
                         <i class="fa-solid fa-hand-sparkles"></i>
-                        <h4 class="StatBorderText" static-i18n="arcane_strikes_title"> Arcane blocks: </h4>
+                        <h4 class="StatBorderText" static-i18n="arcane_blocks_title"> Arcane blocks: </h4>
                         <p id="inspectItemArcaneBlocks">?</p>
                     </div>
                     <div class="StatBorder HoverEffect">
@@ -1583,8 +1591,8 @@
             </div>
         </div>
     </div>
-    <script src="js/app.js?v=17" type="module"></script>
-    <script src="js/functions.js?v=17"></script>
+    <script src="js/app.js?v=20" type="module"></script>
+    <script src="js/functions.js?v=20"></script>
 </body>
 
 </html>

@@ -1543,3 +1543,123 @@ div.OverflowScroll {
         background-position: 0% 50%;
     }
 }
+
+/* Skill check popup */
+.SkillCheckPopup {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    text-align: left;
+}
+
+
+
+
+.SkillCheckSectionLabel {
+    margin: 0px;
+    font-family: "Roboto";
+    font-size: 0.75em;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #7a7a7a;
+}
+
+.SkillCheckEmptyText {
+    margin: 0px 0px 0px 15px;
+    font-family: "Roboto";
+    font-style: italic;
+    font-size: 0.85em;
+    line-height: 1.4;
+    color: #7a7a7a;
+}
+
+.SkillCheckOptionList {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+.SkillCheckOption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    min-height: 48px;
+    padding: 8px 15px;
+    background-color: white;
+    color: black;
+    border: solid 1px #d5d5d5;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.SkillCheckOption:hover {
+    border-color: #7066e0;
+}
+
+input[type="radio"]:checked+.SkillCheckOption {
+    border: solid 2px #7066e0;
+    background-color: #eeecfc;
+    padding: 7px 14px;
+}
+
+.SkillCheckOptionName {
+    font-family: ButtonFont;
+    font-size: 0.95em;
+}
+/* Roll result buttons: icon left of the text so more fit per row */
+.RollResultButtons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+}
+
+/* Shown/hidden from JS with display flex/none */
+.RollResultButton {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    text-align: left;
+    gap: 10px;
+    flex: 1 1 25%;
+    padding: 5px 12px;
+    min-height: 45px;
+}
+
+.RollResultButton img {
+    height: 28px;
+    width: 28px;
+    margin-top: 0px;
+    flex-shrink: 0;
+}
+
+#RollResults .RollResultButton p {
+    margin: 0px;
+    text-align: left;
+    line-height: 1.2;
+}
+
+/* Buff/break button while it will remove a die instead of adding one */
+.RollResultButton.RemoveDieButton {
+    background-color: rgba(166, 31, 31, 0.55);
+}
+
+.RollResultButton.RemoveDieButton:hover {
+    background-color: rgba(166, 31, 31, 0.85);
+}
+
+/* Buff/push button while no buff could still reach the target number */
+.RollResultButton.DisabledRollButton,
+.RollResultButton.DisabledRollButton:hover {
+    background-color: rgba(1, 1, 1, 0.15);
+    color: #a7a7a7;
+    cursor: default;
+}
+
+.RollResultButton.DisabledRollButton img {
+    opacity: 0.35;
+}
