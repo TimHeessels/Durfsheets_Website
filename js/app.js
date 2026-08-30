@@ -13,7 +13,7 @@ import {
     downloadJSON, ConfirmWindowPopup, NegativeAlert, LogUpdateToast, CheckIfDiceInput,
     FormatDictionaryToReadable, FormatListToReadable, formatTimestamp,
     generateDistinctColors, reorderItemList, isValidInt, isValidDice,
-    convertToPredetermined
+    convertToPredetermined, sleep
 } from './lib/helpers.js?v=20';
 import { updateSearchList } from './lib/dom-helpers.js?v=20';
 import d20 from './lib/d20.js?v=20';
@@ -26,6 +26,7 @@ import {
 } from './core/constants.js?v=20';
 import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=20';
 import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=20';
+import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox, setSkillCheckRerollHandler } from './features/dice.js?v=20';
 
 
 
@@ -48,153 +49,6 @@ inventory.InventorySystem['backpack'].OpenInventorySlots = 0;
 
 var bubblerOptions;
 
-
-//Dicebox
-//Link: https://deepwiki.com/3d-dice/dice-box-threejs/7-advanced-usage
-import DiceBox from './vendor/dice-box-threejs.es.js?v=20'
-var diceBox = null;
-var miniDiceBox = null;
-window.onload = async function () {
-    diceBox = new DiceBox("#dice-box", {
-        offscreen: true,
-        sounds: true,
-        strength: 2,
-        baseScale: 70,
-        assetPath: './assets/dice-box/' // include the trailing backslash
-    });
-    miniDiceBox = new DiceBox("#mini-dice-box", {
-        sounds: true,
-        strength: 2,
-        baseScale: 70,
-        assetPath: './assets/dice-box/' // include the trailing backslash
-    });
-    await diceBox.initialize();
-    await miniDiceBox.initialize();
-}
-
-async function RollMiniDice(predeterminedRoll, explain) {
-
-    document.getElementById('MiniDiceRollPanel').style.opacity = "1";
-    document.getElementById('MiniDiceRollPanel').style.pointerEvents = "unset";
-    document.getElementById('MiniRollReason').innerHTML = explain;
-    await sleep(200);
-
-    miniDiceBox.roll(predeterminedRoll);
-    miniDiceBox.onRollComplete = (rollResult) => {
-        setTimeout(() => {
-            document.getElementById('MiniDiceRollPanel').style.opacity = "0";
-            document.getElementById('MiniDiceRollPanel').style.pointerEvents = "none";
-        }, "500");
-    };
-}
-
-async function RollDice(diceToRoll, logReason, onRollCompleteCallback) {
-
-    console.log("diceToRoll: " + diceToRoll);
-    var predetermined = convertToPredetermined(diceToRoll);
-
-    console.log("predetermined: " + predetermined);
-    if (!predetermined.includes("d")) {
-        NegativeAlert(i18next.t('popups.unsuportedDice'));
-        onRollCompleteCallback(null);
-        return;
-    }
-
-    //Reset all buttons
-    document.getElementById("blunderButton").style.display = "none";
-    document.getElementById("acceptAndCloseDiceRollButton").style.display = "none";
-    document.getElementById("rerollDiceButton").style.display = "none";
-    document.getElementById("deathSaveXPTriggerButton").style.display = "none";
-    document.getElementById("relaxDiceRerollButton").style.display = "none";
-    document.getElementById("pushForStressButton").style.display = "none";
-    document.getElementById("addBuffButton").style.display = "none";
-    document.getElementById("addBreakButton").style.display = "none";
-
-    //Reset all result text
-    document.getElementById('skillCheckSucceedDiv').style.display = "none";
-
-    //Reset panel
-    document.getElementById('DiceBoxBackground').style.opacity = "1";
-    document.getElementById('DiceBoxBackground').style.pointerEvents = "unset";
-
-    var currentDiceRollData = [];
-    currentDiceRollData['UID'] = session.user.uid;
-    currentDiceRollData['Reason'] = logReason;
-    currentDiceRollData['DiceToRoll'] = predetermined;
-
-
-    set(ref(fb.db, 'Parties/' + session.currentPartyID + '/ActiveDiceRoll'), currentDiceRollData);
-    await sleep(400);
-    remove(ref(fb.db, 'Parties/' + session.currentPartyID + '/ActiveDiceRoll'));
-
-    //{colorset : theme != null ? theme : "default"}
-
-    diceBox.roll(predetermined);
-    diceBox.onRollComplete = (rollResult) => {
-        console.log(rollResult);
-        setTimeout(() => {
-            document.getElementById("acceptAndCloseDiceRollButton").style.display = "flex";
-            document.getElementById("rerollDiceButton").style.display = "flex";
-            document.getElementById("rerollDiceButton").onclick = function () { RollDice(diceToRoll, logReason, onRollCompleteCallback); };
-            onRollCompleteCallback(rollResult);
-        }, "500");
-    };
-}
-
-//Adds extra dice to the roll that is already on the table, leaving the dice that are
-//already there untouched. Resolves with ONLY the newly added dice, each carrying the
-//'id' the dice box gave it so it can be removed again later.
-async function AddDice(diceToRoll, logReason) {
-
-    var predetermined = convertToPredetermined(diceToRoll);
-
-    if (!predetermined.includes("d")) {
-        NegativeAlert(i18next.t('popups.unsuportedDice'));
-        return null;
-    }
-
-    //Reset all buttons
-    document.getElementById("blunderButton").style.display = "none";
-    document.getElementById("acceptAndCloseDiceRollButton").style.display = "none";
-    document.getElementById("rerollDiceButton").style.display = "none";
-    document.getElementById("deathSaveXPTriggerButton").style.display = "none";
-    document.getElementById("relaxDiceRerollButton").style.display = "none";
-    document.getElementById("pushForStressButton").style.display = "none";
-    document.getElementById("addBuffButton").style.display = "none";
-    document.getElementById("addBreakButton").style.display = "none";
-
-    var currentDiceRollData = [];
-    currentDiceRollData['UID'] = session.user.uid;
-    currentDiceRollData['Reason'] = logReason;
-    currentDiceRollData['DiceToRoll'] = predetermined;
-
-    set(ref(fb.db, 'Parties/' + session.currentPartyID + '/ActiveDiceRoll'), currentDiceRollData);
-    await sleep(400);
-    remove(ref(fb.db, 'Parties/' + session.currentPartyID + '/ActiveDiceRoll'));
-
-    //add() keeps the dice already in the box and only throws the new ones.
-    var addedDice = await diceBox.add(predetermined);
-    await sleep(500);
-
-    document.getElementById("acceptAndCloseDiceRollButton").style.display = "flex";
-
-    //Rerolling has to restart the whole check: the frozen dice and the added ones are one
-    //pool now, so there is no single notation left for RollDice to throw again.
-    document.getElementById("rerollDiceButton").style.display = "flex";
-    document.getElementById("rerollDiceButton").onclick = function () { RerollSkillCheck(); };
-
-    return addedDice;
-}
-
-//Takes dice back off the table without touching the ones that stay. diceIndexes are indexes
-//into the dice box's own list, which is the order the dice were added in.
-async function RemoveDiceFromBox(diceIndexes) {
-    if (diceIndexes.length == 0)
-        return;
-
-    await diceBox.remove(diceIndexes);
-    await sleep(200);
-}
 
 //Throws the d20 and the whole current buff/break pool again, keeping the buffs and breaks
 //the player has built up. Hard stress is already baked into BuffBreakTotal by the first
@@ -1045,9 +899,6 @@ function CloseDiceRollPanel() {
     ui.currentSkillCheckIsOpposed = false;
 }
 
-function sleep(ms) {
-    return new Promise(resolve => setTimeout(resolve, ms));
-}
 
 function ForgetSavedParty(partyID, partyName) {
     ConfirmWindowPopup(i18next.t('popups.want_to_forget_party', { partyName, partyName }), function () {
@@ -8800,3 +8651,6 @@ window.onresize = reportWindowSize;
 //Localization - registered last so SetupApp and everything it calls are defined.
 onLocalisationReady(SetupApp);
 initLocalisation();
+
+//Dice: the reroll button restarts the whole skill check (see features/dice.js).
+setSkillCheckRerollHandler(RerollSkillCheck);

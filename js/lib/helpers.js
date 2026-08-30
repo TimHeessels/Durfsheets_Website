@@ -310,3 +310,8 @@ export function sanitizeDiceString(input) {
         return `${count}d${sides}`;
     });
 }
+
+/** Resolve after `ms` milliseconds. Used to pace dice animations and Firebase writes. */
+export function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
