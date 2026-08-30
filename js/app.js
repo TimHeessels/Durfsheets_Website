@@ -774,6 +774,19 @@ document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
             return;
         }
 
+        //Permanent light never burns out, so a party whose light is entirely
+        //permanent has nothing to roll for. That is a good position to be in, not
+        //an error, so say so plainly instead of reusing the "no light" warning -
+        //and say it before asking the player to confirm a roll that cannot happen.
+        var depletableAvailable = 0;
+        for (const [key, value] of Object.entries(lightDice.uniquePlayersWithLightItems)) {
+            depletableAvailable += SafeParseInt(value['DepletableLightDiceActive']);
+        }
+        if (depletableAvailable < 1) {
+            InformationAlert(i18next.t('popups.only_permanent_light_info'), i18next.t('popups.only_permanent_light_title'), false);
+            return;
+        }
+
         await get(ref(fb.db, 'Parties/' + session.currentPartyID + '/LDRollActive')).then((snapshot) => {
             var isBlocked = false;
             if (snapshot.exists())
@@ -801,15 +814,6 @@ document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
                 //counted here - they never burn out, so they are never rolled for.
                 lightDiceToRoll += SafeParseInt(value['DepletableLightDiceActive']);
                 count++;
-            }
-
-            //Everyone's light could be permanent, which never burns out. There is
-            //then nothing to roll, and rolling "0d6" would put no dice on the table
-            //and leave the result handler with an empty result set.
-            if (lightDiceToRoll < 1) {
-                set(ref(fb.db, 'Parties/' + session.currentPartyID + '/LDRollActive'), false);
-                NegativeAlert(i18next.t('popups.no_light_dice_error'), i18next.t('popups.no_light_title'));
-                return;
             }
 
             RollDice(lightDiceToRoll + "d6", i18next.t('popups.light_dice_check_title', { listofcharacters: FormatListToReadable(charNames) }), async function (rollResult) {

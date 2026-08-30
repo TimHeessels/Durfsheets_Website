@@ -781,6 +781,8 @@
     "username_update_error": "Couldn't update username",
     "no_light_dice_error": "No one in the party is carrying light to roll.",
     "no_light_title": "No light",
+    "only_permanent_light_title": "No need to roll",
+    "only_permanent_light_info": "The party's light is all permanent, so none of it can burn out. There is nothing to roll for.",
     "someone_alright_light_error": "Someone is already rolling Light Dice for the party.",
     "not_needed_title": "Not needed.",
     "want_to_roll_title": "Do you wish to roll light dice for {{listofcharacters}}?",
