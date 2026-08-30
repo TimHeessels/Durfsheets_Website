@@ -1232,6 +1232,40 @@ async function ChangeTreasureValue(name, key) {
 }
 
 const existingIcons = {};
+/**
+ * Build the two-letter initials placeholder shown when a user has no avatar.
+ * `className` differs between the active-user panel and the character buttons.
+ */
+function CreateUserInitialsTag(userName, className) {
+    const nameText = document.createElement("div");
+    nameText.className = className;
+    if (userName == null)
+        nameText.innerHTML = "??";
+    else
+        nameText.innerHTML = userName.substr(0, 2).toUpperCase();
+    return nameText;
+}
+
+/**
+ * Fall back to the initials placeholder when an avatar image fails to load.
+ *
+ * The null-ImageURL case is handled inline where the icon is built; this covers
+ * the case where a URL exists but the request fails - an expired Google avatar
+ * URL, an offline/blocked CDN, or Firefox's Opaque Response Blocking, which
+ * rejects lh3.googleusercontent.com responses when the page is served over a
+ * local http:// origin. Without this the user is left with a broken-image icon.
+ */
+function AttachAvatarFallback(icon, userName, tagClassName, appendTo) {
+    icon.addEventListener('error', function () {
+        if (icon.dataset.avatarFailed) return; // only ever fall back once
+        icon.dataset.avatarFailed = "1";
+        icon.removeAttribute('src');
+        icon.style.backgroundColor = "black";
+        if (appendTo && !appendTo.querySelector('.' + tagClassName))
+            appendTo.appendChild(CreateUserInitialsTag(userName, tagClassName));
+    });
+}
+
 function UpdateActiveUserList() {
     const container = document.getElementById("ActiveUsers");
 
@@ -1257,16 +1291,13 @@ function UpdateActiveUserList() {
             existingIcons[uid]['icon'] = document.createElement("img");
         existingIcons[uid]['icon'].src = userData.ImageURL || "";
         existingIcons[uid]['icon'].className = "user-icon-static active-user-icon";
+        AttachAvatarFallback(existingIcons[uid]['icon'], userData.userName, "nameTagIcon", existingIcons[uid]['wrapper']);
         if (userData.ImageURL == null) {
+            // Mark as already handled: an empty src can itself fire 'error'.
+            existingIcons[uid]['icon'].dataset.avatarFailed = "1";
             existingIcons[uid]['icon'].style.backgroundColor = "black";
-            const nameText = document.createElement("div");
-            nameText.className = "nameTagIcon";
-            if (userData.userName == null)
-                nameText.innerHTML = "??";
-            else
-                nameText.innerHTML = userData.userName.substr(0, 2).toUpperCase();
             if (!existing)
-                existingIcons[uid]['wrapper'].appendChild(nameText);
+                existingIcons[uid]['wrapper'].appendChild(CreateUserInitialsTag(userData.userName, "nameTagIcon"));
         }
         if (!existing)
             existingIcons[uid]['wrapper'].appendChild(existingIcons[uid]['icon']);
@@ -1632,18 +1663,31 @@ function UpdateCharacterButtons() {
             iconCounts[viewingCharacter]++;
 
             button.appendChild(icon);
-            if (userData.ImageURL == null) {
-                icon.style.backgroundColor = "black";
-                const nameText = document.createElement("div");
-                nameText.className = "nameTagClass";
+
+            // Positioned initials placeholder, used for a missing URL and reused
+            // by the error fallback below when a URL is present but fails to load.
+            const addPositionedNameTag = function () {
+                const nameText = CreateUserInitialsTag(userData.userName, "nameTagClass");
                 nameText.style.position = "absolute";
                 nameText.style.right = `${-7 + offset * 8}px`;
                 nameText.style.top = (userInOverview) ? '17px' : '21px';
-                if (userData.userName == null)
-                    nameText.innerHTML = "??";
-                else
-                    nameText.innerHTML = userData.userName.substr(0, 2).toUpperCase();
                 button.appendChild(nameText);
+            };
+
+            icon.addEventListener('error', function () {
+                if (icon.dataset.avatarFailed) return; // only ever fall back once
+                icon.dataset.avatarFailed = "1";
+                icon.removeAttribute('src');
+                icon.style.backgroundColor = "black";
+                addPositionedNameTag();
+            });
+
+            if (userData.ImageURL == null) {
+                // Mark as already handled: an empty src can itself fire 'error',
+                // which would otherwise append a second name tag.
+                icon.dataset.avatarFailed = "1";
+                icon.style.backgroundColor = "black";
+                addPositionedNameTag();
             }
         } else {
             // Check if +X label already exists
