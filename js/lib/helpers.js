@@ -1,4 +1,9 @@
-function distributeAmount(totalAmount, shares) {
+// Shared helper functions for DurfSheets.
+// Extracted verbatim from the former js/functions.js (classic script).
+// Behaviour is unchanged; each function is now an explicit named export.
+
+
+export function distributeAmount(totalAmount, shares) {
     const totalShares = shares.reduce((sum, share) => sum + share, 0);
 
     if (totalShares === 0) {
@@ -28,50 +33,12 @@ function distributeAmount(totalAmount, shares) {
 }
 
 //Search update
-function updateSearchList(input, list, categoryListToCheck) {
-    // Declare variables
-    var input, filter, ul, li, a, i, txtValue;
-    input = document.getElementById(input);
-    filter = input.value.toUpperCase();
-    ul = document.getElementById(list);
-    li = ul.getElementsByTagName('li');
 
-    // Loop through all list items, and hide those who don't match the search query
-    for (i = 0; i < li.length; i++) {
-        a = li[i].getElementsByTagName("a")[0];
-        txtValue = a.textContent || a.innerText;
-
-        var canDisplay = true;
-        if (categoryListToCheck != null)
-            canDisplay = categoryListToCheck.includes(li[i].dataset.presetcategory) || categoryListToCheck.includes("all");
-
-        console.log("canDisplay: "+canDisplay);
-        if (txtValue.toUpperCase().indexOf(filter) > -1 && canDisplay) {
-            li[i].style.display = "";
-        } else {
-            li[i].style.display = "none";
-        }
-    }
-}
-
-function inc(element) {
-    event.preventDefault();
-    let el = document.querySelector(`[id="${element}"]`);
-    el.value = SafeParseInt(el.value, -999999, 999999) + 1;
-    el.dispatchEvent(new Event('input', { bubbles: true }))
-}
-function dec(element) {
-    event.preventDefault();
-    let el = document.querySelector(`[id="${element}"]`);
-    el.value = SafeParseInt(el.value, -999999, 999999) - 1;
-    el.dispatchEvent(new Event('input', { bubbles: true }))
-}
-
-function GetUniqueID() {
+export function GetUniqueID() {
     return Date.now().toString(36) + Math.random().toString(36).substring(2, 12).padStart(12, 0);
 }
 
-function SafeParseInt(value, minClamp = 0, maxClamp = 99999999) {
+export function SafeParseInt(value, minClamp = 0, maxClamp = 99999999) {
     if (value === null || value === '') {
         return minClamp;
     }
@@ -82,7 +49,7 @@ function SafeParseInt(value, minClamp = 0, maxClamp = 99999999) {
     return returnValue;
 }
 
-function SafeParseBool(value, defaultValue = false) {
+export function SafeParseBool(value, defaultValue = false) {
     if (value === null || value === '') {
         return defaultValue;
     }
@@ -100,7 +67,7 @@ function SafeParseBool(value, defaultValue = false) {
     return defaultValue;
 }
 
-function LimitStringLength(stringText, stringLength = 45) {
+export function LimitStringLength(stringText, stringLength = 45) {
     if (stringText.length > stringLength) {
         NegativeAlert(i18next.t('popups.text_too_long_corrected_error'));
         return stringText.substring(0, stringLength);
@@ -108,7 +75,7 @@ function LimitStringLength(stringText, stringLength = 45) {
     return stringText;
 }
 
-function downloadJSON(data, filename) {
+export function downloadJSON(data, filename) {
     const blob = new Blob([data], { type: "application/json" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
@@ -119,7 +86,7 @@ function downloadJSON(data, filename) {
     URL.revokeObjectURL(link.href); // Free memory
 }
 
-function ConfirmWindowPopup(textToDisplay, confirmedFunction, deniedAction = null) {
+export function ConfirmWindowPopup(textToDisplay, confirmedFunction, deniedAction = null) {
     Swal.fire({
         text: textToDisplay,
         icon: "warning",
@@ -137,7 +104,7 @@ function ConfirmWindowPopup(textToDisplay, confirmedFunction, deniedAction = nul
     });
 }
 
-function NegativeAlert(alertText, title) {
+export function NegativeAlert(alertText, title) {
     Swal.fire({
         title: title,
         text: alertText,
@@ -146,7 +113,7 @@ function NegativeAlert(alertText, title) {
     })
 }
 
-function LogUpdateToast(toastText) {
+export function LogUpdateToast(toastText) {
     Toastify({
         text: toastText,
         duration: 10000,
@@ -163,12 +130,12 @@ function LogUpdateToast(toastText) {
     }).showToast();
 }
 
-function CheckIfNumber(input) {
+export function CheckIfNumber(input) {
     input = String(input).trim();
     return (/^\d+$/.test(input));
 }
 
-function CheckIfDiceInput(input) {
+export function CheckIfDiceInput(input) {
     if (CheckIfNumber(input))
         return false;
 
@@ -186,7 +153,7 @@ function CheckIfDiceInput(input) {
     return matches && totalLength === input.replace(/\s+/g, '');
 }
 
-function FormatDictionaryToReadable(listToFormat) {
+export function FormatDictionaryToReadable(listToFormat) {
     const items = [];
     for (const [key, value] of Object.entries(listToFormat)) {
         items.push(i18next.t('item_plural_description', { count: value, key }));
@@ -199,7 +166,7 @@ function FormatDictionaryToReadable(listToFormat) {
     return formatter.format(items);
 }
 
-function FormatListToReadable(listToFormat) {
+export function FormatListToReadable(listToFormat) {
     const formatter = new Intl.ListFormat(i18next.language, {
         style: 'long',
         type: 'conjunction'
@@ -207,7 +174,7 @@ function FormatListToReadable(listToFormat) {
     return formatter.format(listToFormat);
 }
 
-function formatTimestamp(unixTimestamp) {
+export function formatTimestamp(unixTimestamp) {
     // Convert to milliseconds
     const date = new Date(unixTimestamp);
 
@@ -222,7 +189,7 @@ function formatTimestamp(unixTimestamp) {
     });
 }
 
-function generateDistinctColors(count) {
+export function generateDistinctColors(count) {
     const colors = [];
     const saturation = 70; // percent
     const lightness = 50; // percent
@@ -236,7 +203,7 @@ function generateDistinctColors(count) {
     return colors;
 }
 
-function hslToHex(h, s, l) {
+export function hslToHex(h, s, l) {
     s /= 100;
     l /= 100;
 
@@ -257,7 +224,9 @@ function hslToHex(h, s, l) {
 }
 
 //TODO: Reorder with respect to inventory type
-function reorderItemList(itemList, oldIndex, newIndex, inventoryType) {
+
+//TODO: Reorder with respect to inventory type
+export function reorderItemList(itemList, oldIndex, newIndex, inventoryType) {
     const targetType = inventoryType ?? 'backpack';
 
     // Filter only items matching the given (or default) InventoryType
@@ -285,8 +254,7 @@ function reorderItemList(itemList, oldIndex, newIndex, inventoryType) {
     return { ...itemList };
 }
 
-
-function isValidInt(input) {
+export function isValidInt(input) {
     input = input.trim();
     // Check: plain number (integer or decimal, positive or negative)
     if (/^-?\d+(\.\d+)?$/.test(input)) {
@@ -294,13 +262,13 @@ function isValidInt(input) {
     }
 }
 
-function isValidDice(input) {
+export function isValidDice(input) {
     input = input.trim();
     // Check: dice expression in form number-d-number (e.g. 1d6, 2d8)
     return /^\d+d\d+$/.test(input);
 }
 
-function convertToPredetermined(rollStr) {
+export function convertToPredetermined(rollStr) {
     // Match things like:
     // 1d6, 2w10, 3test8, 4roll, 5dice (no sides)
     const diceRegex = /(\d+)\s*([a-zA-Z]+)\s*(\d+)?/g;
@@ -329,7 +297,7 @@ function convertToPredetermined(rollStr) {
     return `${baseRoll}@${predetermined.join(',')}`;
 }
 
-function sanitizeDiceString(input) {
+export function sanitizeDiceString(input) {
     const allowed = [4, 6, 8, 10, 12, 20, 100];
     return input.replace(/(\d+)d(\d+)/gi, (match, count, sides) => {
         sides = parseInt(sides, 10);

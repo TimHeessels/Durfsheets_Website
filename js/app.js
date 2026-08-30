@@ -2,6 +2,17 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.8.1/firebas
 import { getDatabase, child, set, update, remove, get, ref, push, onValue, onChildAdded, onChildChanged, off, increment, serverTimestamp, onDisconnect } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-database.js";
 import { getAuth, sendPasswordResetEmail, updateProfile, signInWithPopup, signInAnonymously, GoogleAuthProvider, signOut, deleteUser, fetchSignInMethodsForEmail, signInWithEmailAndPassword, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-auth.js";
 
+// Shared helpers, formerly the global functions from js/functions.js.
+import {
+    distributeAmount, GetUniqueID, SafeParseInt, SafeParseBool, LimitStringLength,
+    downloadJSON, ConfirmWindowPopup, NegativeAlert, LogUpdateToast, CheckIfDiceInput,
+    FormatDictionaryToReadable, FormatListToReadable, formatTimestamp,
+    generateDistinctColors, reorderItemList, isValidInt, isValidDice,
+    convertToPredetermined
+} from './lib/helpers.js?v=20';
+import { updateSearchList } from './lib/dom-helpers.js?v=20';
+import d20 from './lib/d20.js?v=20';
+
 
 //Version numbering
 var applicationVersion = 20;
@@ -185,7 +196,7 @@ function updateStaticText() {
 
 //Dicebox
 //Link: https://deepwiki.com/3d-dice/dice-box-threejs/7-advanced-usage
-import DiceBox from '../js/dice-box-threejs.es.js'
+import DiceBox from './vendor/dice-box-threejs.es.js?v=20'
 var diceBox = null;
 var miniDiceBox = null;
 window.onload = async function () {

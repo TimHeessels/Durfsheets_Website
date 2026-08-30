@@ -5,9 +5,10 @@
  *
  * @author Michael Enger <mike@thelonelycoder.com>
  * @licence MIT
+ *
+ * Converted to an ES module for DurfSheets. Behaviour is unchanged; the previous
+ * IIFE wrapper and window/exports assignment were replaced by `export default`.
  */
-(function() {
-"use strict";
 
 var d20 = {
 
@@ -100,12 +101,4 @@ var d20 = {
     }
 };
 
-if (typeof window != 'undefined') {
-    window.d20 = d20;
-} else if (typeof exports != 'undefined') {
-    for (var k in d20) {
-        exports[k] = d20[k];
-    }
-}
-
-})();
+export default d20;
