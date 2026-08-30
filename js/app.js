@@ -12,10 +12,15 @@ import {
 } from './lib/helpers.js?v=20';
 import { updateSearchList } from './lib/dom-helpers.js?v=20';
 import d20 from './lib/d20.js?v=20';
+import { applicationVersion, firebaseConfigBeta, firebaseConfigPrivate, IMGUR_CLIENT_ID } from './core/config.js?v=20';
+import {
+    intItemStatsDict, stringValueStatsDict, boolItemStatsDict, enemyStatblocks,
+    defaultValues, traitModifiers, characterStats, researchEventsAmount,
+    carousingEventsAmount, blunderTableAmount, hirelingPossibleBackgrounds,
+    hirelingPossibleQuirks, character_possible_names
+} from './core/constants.js?v=20';
 
 
-//Version numbering
-var applicationVersion = 20;
 
 //VARIABLES
 const itemTipInstances = [];
@@ -52,12 +57,6 @@ var worldEvents = [];
 var originalTitle = "Durf Sheets";
 let notificationCount = 0;
 let isPageFocused = true;
-var researchEventsAmount = 6;
-var carousingEventsAmount = 20;
-var blunderTableAmount = 36;
-var hirelingPossibleBackgrounds = 20;
-var hirelingPossibleQuirks = 20;
-var character_possible_names = 100;
 var selecterCharTraitList = [];
 var sessionTotalXP = 0;
 var sessionTotalGold = 0;
@@ -78,62 +77,11 @@ InventorySystem['backpack'].OpenInventorySlots = 0;
 var EquippedLightItems = [];
 var itemList = [];
 
-//Stat dicts
-var intItemStatsDict = [
-    "BoxSize",
-    "ArmorValue",
-    "DamageReduction",
-    "DepletableLightDice",
-    "PermanentLightDice",
-    "ArcaneBlocks",
-    "ArcaneStrikes",
-];
-var stringValueStatsDict = [
-    "WeaponValue"
-]
-var boolItemStatsDict = [
-    "IsMagical",
-    "IsBroken",
-    "IsEquipped"
-];
-var enemyStatblocks = [
-    "Wounds",
-    "HD",
-    "Armor",
-    "DamageReduction",
-    "Skill",
-    "Morale",
-];
 
-//Default values
-const defaultValues = { //Can use dice connotation, but check if code supports it
-    "write_down_spells": 200,
-    "critNumber": 20,
-    "xpToNextLevel": 1000,
-    "healingNightRest": 1,
-    "stressReleaseNightRest": "1d6"
-}
 
-//Traitmodifiers
-const traitModifiers = [
-    "write_down_spells_mod",
-    "crit_number_mod",
-    "inventory_number_mod",
-    "magic_number_mod",
-    "death_die_mod",
-    "xp_mod",
-    "release_stress_crit_mod",
-    "healing_night_rest_mod",
-    "stress_night_rest_mod",
-    "healing_short_rest_mod",
-    "stress_short_rest_mod",
-    "tax_deduction_mod"
-];
 
 var bubblerOptions;
 
-//Possible character stats
-const characterStats = ['STR', 'DEX', 'WIL'];
 
 //Localization
 i18next
@@ -351,26 +299,6 @@ function RerollSkillCheck() {
 }
 
 //Firebase setup
-const firebaseConfigBeta = {
-    apiKey: "AIzaSyDGWUcWtaqo_lxqGol7vXXReHjxLhPrdqE",
-    authDomain: "durfsheetsbeta.firebaseapp.com",
-    databaseURL: "https://durfsheetsbeta-default-rtdb.europe-west1.firebasedatabase.app",
-    projectId: "durfsheetsbeta",
-    storageBucket: "durfsheetsbeta.firebasestorage.app",
-    messagingSenderId: "44553388954",
-    appId: "1:44553388954:web:e6ca8cc26967eadcfb7023",
-    measurementId: "G-FEHT4FE529"
-};
-const firebaseConfigPrivate = {
-    apiKey: "AIzaSyA1DkZmjDaC2ACPRGYfLoNhhqwHMGH6RMg",
-    authDomain: "durfsheets.firebaseapp.com",
-    databaseURL: "https://durfsheets-default-rtdb.europe-west1.firebasedatabase.app",
-    projectId: "durfsheets",
-    storageBucket: "durfsheets.firebasestorage.app",
-    messagingSenderId: "598898464221",
-    appId: "1:598898464221:web:2fdb3af2132fd47b969234",
-    measurementId: "G-P8P1N1DSMP"
-};
 function SetupApp() {
 
     var betaType = "internal"; //internal or external
@@ -6007,7 +5935,6 @@ document.getElementById('DeleteImageButton').addEventListener('click', function 
     });
 });
 
-const IMGUR_CLIENT_ID = 'bf5edc870b2235b';
 async function UploadImageToImgur(file, callback) {
     if (!file) {
         alert(i18next.t('popups.select_file_confirm'));

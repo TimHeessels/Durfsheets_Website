@@ -1,0 +1,65 @@
+// Immutable data tables and schema definitions for DurfSheets.
+// Extracted verbatim from js/app.js; none of these are ever reassigned or mutated.
+
+//Stat dicts
+export const intItemStatsDict = [
+    "BoxSize",
+    "ArmorValue",
+    "DamageReduction",
+    "DepletableLightDice",
+    "PermanentLightDice",
+    "ArcaneBlocks",
+    "ArcaneStrikes",
+];
+export const stringValueStatsDict = [
+    "WeaponValue"
+]
+export const boolItemStatsDict = [
+    "IsMagical",
+    "IsBroken",
+    "IsEquipped"
+];
+export const enemyStatblocks = [
+    "Wounds",
+    "HD",
+    "Armor",
+    "DamageReduction",
+    "Skill",
+    "Morale",
+];
+
+//Default values
+export const defaultValues = { //Can use dice connotation, but check if code supports it
+    "write_down_spells": 200,
+    "critNumber": 20,
+    "xpToNextLevel": 1000,
+    "healingNightRest": 1,
+    "stressReleaseNightRest": "1d6"
+}
+
+//Traitmodifiers
+export const traitModifiers = [
+    "write_down_spells_mod",
+    "crit_number_mod",
+    "inventory_number_mod",
+    "magic_number_mod",
+    "death_die_mod",
+    "xp_mod",
+    "release_stress_crit_mod",
+    "healing_night_rest_mod",
+    "stress_night_rest_mod",
+    "healing_short_rest_mod",
+    "stress_short_rest_mod",
+    "tax_deduction_mod"
+];
+
+//Possible character stats
+export const characterStats = ['STR', 'DEX', 'WIL'];
+
+// Sizes of the randomised lookup tables held in the localisation files.
+export const researchEventsAmount = 6;
+export const carousingEventsAmount = 20;
+export const blunderTableAmount = 36;
+export const hirelingPossibleBackgrounds = 20;
+export const hirelingPossibleQuirks = 20;
+export const character_possible_names = 100;
