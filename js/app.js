@@ -1104,8 +1104,8 @@ function sleep(ms) {
     return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-function ForgetSavedParty(partyID, session.partyName) {
-    ConfirmWindowPopup(i18next.t('popups.want_to_forget_party', { session.partyName, session.partyName }), function () {
+function ForgetSavedParty(partyID, partyName) {
+    ConfirmWindowPopup(i18next.t('popups.want_to_forget_party', { partyName, partyName }), function () {
         remove(ref(fb.db, "Users/" + session.user.uid + "/PreviousParties/" + partyID));
     });
 }
