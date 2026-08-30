@@ -1,6 +1,11 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-app.js";
-import { getDatabase, child, set, update, remove, get, ref, push, onValue, onChildAdded, onChildChanged, off, increment, serverTimestamp, onDisconnect } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-database.js";
-import { getAuth, sendPasswordResetEmail, updateProfile, signInWithPopup, signInAnonymously, GoogleAuthProvider, signOut, deleteUser, fetchSignInMethodsForEmail, signInWithEmailAndPassword, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-auth.js";
+import {
+    initFirebase,
+    child, set, update, remove, get, ref, push, onValue,
+    onChildAdded, onChildChanged, off, increment, serverTimestamp, onDisconnect,
+    sendPasswordResetEmail, updateProfile, signInWithPopup, signInAnonymously,
+    GoogleAuthProvider, signOut, deleteUser, fetchSignInMethodsForEmail,
+    signInWithEmailAndPassword, createUserWithEmailAndPassword
+} from './core/firebase.js?v=20';
 
 // Shared helpers, formerly the global functions from js/functions.js.
 import {
@@ -12,7 +17,7 @@ import {
 } from './lib/helpers.js?v=20';
 import { updateSearchList } from './lib/dom-helpers.js?v=20';
 import d20 from './lib/d20.js?v=20';
-import { applicationVersion, betaType, firebaseConfigBeta, firebaseConfigPrivate, IMGUR_CLIENT_ID } from './core/config.js?v=20';
+import { applicationVersion, IMGUR_CLIENT_ID } from './core/config.js?v=20';
 import {
     intItemStatsDict, stringValueStatsDict, boolItemStatsDict, enemyStatblocks,
     defaultValues, traitModifiers, characterStats, researchEventsAmount,
@@ -20,6 +25,7 @@ import {
     hirelingPossibleQuirks, character_possible_names
 } from './core/constants.js?v=20';
 import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=20';
+import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=20';
 
 
 
@@ -42,65 +48,6 @@ inventory.InventorySystem['backpack'].OpenInventorySlots = 0;
 
 var bubblerOptions;
 
-
-//Localization
-i18next
-    .use(i18nextHttpBackend)
-    .init({
-        lng: 'en',
-        interpolation: {
-            escapeValue: false // ← Allow raw HTML interpolation
-        },
-        fallbackLng: 'en',
-        backend: {
-            loadPath: './localisation/{{lng}}.json?v=' + applicationVersion
-        },
-        returnNull: false,
-        parseMissingKeyHandler: function (key) {
-            return `[missing] ${key}`;
-        }
-    }, function (err, t) {
-        if (err) return console.error(err);
-        updateStaticText();
-    });
-
-i18next.on('loaded', (loaded) => {
-    console.log("Loaded languages:", loaded);
-    SetupApp();
-});
-
-//TESTING
-/*
-i18next.t = function (key) {
-    return "#" + key + "#";
-};
-*/
-//TESTING
-
-//Changing language
-function changeLang(lang) {
-    i18next.changeLanguage(lang, (err, t) => {
-        if (err) return console.error(err);
-        console.log("lang set to " + lang);
-        updateStaticText();
-    });
-}
-function updateStaticText() {
-    document.querySelectorAll('[static-i18n]').forEach(el => {
-        const key = el.getAttribute('static-i18n');
-
-        // Collect all data attributes starting with "data-" except "data-i18n"
-        const vars = {};
-        for (const attr of el.attributes) {
-            if (attr.name.startsWith('data-') && attr.name !== 'data-i18n') {
-                const varName = attr.name.slice(5); // remove 'data-'
-                vars[varName] = attr.value;
-            }
-        }
-
-        el.innerHTML = i18next.t(key, vars);
-    });
-}
 
 //Dicebox
 //Link: https://deepwiki.com/3d-dice/dice-box-threejs/7-advanced-usage
@@ -262,9 +209,7 @@ function RerollSkillCheck() {
 function SetupApp() {
 
     // Initialize Firebase
-    fb.app = initializeApp(betaType == "internal" ? firebaseConfigPrivate : firebaseConfigBeta);
-    fb.db = getDatabase(fb.app);
-    fb.auth = getAuth(fb.app);
+    initFirebase();
 
     //Setup authentication
     fb.auth.onAuthStateChanged((changedUser) => {
@@ -8807,3 +8752,7 @@ function ShowPrivacyNotification() {
 }
 
 window.onresize = reportWindowSize;
+
+//Localization - registered last so SetupApp and everything it calls are defined.
+onLocalisationReady(SetupApp);
+initLocalisation();
