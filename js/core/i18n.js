@@ -8,7 +8,7 @@
 // create an import cycle. Instead app.js registers its starter via
 // onLocalisationReady(), and this module invokes it - the same call, at the same
 // moment, without the cycle.
-import { applicationVersion } from './config.js?v=20';
+import { applicationVersion } from './config.js?v=21';
 
 let appStarter = null;
 

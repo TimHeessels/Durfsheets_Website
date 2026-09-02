@@ -1,13 +1,6 @@
 // Application configuration for DurfSheets.
 //
-// NOTE: the Firebase config and the Imgur client id below are shipped to the
-// browser and were already public in the previous single-file app.js. Moving
-// them here does not change their exposure, but it also does not make this file
-// a secret store - do not add anything here that must stay private.
-
-// `applicationVersion` is USER-FACING: it drives the changelog loop, the version
-// string in Credits, and LastSeenVersion in Firebase. Bumping it shows every user
-// an "updated" popup, so do not bump it merely to bust a cache.
+//Run to update caching stuff node tools/bump-cache.mjs
 export const applicationVersion = 21;
 
 // Selects which Firebase project the app talks to.

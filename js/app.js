@@ -5,7 +5,7 @@ import {
     sendPasswordResetEmail, updateProfile, signInWithPopup, signInAnonymously,
     GoogleAuthProvider, signOut, deleteUser, fetchSignInMethodsForEmail,
     signInWithEmailAndPassword, createUserWithEmailAndPassword
-} from './core/firebase.js?v=20';
+} from './core/firebase.js?v=21';
 
 // Shared helpers, formerly the global functions from js/functions.js.
 import {
@@ -14,22 +14,22 @@ import {
     FormatDictionaryToReadable, FormatListToReadable, formatTimestamp,
     generateDistinctColors, reorderItemList, isValidInt, isValidDice,
     convertToPredetermined, sleep
-} from './lib/helpers.js?v=20';
-import { updateSearchList } from './lib/dom-helpers.js?v=20';
-import d20 from './lib/d20.js?v=20';
-import { applicationVersion, IMGUR_CLIENT_ID } from './core/config.js?v=20';
+} from './lib/helpers.js?v=21';
+import { updateSearchList } from './lib/dom-helpers.js?v=21';
+import d20 from './lib/d20.js?v=21';
+import { applicationVersion, IMGUR_CLIENT_ID } from './core/config.js?v=21';
 import {
     intItemStatsDict, stringValueStatsDict, boolItemStatsDict, enemyStatblocks,
     defaultValues, traitModifiers, characterStats, researchEventsAmount,
     carousingEventsAmount, accountingEventsAmount, blunderTableAmount,
     hirelingPossibleBackgrounds, hirelingPossibleQuirks, character_possible_names
-} from './core/constants.js?v=20';
-import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=20';
-import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=20';
-import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox, setSkillCheckRerollHandler } from './features/dice.js?v=20';
+} from './core/constants.js?v=21';
+import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=21';
+import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=21';
+import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox, setSkillCheckRerollHandler } from './features/dice.js?v=21';
 import { BuildLog, BuildSessionRecap, BuildRumoursWindow, BuildQuestsWindow,
-         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=20';
-import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder } from './features/images.js?v=20';
+         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=21';
+import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder } from './features/images.js?v=21';
 
 
 
@@ -589,7 +589,7 @@ function TraitModifierChanged(id, sign, value) {
     newMod['value'] = value;
     newMod['sign'] = sign;
     ui.currentTraitModifiers[id] = newMod;
-    console.log(`Modifier '${id}' changed: ${sign}${value} entry ${currentTraitModifiers[id]}`);
+    console.log(`Modifier '${id}' changed: ${sign}${value} entry ${ui.currentTraitModifiers[id]}`);
     document.getElementById(id + '_div').style.color = (isValidDice(value) || isValidInt(value)) ? "green" : "red";
 }
 
@@ -601,7 +601,7 @@ function resetTitle() {
 
 function updateTitle() {
     if (session.notificationCount > 0) {
-        document.title = `(${notificationCount}) ${originalTitle}`;
+        document.title = `(${session.notificationCount}) ${session.originalTitle}`;
     } else {
         document.title = "Durf Sheets";
     }
@@ -7159,7 +7159,7 @@ function PopupCheckSkillCheck(element, isCastingSpell) {
             const listEl = document.getElementById('skillCheckOptionList');
 
             const RenderModalState = () => {
-                var selected = IsSelectable(gm.selectedEnemy) ? selectedEnemy : -1;
+                var selected = IsSelectable(gm.selectedEnemy) ? gm.selectedEnemy : -1;
 
                 confirmButton.textContent = selected != -1
                     ? i18next.t('opposed_roll_button', { element: elementLabel, enemyName: GetEnemyDisplayName(gm.activeEnemies[selected]) })
@@ -7197,7 +7197,7 @@ function PopupCheckSkillCheck(element, isCastingSpell) {
         if (!result.isConfirmed)
             return;
 
-        var selected = IsSelectable(gm.selectedEnemy) ? selectedEnemy : -1;
+        var selected = IsSelectable(gm.selectedEnemy) ? gm.selectedEnemy : -1;
 
         if (selected == -1) {
             ui.currentSkillCheckIsOpposed = false;
