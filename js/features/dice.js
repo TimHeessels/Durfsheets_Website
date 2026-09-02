@@ -8,11 +8,11 @@
 // feature (it calls SkillCheckStart and CountHardStress) and only happens to be
 // triggered from AddDice's reroll button. It is injected via
 // setSkillCheckRerollHandler() so this module does not depend on skill-check.
-import DiceBox from '../vendor/dice-box-threejs.es.js?v=21';
-import { NegativeAlert, convertToPredetermined, sleep } from '../lib/helpers.js?v=21';
-import { ref, set, remove } from '../core/firebase.js?v=21';
-import { fb, session } from '../core/state.js?v=21';
-import { getDiceTheme, DEFAULT_DICE_THEME } from '../core/dice-themes.js?v=21';
+import DiceBox from '../vendor/dice-box-threejs.es.js?v=22';
+import { NegativeAlert, convertToPredetermined, sleep } from '../lib/helpers.js?v=22';
+import { ref, set, remove } from '../core/firebase.js?v=22';
+import { fb, session } from '../core/state.js?v=22';
+import { getDiceTheme, DEFAULT_DICE_THEME } from '../core/dice-themes.js?v=22';
 
 let skillCheckRerollHandler = null;
 

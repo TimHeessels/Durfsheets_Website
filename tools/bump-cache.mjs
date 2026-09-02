@@ -13,6 +13,13 @@
 // URL and needs its own marker, or the browser serves cached module code beneath
 // a freshly-loaded entry point.
 //
+// The JSON data files under JsonFiles/ are fetched at runtime from app.js and
+// carry their own markers built from applicationVersion, so they are covered by
+// rewriting app.js rather than by listing them here. They MUST stay busted: the
+// item picker resolves each row's name through i18next, so a stale
+// PresetItems.json paired with a fresh en.json renders "[missing]
+// preset_items.<key>_name" for any item a release removed.
+//
 // Vendor files under js/vendor/ are deliberately left alone: they only change
 // when the library itself is replaced, at which point the filename or contents
 // change anyway.

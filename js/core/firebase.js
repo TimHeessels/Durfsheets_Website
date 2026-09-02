@@ -21,8 +21,8 @@ import {
     createUserWithEmailAndPassword
 } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-auth.js";
 
-import { betaType, firebaseConfigBeta, firebaseConfigPrivate } from './config.js?v=21';
-import { fb } from './state.js?v=21';
+import { betaType, firebaseConfigBeta, firebaseConfigPrivate } from './config.js?v=22';
+import { fb } from './state.js?v=22';
 
 /**
  * Create the Firebase app, database and auth singletons and store them on `fb`.

@@ -54,7 +54,9 @@ export const character = {
 
 // Inventory and item state.
 export const inventory = {
-    itemList: [],
+    //Keyed by Firebase push-ID, so this must be an object: string keys on an array are
+    //invisible to JSON/Firebase serialisation, which would write an empty node.
+    itemList: {},
     InventorySystem: {},
     EquippedLightItems: [],
     inventoryDivs: {},

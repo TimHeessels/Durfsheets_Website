@@ -5,7 +5,7 @@ import {
     sendPasswordResetEmail, updateProfile, signInWithPopup, signInAnonymously,
     GoogleAuthProvider, signOut, deleteUser, fetchSignInMethodsForEmail,
     signInWithEmailAndPassword, createUserWithEmailAndPassword
-} from './core/firebase.js?v=21';
+} from './core/firebase.js?v=22';
 
 // Shared helpers, formerly the global functions from js/functions.js.
 import {
@@ -14,22 +14,22 @@ import {
     FormatDictionaryToReadable, FormatListToReadable, formatTimestamp,
     generateDistinctColors, reorderItemList, isValidInt, isValidDice,
     convertToPredetermined, sleep
-} from './lib/helpers.js?v=21';
-import { updateSearchList } from './lib/dom-helpers.js?v=21';
-import d20 from './lib/d20.js?v=21';
-import { applicationVersion, IMGUR_CLIENT_ID } from './core/config.js?v=21';
+} from './lib/helpers.js?v=22';
+import { updateSearchList } from './lib/dom-helpers.js?v=22';
+import d20 from './lib/d20.js?v=22';
+import { applicationVersion, IMGUR_CLIENT_ID } from './core/config.js?v=22';
 import {
     intItemStatsDict, stringValueStatsDict, boolItemStatsDict, enemyStatblocks,
     defaultValues, traitModifiers, characterStats, researchEventsAmount,
     carousingEventsAmount, accountingEventsAmount, blunderTableAmount,
     hirelingPossibleBackgrounds, hirelingPossibleQuirks, character_possible_names
-} from './core/constants.js?v=21';
-import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=21';
-import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=21';
-import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox, setSkillCheckRerollHandler } from './features/dice.js?v=21';
+} from './core/constants.js?v=22';
+import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=22';
+import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=22';
+import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox, setSkillCheckRerollHandler } from './features/dice.js?v=22';
 import { BuildLog, BuildSessionRecap, BuildRumoursWindow, BuildQuestsWindow,
-         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=21';
-import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder } from './features/images.js?v=21';
+         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=22';
+import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder } from './features/images.js?v=22';
 
 
 
@@ -351,7 +351,7 @@ function SetupActiveParty() {
         UpdateActiveEnemylist();
     });
 
-    fetch('JsonFiles/PresetItems.json')
+    fetch('JsonFiles/PresetItems.json?v=' + applicationVersion)
         .then(response => response.json())
         .then(data => {
             presets.databasePresetItems = data;
@@ -364,7 +364,7 @@ function SetupActiveParty() {
             console.error('Error loading PresetItems.json:', error);
         });
 
-    fetch('JsonFiles/PresetEnemyList.json')
+    fetch('JsonFiles/PresetEnemyList.json?v=' + applicationVersion)
         .then(response => response.json())
         .then(data => {
             presets.databasePresetEnemies = data;
@@ -377,7 +377,7 @@ function SetupActiveParty() {
             console.error('Error loading PresetEnemyList.json:', error);
         });
 
-    fetch('JsonFiles/PresetSpells.json')
+    fetch('JsonFiles/PresetSpells.json?v=' + applicationVersion)
         .then(response => response.json())
         .then(data => {
             presets.databasePresetSpells = data;
@@ -390,7 +390,7 @@ function SetupActiveParty() {
         });
 
     //Setup character generation stuff
-    fetch('JsonFiles/CharacterGenerator.json')
+    fetch('JsonFiles/CharacterGenerator.json?v=' + applicationVersion)
         .then(response => response.json())
         .then(data => {
             presets.databaseCharacterGenerator = data;
@@ -2305,7 +2305,11 @@ document.getElementById("ConfirmPlayerButton").addEventListener("click", async f
                     }
                     var tradingPlayerOpenInventorySlots = snapshot.val();
 
-                    var inventoryTypeToCheck = 'backpack';
+                    //Respect the item's own container where the receiver has one, falling
+                    //back to the backpack the same way AddItem does.
+                    var inventoryTypeToCheck = tempItem['InventoryType'];
+                    if (inventoryTypeToCheck == null || tradingPlayerOpenInventorySlots[inventoryTypeToCheck] == null)
+                        inventoryTypeToCheck = 'backpack';
 
                     if (tradingPlayerOpenInventorySlots[inventoryTypeToCheck] == null) {
                         NegativeAlert(i18next.t('popups.cannot_trade'));
@@ -2320,10 +2324,12 @@ document.getElementById("ConfirmPlayerButton").addEventListener("click", async f
 
                         console.log("tradingPlayerID: " + tradingPlayerID);
                         //Add item to trading player, they may have this item already but we're just letting the fallback combiner handle this
+                        //Land it in the container we just decremented, not whatever the giver called it
+                        tempItem['InventoryType'] = inventoryTypeToCheck;
                         set(ref(fb.db, "Parties/" + session.currentPartyID + "/Characters/" + tradingPlayerID + "/Items/" + GetUniqueID()), tempItem);
 
                         //Also update their inventory space left premature
-                        set(ref(fb.db, "Parties/" + session.currentPartyID + "/Characters/" + tradingPlayerID + "/" + inventoryTypeToCheck + "/OpenInventorySlots"), newInventorysize);
+                        set(ref(fb.db, "Parties/" + session.currentPartyID + "/Characters/" + tradingPlayerID + "/InventorySystem/" + inventoryTypeToCheck + "/OpenInventorySlots"), newInventorysize);
 
                         //Remove item from giving player
                         RemoveItem(inventory.itemIDInspecting);
@@ -4875,7 +4881,8 @@ function updateSlotUsability(inventoryType) {
 function UpdateItemSlots(itemToFill) {
 
     //Reset calculated stats based on item data
-    inventory.itemList = [];
+    //Object, not array - itemList is keyed by Firebase push-ID (see state.js)
+    inventory.itemList = {};
     inventory.EquippedLightItems = [];
     if (lastKnownVariables['Arcane'] == null)
         lastKnownVariables['Arcane'] = [];

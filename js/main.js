@@ -10,10 +10,10 @@
 // app.js is loaded with a DYNAMIC import on purpose: static `import` declarations
 // are hoisted and would evaluate app.js BEFORE the assignments below, whereas the
 // bridge must be in place first. Do not convert this to a static import.
-import { inc, dec, updateSearchList } from './lib/dom-helpers.js?v=21';
+import { inc, dec, updateSearchList } from './lib/dom-helpers.js?v=22';
 
 window.inc = inc;
 window.dec = dec;
 window.updateSearchList = updateSearchList;
 
-await import('./app.js?v=21');
+await import('./app.js?v=22');

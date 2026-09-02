@@ -1,13 +1,8 @@
-// Application configuration for DurfSheets.
-//
-//Run to update caching stuff node tools/bump-cache.mjs
-export const applicationVersion = 21;
 
-// Selects which Firebase project the app talks to.
-//   "internal" -> firebaseConfigPrivate (private/internal testing)
-//   anything else -> firebaseConfigBeta (public beta)
-// This is the deploy-time switch between the two projects: change it here and
-// re-upload. Consumed once, in SetupApp() in app.js.
+//Run to update caching stuff
+//node tools/bump-cache.mjs
+export const applicationVersion = 22;
+
 export const betaType = "internal"; //internal or external
 
 export const firebaseConfigBeta = {
