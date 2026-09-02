@@ -34,7 +34,9 @@ export const defaultValues = { //Can use dice connotation, but check if code sup
     "critNumber": 20,
     "xpToNextLevel": 1000,
     "healingNightRest": 1,
-    "stressReleaseNightRest": "1d6"
+    "stressReleaseNightRest": "1d6",
+    "armorRestoredPerSupply": 3,
+    "bookKeeperCost": 50
 }
 
 //Traitmodifiers
@@ -59,6 +61,7 @@ export const characterStats = ['STR', 'DEX', 'WIL'];
 // Sizes of the randomised lookup tables held in the localisation files.
 export const researchEventsAmount = 6;
 export const carousingEventsAmount = 20;
+export const accountingEventsAmount = 6;
 export const blunderTableAmount = 36;
 export const hirelingPossibleBackgrounds = 20;
 export const hirelingPossibleQuirks = 20;

@@ -4,8 +4,8 @@
 // entries to it. Every function here is self-contained: they read state and
 // write DOM, and call nothing else in the app.
 import { formatTimestamp, FormatListToReadable, LogUpdateToast, NegativeAlert } from '../lib/helpers.js?v=20';
-import { ref, push, set, remove, serverTimestamp } from '../core/firebase.js?v=20';
-import { fb, session, log } from '../core/state.js?v=20';
+import { ref, push, set, remove, get, serverTimestamp } from '../core/firebase.js?v=20';
+import { fb, session, log, gm } from '../core/state.js?v=20';
 
 const FullLogWindow = document.getElementById("FullLogWindow");
 export function BuildLog() {

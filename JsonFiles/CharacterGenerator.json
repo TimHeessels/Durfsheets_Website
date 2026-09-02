@@ -60,9 +60,6 @@
       "stick_world_tree": {}
     },
     {
-      "glass_snow_globe": {}
-    },
-    {
       "dog": {
         "petStats": {
           "HD": 1,
@@ -76,64 +73,28 @@
       }
     },
     {
-      "taxidermied_penguin": {}
-    },
-    {
       "fire_crackers": {}
-    },
-    {
-      "extendable_ladder": {}
-    },
-    {
-      "secret_handshake_society": {}
-    },
-    {
-      "fake_beard": {}
     },
     {
       "bird_cage": {}
     },
     {
-      "treasure_map": {}
-    },
-    {
       "flamboyant_hat": {}
-    },
-    {
-      "playing_cards": {}
     },
     {
       "ancient_cheese": {}
     },
     {
-      "sack_chicken_feet": {}
-    },
-    {
-      "makeup_set": {}
-    },
-    {
-      "toy_mouse": {}
-    },
-    {
-      "glass_eye": {}
+      "puffed_rice": {}
     },
     {
       "polished_onyx": {}
     },
     {
-      "sachet_chilly": {}
-    },
-    {
       "tourist_guide": {}
     },
     {
-      "super_glue": {}
-    },
-    {
       "jug_troll_pee": {}
-    },
-    {
-      "ear_trumpet": {}
     },
     {
       "mini_goose": {
@@ -149,37 +110,73 @@
       }
     },
     {
+      "dried_octo": {}
+    },
+    {
+      "pillow": {}
+    },
+    {
+      "toy_mouse": {}
+    },
+    {
+      "bee_bottle": {}
+    },
+    {
+      "mini_city": {}
+    },
+    {
+      "brass_doorstopper": {}
+    },
+    {
+      "glass_snow_globe": {}
+    },
+    {
+      "taxidermied_penguin": {}
+    },
+    {
+      "extendable_ladder": {}
+    },
+    {
+      "fake_beard": {}
+    },
+    {
+      "treasure_map": {}
+    },
+    {
+      "playing_cards": {}
+    },
+    {
+      "bottled_lightning": {}
+    },
+    {
+      "glass_eye": {}
+    },
+    {
+      "sachet_chilly": {}
+    },
+    {
+      "super_glue": {}
+    },
+    {
+      "ear_trumpet": {}
+    },
+    {
       "golden_glitter": {}
     },
     {
       "set_dentures": {}
     },
     {
-      "pillow": {}
-    },
-    {
       "sack_chicken_feet": {}
-    },
-    {
-      "toy_mouse": {}
     },
     {
       "laser_pointer": {}
     },
     {
-      "bee_bottle": {}
-    },
-    {
       "fluorescent_paint": {}
     },
     {
-      "mini_city": {}
-    },
-    {
       "poison_frog": {}
-    },
-    {
-      "brass_doorstopper": {}
     },
     {
       "tonic_health": {}
@@ -206,8 +203,8 @@
     },
     {
       "leather_armor": {},
-      "halberd": {},
       "spear": {},
+      "shield": {},
       "supply": {
         "amount": 2
       },
@@ -388,6 +385,7 @@
         ]
       },
       "magic_wand": {},
+      "cone_shaped_hat": {},
       "gold": {
         "goldValue": 10
       }
@@ -527,7 +525,7 @@
       "type": "normal"
     },
     "36": {
-      "type": "normal"
+      "type": "boon"
     },
     "37": {
       "type": "boon"
@@ -584,7 +582,7 @@
       "type": "boon"
     },
     "46": {
-      "type": "boon",
+      "type": "bane",
       "TraitModifiers": {
         "inventory_number_mod": {
           "sign": "-",
@@ -631,6 +629,9 @@
         }
       }
     },
+    "56": {
+      "type": "normal"
+    },
     "multiattack": {
       "type": "archetype_effect"
     },
@@ -641,7 +642,13 @@
       "type": "archetype_effect"
     },
     "scrolllearned": {
-      "type": "archetype_effect"
+      "type": "archetype_effect",
+      "TraitModifiers": {
+        "write_down_spells_mod": {
+          "sign": "-",
+          "value": "125"
+        }
+      }
     },
     "memorize": {
       "type": "archetype_effect"
@@ -681,6 +688,616 @@
     },
     "ragedsurvival": {
       "type": "archetype_effect"
+    }
+  },
+  "FighterBelongings": [
+    {
+      "old_horse": {
+        "petStats": {
+          "HD": 2,
+          "Skill": 4,
+          "Items": {
+            "Kick": {
+              "WeaponValue": 4
+            }
+          }
+        }
+      },
+      "leather_armor": {},
+      "silver_darts": {},
+      "gold": {
+        "goldValue": 20
+      }
+    },
+    {
+      "plate_armor": {},
+      "supply": {
+        "amount": 2
+      },
+      "gold": {
+        "goldValue": 10
+      }
+    },
+    {
+      "spiked_shield": {},
+      "spell_scroll": {
+        "randomSpells": [
+          "Guided Strike"
+        ]
+      },
+      "gold": {
+        "goldValue": 20
+      }
+    },
+    {
+      "warhorn": {},
+      "lantern": {},
+      "flask_oil": {},
+      "gold": {
+        "goldValue": 25
+      }
+    },
+    {
+      "chain_armor": {},
+      "silver_sword": {},
+      "gold": {
+        "goldValue": 20
+      }
+    },
+    {
+      "chain_armor": {},
+      "squire": {
+        "petStats": {
+          "HD": 1,
+          "Skill": 2,
+          "Items": {},
+          "characterType": "Hireling",
+          "profession": "Torch_bearer"
+        }
+      },
+      "gold": {
+        "goldValue": 30
+      }
+    }
+  ],
+  "ThiefBelongings": [
+    {
+      "blowpipe": {},
+      "silver_dagger": {},
+      "gold": {
+        "goldValue": 20
+      }
+    },
+    {
+      "club": {},
+      "leather_armor": {},
+      "alchemy_vial": {},
+      "gold": {
+        "goldValue": 15
+      }
+    },
+    {
+      "obsidian_spyglass": {},
+      "dagger": {
+        "amount": 2
+      }
+    },
+    {
+      "smoke_bomb": {
+        "amount": 2
+      },
+      "lantern": {},
+      "flask_oil": {},
+      "gold": {
+        "goldValue": 25
+      }
+    },
+    {
+      "crossbow": {},
+      "ammo": {},
+      "grappling_hook": {},
+      "gold": {
+        "goldValue": 30
+      }
+    },
+    {
+      "sword": {},
+      "invisibility_potion": {},
+      "gold": {
+        "goldValue": 20
+      }
+    }
+  ],
+  "WizardBelongings": [
+    {
+      "silver_sword": {},
+      "mentor_skull": {},
+      "gold": {
+        "goldValue": 30
+      }
+    },
+    {
+      "dagger": {
+        "amount": 2
+      },
+      "serpent_scale_cloak": {},
+      "gold": {
+        "goldValue": 25
+      }
+    },
+    {
+      "staff": {},
+      "homunculus": {
+        "petStats": {
+          "HD": 1,
+          "Skill": 2,
+          "Items": {
+            "Claws": {
+              "WeaponValue": 2
+            }
+          }
+        }
+      },
+      "supply": {
+        "amount": 2
+      },
+      "gold": {
+        "goldValue": 20
+      }
+    },
+    {
+      "crossbow": {},
+      "ammo": {},
+      "crystal_orb_pair": {},
+      "gold": {
+        "goldValue": 25
+      }
+    },
+    {
+      "flame_rod": {},
+      "supply": {
+        "amount": 2
+      },
+      "gold": {
+        "goldValue": 30
+      }
+    },
+    {
+      "club": {},
+      "spell_scroll": {
+        "randomSpells": [
+          "1d3"
+        ]
+      },
+      "gold": {
+        "goldValue": 60
+      }
+    }
+  ],
+  "PriestBelongings": [
+    {
+      "mace": {},
+      "shield": {},
+      "torch": {},
+      "gold": {
+        "goldValue": 35
+      }
+    },
+    {
+      "club": {},
+      "flask_holy_water": {
+        "amount": 2
+      },
+      "gold": {
+        "goldValue": 10
+      }
+    },
+    {
+      "chain_armor": {},
+      "oracle_bones": {}
+    },
+    {
+      "spear": {},
+      "smitestone": {},
+      "supply": {},
+      "gold": {
+        "goldValue": 25
+      }
+    },
+    {
+      "sickle": {},
+      "tonic_health": {},
+      "gold": {
+        "goldValue": 15
+      }
+    },
+    {
+      "staff": {},
+      "supply": {
+        "amount": 2
+      },
+      "holy_relic": {}
+    }
+  ],
+  "AlchemistBelongings": [
+    {
+      "dagger": {},
+      "gas_mask": {},
+      "supply": {
+        "amount": 2
+      },
+      "gold": {
+        "goldValue": 35
+      }
+    },
+    {
+      "pistol": {},
+      "ammo": {},
+      "bomb": {},
+      "supply": {},
+      "gold": {
+        "goldValue": 25
+      }
+    },
+    {
+      "silver_dagger": {},
+      "alchemists_fire": {},
+      "supply": {},
+      "gold": {
+        "goldValue": 22
+      }
+    },
+    {
+      "club": {},
+      "reflective_goggles": {},
+      "supply": {},
+      "gold": {
+        "goldValue": 30
+      }
+    },
+    {
+      "pistol": {},
+      "ammo": {},
+      "safety_gloves": {},
+      "supply": {
+        "amount": 2
+      },
+      "gold": {
+        "goldValue": 28
+      }
+    },
+    {
+      "sickle": {},
+      "flares_three": {},
+      "supply": {},
+      "gold": {
+        "goldValue": 40
+      }
+    }
+  ],
+  "BarbarianBelongings": [
+    {
+      "prize_pelt": {},
+      "trained_raven": {
+        "petStats": {
+          "HD": 1,
+          "Skill": 3,
+          "Items": {
+            "Peck": {
+              "WeaponValue": 2
+            }
+          }
+        }
+      },
+      "gold": {
+        "goldValue": 40
+      }
+    },
+    {
+      "trusty_mule": {
+        "petStats": {
+          "HD": 2,
+          "Skill": 4,
+          "Items": {
+            "Kick": {
+              "WeaponValue": 3
+            }
+          }
+        }
+      },
+      "mummified_ear": {},
+      "grappling_hook": {},
+      "supply": {
+        "amount": 3
+      },
+      "gold": {
+        "goldValue": 35
+      }
+    },
+    {
+      "sacred_mushrooms": {},
+      "leather_armor": {},
+      "torch": {},
+      "supply": {},
+      "gold": {
+        "goldValue": 30
+      }
+    },
+    {
+      "porcupine_potion": {},
+      "war_paints": {},
+      "manacles": {},
+      "gold": {
+        "goldValue": 25
+      }
+    },
+    {
+      "bronze_arm_ring": {},
+      "wine_bottle": {},
+      "supply": {},
+      "gold": {
+        "goldValue": 10
+      }
+    },
+    {
+      "haunted_silver_sword": {},
+      "powdered_chalk": {},
+      "supply": {},
+      "gold": {
+        "goldValue": 20
+      }
+    }
+  ],
+  "BrawlerBelongings": [
+    {
+      "shield": {},
+      "supply": {
+        "amount": 2
+      },
+      "gold": {
+        "goldValue": 20
+      }
+    },
+    {
+      "acid_spit_potion": {},
+      "metal_chain": {},
+      "torch": {},
+      "gold": {
+        "goldValue": 30
+      }
+    },
+    {
+      "gold_medal": {},
+      "whisky_bottle": {}
+    },
+    {
+      "titan_skin_amulet": {},
+      "bag_of_nails": {},
+      "gold": {
+        "goldValue": 20
+      }
+    },
+    {
+      "jar_of_grease": {},
+      "sledgehammer": {},
+      "gold": {
+        "goldValue": 30
+      }
+    },
+    {
+      "pet_cat": {},
+      "bottle_milk": {},
+      "antivenom": {},
+      "gold": {
+        "goldValue": 10
+      }
+    }
+  ],
+  "RangerBelongings": [
+    {
+      "bow": {},
+      "silver_ammo": {},
+      "whistle": {},
+      "supply": {},
+      "gold": {
+        "goldValue": 20
+      }
+    },
+    {
+      "chain_armor": {},
+      "dagger": {},
+      "poisoned_rations": {},
+      "gold": {
+        "goldValue": 20
+      }
+    },
+    {
+      "sword": {
+        "amount": 2
+      },
+      "leather_armor": {},
+      "supply": {},
+      "gold": {
+        "goldValue": 25
+      }
+    },
+    {
+      "woodland_cowl": {},
+      "dagger": {
+        "amount": 2
+      },
+      "gold": {
+        "goldValue": 30
+      }
+    },
+    {
+      "crossbow": {},
+      "ammo": {},
+      "bear_trap": {},
+      "fishing_gear": {},
+      "gold": {
+        "goldValue": 15
+      }
+    },
+    {
+      "axe": {},
+      "wolf_companion": {
+        "petStats": {
+          "HD": 2,
+          "Skill": 3,
+          "Items": {
+            "Bite": {
+              "WeaponValue": 4
+            }
+          }
+        }
+      },
+      "torch": {},
+      "gold": {
+        "goldValue": 20
+      }
+    }
+  ],
+  "BardBelongings": [
+    {
+      "dagger": {},
+      "dramatic_cape": {},
+      "spell_scroll": {
+        "randomSpells": [
+          1
+        ]
+      },
+      "gold": {
+        "goldValue": 25
+      }
+    },
+    {
+      "music_box": {},
+      "orchestra_ampule": {},
+      "gold": {
+        "goldValue": 15
+      }
+    },
+    {
+      "cane_sword": {},
+      "mouthpaste": {},
+      "gold": {
+        "goldValue": 10
+      }
+    },
+    {
+      "pet_snake": {
+        "petStats": {
+          "HD": 1,
+          "Skill": 3,
+          "Items": {
+            "Bite": {
+              "WeaponValue": 2
+            }
+          }
+        }
+      },
+      "glass_marbles": {},
+      "supply": {},
+      "gold": {
+        "goldValue": 20
+      }
+    },
+    {
+      "crossbow": {},
+      "ammo": {},
+      "fire_crackers": {},
+      "supply": {},
+      "gold": {
+        "goldValue": 30
+      }
+    },
+    {
+      "club": {},
+      "ventriloquist_puppet": {},
+      "supply": {},
+      "gold": {
+        "goldValue": 35
+      }
+    }
+  ],
+  "ArchetypeStartingGear": {
+    "Fighter": {
+      "note": "weapon_of_choice"
+    },
+    "Thief": {
+      "fixed": [
+        "lockpicks"
+      ]
+    },
+    "Wizard": {
+      "fixed": [
+        {
+          "key": "spellbook",
+          "randomSpells": [
+            0,
+            1
+          ]
+        },
+        "magic_wand"
+      ]
+    },
+    "Priest": {
+      "fixed": [
+        "holy_symbol"
+      ],
+      "choice": {
+        "label": "priest_spellbook",
+        "options": [
+          {
+            "key": "spellbook",
+            "randomSpells": [
+              "Turn Undead"
+            ],
+            "label": "spellbook_turn_undead"
+          },
+          {
+            "key": "spellbook",
+            "randomSpells": [
+              "Healing Hand"
+            ],
+            "label": "spellbook_healing_hand"
+          }
+        ]
+      }
+    },
+    "Brawler": {
+      "choice": {
+        "label": "brawler_armor",
+        "options": [
+          {
+            "key": "leather_armor"
+          },
+          {
+            "key": "plate_armor"
+          }
+        ]
+      }
+    },
+    "Ranger": {
+      "fixed": [
+        "trophy"
+      ],
+      "note": "trophy_of_choice"
+    },
+    "Bard": {
+      "fixed": [
+        "instrument"
+      ],
+      "note": "instrument_of_choice"
+    },
+    "Alchemist": {
+      "fixed": [
+        "alchemy_kit"
+      ]
+    },
+    "Barbarian": {
+      "note": "melee_weapon_of_choice"
     }
   }
 }

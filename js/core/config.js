@@ -8,7 +8,7 @@
 // `applicationVersion` is USER-FACING: it drives the changelog loop, the version
 // string in Credits, and LastSeenVersion in Firebase. Bumping it shows every user
 // an "updated" popup, so do not bump it merely to bust a cache.
-export const applicationVersion = 20;
+export const applicationVersion = 21;
 
 // Selects which Firebase project the app talks to.
 //   "internal" -> firebaseConfigPrivate (private/internal testing)

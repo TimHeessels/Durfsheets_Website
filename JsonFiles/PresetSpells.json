@@ -1,447 +1,822 @@
 [
     {
-      "SpellEffect": "A weapon touched by the caster becomes infused with magical energy for 1 Turn, making it able to damage creatures normally resistant to mundane weapons.",
-      "SpellLevel": 0,
-      "SpellName": "Arcane Weapon"
+        "SpellEffect": "Makes a touched weapon magical for 1 Turn.",
+        "SpellLevel": 0,
+        "SpellName": "Arcane Weapon"
     },
     {
-      "SpellEffect": "A single bee is summoned near the caster. It disappears after a Turn.",
-      "SpellLevel": 0,
-      "SpellName": "Bee"
+        "SpellEffect": "Summon a single bee. It owes its loyalty to none. It disappears after 1 Turn.",
+        "SpellLevel": 0,
+        "SpellName": "Bee"
     },
     {
-      "SpellEffect": "The noise of footsteps sound from a nearby location that is determined by the caster.",
-      "SpellLevel": 0,
-      "SpellName": "Footfall"
+        "SpellEffect": "Caster shoots a colorful, illusionary flare from their finger.",
+        "SpellLevel": 0,
+        "SpellName": "Flare"
     },
     {
-      "SpellEffect": "An nearby area becomes slick and slippery.",
-      "SpellLevel": 0,
-      "SpellName": "Grease"
+        "SpellEffect": "Footsteps sound from a nearby location of the caster's choosing.",
+        "SpellLevel": 0,
+        "SpellName": "Footfall"
     },
     {
-      "SpellEffect": "A liquid targeted by the caster gains, for a Turn, the appearance of another type of liquid.",
-      "SpellLevel": 0,
-      "SpellName": "Liquid Liar"
+        "SpellEffect": "Caster's arm lengthens to grab a small, nearby object.",
+        "SpellLevel": 0,
+        "SpellName": "Grab"
     },
     {
-      "SpellEffect": "Grants one of the caster’s eyes night vision. Cast twice to see with depth perception.",
-      "SpellLevel": 0,
-      "SpellName": "Night Eye"
+        "SpellEffect": "A nearby area becomes slick and slippery.",
+        "SpellLevel": 0,
+        "SpellName": "Grease"
     },
     {
-      "SpellEffect": "Targeted wild animal must make a WIL save or else become friendly towards the caster.",
-      "SpellLevel": 1,
-      "SpellName": "Animal Friendship"
+        "SpellEffect": "Makes a liquid seem to be a different type of liquid for a Turn.",
+        "SpellLevel": 0,
+        "SpellName": "Liquid Liar"
     },
     {
-      "SpellEffect": "Animates a set of armor for $ Turns. It becomes a loyal NPC (0 HD, Skill 0) with an Armor score equal to that of the animated set.",
-      "SpellLevel": 1,
-      "SpellName": "Animate Armor"
+        "SpellEffect": "Caster marks an object with an arcane mark only visible to them. This mark persists until the caster removes it.",
+        "SpellLevel": 0,
+        "SpellName": "Mark"
     },
     {
-      "SpellEffect": "Target’s skin grows a layer of bark for a Turn, providing a buffer of $ additional Armor points that regenerates every Round.",
-      "SpellLevel": 1,
-      "SpellName": "Bark Skin"
+        "SpellEffect": "Give a single eye the ability to see in the dark for $ Turns. Cast twice to see with depth perception.",
+        "SpellLevel": 0,
+        "SpellName": "Night Eye"
     },
     {
-      "SpellEffect": "Throw $ bolts of magical lightning; each bolt deals 3 dmg.",
-      "SpellLevel": 1,
-      "SpellName": "Bolt"
+        "SpellEffect": "Set something flammable nearby on fire.",
+        "SpellLevel": 0,
+        "SpellName": "Spark"
     },
     {
-      "SpellEffect": "A cloud of thick foul-smelling smoke fills a nearby area designated by the caster for $ Rounds. Creatures inside it must make a STR save each Round or spend it violently coughing and retching.",
-      "SpellLevel": 1,
-      "SpellName": "Choking Cloud"
+        "SpellEffect": "An animal becomes friendly to the caster for at least $ turns, unless it makes a WIL save.",
+        "SpellLevel": 1,
+        "SpellName": "Animal Friendship"
     },
     {
-      "SpellEffect": "Summons forth a prismatic spray of bright colors that blinds a target for $ Rounds. If the target has 3 or more HD they may make a WIL save to resist this effect.",
-      "SpellLevel": 1,
-      "SpellName": "Color Spray"
+        "SpellEffect": "Animate a set of armor for $ Turns (HD 0 [Armor by type], Skill 0).",
+        "SpellLevel": 1,
+        "SpellName": "Animate Armor"
     },
     {
-      "SpellEffect": "Heals $+2 Wounds of a creature touched by the caster",
-      "SpellLevel": 1,
-      "SpellName": "Healing Hand"
+        "SpellEffect": "Enchant an area with a magical alarm for $ Watches. It alerts the caster to anything that passes by.",
+        "SpellLevel": 1,
+        "SpellName": "Arcane Alarm"
     },
     {
-      "SpellEffect": "Magically opens a locked door or container touched by the caster.",
-      "SpellLevel": 1,
-      "SpellName": "Knock"
+        "SpellEffect": "A layer of bark grows over a creature's skin for 1 Turn; they gain $ additional Armor, which regenerates at the start of each Round.",
+        "SpellLevel": 1,
+        "SpellName": "Bark Skin"
     },
     {
-      "SpellEffect": "Magically locks a door or container touched by the caster.",
-      "SpellLevel": 1,
-      "SpellName": "Lock"
+        "SpellEffect": "A creature becomes invisible until they move.",
+        "SpellLevel": 1,
+        "SpellName": "Chameleon"
     },
     {
-      "SpellEffect": "Summons a floating orb of light that follows the caster, providing $ Light Dice. The light also reveals subjects of invisibility magic.",
-      "SpellLevel": 1,
-      "SpellName": "Magelight"
+        "SpellEffect": "A cloud of thick, foul-smelling smoke fills a nearby area for $ Rounds. Anyone that inhales the smoke must make a STR save each Round or be incapacitated by violent coughing and retching.",
+        "SpellLevel": 1,
+        "SpellName": "Choking Cloud"
     },
     {
-      "SpellEffect": "Restores a worn weapon, 1 point of Armor, or a small crack or tear in an object  touched by the caster.12 Push - Pushes up to $ creatures and/or objects with a burst of invisible force.",
-      "SpellLevel": 1,
-      "SpellName": "Mend"
+        "SpellEffect": "Caster sprays prismatic light from their fingers, blinding another creature for $ Rounds. Creatures with 3 or more HD can make a WIL save to resist.",
+        "SpellLevel": 1,
+        "SpellName": "Color Spray"
     },
     {
-      "SpellEffect": "Summons a blade made of shadowy smoke. It exists for 1 Turn and deals 3+$ dmg. When attacking with it, the caster may use their WIL instead of STR. If cast during combat, the caster may immediately make an attack.",
-      "SpellLevel": 1,
-      "SpellName": "Shadow Blade"
+        "SpellEffect": "Set something on fire. A creature that is set on fire, or that has something they are wearing or holding set on fire, can make a WIL save to extinguish the flames.",
+        "SpellLevel": 1,
+        "SpellName": "Combustion"
     },
     {
-      "SpellEffect": "Up to $ creatures chosen by the caster becomes slowed for a Turn, causing them to always go last during combat.",
-      "SpellLevel": 1,
-      "SpellName": "Slow"
+        "SpellEffect": "Caster gains the ability to open or close a door of their choice with a thought; they can do this at will for $ Turns. By concentrating on holding a door closed, they can bar it magically, making it impossible to break through.",
+        "SpellLevel": 1,
+        "SpellName": "Control Door"
     },
     {
-      "SpellEffect": "Summons a small rain cloud which starts raining down snakes. The cloud disappears after $ Turns.",
-      "SpellLevel": 1,
-      "SpellName": "Snake Storm"
+        "SpellEffect": "Gain control of up to $+1 skeletons, zombies, or other mindless undead unless they succeed on a WIL save.",
+        "SpellLevel": 1,
+        "SpellName": "Control Undead"
     },
     {
-      "SpellEffect": "Summons $ sheep (HD 0, Skill 0); the sheep disappear in a cloud of bubbles after a Watch or when they are killed.",
-      "SpellLevel": 1,
-      "SpellName": "Summon Flock"
+        "SpellEffect": "Ranged attacks targeting the cursed creature receive a Buff for $ Rounds; ranged attacks not targeting that creature have a 4-in-6 chance of hitting them instead of the target.",
+        "SpellLevel": 1,
+        "SpellName": "Curse of Arrow Attraction"
     },
     {
-      "SpellEffect": "Caster transforms themselves into a swarm of bugs, rats or bats for up to $ Turns.",
-      "SpellLevel": 1,
-      "SpellName": "Swarm Form"
+        "SpellEffect": "Up to $ creatures experience a shared hallucination, chosen by the caster, for $ Turns.",
+        "SpellLevel": 1,
+        "SpellName": "Daydream"
     },
     {
-      "SpellEffect": "Summons the spirit of a corpse touched by the caster to answer one “yes” or “no” question. The spirit only knows what they knew while they were alive and answers truthfully according to what they believe to be true.",
-      "SpellLevel": 1,
-      "SpellName": "Talk with Spirit"
+        "SpellEffect": "Caster senses the direction of any nearby treasure.",
+        "SpellLevel": 1,
+        "SpellName": "Detect Treasure"
     },
     {
-      "SpellEffect": "Undead creatures with a combined amount of HD equal to $+1 flee in terror.",
-      "SpellLevel": 1,
-      "SpellName": "Turn Undead"
+        "SpellEffect": "Conjure a floating disk of magical energy for 1 Watch; it follows the caster automatically, and has 8 inventory slots.",
+        "SpellLevel": 1,
+        "SpellName": "Floating Disk"
     },
     {
-      "SpellEffect": "A visual illusion manifests nearby or around a nearby object or creature. It lasts for $ Turns.",
-      "SpellLevel": 1,
-      "SpellName": "Weave Light"
+        "SpellEffect": "Touched creature heals d3+$ Wounds.",
+        "SpellLevel": 1,
+        "SpellName": "Healing Hand"
     },
     {
-      "SpellEffect": "It starts raining acid for $ Turns in a nearby area designated by the caster. The rain deals 2 dmg each Round to each creature in the area.",
-      "SpellLevel": 2,
-      "SpellName": "Acid Rain"
+        "SpellEffect": "Magically unlock a door or container.",
+        "SpellLevel": 1,
+        "SpellName": "Knock"
     },
     {
-      "SpellEffect": "Creates a bubble of breathable air around the caster for $ Turns. The bubble is large enough to fit a number of people equal to the casters WIL.",
-      "SpellLevel": 2,
-      "SpellName": "Bubble"
+        "SpellEffect": "Conjure a floating orb of light; it follows the caster automatically, has $ Light Dice, and reveals invisible objects or creatures.",
+        "SpellLevel": 1,
+        "SpellName": "Magelight"
     },
     {
-      "SpellEffect": "Summons a demon to complete a simple task. Disappears after 1 Turn or when it has finished its task.",
-      "SpellLevel": 2,
-      "SpellName": "Demonic Servant"
+        "SpellEffect": "Throw $ darts of magical energy; each dart deals 3 damage.",
+        "SpellLevel": 1,
+        "SpellName": "Magic Missile"
     },
     {
-      "SpellEffect": "Throw a ball of fire that explodes at a location nearby, dealing 6 dmg to each creature in the area of the explosion, or 3 dmg on a successful DEX save.",
-      "SpellLevel": 2,
-      "SpellName": "Fireball"
+        "SpellEffect": "Repair a small crack or tear in an object; this can repair a broken weapon or restore 3 points of Armor.",
+        "SpellLevel": 1,
+        "SpellName": "Mend"
     },
     {
-      "SpellEffect": "Up to $ creatures grow gills to breathe underwater for a Watch.",
-      "SpellLevel": 2,
-      "SpellName": "Gills"
+        "SpellEffect": "Sanctify a flask of water, turning it holy, or deal 3 direct damage to an undead creature.",
+        "SpellLevel": 1,
+        "SpellName": "Prayer"
     },
     {
-      "SpellEffect": "Up to $ creatures must make a STR save or else are grabbed by a shadowy hand and held in place for d3 Rounds.",
-      "SpellLevel": 2,
-      "SpellName": "Grasp of Yahzahar"
+        "SpellEffect": "Telekinetically push up to $ objects or creatures.",
+        "SpellLevel": 1,
+        "SpellName": "Push"
     },
     {
-      "SpellEffect": "Summons a little homunculus that eats the light in the surrounding area. On command, it explodes and creates a blinding flash that deals no dmg. Explodes on its own after $ Turns.",
-      "SpellLevel": 2,
-      "SpellName": "Light Eater"
+        "SpellEffect": "See a creature's innermost dreams and desires.",
+        "SpellLevel": 1,
+        "SpellName": "Read Dreams"
     },
     {
-      "SpellEffect": "The caster gains a sense of direction towards a specific object they are picturing, as long as it is no further than a Travel Watch on foot away from them.",
-      "SpellLevel": 2,
-      "SpellName": "Locate Object"
+        "SpellEffect": "Conjure a blade made of shadowy smoke for 1 Turn; it deals $+3 damage, and the caster can make attack rolls with WIL instead of STR. If cast in combat, the caster may immediately attack with it.",
+        "SpellLevel": 1,
+        "SpellName": "Shadow Blade"
     },
     {
-      "SpellEffect": "The caster enchants an object by carving an eye symbol in it. For $ Watches, the caster can look through the eye as if it was theirs.",
-      "SpellLevel": 2,
-      "SpellName": "Mage Eye"
+        "SpellEffect": "Up to $ creatures are slowed for a Turn; they always act last in a Round.",
+        "SpellLevel": 1,
+        "SpellName": "Slow"
     },
     {
-      "SpellEffect": "The caster’s face morphs into another face of their choice for $ Turns.",
-      "SpellLevel": 2,
-      "SpellName": "Mask"
+        "SpellEffect": "Conjure a small cloud that rains snakes for $ Turns.",
+        "SpellLevel": 1,
+        "SpellName": "Snake Storm"
     },
     {
-      "SpellEffect": "The caster’s body turns to slime for up to $ Turns. While in this state, they can squeeze through any hole. It should be noted that their equipment is not affected by this spell.",
-      "SpellLevel": 2,
-      "SpellName": "Ooze Form"
+        "SpellEffect": "Magically seals a pact between the caster and another creature with a handshake or other gesture of goodwill; both parties must agree to all terms, and if either violates any, they die instantly.",
+        "SpellLevel": 1,
+        "SpellName": "Soul Pact"
     },
     {
-      "SpellEffect": "Nearby targets with a combined HD total of no more than $+2, fall asleep. Creatures with 4+ HD are allowed a WIL saving throw to resist the effect.",
-      "SpellLevel": 2,
-      "SpellName": "Pippi’s Slumber"
+        "SpellEffect": "Caster can speak to animals and plants for $ Turns.",
+        "SpellLevel": 1,
+        "SpellName": "Speak with Animals and Plants"
     },
     {
-      "SpellEffect": "Target becomes immune to extreme heat for $ Turns.",
-      "SpellLevel": 2,
-      "SpellName": "Protection from Heat"
+        "SpellEffect": "Summons $ sheep (HD 0, Skill 0) for 1 Watch. The sheep disappear into a cloud of bubbles when the spell ends or when they are killed.",
+        "SpellLevel": 1,
+        "SpellName": "Summon Flock"
     },
     {
-      "SpellEffect": "$ skeletons (1 HD, Skill 3) rise from the ground to do the caster’s bidding.",
-      "SpellLevel": 2,
-      "SpellName": "Raise Bones"
+        "SpellEffect": "Two creatures or objects trade places.",
+        "SpellLevel": 1,
+        "SpellName": "Swap"
     },
     {
-      "SpellEffect": "A rope held by the caster animates and follows the caster’s commands for up to $ Turns.",
-      "SpellLevel": 2,
-      "SpellName": "Rope Trick"
+        "SpellEffect": "Caster transforms into a swarm of bugs, rats, or bats for up to $ Turns.",
+        "SpellLevel": 1,
+        "SpellName": "Swarm Form"
     },
     {
-      "SpellEffect": "A creature touched by the caster takes 4 direct damage. Roll a d6, if the result is equal to or below $ the energy arcs to another nearby creature. Repeat this process for each additional target.",
-      "SpellLevel": 2,
-      "SpellName": "Shock"
+        "SpellEffect": "A spirit returns to its corpse and truthfully answers a single \"yes or no\" question; the spirit answers only according to what it knew in life.",
+        "SpellLevel": 1,
+        "SpellName": "Talk with Spirit"
     },
     {
-      "SpellEffect": "An area designated by the caster becomes devoid of sound.",
-      "SpellLevel": 2,
-      "SpellName": "Silence"
+        "SpellEffect": "Summons a legion of spectral termites to devour all wood in an area of the caster's choice.",
+        "SpellLevel": 1,
+        "SpellName": "Termite Ghosts"
     },
     {
-      "SpellEffect": "Eight spider-legs sprout from the caster’s back, allowing them to cling to walls and ceilings.",
-      "SpellLevel": 2,
-      "SpellName": "Spider Legs"
+        "SpellEffect": "Up to $+1 HD worth of undead flee.",
+        "SpellLevel": 1,
+        "SpellName": "Turn Undead"
     },
     {
-      "SpellEffect": "A piece of stale bread and a glass of lukewarm water is summoned in the hands of the caster. It is just enough to sustain a single person for a day. Trying to cast this spell more than once a day results in the summoning of a piece of  parchment with the handwritten message: “Sorry, the kitchen is closed for the day. :(",
-      "SpellLevel": 2,
-      "SpellName": "Summon Food"
+        "SpellEffect": "Blink out of existence for d6+$ Rounds; the caster can still see while phased out of existence and can return at will, but can't do anything else.",
+        "SpellLevel": 1,
+        "SpellName": "Vanish"
     },
     {
-      "SpellEffect": "A legion of undead termites is summoned forth from beyond the grave. They swarm to devour a wooden object pointed at by the caster, leaving only dust in their wake.",
-      "SpellLevel": 2,
-      "SpellName": "Termite Ghosts"
+        "SpellEffect": "A torrent of water bursts from the caster's hand; the pressure is strong enough to knock a creature over, unless it makes a DEX save, or launch the caster into the air.",
+        "SpellLevel": 1,
+        "SpellName": "Water Jet"
     },
     {
-      "SpellEffect": "Grow or shrink target creature for $ Turns. Unwilling targets may make a WIL save to resist the effect.",
-      "SpellLevel": 3,
-      "SpellName": "Alter Size"
+        "SpellEffect": "Caster sees through opaque objects for $ Turns.",
+        "SpellLevel": 1,
+        "SpellName": "X-ray Vision"
     },
     {
-      "SpellEffect": "The caster’s muscles swell as their physique becomes that of a bodybuilder. For $ Turns they gain a Buff on all STR checks.",
-      "SpellLevel": 3,
-      "SpellName": "Become Swole"
+        "SpellEffect": "Conjure a cloud that rains acid for $ Turns; creatures in the rain suffer 2 damage each Round.",
+        "SpellLevel": 2,
+        "SpellName": "Acid Rain"
     },
     {
-      "SpellEffect": "A wall of swirling swords is summoned near the caster. The floating swords deal 6 dmg to any creatures who attempt to move through the wall. (DEX save for half). While it  makes it harder to aim, the wall does not stop projectiles being shot through it.",
-      "SpellLevel": 3,
-      "SpellName": "Blade Wall"
+        "SpellEffect": "Touched creature receives a Buff on saves vs. magic for $ Turns, and any attribute drain they suffer is reduced by 1.",
+        "SpellLevel": 2,
+        "SpellName": "Aura of the Witch Slayer"
     },
     {
-      "SpellEffect": "Target must make a WIL save or else become friendly towards the caster for $ Turns. ",
-      "SpellLevel": 3,
-      "SpellName": "Charm"
+        "SpellEffect": "Touched creature can't be hit with ranged attacks for $ Turns unless the attacker scores a critical hit.",
+        "SpellLevel": 2,
+        "SpellName": "Blur"
     },
     {
-      "SpellEffect": "Makes caster able to speak to plants. The plants will obey simple commands, but are unable to talk back to the caster.",
-      "SpellLevel": 3,
-      "SpellName": "Speak with Plants"
+        "SpellEffect": "Conjure a bubble of breathable air for $ turns; the bubble fits a number of creatures equal to the caster's WIL.",
+        "SpellLevel": 2,
+        "SpellName": "Bubble"
     },
     {
-      "SpellEffect": "The caster and up to $ willing creatures can walk through a nearby tree and instantly come out of another tree anywhere else in the same forest.",
-      "SpellLevel": 3,
-      "SpellName": "Forest Walk"
+        "SpellEffect": "Shifts the weather. A storm can be calmed or a sunny day made rainy; a blizzard can't be turned into a heat dome.",
+        "SpellLevel": 2,
+        "SpellName": "Control Weather"
     },
     {
-      "SpellEffect": "A creature touched by the caster must make a STR save or lose a HD.",
-      "SpellLevel": 3,
-      "SpellName": "Freezing Touch"
+        "SpellEffect": "A sickly green ray rots objects down to mulch and corpses (even animated ones) down to skeletons.",
+        "SpellLevel": 2,
+        "SpellName": "Decompose"
     },
     {
-      "SpellEffect": "A shimmering sphere forms around the caster for a Turn. It protects them and up to $ creatures directly besides them from projectiles, but does not prevent others from entering or taking swings at the creatures inside.",
-      "SpellLevel": 3,
-      "SpellName": "Impact Barrier"
+        "SpellEffect": "Summons a demon for 1 Turn to complete a single, simple task, after which it disappears.",
+        "SpellLevel": 2,
+        "SpellName": "Demonic Servant"
     },
     {
-      "SpellEffect": "Up to $ targets gain the ability to levitate for a Turn.",
-      "SpellLevel": 3,
-      "SpellName": "Levitate"
+        "SpellEffect": "Up to $ creatures grow gills for 1 Watch.",
+        "SpellLevel": 2,
+        "SpellName": "Gills"
     },
     {
-      "SpellEffect": "Targeted spell or other magical effect unravels and its magical energy is released back into the world. This cancels the spell, but the caster has to roll on the Blunder table to see how the released energy affects them. If this spell is cast as a reaction to another spellcaster, the casting roll is an opposed WIL roll vs. the other other spellcaster. Permanent enchantments are only unraveled for $ turns.",
-      "SpellLevel": 3,
-      "SpellName": "Unravel"
+        "SpellEffect": "Up to $ creatures are held in place by a shadowy hand for d3 Rounds unless they succeed on a STR save.",
+        "SpellLevel": 2,
+        "SpellName": "Grasp of Yahzahar"
     },
     {
-      "SpellEffect": "A crackling ray springs forth from the caster’s pointed finger and paralyzes a creature for $ Rounds. If the target has 3 or more HD they may make a WIL save to resist this effect.",
-      "SpellLevel": 3,
-      "SpellName": "Paralyzing Ray"
+        "SpellEffect": "A creature receives a Buff on their next attack roll; if they hit, they deal an additional d6 damage.",
+        "SpellLevel": 2,
+        "SpellName": "Guided Strike"
     },
     {
-      "SpellEffect": "Summons a massive wave of water. Creatures caught in it must make a STR save or be swept along with it and take 6 dmg.",
-      "SpellLevel": 3,
-      "SpellName": "Riptide"
+        "SpellEffect": "Conjures a red-hot collar around the neck of a creature, which deals 4 damage each Round. It lasts for as long as the caster uses their action to maintain the spell; if they are attacked, the spell ends.",
+        "SpellLevel": 2,
+        "SpellName": "Infernal Collar"
     },
     {
-      "SpellEffect": "The caster enchants a nearby object containing knowledge, whether it’s a book, scroll or stone tablet. It starts to float around them for $ Turns and when a creature wishing the caster harm comes near it will explode, dealing 2 direct damage and freezing them in time for 1 Round.",
-      "SpellLevel": 3,
-      "SpellName": "Shield of Lore"
+        "SpellEffect": "Conjures a little homunculus that eats up all the light in the room. If commanded, it explodes in a blinding flash of light; if not commanded, it explodes after $ turns.",
+        "SpellLevel": 2,
+        "SpellName": "Light Eater"
     },
     {
-      "SpellEffect": "A creature or object touched by the caster turns invisible for $ Turns, or until they attack another creature.",
-      "SpellLevel": 3,
-      "SpellName": "Shroud"
+        "SpellEffect": "Caster senses the direction of a specific object that is within 1 hex of the caster.",
+        "SpellLevel": 2,
+        "SpellName": "Locate Object"
     },
     {
-      "SpellEffect": "An object the caster holds becomes charged with magical energy. The energy can be released by uttering a chosen passphrase. This shatters the object and deals 5 dmg to all nearby creatures, DEX save for half.",
-      "SpellLevel": 3,
-      "SpellName": "Delayed Blast"
+        "SpellEffect": "Caster marks an object with the symbol of an eye; they can see through and cast spells from the eye for $ Watches.",
+        "SpellLevel": 2,
+        "SpellName": "Mage Eye"
     },
     {
-      "SpellEffect": "Up to $ creatures can talk to each other telepathically for $ Turns.",
-      "SpellLevel": 3,
-      "SpellName": "Telepathic Bond"
+        "SpellEffect": "Marks a container which fits no more than $ slots of items. The next time the spell is cast, they may teleport the marked container to their location, or mark a new container; only one container may be marked at a time.",
+        "SpellLevel": 2,
+        "SpellName": "Mark of Recall"
     },
     {
-      "SpellEffect": "Target touched by the caster takes 5 direct Wounds. If this kills them, they rise as a 1 HD zombie under the control of the caster.",
-      "SpellLevel": 3,
-      "SpellName": "Touch of the Grave"
+        "SpellEffect": "Caster morphs their face into a new visage for $ Turns.",
+        "SpellLevel": 2,
+        "SpellName": "Mask"
     },
     {
-      "SpellEffect": "The caster is able to read the surface thoughts of all nearby creatures for a Turn.",
-      "SpellLevel": 3,
-      "SpellName": "Mind Read"
+        "SpellEffect": "Conjures up to $ illusory copies of the caster for 1 Turn.",
+        "SpellLevel": 2,
+        "SpellName": "Mirror Image"
     },
     {
-      "SpellEffect": "A wall of ice springs up at a location near the caster. The wall has 3 HD, with fire dealing double damage. Creatures at the targeted location must make a DEX save or else become stuck in the wall.",
-      "SpellLevel": 3,
-      "SpellName": "Wall of Ice"
+        "SpellEffect": "Caster's body becomes slime for up to $ Turns. While slime, they act slowly, can't talk, and are immune to non-magical damage.",
+        "SpellLevel": 2,
+        "SpellName": "Ooze Form"
     },
     {
-      "SpellEffect": "Target must make a WIL save or is turned into an arm-sized worm (1 HD, 0 Skill) for $ Turns.",
-      "SpellLevel": 3,
-      "SpellName": "Worm Ray"
+        "SpellEffect": "Creature becomes terrified of a specific object for $ Turns.",
+        "SpellLevel": 2,
+        "SpellName": "Phobia"
     },
     {
-      "SpellEffect": "Opens a person-sized hole in a stone wall.",
-      "SpellLevel": 4,
-      "SpellName": "Passwall"
+        "SpellEffect": "Nearby creatures, whose total HD are no greater than $+2, fall asleep. Creatures with HD 4 or greater can make a WIL save to stay awake.",
+        "SpellLevel": 2,
+        "SpellName": "Pippi’s Slumber"
     },
     {
-      "SpellEffect": "Target creature is banished to another plane; the target may make a WIL save to resist banishment. The creature returns after $ Turns. However, if the creature is from a different plane than where the spell was cast, it will return to its plane of origin rather than to the plane where the spell was cast.",
-      "SpellLevel": 4,
-      "SpellName": "Banish"
+        "SpellEffect": "Touched creature becomes immune to extreme heat and cold for $ Turns.",
+        "SpellLevel": 2,
+        "SpellName": "Protection from Heat and Cold"
     },
     {
-      "SpellEffect": "Summons an identical copy of the caster for $ Turns. It has the mental capacity and loyalty of a golden retriever. Over the course of its last Turn alive it slowly melts into a pool of purple slime.",
-      "SpellLevel": 4,
-      "SpellName": "Clone"
+        "SpellEffect": "$ skeletons (p. xx) arise to do the caster's bidding for d6 Rounds after which they will no longer obey and start attacking the nearest living creatures. The skeletons will turn to dust at the next sunrise.",
+        "SpellLevel": 2,
+        "SpellName": "Raise Bones"
     },
     {
-      "SpellEffect": "Target must make a WIL save or else follow a one-word command. The command cannot cause the target to harm itself directly.",
-      "SpellLevel": 4,
-      "SpellName": "Command"
+        "SpellEffect": "Summons $ swarms of rats (p. xx) under the caster's control for 1 Turn.",
+        "SpellLevel": 2,
+        "SpellName": "Rat Swarm"
     },
     {
-      "SpellEffect": "The weather shifts to a state chosen by the caster. It can only nudge the weather, not drastically change it. This means a blizzard can’t be turned into a heatwave, but a storm can be calmed, or a sunny day can be turned into a rainy one. 6 Cure Affliction - A creature touched by the caster is healed of all diseases or poisons affecting them.",
-      "SpellLevel": 4,
-      "SpellName": "Control Weather"
+        "SpellEffect": "A rope animates for $ Turns, obeying the caster's commands.",
+        "SpellLevel": 2,
+        "SpellName": "Rope Trick"
     },
     {
-      "SpellEffect": "The caster whistles a lullaby, shifting their conscious into the dream of a sleeping creature the caster can see. The caster is subjected to the dream world conjured up by the dreamer. However, they do gain a Buff on all rolls there and can exit the dream at will.",
-      "SpellLevel": 4,
-      "SpellName": "Dreamshift"
+        "SpellEffect": "Any non-magical metal hit by the ray rapidly rusts. Armor loses d3+$ Armor and weapons become broken.",
+        "SpellLevel": 2,
+        "SpellName": "Rust Ray"
     },
     {
-      "SpellEffect": "A creature touched by the caster becomes immune to death magic and do not roll any Hit Dice for when they take Wounds. After this effect wears off, if they have sustained any Wounds, they roll their Hit Dice once to see if they succumb to their Wounds.",
-      "SpellLevel": 4,
-      "SpellName": "Reaper’s Ward"
+        "SpellEffect": "Touched creature takes 4 direct damage. The caster rolls a d6; if the result is equal to or less than their $, the lightning arcs to another nearby creature, damaging it, then the caster rolls again.",
+        "SpellLevel": 2,
+        "SpellName": "Shock"
     },
     {
-      "SpellEffect": "Opens a person-sized portal to a location visited before by the caster. It stays open for 1 Turn or until the caster dismisses it.",
-      "SpellLevel": 4,
-      "SpellName": "Gateway"
+        "SpellEffect": "Up to $ creatures become mute for 1 Turn unless they succeed on a WIL save.",
+        "SpellLevel": 2,
+        "SpellName": "Silence"
     },
     {
-      "SpellEffect": "A non-magical inanimate object made of wood, metal, glass, stone, or similar substance touched by the caster shatters into pieces.",
-      "SpellLevel": 4,
-      "SpellName": "Shatter"
+        "SpellEffect": "Smashes a door, breaking it open, or a creature, dealing 5 damage and knocking them away unless they succeed on a STR save.",
+        "SpellLevel": 2,
+        "SpellName": "Spectral Ram"
     },
     {
-      "SpellEffect": "Summons a bright flash above the palm of the caster that makes all creatures seeing it forget what happened in the last Turn.",
-      "SpellLevel": 4,
-      "SpellName": "Amnesia Flare"
+        "SpellEffect": "Eight spider-legs sprout from the caster's back for $ Turns, allowing them to cling to walls and ceilings.",
+        "SpellLevel": 2,
+        "SpellName": "Spider Legs"
     },
     {
-      "SpellEffect": "Target creature must make a STR save or else is turned to stone. Creatures with 8 or more HD can only be partially turned to stone using this spell.",
-      "SpellLevel": 4,
-      "SpellName": "Petrify"
+        "SpellEffect": "Hurl rocks which deal 4 damage, DEX save for half.",
+        "SpellLevel": 2,
+        "SpellName": "Stone Barrage"
     },
     {
-      "SpellEffect": "Target creature is morphed into another form determined by the caster. The effect lasts for $ Turns. Unwilling targets may make a WIL save to resist the effect.",
-      "SpellLevel": 4,
-      "SpellName": "Polymorph"
+        "SpellEffect": "Summons a stale heel of bread and a carafe of lukewarm water, just enough to sustain someone for a day. If the spell is cast again on the same day, a scrawled message on parchment appears instead: \"The kitchen is closed for the day :(\"",
+        "SpellLevel": 2,
+        "SpellName": "Summon Food"
     },
     {
-      "SpellEffect": "For a Round, a violent tremor shakes a nearby area designated by the caster. All creatures in the area must make a DEX save to remain standing, this is all they can do this Round. Creatures who fall take 2 dmg. If this spell is cast inside there is a 3-in-6 chance the ceiling collapses. Creatures caught by falling debris take 20 dmg and become buried, suffocating in the rubble. A successful DEX save halves the damage.",
-      "SpellLevel": 4,
-      "SpellName": "Earthquake"
+        "SpellEffect": "A crackling beam of golden energy leaps from the caster's hand, engulfing their target. Target is paralyzed unless they succeed on a STR save. The caster can maintain this effect by using their action on each subsequent Round, but the target is allowed a STR save each time. If they succeed, they are not paralyzed for that Round, but the spell does not end and the caster may attempt to paralyze them (or another target) on subsequent rounds. If the caster is attacked while maintaining this spell, the spell ends.",
+        "SpellLevel": 2,
+        "SpellName": "Suppression Beam"
     },
     {
-      "SpellEffect": "A creature touched by the caster regains a point of a drained attribute or HD.",
-      "SpellLevel": 4,
-      "SpellName": "Restore Vitality"
+        "SpellEffect": "Creature becomes dizzy for $ turns, falling over whenever they try to move unless they succeed on a DEX save.",
+        "SpellLevel": 2,
+        "SpellName": "Vertigo"
     },
     {
-      "SpellEffect": "Summons a colossal spectral blade of an ancient warrior hero. While the sword is summoned, anyone can challenge another creature to a duel. Refusal means instant death. The duel is fought using three opposed STR rolls, the participant with the most successes wins. After the duel, the blade swings down, decapitating the loser, after which it fades away.",
-      "SpellLevel": 4,
-      "SpellName": "Head Lopper"
+        "SpellEffect": "Conjures a wall of brambles nearby. Moving through the brambles requires an action and deals 3 damage.",
+        "SpellLevel": 2,
+        "SpellName": "Wall of Brambles"
     },
     {
-      "SpellEffect": "Summons an elemental of the caster’s choice. It is not loyal to the caster.",
-      "SpellLevel": 4,
-      "SpellName": "Summon Elemental"
+        "SpellEffect": "Up to $ creatures can walk on water for $ Watches.",
+        "SpellLevel": 2,
+        "SpellName": "Waterwalk"
     },
     {
-      "SpellEffect": "Creates a glowing orb of sunlight for $ Turns. This will bathe the surrounding area in bright light for the spell’s duration, regardless of its usual light level.",
-      "SpellLevel": 4,
-      "SpellName": "Sunlight"
+        "SpellEffect": "Fills a nearby area with thick webs. Creatures can't move through the web unless they make a STR save.",
+        "SpellLevel": 2,
+        "SpellName": "Web"
     },
     {
-      "SpellEffect": "A wind starts blowing in the area around the caster. It whispers fear into the hearts and minds of the caster’s enemies caught in it, forcing them to make a Morale check with a -2 penalty.",
-      "SpellLevel": 4,
-      "SpellName": "Winds of Terror"
+        "SpellEffect": "Creature is enlarged or shrunk for $ Turns unless they succeed on a WIL save; willing creatures may elect to fail.",
+        "SpellLevel": 3,
+        "SpellName": "Alter Size"
     },
     {
-      "SpellEffect": "Dead creature touched by the caster comes back to life. Only works on creatures that have been dead for less than a Turn.",
-      "SpellLevel": 5,
-      "SpellName": "Breath of Kelkanesh"
+        "SpellEffect": "A drawing (HD 1, Skill 5) comes to life and obeys the caster's commands for 1 Turn. The drawing is completely two-dimensional, immune to non-magical damage, obeys the caster's commands, and has appropriate attacks and abilities based on its form.",
+        "SpellLevel": 3,
+        "SpellName": "Animate Drawing"
     },
     {
-      "SpellEffect": "Creature touched by the caster must make a STR save or else die.",
-      "SpellLevel": 5,
-      "SpellName": "Death Spell"
+        "SpellEffect": "A melee weapon becomes animated and fights alongside the caster for 1 Turn. It acts as a hireling in combat (Skill 6) and cannot die.",
+        "SpellLevel": 3,
+        "SpellName": "Animate Weapon"
     },
     {
-      "SpellEffect": "Creates a large zone in which magic and magical items don’t work.",
-      "SpellLevel": 5,
-      "SpellName": "Nullsphere"
+        "SpellEffect": "Caster's soul leaves their body for up to $ Turns. Souls are invisible, intangible, immune to non-magical damage, and see through illusions and invisibility.",
+        "SpellLevel": 3,
+        "SpellName": "Astral Projection"
     },
     {
-      "SpellEffect": "Opens a person-sized portal to a location anywhere on any plane of existence. It stays open for a day or until the caster dismisses it.",
-      "SpellLevel": 5,
-      "SpellName": "Planar Portal"
+        "SpellEffect": "Receive a Buff on all STR rolls and deal double damage with unarmed attacks for $ Turns.",
+        "SpellLevel": 3,
+        "SpellName": "Become Swole"
     },
     {
-      "SpellEffect": "Rewinds time to a point up to 1 Turn before. Only the caster knows this has happened.",
-      "SpellLevel": 5,
-      "SpellName": "Rewind Time"
+        "SpellEffect": "Fills a nearby area with spinning swords, which deal 8 damage to any creature that enters, DEX save for half.",
+        "SpellLevel": 3,
+        "SpellName": "Blade Wall"
     },
     {
-      "SpellEffect": "The caster stores a piece of their soul into an object they prepared for it. This reduces their HD by 1, but when they die, their body reforms near the object over the course of a week. If the object is destroyed, the HD is lost and the caster’s body no longer reforms.",
-      "SpellLevel": 5,
-      "SpellName": "Soul Storage"
+        "SpellEffect": "Creature becomes friendly towards the caster for $ Turns unless they succeed on a WIL save.",
+        "SpellLevel": 3,
+        "SpellName": "Charm"
+    },
+    {
+        "SpellEffect": "Plants obey the caster for 1 Turn; they will grow if necessary to complete a command.",
+        "SpellLevel": 3,
+        "SpellName": "Command Plants"
+    },
+    {
+        "SpellEffect": "Creature becomes confused (p. 25) for 1 Turn. Creatures with 4 or more HD can make a WIL save to resist.",
+        "SpellLevel": 3,
+        "SpellName": "Confusion"
+    },
+    {
+        "SpellEffect": "Creature contracts a disease which reduces all their attributes by 2, but not below 0, until they take a Night's Rest.",
+        "SpellLevel": 3,
+        "SpellName": "Contagion"
+    },
+    {
+        "SpellEffect": "Charges a touched object. A chosen command phrase detonates the object, dealing 5 damage to all nearby creatures, DEX save for half.",
+        "SpellLevel": 3,
+        "SpellName": "Delayed Blast"
+    },
+    {
+        "SpellEffect": "A magically animated creature becomes inanimate unless they succeed on a WIL save. Creatures with 4 or more HD reanimate after $ Turns.",
+        "SpellLevel": 3,
+        "SpellName": "Disanimate"
+    },
+    {
+        "SpellEffect": "Conjures a dust storm nearby for 1 Turn, completely obscuring vision and throwing all projectiles off course. Creatures in the storm take 2 damage each Round.",
+        "SpellLevel": 3,
+        "SpellName": "Dust Storm"
+    },
+    {
+        "SpellEffect": "Conjures a floating eye which remains in place for 1 Turn and shoots a beam of energy at the nearest creature each Round, which is a ranged attack using the caster's WIL that deals 6 damage.",
+        "SpellLevel": 3,
+        "SpellName": "Eye of Urtz"
+    },
+    {
+        "SpellEffect": "Explodes after being thrown, dealing 6 damage to all creatures nearby, DEX save for half.",
+        "SpellLevel": 3,
+        "SpellName": "Fireball"
+    },
+    {
+        "SpellEffect": "Up to $ creatures can walk into any tree and walk out of any other tree in the same hex.",
+        "SpellLevel": 3,
+        "SpellName": "Forest Walk"
+    },
+    {
+        "SpellEffect": "Conjures a shimmering sphere around the caster and up to $ nearby creatures for 1 Turn which blocks projectiles.",
+        "SpellLevel": 3,
+        "SpellName": "Impact Barrier"
+    },
+    {
+        "SpellEffect": "Touched creature can fly for $ Turns.",
+        "SpellLevel": 3,
+        "SpellName": "Levitate"
+    },
+    {
+        "SpellEffect": "The next creature that touches, or passes under or over, the rune is blasted by a bolt of lightning dealing 8 damage, DEX save for half. The rune disappears after $ Watches if not triggered.",
+        "SpellLevel": 3,
+        "SpellName": "Lightning Rune"
+    },
+    {
+        "SpellEffect": "Copy a spell that was just cast.",
+        "SpellLevel": 3,
+        "SpellName": "Mimicry"
+    },
+    {
+        "SpellEffect": "Hear the thoughts of nearby creatures for 1 Turn.",
+        "SpellLevel": 3,
+        "SpellName": "Mind Read"
+    },
+    {
+        "SpellEffect": "Touched creature takes 6 direct damage. A creature killed by this spell becomes a 1 HD zombie under the caster's control.",
+        "SpellLevel": 3,
+        "SpellName": "Necrotic Touch"
+    },
+    {
+        "SpellEffect": "Creature is paralyzed for $ Rounds. Creatures with 3 or more HD can make a WIL save to resist.",
+        "SpellLevel": 3,
+        "SpellName": "Paralyzing Ray"
+    },
+    {
+        "SpellEffect": "Nearby ground turns to mud for 1 Turn. A creature that tries to move through the mud must make a DEX save or get stuck. Stuck creatures begin sinking and must make a DEX save each Round to not be fully submerged (see Drowning p. XX).",
+        "SpellLevel": 3,
+        "SpellName": "Quicksand"
+    },
+    {
+        "SpellEffect": "Marks the caster's location. The next time the spell is cast, the caster and any touched objects and creatures are teleported to the marked location.",
+        "SpellLevel": 3,
+        "SpellName": "Return"
+    },
+    {
+        "SpellEffect": "Rigid object or surface explodes; magic items have a 4-in-6 chance to not explode.",
+        "SpellLevel": 3,
+        "SpellName": "Shatter"
+    },
+    {
+        "SpellEffect": "Enchants a book, scroll, or other repository of knowledge to float and follow the caster for $ Turns. If a creature approaches the caster with hostile intent, the enchanted object will explode, dealing 2 damage to the hostile creature and freezing it in time for 1 Round.",
+        "SpellLevel": 3,
+        "SpellName": "Shield of Lore"
+    },
+    {
+        "SpellEffect": "Touched creature or object turns invisible for $ Turns or until they attack another creature.",
+        "SpellLevel": 3,
+        "SpellName": "Shroud"
+    },
+    {
+        "SpellEffect": "The next creature that touches, or passes under or over, the rune falls into a deep slumber for a day. The rune disappears after $ Watches if not triggered.",
+        "SpellLevel": 3,
+        "SpellName": "Sleep Rune"
+    },
+    {
+        "SpellEffect": "Summons up to $ ethereal horses (HD 2, Skill 5, Kick [4 dmg]), immune to mind-altering effects) for a day.",
+        "SpellLevel": 3,
+        "SpellName": "Spectral Steeds"
+    },
+    {
+        "SpellEffect": "Summons a single paraelemental (p. xx) of the caster's choice. It owes its loyalty to none.",
+        "SpellLevel": 3,
+        "SpellName": "Summon Paraelemental"
+    },
+    {
+        "SpellEffect": "Up to $ creatures can talk telepathically for $ Turns.",
+        "SpellLevel": 3,
+        "SpellName": "Telepathic Bond"
+    },
+    {
+        "SpellEffect": "Deals 7 damage and washes away nearby creatures unless they succeed on a STR save.",
+        "SpellLevel": 3,
+        "SpellName": "Tidal Wave"
+    },
+    {
+        "SpellEffect": "Unravels a spell or magical effect, dispelling it. The caster rolls on the Blunder table as feedback from the magical energy. If this spell is cast as a reaction to another spell being cast, both casters make an opposed WIL roll. A permanent magical effect, such as a magic item, will be rewound after $ Turns.",
+        "SpellLevel": 3,
+        "SpellName": "Unravel"
+    },
+    {
+        "SpellEffect": "Conjures a wall of ice, dealing 5 damage to and trapping any nearby creatures unless they succeed on a DEX save. The wall has 4 HD and takes double damage from fire.",
+        "SpellLevel": 3,
+        "SpellName": "Wall of Ice"
+    },
+    {
+        "SpellEffect": "Creature is turned into a big worm (HD 1, Skill 1) for $ Turns unless they succeed on a WIL save.",
+        "SpellLevel": 3,
+        "SpellName": "Worm Ray"
+    },
+    {
+        "SpellEffect": "Flashes a light which causes creatures to forget the events of the previous Turn.",
+        "SpellLevel": 4,
+        "SpellName": "Amnesia Flare"
+    },
+    {
+        "SpellEffect": "The tree (HD 4, Skill 6, ML 7, 2 × fists [5 dmg]) takes double damage from fire, moves slow (p. 18), and follows the caster's commands for 1 Watch before planting itself down and becoming a normal tree again.",
+        "SpellLevel": 4,
+        "SpellName": "Animate Tree"
+    },
+    {
+        "SpellEffect": "Creature is banished to another plane unless it succeeds on a WIL save. It will return to its native plane after $ Turns.",
+        "SpellLevel": 4,
+        "SpellName": "Banish"
+    },
+    {
+        "SpellEffect": "Roll a d20; you may swap the result of that roll for any other d20 rolled by anyone until the next time this spell is cast. If this spell is cast more than once in a day, it will cause a Blunder even if the spell is cast successfully.",
+        "SpellLevel": 4,
+        "SpellName": "Clairvoyance"
+    },
+    {
+        "SpellEffect": "Summons an identical copy of the caster for $ Turns. It's as smart and loyal as a golden retriever. During its last Turn, it will begin slowly melting into a puddle of purple slime.",
+        "SpellLevel": 4,
+        "SpellName": "Clone"
+    },
+    {
+        "SpellEffect": "Creature is compelled to obey a one-word command unless they succeed on a WIL save. The command can't be directly harmful to the creature.",
+        "SpellLevel": 4,
+        "SpellName": "Command"
+    },
+    {
+        "SpellEffect": "Caster's soul is prevented from passing to the underworld until the next dawn. If the caster dies, their soul will possess a nearby creature unless that creature succeeds on a WIL save. If the caster's soul has not found a body after $ Rounds of dying, it becomes a wraith (p. xx).",
+        "SpellLevel": 4,
+        "SpellName": "Death Ward"
+    },
+    {
+        "SpellEffect": "Enter the dreams of a sleeping creature. The caster is affected by the reality of the dream, but all action rolls and saving throws inside a dream use WIL, and they may exit the dream at will.",
+        "SpellLevel": 4,
+        "SpellName": "Dreamshift"
+    },
+    {
+        "SpellEffect": "Causes violent tremors for 1 Round. Any creature nearby must make a DEX save to remain standing, and can take no other actions; a creature that falls takes 2 damage. An earthquake inside a building has a 3-in-6 chance of causing a collapse. Any creature caught in a collapse takes 16 damage, DEX save for half, and is buried under the rubble, suffocating.",
+        "SpellLevel": 4,
+        "SpellName": "Earthquake"
+    },
+    {
+        "SpellEffect": "Up to $ HD worth of creatures are paralyzed for $ Rounds. Paralyzed creatures take double damage from melee attacks.",
+        "SpellLevel": 4,
+        "SpellName": "Freeze"
+    },
+    {
+        "SpellEffect": "Opens a door-sized portal to a familiar location for 1 Turn.",
+        "SpellLevel": 4,
+        "SpellName": "Gateway"
+    },
+    {
+        "SpellEffect": "Touched creature removes 8 Wounds and is cured of all diseases or poisons.",
+        "SpellLevel": 4,
+        "SpellName": "Greater Restoration"
+    },
+    {
+        "SpellEffect": "Touched creature is given preternatural speed for 1 Turn, allowing them to act first during combat, and act twice each Round.",
+        "SpellLevel": 4,
+        "SpellName": "Haste"
+    },
+    {
+        "SpellEffect": "Summons a colossal spectral blade of an ancient warrior hero. While in the presence of the blade, none can refuse if challenged to a duel, and must abide by the adjudication of the sword. The duellists each make three opposed action rolls, one for each attribute. The victor has the most successes; the loser is decapitated by the blade, which then promptly disappears.",
+        "SpellLevel": 4,
+        "SpellName": "Head Lopper"
+    },
+    {
+        "SpellEffect": "Creature is seized by a murderous rage for 1 Turn, attacking friend and foe alike, unless they succeed on a WIL save.",
+        "SpellLevel": 4,
+        "SpellName": "Killing Frenzy"
+    },
+    {
+        "SpellEffect": "Up to WIL creatures become confused (p. 25) for 1 Turn unless they succeed on a WIL save.",
+        "SpellLevel": 4,
+        "SpellName": "Mass Confusion"
+    },
+    {
+        "SpellEffect": "Touched, living creature takes 8 direct damage, DEX save for half.",
+        "SpellLevel": 4,
+        "SpellName": "Melt Flesh"
+    },
+    {
+        "SpellEffect": "Creates a passage in a wall.",
+        "SpellLevel": 4,
+        "SpellName": "Passwall"
+    },
+    {
+        "SpellEffect": "Touched creature is turned to stone unless they succeed on a STR save. Creatures with 8 or more HD can only partially be turned to stone.",
+        "SpellLevel": 4,
+        "SpellName": "Petrify"
+    },
+    {
+        "SpellEffect": "Transform one creature into another for $ Turns unless they succeed on a WIL save.",
+        "SpellLevel": 4,
+        "SpellName": "Polymorph"
+    },
+    {
+        "SpellEffect": "Possess the body of a creature for up to 1 Turn; creatures with HD equal to or greater than $ can make a WIL save to resist.",
+        "SpellLevel": 4,
+        "SpellName": "Possession"
+    },
+    {
+        "SpellEffect": "Willing creature falls into a deep, restful magical slumber filled with pleasant dreams for 1 Watch, from which they cannot be woken. While sleeping they are immune to dream and mind magic, and when they wake they will be cured of any non-magic poisons or diseases, and heal d6 Wounds and all Stress.",
+        "SpellLevel": 4,
+        "SpellName": "Power Nap"
+    },
+    {
+        "SpellEffect": "Caster receives a vision of the history of a touched object.",
+        "SpellLevel": 4,
+        "SpellName": "Psychometry"
+    },
+    {
+        "SpellEffect": "Touched creature becomes immune to necromantic magic and the draining touch of the undead for $ Turns, and does not roll any Hit Dice when they take Wounds. When this spell ends, if they have any Wounds, they roll their Hit Die to see if they die.",
+        "SpellLevel": 4,
+        "SpellName": "Reaper’s Ward"
+    },
+    {
+        "SpellEffect": "Touched creature recovers d3+1 drained attribute or HD.",
+        "SpellLevel": 4,
+        "SpellName": "Restore Vitality"
+    },
+    {
+        "SpellEffect": "Summons a bubble the size of a small hut for 1 Watch. Inside the bubble, it is warm, pleasantly lit, and smells faintly of cinnamon. Creatures who not invited cannot enter the bubble.",
+        "SpellLevel": 4,
+        "SpellName": "Sanctuary"
+    },
+    {
+        "SpellEffect": "Links up to $ willing creatures for 1 Turn. Whenever any of them make an action roll or saving throw, they use the highest ability score from among the group.",
+        "SpellLevel": 4,
+        "SpellName": "Skill Transference"
+    },
+    {
+        "SpellEffect": "Summons a single elemental (p. xx) of the caster's choice. It owes its loyalty to none.",
+        "SpellLevel": 4,
+        "SpellName": "Summon Elemental"
+    },
+    {
+        "SpellEffect": "Summons a creature by true name, or randomly from the Summoned Encounters (p. 137) table. It owes its loyalty to none.",
+        "SpellLevel": 4,
+        "SpellName": "Summon Monster"
+    },
+    {
+        "SpellEffect": "Summons a glowing orb of sunlight for 1 Watch.",
+        "SpellLevel": 4,
+        "SpellName": "Sunlight"
+    },
+    {
+        "SpellEffect": "All nearby enemies immediately make a morale roll with a -3 penalty.",
+        "SpellLevel": 4,
+        "SpellName": "Terror"
+    },
+    {
+        "SpellEffect": "Caster and all creatures and objects touched by them travel 24 hours into the future, appearing in the same spot.",
+        "SpellLevel": 4,
+        "SpellName": "Time Skip"
+    },
+    {
+        "SpellEffect": "Conjures a whirlwind under the caster's control for $ Rounds that deals 6 damage to creatures in its path, DEX save for half; creatures with 2 or less HD are knocked prone, and flying creatures take double damage. Ships caught in the wind have a 3-in-6 chance of being damaged. The caster can use their action each Round to move the tornado.",
+        "SpellLevel": 4,
+        "SpellName": "Tornado"
+    },
+    {
+        "SpellEffect": "A cloud of thick yellow gas fills a nearby area for 1 Turn, completely obscuring vision. Creatures that enter the cloud or start a Round inside it take 6 direct damage, STR save for half. .",
+        "SpellLevel": 4,
+        "SpellName": "Toxic Cloud"
+    },
+    {
+        "SpellEffect": "Touched creature has its HD drained by d3.",
+        "SpellLevel": 4,
+        "SpellName": "Withering Touch"
+    },
+    {
+        "SpellEffect": "Caster enters a spectral state for up to $ Turns, becoming intangible, immune to non-magical damage, and able to see through illusions and invisibility. In this form, they may attack with a spectral grasp, which deals 4 direct damage.",
+        "SpellLevel": 4,
+        "SpellName": "Wraithform"
+    },
+    {
+        "SpellEffect": "Returns a creature that has been dead for less than a Turn back to life.",
+        "SpellLevel": 5,
+        "SpellName": "Breath of Kelkanesh"
+    },
+    {
+        "SpellEffect": "Up to $ creatures heal all Wounds, restore all drained attributes and HD, and have all weapons and armor fully repaired.",
+        "SpellLevel": 5,
+        "SpellName": "Mass Restoration"
+    },
+    {
+        "SpellEffect": "Everything within a stone's throw of the caster (including themselves) are teleported to a location of their choosing that is no more than 1 hex away.",
+        "SpellLevel": 5,
+        "SpellName": "Mass Teleport"
+    },
+    {
+        "SpellEffect": "The entire area within a stone's throw of the caster becomes an anti-magic zone, until the caster ends the effect.",
+        "SpellLevel": 5,
+        "SpellName": "Null Sphere"
+    },
+    {
+        "SpellEffect": "Conjures a door-sized portal to anywhere. It stays open for up to a day.",
+        "SpellLevel": 5,
+        "SpellName": "Planar Portal"
+    },
+    {
+        "SpellEffect": "Creature is trapped in a crystal unless they succeed on a WIL save, in which case they suffer d6 WIL drain; if this reduces WIL below 0, they die and their soul is trapped in the crystal. Time does not pass in the crystal.",
+        "SpellLevel": 5,
+        "SpellName": "Prism Trap"
+    },
+    {
+        "SpellEffect": "Caster travels up to 1 Turn back in time.",
+        "SpellLevel": 5,
+        "SpellName": "Rewind Time"
+    },
+    {
+        "SpellEffect": "Caster places a fragment of their soul in an object, permanently reducing their HD by 1. If they die, their body reforms next to the object over the course of a week, unless the object has been destroyed.8THE DEATH $ELL: Touched creature must make a STR save or die.",
+        "SpellLevel": 5,
+        "SpellName": "Soul Storage"
+    },
+    {
+        "SpellEffect": "Touched creature must make a STR save or die.",
+        "SpellLevel": 5,
+        "SpellName": "The Death Spell"
+    },
+    {
+        "SpellEffect": "Caster projects their consciousness to witness a moment of their choosing in the past for up to 1 Turn.",
+        "SpellLevel": 5,
+        "SpellName": "Time Walk"
     }
-  ]
+]

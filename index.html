@@ -1425,7 +1425,7 @@
                 <br><br>
                 <h2 static-i18n="bookkeeper_title">-</h2>
                 <p static-i18n="bookkeeper_explain">-</p>
-                <p id="bookKeeperState">(Not functional yet)</p>
+                <p id="bookKeeperState"></p>
                 <button class="ModuleButton" id="hireBookKeeper">-</button>
                 <br><br>
                 <h2 static-i18n="carousing_title">Carousing</h2>
@@ -1453,6 +1453,7 @@
                 <input value=0 id="toolkitSpellResearchLevel" name="toolkitSpellResearchLevel"
                     class="NumberBox BlueFont single-line">
                 <button class="ModuleButton" onclick="inc('toolkitSpellResearchLevel')">+</button>
+                <p id="spellResearchSpellPowerNote" class="smallMargin" style="display:none;"></p>
                 <br><br>
                 <input class="ModuleButton" id="researchSpellButton" type="button"
                     value="Research level X spell for Y gold">
@@ -1534,7 +1535,7 @@
                 </div>
                 <br>
                 <button class="ModuleButton" onclick="dec('toolkitRepairArmorAmount')">-</button>
-                <input value=0 type="text" id="toolkitRepairArmorAmount" name="toolkitRepairArmorAmount"
+                <input value=3 type="text" id="toolkitRepairArmorAmount" name="toolkitRepairArmorAmount"
                     class="NumberBox BlueFont single-line">
                 <button class="ModuleButton" onclick="inc('toolkitRepairArmorAmount')">+</button>
                 <br>
