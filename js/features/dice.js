@@ -3,23 +3,11 @@
 // Owns the two DiceBox instances and every roll that puts dice on the table.
 // Rolls are mirrored to Firebase under Parties/<id>/ActiveDiceRoll so other
 // players see them, then removed again once the throw has started.
-//
-// RerollSkillCheck lives in app.js, not here: it belongs to the skill-check
-// feature (it calls SkillCheckStart and CountHardStress) and only happens to be
-// triggered from AddDice's reroll button. It is injected via
-// setSkillCheckRerollHandler() so this module does not depend on skill-check.
 import DiceBox from '../vendor/dice-box-threejs.es.js?v=22';
 import { NegativeAlert, convertToPredetermined, sleep } from '../lib/helpers.js?v=22';
 import { ref, set, remove } from '../core/firebase.js?v=22';
 import { fb, session } from '../core/state.js?v=22';
 import { getDiceTheme, DEFAULT_DICE_THEME } from '../core/dice-themes.js?v=22';
-
-let skillCheckRerollHandler = null;
-
-/** Register what the reroll button should do once a skill check is in progress. */
-export function setSkillCheckRerollHandler(handler) {
-    skillCheckRerollHandler = handler;
-}
 
 //Link: https://deepwiki.com/3d-dice/dice-box-threejs/7-advanced-usage
 var diceBox = null;
@@ -94,8 +82,10 @@ export async function RollDice(diceToRoll, logReason, onRollCompleteCallback, th
 
     //Reset all buttons
     document.getElementById("blunderButton").style.display = "none";
+    //The handler goes with the button: it still holds the callback registered for the
+    //PREVIOUS state of the roll, and leaving it armed lets an accept log a stale result.
     document.getElementById("acceptAndCloseDiceRollButton").style.display = "none";
-    document.getElementById("rerollDiceButton").style.display = "none";
+    document.getElementById("acceptAndCloseDiceRollButton").onclick = null;
     document.getElementById("deathSaveXPTriggerButton").style.display = "none";
     document.getElementById("relaxDiceRerollButton").style.display = "none";
     document.getElementById("pushForStressButton").style.display = "none";
@@ -127,8 +117,6 @@ export async function RollDice(diceToRoll, logReason, onRollCompleteCallback, th
         console.log(rollResult);
         setTimeout(() => {
             document.getElementById("acceptAndCloseDiceRollButton").style.display = "flex";
-            document.getElementById("rerollDiceButton").style.display = "flex";
-            document.getElementById("rerollDiceButton").onclick = function () { RollDice(diceToRoll, logReason, onRollCompleteCallback, theme); };
             onRollCompleteCallback(rollResult);
         }, "500");
     };
@@ -148,8 +136,10 @@ export async function AddDice(diceToRoll, logReason, theme = null) {
 
     //Reset all buttons
     document.getElementById("blunderButton").style.display = "none";
+    //The handler goes with the button: it still holds the callback registered for the
+    //PREVIOUS state of the roll, and leaving it armed lets an accept log a stale result.
     document.getElementById("acceptAndCloseDiceRollButton").style.display = "none";
-    document.getElementById("rerollDiceButton").style.display = "none";
+    document.getElementById("acceptAndCloseDiceRollButton").onclick = null;
     document.getElementById("deathSaveXPTriggerButton").style.display = "none";
     document.getElementById("relaxDiceRerollButton").style.display = "none";
     document.getElementById("pushForStressButton").style.display = "none";
@@ -172,13 +162,9 @@ export async function AddDice(diceToRoll, logReason, theme = null) {
     var addedDice = await diceBox.add(predetermined);
     await sleep(500);
 
-    document.getElementById("acceptAndCloseDiceRollButton").style.display = "flex";
-
-    //Rerolling has to restart the whole check: the frozen dice and the added ones are one
-    //pool now, so there is no single notation left for RollDice to throw again.
-    document.getElementById("rerollDiceButton").style.display = "flex";
-    document.getElementById("rerollDiceButton").onclick = function () { if (skillCheckRerollHandler) skillCheckRerollHandler(); };
-
+    //Deliberately NOT re-showing the accept button here. The caller only recomputes the
+    //result and re-registers the accept callback after this resolves, so revealing it now
+    //would let the player accept a roll whose log text has not been rebuilt yet.
     return addedDice;
 }
 

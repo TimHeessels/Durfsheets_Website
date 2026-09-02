@@ -26,7 +26,7 @@ import {
 } from './core/constants.js?v=22';
 import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=22';
 import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=22';
-import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox, setSkillCheckRerollHandler } from './features/dice.js?v=22';
+import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox } from './features/dice.js?v=22';
 import { BuildLog, BuildSessionRecap, BuildRumoursWindow, BuildQuestsWindow,
          AddToLog, AddRecap, InformationAlert } from './features/log.js?v=22';
 import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder } from './features/images.js?v=22';
@@ -52,15 +52,6 @@ inventory.InventorySystem['backpack'].OpenInventorySlots = 0;
 
 var bubblerOptions;
 
-
-//Throws the d20 and the whole current buff/break pool again, keeping the buffs and breaks
-//the player has built up. Hard stress is already baked into BuffBreakTotal by the first
-//roll, so it is passed back in as a plain buff/break count to avoid counting it twice.
-function RerollSkillCheck() {
-    var buffs = ui.BuffBreakTotal > 0 ? ui.BuffBreakTotal : 0;
-    var breaks = ui.BuffBreakTotal < 0 ? -ui.BuffBreakTotal : 0;
-    SkillCheckStart(buffs + CountHardStress(), breaks);
-}
 
 //Firebase setup
 function SetupApp() {
@@ -1725,6 +1716,8 @@ function GenerateCharacter() {
         generatedCharacterInfo['Traits'][newTraitID] = newTrait;
         if (presets.databaseCharacterGenerator['TraitList'][randomTraitID]['TraitModifiers']) //Add modifiers if there are any
             generatedCharacterInfo['Traits'][newTraitID]['TraitModifiers'] = presets.databaseCharacterGenerator['TraitList'][randomTraitID]['TraitModifiers'];
+        if (presets.databaseCharacterGenerator['TraitList'][randomTraitID]['TraitTriggers']) //Add triggers if there are any
+            generatedCharacterInfo['Traits'][newTraitID]['TraitTriggers'] = presets.databaseCharacterGenerator['TraitList'][randomTraitID]['TraitTriggers'];
 
         if (playerArchetype != "None") {
             var archetypeData = presets.databaseCharacterGenerator['archetypes']['archetype_' + playerArchetype.toLocaleLowerCase()];
@@ -1742,8 +1735,16 @@ function GenerateCharacter() {
                 //named after the archetype - there is no such entry in TraitList.
                 if (presets.databaseCharacterGenerator['TraitList'][element]['TraitModifiers']) //Add modifiers if there are any
                     generatedCharacterInfo['Traits'][newTraitID]['TraitModifiers'] = presets.databaseCharacterGenerator['TraitList'][element]['TraitModifiers'];
+                if (presets.databaseCharacterGenerator['TraitList'][element]['TraitTriggers']) //Add triggers if there are any
+                    generatedCharacterInfo['Traits'][newTraitID]['TraitTriggers'] = presets.databaseCharacterGenerator['TraitList'][element]['TraitTriggers'];
             });
         }
+
+        //Same derivation as SyncLightDiceExemption, just written straight onto the object
+        //instead of through UpdateCharacterElement: this character does not exist in the
+        //database yet, so it is saved as part of the one update() at the end of generation.
+        if (GetTraitTriggerKey('no_lightdice_check_trigger', generatedCharacterInfo['Traits']) != null)
+            generatedCharacterBasicInfo['exemptFromLightDice'] = true;
 
         //Display list of all traits
         var htmlText = "<ul>";
@@ -2396,10 +2397,15 @@ document.getElementById("MoveItemButton").addEventListener("click", function (ev
 });
 
 document.getElementById("ConvertItem").addEventListener("click", function (event) {
-    inventory.itemList[inventory.itemIDInspecting].ItemName = i18next.t('preset_items.converted_supply_name');
-    inventory.itemList[inventory.itemIDInspecting].ExtraInfo = i18next.t('preset_items.converted_supply_info');
-    inventory.itemList[inventory.itemIDInspecting].SpecialItemTag = null;
+    var convertedItem = inventory.itemList[inventory.itemIDInspecting];
+    convertedItem.ItemName = i18next.t('preset_items.converted_supply_name');
+    convertedItem.ExtraInfo = i18next.t('preset_items.converted_supply_info');
+    //Deleted rather than set to null: Firebase drops null keys on write, so removing it
+    //here keeps the local item identical to the one that comes back from the database.
+    delete convertedItem.SpecialItemTag;
     SetStatistic("SuppliesUsed", 1);
+    //Without this the conversion only lived in memory and reverted on the next reload.
+    UpdateCharacterElement("Items/" + inventory.itemIDInspecting, convertedItem);
     InspectItem(inventory.itemIDInspecting);
 });
 
@@ -2517,12 +2523,19 @@ document.getElementById("RemoveTraitButton").addEventListener("click", function 
     ConfirmWindowPopup(i18next.t('popups.remove_trait_confirm', { traitName: character.selecterCharTraitList[traitInspecting]['TraitName'] }), function () {
         AddToLog(i18next.t('popups.remove_trait_success', { characterName: lastKnownVariables['CharacterName'], traitName: character.selecterCharTraitList[traitInspecting]['TraitName'] }));
         RemoveCharacterElement("Traits/" + traitInspecting);
-        CheckIfExemptFromLightDice();
+        SyncLightDiceExemption();
         editTraitModal.style.display = "none";
     });
 });
 
-function CheckIfExemptFromLightDice() {
+//The exemption is owned by the trait trigger, but it is mirrored onto the character's basic
+//info because that is the only place the party list can read it: the light dice tally in
+//RebuildCharacterButtons runs for every party member off the CharactersBasic subscription,
+//while traits live under Characters/<id>/Traits and are only ever subscribed for the
+//character YOU have selected. Deriving it at tally time would therefore work for your own
+//character and silently miss everyone else's. So it stays a mirror - but a derived one:
+//call this after anything that adds, edits or removes a trait, and never set the flag by hand.
+function SyncLightDiceExemption() {
     if ((GetTraitTriggerKey('no_lightdice_check_trigger') != null))
         UpdateCharacterElement('exemptFromLightDice', true, true);
     else
@@ -2534,6 +2547,8 @@ function AddTrait(traitToAdd, inspectAfter = false) {
     var newTraitID = GetUniqueID();
     character.selecterCharTraitList[newTraitID] = traitToAdd;
     UpdateCharacterElement("Traits/" + newTraitID, traitToAdd);
+    //A trait added here can already carry triggers, so the mirror has to follow the write.
+    SyncLightDiceExemption();
     if (inspectAfter)
         EditTraitButton(newTraitID);
     else {
@@ -2648,8 +2663,11 @@ function GetTraitModifier(modifier) {
     return resultDict;
 }
 
-function GetTraitTriggerKey(trigger) {
-    for (const [key, value] of Object.entries(character.selecterCharTraitList)) {
+//Defaults to the selected character's traits, but takes an explicit collection so a
+//character that is not selected yet - the one the generator just rolled - can be checked
+//with the same lookup instead of a parallel one that could drift from it.
+function GetTraitTriggerKey(trigger, traitList = character.selecterCharTraitList) {
+    for (const [key, value] of Object.entries(traitList)) {
         if (!value['TraitTriggers'])
             continue;
         var asd = value['TraitTriggers'][trigger];
@@ -2687,6 +2705,10 @@ function SaveEdittedTrait() {
         character.selecterCharTraitList[traitInspecting]['TraitModifiers'] = ui.currentTraitModifiers;
         hasChanges = true;
     }
+    //The triggers are rebuilt from the checkboxes on every save, so a save that changed
+    //nothing else still has to count as a change - otherwise the rewritten triggers stay in
+    //memory and never reach the database.
+    var previousTriggers = JSON.stringify(character.selecterCharTraitList[traitInspecting]['TraitTriggers'] ?? {});
     character.selecterCharTraitList[traitInspecting]['TraitTriggers'] = {};
     if (document.getElementById('death_save_xp_trigger').checked)
         character.selecterCharTraitList[traitInspecting]['TraitTriggers']['death_save_xp_trigger'] = true;
@@ -2694,6 +2716,8 @@ function SaveEdittedTrait() {
         character.selecterCharTraitList[traitInspecting]['TraitTriggers']['combine_buffs_trigger'] = true;
     if (document.getElementById('no_lightdice_check_trigger').checked)
         character.selecterCharTraitList[traitInspecting]['TraitTriggers']['no_lightdice_check_trigger'] = true;
+    if (JSON.stringify(character.selecterCharTraitList[traitInspecting]['TraitTriggers']) != previousTriggers)
+        hasChanges = true;
 
     if (hasChanges) {
         AddToLog(i18next.t('popups.trait_updated_title', { characterName: lastKnownVariables['CharacterName'], traitName: character.selecterCharTraitList[traitInspecting]['TraitName'] }));
@@ -2701,10 +2725,11 @@ function SaveEdittedTrait() {
     }
 
     traitInspecting = -1;
-    if (ui.madeTraitModChanges) {
-        CheckIfExemptFromLightDice();
+    //Derived from the triggers that were just written, so it runs on every save rather than
+    //only when a modifier changed - the triggers above are rewritten either way.
+    SyncLightDiceExemption();
+    if (ui.madeTraitModChanges)
         SelectCharacter(character.selectedCharacter);
-    }
 }
 
 function SetRoomNameAndReload(_newRoomName) {
@@ -2979,7 +3004,8 @@ async function AddItemPopup(presetItem, showItemEditName) {
 
             const inventoryTypeRadios = document.querySelectorAll('input[name="inventoryTypeSelectToggle"]');
             document.getElementById('customItemPreName').textContent = presetItem.ItemName;
-            document.getElementById('supply_action_tag').lastChild.nodeValue = " " + i18next.t('use_supply_from_inventory', { count: 1, remaining: CountSpecialItems("supply") });
+            //Seeded from the select rather than a hardcoded 1 so the label is right on first paint.
+            document.getElementById('supply_action_tag').lastChild.nodeValue = " " + i18next.t('use_supply_from_inventory', { count: +numberSel.value, remaining: CountSpecialItems("supply") });
             document.getElementById('buyItemCostInputField').value = SafeParseInt(presetItem.ItemValue, 1, 99999);
 
             const updateUI = () => {
@@ -2990,15 +3016,20 @@ async function AddItemPopup(presetItem, showItemEditName) {
                 console.log("inventoryTypeToggle: " + inventoryTypeToggle);
 
                 if (inventory.InventorySystem[inventoryTypeToggle] == null)
-                    inventoryType = "backpack"; //Fallback to backpack if the slot doesn't exist
+                    inventoryTypeToggle = "backpack"; //Fallback to backpack if the slot doesn't exist
 
                 const amount = +numberSel.value;
                 const amountText = amount > 1 ? amount : '';
                 const paymentAction = document.querySelector('input[name="swal-action"]:checked').value;
                 const totalBoxSz = amount * SafeParseInt(presetItem.BoxSize);
-                const canFit = totalBoxSz <= (inventory.InventorySystem[inventoryTypeToggle].OpenInventorySlots + (paymentAction === 'supply' ? 1 : 0)); //Add one to carryingcapacity if changing supply as the supply takes up one slot
+                //Each supply spent frees the slot it occupied, so exchanging N supplies for N
+                //one-slot items is slot neutral and has to stay possible with a full pack.
+                //Crediting a flat 1 here blocked every multi-supply exchange.
+                const slotsFreedBySupplies = paymentAction === 'supply' ? amount : 0;
+                const availableSlots = inventory.InventorySystem[inventoryTypeToggle].OpenInventorySlots + slotsFreedBySupplies;
+                const canFit = totalBoxSz <= availableSlots;
                 const titleEl = Swal.getTitle();
-                const itemName = document.getElementById('customItemPreName').textContent;
+                let itemName = document.getElementById('customItemPreName').textContent;
                 document.getElementById('supply_action_tag').lastChild.nodeValue = " " + i18next.t('use_supply_from_inventory', { count: amount, remaining: CountSpecialItems("supply") });
                 if (itemName.length < 1) itemName = "???";
 
@@ -3044,7 +3075,7 @@ async function AddItemPopup(presetItem, showItemEditName) {
                 }
                 if (!canFit) {
                     costInfo.style.color = 'red';
-                    costInfo.textContent = " This won't fit in your inventory.";
+                    costInfo.textContent = i18next.t('item_add_no_space_error', { count: totalBoxSz - availableSlots });
                 }
             };
 
@@ -3350,16 +3381,38 @@ function AddItem(itemToAdd, amountToAdd, costPerItem, inspectItemAfter, addToLog
     }
 }
 
+//OpenInventorySlots is derived state that is normally only recalculated while the inventory
+//re-renders. Anything that removes an item and adds another in the same tick (the supply
+//exchange) would otherwise see the stale pre-removal count and refuse the add - after the
+//supplies were already consumed. Releasing the slot here keeps the count usable immediately.
+function ReleaseInventorySlot(itemToRemove) {
+    var itemData = inventory.itemList[itemToRemove];
+    if (itemData == null)
+        return;
+
+    var storedIn = itemData['InventoryType'];
+    if (inventory.InventorySystem[storedIn] == null)
+        storedIn = 'backpack';
+    if (inventory.InventorySystem[storedIn] == null)
+        return;
+
+    inventory.InventorySystem[storedIn].OpenInventorySlots += SafeParseInt(itemData['BoxSize']);
+}
+
 function RemoveItems(itemsToRemove) {
     for (let index = 0; index < itemsToRemove.length; index++) {
-        if (inventory.itemIDInspecting == inventory.itemList[itemsToRemove[index]])
+        //Compared against the id, not the item object it maps to - the old comparison was
+        //always false, so the inspect panel could be left pointing at a deleted item.
+        if (inventory.itemIDInspecting == itemsToRemove[index])
             inventory.itemIDInspecting = -1;
+        ReleaseInventorySlot(itemsToRemove[index]);
         delete inventory.itemList[itemsToRemove[index]];
     }
     UpdateCharacterElement("Items", inventory.itemList);
 }
 
 function RemoveItem(itemToRemove) {
+    ReleaseInventorySlot(itemToRemove);
     delete inventory.itemList[itemToRemove];
     UpdateCharacterElement("Items", inventory.itemList);
     if (inventory.itemIDInspecting == itemToRemove)
@@ -7235,8 +7288,15 @@ function SkillCheckStart(diceBuff, diceBreak) {
 }
 
 function SkillCheckComplete(rollResult) {
-    if (stressRoll)
+    //Guards the buff/break dice: those are added with AddDice and tracked incrementally, so
+    //a completion callback arriving while one is in flight must not wipe the pool. It still
+    //has to rebuild the panel, though - returning outright left the result text and the
+    //accept callback showing the pre-buff roll, which is how buffed rolls reached the log
+    //unbuffed.
+    if (stressRoll) {
+        SkillCheckActivate();
         return;
+    }
     skillCheckBuffs = [];
     skillCheckDiceIds = [];
 
@@ -7333,8 +7393,12 @@ async function AddSkillCheckDie(direction, logReasonKey) {
 
     //Same side as before: keep the frozen dice and add a single new one to the box.
     var addedDice = await AddDice("1d6", logReason);
-    if (addedDice == null)
+    if (addedDice == null) {
+        //AddDice hid the roll buttons before failing. Rebuild the panel so the check is
+        //still acceptable on the dice that are already on the table.
+        SkillCheckActivate();
         return;
+    }
 
     ui.BuffBreakTotal += direction;
 
@@ -7343,6 +7407,9 @@ async function AddSkillCheckDie(direction, logReasonKey) {
         skillCheckDiceIds.push(die.id);
     });
 
+    //Only now is the pool complete, so this is the first point at which it is safe to
+    //re-register the accept callback and reveal the button again (SkillCheckActivate does
+    //both). AddDice deliberately leaves the button hidden until this runs.
     SkillCheckActivate();
 }
 
@@ -7413,6 +7480,13 @@ function SkillCheckActivate() {
 
         BuffsExplain += ((ui.BuffBreakTotal > 0) ? i18next.t('buff_roll') : i18next.t('break_roll')) + " " + (i + 1) + ": " + skillCheckBuffs[i] + "<br>";
     }
+
+    //SkillCheckStart silently folds hard stress into the break count, so without this the
+    //player just sees dice subtracting from the roll with no explanation. Shown on the panel
+    //rather than as an alert so it does not block the roll or write a log line every check.
+    var hardStressBreaks = CountHardStress();
+    if (hardStressBreaks > 0)
+        BuffsExplain += i18next.t('breaks_skillcheck_hard_stress_roll', { breaksAdded: hardStressBreaks }) + "<br>";
 
     lastSkillCheckTotalValue = skillCheckD20result + SafeParseInt(lastKnownVariables['Stats'][currentSkillCheck]) + (ui.BuffBreakTotal > 0 ? D6Highest : -D6Highest);
 
@@ -8567,7 +8641,12 @@ document.getElementById("HirelingsCityButton").addEventListener("click", functio
 });
 
 function RollForHirelings(settlementKey, normalRoll, doubleRoll, amountOfDice = 1, resultMultiplier = 1) {
-    const diceAmount = document.getElementById('doubleHirelingRoll').checked ? doubleRoll : normalRoll;
+    //Advertising (25gp) throws twice as many dice, so twice as many have to be kept as well.
+    //Keeping only amountOfDice would sort the extra dice to the back and throw them away,
+    //leaving the doubled roll no better than the normal one.
+    const isDouble = document.getElementById('doubleHirelingRoll').checked;
+    const diceAmount = isDouble ? doubleRoll : normalRoll;
+    const keepCount = isDouble ? amountOfDice * 2 : amountOfDice;
 
     const message = i18next.t(`popups.hirelings.${settlementKey}.message`);
     const locationLabel = i18next.t(`popups.hirelings.${settlementKey}.label`);
@@ -8579,7 +8658,7 @@ function RollForHirelings(settlementKey, normalRoll, doubleRoll, amountOfDice = 
             result.push(die.value);
         });
 
-        let total = result.sort((a, b) => b - a).slice(0, amountOfDice).reduce((a, b) => a + b, 0);
+        let total = result.sort((a, b) => b - a).slice(0, keepCount).reduce((a, b) => a + b, 0);
         total = Math.ceil(total * resultMultiplier);
 
         var torch = i18next.t('profession_torch_bearer_title');
@@ -8665,5 +8744,3 @@ window.onresize = reportWindowSize;
 onLocalisationReady(SetupApp);
 initLocalisation();
 
-//Dice: the reroll button restarts the whole skill check (see features/dice.js).
-setSkillCheckRerollHandler(RerollSkillCheck);

@@ -110,10 +110,6 @@
                         <p static-i18n="death_save_xp_trigger_button">save</p>
                     </button>
 
-                    <button style="display: none;" class="ModuleButton RollResultButton" id="rerollDiceButton">
-                        <img src="SVG/rolling-dice-cup.svg" alt="">
-                        <p static-i18n="reroll_dice">Reroll</p>
-                    </button>
                     <button style="display: none;" class="ModuleButton RollResultButton"
                         id="acceptAndCloseDiceRollButton">
                         <img src="SVG/rolling-dices.svg" alt="">
@@ -271,15 +267,15 @@
                     <div id="ManualSessionRewards" style="display: none;">
                         <br>
                         <h3 static-i18n="gold_reward_title">Gold reward</h3>
-                        <button class="ModuleButton" onclick="dec('gmToolGoldRewardAmount')">-</button>
+                        <button class="ModuleButton" onclick="dec('gmToolGoldRewardAmount', event)">-</button>
                         <input value=0 type="text" id="gmToolGoldRewardAmount" name="gmToolGoldRewardAmount"
                             class="NumberBox BlueFont single-line">
-                        <button class="ModuleButton" onclick="inc('gmToolGoldRewardAmount')">+</button> <br><br><br>
+                        <button class="ModuleButton" onclick="inc('gmToolGoldRewardAmount', event)">+</button> <br><br><br>
                         <h3 static-i18n="xp_reward_title">XP reward</h3>
-                        <button class="ModuleButton" onclick="dec('gmToolXPRewardAmount')">-</button>
+                        <button class="ModuleButton" onclick="dec('gmToolXPRewardAmount', event)">-</button>
                         <input value=0 type="text" id="gmToolXPRewardAmount" name="gmToolXPRewardAmount"
                             class="NumberBox BlueFont single-line">
-                        <button class="ModuleButton" onclick="inc('gmToolXPRewardAmount')">+</button> <br>
+                        <button class="ModuleButton" onclick="inc('gmToolXPRewardAmount', event)">+</button> <br>
                     </div>
                     <br><br>
                     <p static-i18n="split_rewards_between_text">Split rewards between:</p>
@@ -1367,10 +1363,10 @@
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabHD">
                 <h2 static-i18n="take_damage_title">Take damage</h2>
-                <button class="ModuleButton" onclick="dec('toolkitDamageAmount')">-</button>
+                <button class="ModuleButton" onclick="dec('toolkitDamageAmount', event)">-</button>
                 <input value=0 id="toolkitDamageAmount" name="toolkitDamageAmount"
                     class="NumberBox BlueFont single-line">
-                <button class="ModuleButton" onclick="inc('toolkitDamageAmount')">+</button>
+                <button class="ModuleButton" onclick="inc('toolkitDamageAmount', event)">+</button>
                 <p id="RelaxSavingInfo" style="color:green"></p>
                 <br>
 
@@ -1449,10 +1445,10 @@
                     new spells. To do so, you must pay
                     600 gold for each level of the spell you would like to research.</p>
                 <br>
-                <button class="ModuleButton" onclick="dec('toolkitSpellResearchLevel')">-</button>
+                <button class="ModuleButton" onclick="dec('toolkitSpellResearchLevel', event)">-</button>
                 <input value=0 id="toolkitSpellResearchLevel" name="toolkitSpellResearchLevel"
                     class="NumberBox BlueFont single-line">
-                <button class="ModuleButton" onclick="inc('toolkitSpellResearchLevel')">+</button>
+                <button class="ModuleButton" onclick="inc('toolkitSpellResearchLevel', event)">+</button>
                 <p id="spellResearchSpellPowerNote" class="smallMargin" style="display:none;"></p>
                 <br><br>
                 <input class="ModuleButton" id="researchSpellButton" type="button"
@@ -1462,20 +1458,20 @@
                 <h2 static-i18n="gain_xp_button">Gain XP</h2>
                 <label for="toolkitXPGainAmount" static-i18n="gain_xp_explain">How much XP did you gain?</label>
                 <br>
-                <button class="ModuleButton" onclick="dec('toolkitXPGainAmount')">-</button>
+                <button class="ModuleButton" onclick="dec('toolkitXPGainAmount', event)">-</button>
                 <input value=0 type="text" id="toolkitXPGainAmount" name="toolkitXPGainAmount"
                     class="NumberBox BlueFont single-line">
-                <button class="ModuleButton" onclick="inc('toolkitXPGainAmount')">+</button> <br>
+                <button class="ModuleButton" onclick="inc('toolkitXPGainAmount', event)">+</button> <br>
                 <p id="ToolkitXPGainInfo"></p>
                 <button class="ModuleButton" style="display:none" id="gainXPButton" static-i18n="gain_xp_button">Gain
                     XP</button>
                 <br><br>
                 <h2>Lose XP</h2>
                 <label for="toolkitXPLoseAmount" static-i18n="lose_xp_explain">How much XP did you lose?</label><br>
-                <button class="ModuleButton" onclick="dec('toolkitXPLoseAmount')">-</button>
+                <button class="ModuleButton" onclick="dec('toolkitXPLoseAmount', event)">-</button>
                 <input value=0 type="text" id="toolkitXPLoseAmount" name="toolkitXPLoseAmount"
                     class="NumberBox BlueFont single-line">
-                <button class="ModuleButton" onclick="inc('toolkitXPLoseAmount')">+</button> <br>
+                <button class="ModuleButton" onclick="inc('toolkitXPLoseAmount', event)">+</button> <br>
                 <p id="ToolkitXPLoseInfo"></p>
                 <button class="ModuleButton" style="display:none" id="loseXPButton" static-i18n="lose_xp_button">Lose
                     XP</button>
@@ -1485,10 +1481,10 @@
                 <h2 static-i18n="gain_gold_button">Gain gold</h2>
                 <label for="toolkitGoldGain" static-i18n="gain_gold_explain">How much gold did you wish to
                     gain?</label><br>
-                <button class="ModuleButton" onclick="dec('toolkitGoldGain')">-</button>
+                <button class="ModuleButton" onclick="dec('toolkitGoldGain', event)">-</button>
                 <input value=0 type="text" id="toolkitGoldGain" name="toolkitGoldGain"
                     class="NumberBox BlueFont single-line">
-                <button class="ModuleButton" onclick="inc('toolkitGoldGain')">+</button> <br>
+                <button class="ModuleButton" onclick="inc('toolkitGoldGain', event)">+</button> <br>
                 <div id='goldGainAlsoGainXPBox'>
                     <input type="checkbox" id="goldGainAlsoGainXP" name="goldGainAlsoGainXP">
                     <label for="goldGainAlsoGainXP" static-i18n="gold_as_xp_label">Also gain this amount as XP</label>
@@ -1501,10 +1497,10 @@
                 <h2 static-i18n="spend_gold_button">Spend gold</h2>
                 <label for="toolkitGoldSpend" static-i18n="spend_gold_explain">How much gold did you wish to spend or
                     give to someone?</label><br>
-                <button class="ModuleButton" onclick="dec('toolkitGoldSpend')">-</button>
+                <button class="ModuleButton" onclick="dec('toolkitGoldSpend', event)">-</button>
                 <input value=0 type="text" id="toolkitGoldSpend" name="toolkitGoldSpend"
                     class="NumberBox BlueFont single-line">
-                <button class="ModuleButton" onclick="inc('toolkitGoldSpend')">+</button>
+                <button class="ModuleButton" onclick="inc('toolkitGoldSpend', event)">+</button>
                 <p id="ToolkitSpendInfo"></p><br>
 
                 <button class="ModuleButton" id="spendGoldButton" static-i18n="spend_gold_button">Gain
@@ -1534,10 +1530,10 @@
                         repair</label>
                 </div>
                 <br>
-                <button class="ModuleButton" onclick="dec('toolkitRepairArmorAmount')">-</button>
+                <button class="ModuleButton" onclick="dec('toolkitRepairArmorAmount', event)">-</button>
                 <input value=3 type="text" id="toolkitRepairArmorAmount" name="toolkitRepairArmorAmount"
                     class="NumberBox BlueFont single-line">
-                <button class="ModuleButton" onclick="inc('toolkitRepairArmorAmount')">+</button>
+                <button class="ModuleButton" onclick="inc('toolkitRepairArmorAmount', event)">+</button>
                 <br>
                 <br>
                 <button class="ModuleButton" id="repairArmorButton" static-i18n="restore_armor_button">Repair
