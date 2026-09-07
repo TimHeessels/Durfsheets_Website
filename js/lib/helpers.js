@@ -1,7 +1,3 @@
-// Shared helper functions for DurfSheets.
-// Extracted verbatim from the former js/functions.js (classic script).
-// Behaviour is unchanged; each function is now an explicit named export.
-
 
 export function distributeAmount(totalAmount, shares) {
     const totalShares = shares.reduce((sum, share) => sum + share, 0);
@@ -311,7 +307,6 @@ export function sanitizeDiceString(input) {
     });
 }
 
-/** Resolve after `ms` milliseconds. Used to pace dice animations and Firebase writes. */
 export function sleep(ms) {
     return new Promise(resolve => setTimeout(resolve, ms));
 }

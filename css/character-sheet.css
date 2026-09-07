@@ -1,0 +1,212 @@
+
+.DurfSheet {
+    position: relative;
+    width: 100%;
+    max-width: 74em;
+    margin: 0 auto;
+    font-size: 15px;
+    font-family: "Roboto", sans-serif;
+    color: #111;
+    line-height: 1.15;
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+.DurfSheetArt {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-user-drag: none;
+    pointer-events: none;
+}
+
+.DurfSheetField {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    box-sizing: border-box;
+    font-family: 'Kalam', cursive;
+    color: #1156cc;
+    cursor: text;
+    border-radius: 2px;
+    z-index: 1;
+}
+
+.DurfSheetField[contenteditable="true"]:hover {
+    background: rgba(17, 86, 204, 0.07);
+}
+
+.DurfSheetField[contenteditable="true"]:focus {
+    outline: 2px solid rgba(17, 86, 204, 0.55);
+    background: rgba(17, 86, 204, 0.05);
+}
+
+.DurfSheetSlotItem:empty {
+    min-height: 1em;
+}
+
+.DurfSheetTextBox:empty::before {
+    content: "";
+    display: block;
+    min-height: 1em;
+}
+
+.DurfSheetValue {
+    font-size: 1.7em;
+}
+
+.DurfSheetStatValue {
+    font-size: 2.2em;
+}
+
+.DurfSheetSkillTag {
+    font-family: "ButtonFont", sans-serif;
+    font-size: 1.5em;
+    color: #fff;
+    background: #000;
+    justify-content: flex-start;
+    padding-left: 1.2em;
+}
+
+.DurfSheetName {
+    justify-content: flex-start;
+    font-size: 1.8em;
+}
+
+.DurfSheetSlotItem {
+    justify-content: flex-start;
+    font-size: 1.05em;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: normal;
+    hyphens: none;
+    line-height: 1.05;
+}
+
+.DurfSheetSlotDitto {
+    white-space: nowrap;
+    font-size: 1.2em;
+    letter-spacing: 0.05em;
+}
+
+.DurfSheetSlotUnusable {
+    pointer-events: none;
+    z-index: 0;
+    background: repeating-linear-gradient(45deg,
+            transparent, transparent 0.35em,
+            rgba(0, 0, 0, 0.14) 0.35em, rgba(0, 0, 0, 0.14) 0.7em);
+}
+
+.DurfSheetTextBox {
+    display: block;
+    align-items: stretch;
+    font-size: 1.02em;
+    overflow: hidden;
+    padding: 0.2em 0.4em 0 0.2em;
+}
+
+.DurfSheetList {
+    margin: 0 0 0 1.2em;
+    padding: 0;
+}
+
+.DurfSheetList li {
+    list-style-type: disc;
+    margin-bottom: 0.45em;
+    line-height: 1.15;
+}
+
+.DurfSheetOverflow {
+    max-width: 74em;
+    margin: 0.8em auto 0 auto;
+    padding: 0.5em 0.7em;
+    border: 2px dashed #000;
+    font-size: 0.9em;
+}
+
+@media (max-width: 1150px) {
+    .DurfSheet { font-size: 1.35vw; }
+}
+
+@media (max-width: 700px) {
+    .DurfSheet { font-size: 10px; }
+}
+
+@page {
+    size: A4 landscape;
+    margin: 0;
+}
+
+@media print {
+
+    body * {
+        visibility: hidden;
+    }
+
+    #characterSheetHost,
+    #characterSheetHost * {
+        visibility: visible;
+    }
+
+    #characterSheetHost {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100vh;
+        margin: 0 !important;
+        padding: 0;
+        overflow: hidden;
+    }
+
+    body,
+    .OfflinePage {
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: none !important;
+        background: #fff !important;
+    }
+
+    .DurfSheet {
+        width: auto;
+        max-width: 100vw;
+        height: 100vh;
+        max-height: 100vh;
+        margin: 0 auto;
+        break-inside: avoid;
+        page-break-after: avoid;
+    }
+
+    .DurfSheetArt {
+        width: auto;
+        height: 100vh;
+        max-width: 100vw;
+        object-fit: contain;
+    }
+
+    .DurfSheet {
+        font-size: 1.65vh;
+    }
+
+    .DurfSheetOverflow {
+        display: none;
+    }
+
+    .DurfSheetField[contenteditable="true"]:hover,
+    .DurfSheetField[contenteditable="true"]:focus {
+        outline: none;
+        background: none;
+    }
+
+    .DurfSheet,
+    .DurfSheetArt,
+    .DurfSheetSkillTag,
+    .DurfSheetSlotUnusable {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}

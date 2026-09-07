@@ -5,9 +5,6 @@
  *
  * @author Michael Enger <mike@thelonelycoder.com>
  * @licence MIT
- *
- * Converted to an ES module for DurfSheets. Behaviour is unchanged; the previous
- * IIFE wrapper and window/exports assignment were replaced by `export default`.
  */
 
 var d20 = {

@@ -232,8 +232,6 @@ h3 {
     width: 80px;
 }
 
-/* The global reset zeroes p margins, so this sat flush against the light dice row
-   above it and the roll button below. */
 #LightDiceExemptText {
     margin: 12px 0;
 }
@@ -616,7 +614,6 @@ a.close-button {
     top: 4.5px;
 }
 
-/* A value the rules fix for the player (e.g. armor restored by a supply), shown but not editable. */
 .DisabledInput {
     opacity: 0.5;
     cursor: not-allowed;

@@ -1,13 +1,7 @@
-// Character image hosting for DurfSheets (Imgur).
-//
-// Uploads a character portrait to Imgur and records the returned link and its
-// delete hash on the character, so the image can be removed again later. Nothing
-// here touches the rest of the app: it is called from the image buttons and
-// from party/character deletion.
-import { NegativeAlert } from '../lib/helpers.js?v=22';
-import { ref, get, set, remove, update } from '../core/firebase.js?v=22';
-import { fb, session, character } from '../core/state.js?v=22';
-import { IMGUR_CLIENT_ID } from '../core/config.js?v=22';
+import { NegativeAlert } from '../lib/helpers.js?v=23';
+import { ref, get, set, remove, update } from '../core/firebase.js?v=23';
+import { fb, session, character } from '../core/state.js?v=23';
+import { IMGUR_CLIENT_ID } from '../core/config.js?v=23';
 
 export async function UploadImageToImgur(file, callback) {
     if (!file) {

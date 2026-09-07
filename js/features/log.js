@@ -1,11 +1,6 @@
-// Log, session recap, rumours and quests panels for DurfSheets.
-//
-// These render the party's shared history into the list panel, and append new
-// entries to it. Every function here is self-contained: they read state and
-// write DOM, and call nothing else in the app.
-import { formatTimestamp, FormatListToReadable, LogUpdateToast, NegativeAlert } from '../lib/helpers.js?v=22';
-import { ref, push, set, remove, get, serverTimestamp } from '../core/firebase.js?v=22';
-import { fb, session, log, gm } from '../core/state.js?v=22';
+import { formatTimestamp, FormatListToReadable, LogUpdateToast, NegativeAlert } from '../lib/helpers.js?v=23';
+import { ref, push, set, remove, get, serverTimestamp } from '../core/firebase.js?v=23';
+import { fb, session, log, gm } from '../core/state.js?v=23';
 
 const FullLogWindow = document.getElementById("FullLogWindow");
 export function BuildLog() {

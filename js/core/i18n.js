@@ -1,21 +1,7 @@
-// Localisation setup for DurfSheets (i18next).
-//
-// `i18next` and `i18nextHttpBackend` are classic <script> globals loaded from
-// index.html, not module imports, so they are read off the global scope here.
-//
-// The app's entry point runs from i18next's 'loaded' event. That handler used to
-// call SetupApp() directly, which would make this module depend on app.js and
-// create an import cycle. Instead app.js registers its starter via
-// onLocalisationReady(), and this module invokes it - the same call, at the same
-// moment, without the cycle.
-import { applicationVersion } from './config.js?v=22';
+import { cacheVersion } from './config.js?v=23';
 
 let appStarter = null;
 
-/**
- * Register the function to run once i18next has loaded its resources.
- * Must be called before i18next fires 'loaded'.
- */
 export function onLocalisationReady(callback) {
     appStarter = callback;
 }
@@ -30,7 +16,7 @@ export function initLocalisation() {
             },
             fallbackLng: 'en',
             backend: {
-                loadPath: './localisation/{{lng}}.json?v=' + applicationVersion
+                loadPath: './localisation/{{lng}}.json?v=' + cacheVersion
             },
             returnNull: false,
             parseMissingKeyHandler: function (key) {

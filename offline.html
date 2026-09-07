@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Durf Sheets - Roll a character</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="initial-scale=1, width=device-width" />
+    <meta name="theme-color" content="#ffffff">
+    <meta name="description"
+        content="Roll a random DURF character for offline play. No account and no party needed.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kalam&family=Roboto:wght@100;400;500&display=swap"
+        rel="stylesheet">
+    <link type="text/css" rel="stylesheet" href="css/cssReset.css?v=23">
+    <link type="text/css" rel="stylesheet" href="css/style.css?v=23">
+    <link type="text/css" rel="stylesheet" href="css/character-sheet.css?v=23">
+    <link rel="apple-touch-icon" sizes="76x76" href="./apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <script src="https://unpkg.com/i18next@23.4.6/i18next.min.js"></script>
+    <script src="https://unpkg.com/i18next-http-backend@1.4.2/i18nextHttpBackend.min.js"></script>
+    <script src="js/vendor/sweetalert2.js"></script>
+    <style>
+        /* This page is a document rather than the app shell, so it gets a readable column
+           instead of the sidebar/sheet layout style.css lays out for index.html. */
+        .OfflinePage {
+            /* Wide enough for the sheet, which is the point of the page. */
+            max-width: 1040px;
+            margin: 0 auto;
+            padding: 20px 15px 60px 15px;
+        }
+
+        /* .roundedPanel is 300px wide in style.css (it is a sidebar panel there). On this page
+           it is a full-width toolbar above the sheet. */
+        .OfflinePage .roundedPanel {
+            width: auto;
+        }
+
+        /* The controls are a toolbar above the sheet, not a column beside it. */
+        .OfflineControls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 10px 25px;
+        }
+
+        .OfflineControls .BoxMaxSize,
+        .OfflineControls .dropdown {
+            width: auto;
+            min-width: 150px;
+            margin: 0;
+        }
+
+        .OfflineButtonRow {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        /* No font-family here on purpose: style.css already sets DURFont on h1-h5, which is
+           the app's title face. */
+        .OfflinePage>h1 {
+            font-size: 2.5em;
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        .OfflineIntro {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .OfflineBackLink {
+            display: block;
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        /* DisplaySelectedItemGenType writes both the item list AND the choice buttons into
+           #characterGenEquipmentPreviewText. The sheet below shows the items properly, so the
+           list is hidden here and only the buttons - the actual controls - are left visible.
+           Hiding it in CSS rather than changing the shared generator keeps index.html's own
+           preview untouched. */
+        .OfflineChoices ul {
+            display: none;
+        }
+
+        .OfflineChoices {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        #characterSheetHost {
+            margin-top: 30px;
+        }
+
+        /* The app's dropdowns open on hover and the menu hangs BELOW its .dropdown box, which
+           is only as tall as the label. On this page the sheet sits right underneath, so the
+           lower menu items landed over the sheet's own editable fields: those have z-index 1
+           and would take the hover, closing the menu before it could be clicked.
+
+           Two fixes, both scoped to this page so index.html's dropdowns are untouched:
+           lift the open menu above everything on the sheet, and extend the hover target down
+           over the menu so travelling to a lower item never leaves the hovered element. */
+        .OfflineControls .dropdown {
+            position: relative;
+        }
+
+        .OfflineControls .dropdown-content {
+            z-index: 40;
+        }
+
+        .OfflineControls .dropdown:hover::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 100%;
+            /* Covers the tallest menu (10 archetypes), so the pointer stays inside .dropdown
+               the whole way down. */
+            width: max(100%, 160px);
+            height: 560px;
+        }
+
+        .OfflineToggle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 12px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="OfflinePage">
+        <h1 static-i18n="roll_offline_character_title">Roll a character</h1>
+        <p class="OfflineIntro" static-i18n="offline_character_explain">This character is not saved
+            anywhere. Write it down, or reroll for another.</p>
+
+        <div class="roundedPanel">
+            <div class="OfflineControls">
+            <div id="modalCharacterName" hidden></div>
+
+            <div id="modalPlayerNameRow" class="BoxMaxSize" style="border:none; display:none;">
+                <div class="ItemInspectLeftTitle">
+                    <h1 static-i18n="player_title">Player</h1>
+                </div>
+                <div class="ItemInspectRightText BlueFont single-line" id="modalPlayerName">Party</div>
+            </div>
+
+            <div class="dropdown BoxMaxSize" style="border:none; display: block;">
+                <h1 class="CharacterNameText" static-i18n="type_title">Type</h1>
+                <p class="CharacterNameText BlueFont" id="DropdownTypeNewCharacterString">???</p>
+                <div class="dropdown-content">
+                    <button class="ModuleButton" id="DropdownTypeNewCharacterPlayer"
+                        static-i18n="type_player_title_one">Player</button>
+                    <button class="ModuleButton" id="DropdownTypeNewCharacterHireling"
+                        static-i18n="type_hireling_title_one">Hireling</button>
+                    <button class="ModuleButton" id="DropdownTypeNewCharacterPet"
+                        static-i18n="type_pet_title_one">Pet</button>
+                    <button class="ModuleButton" id="DropdownTypeNewCharacterVehicle"
+                        static-i18n="type_vehicle_title_one">Vehicle</button>
+                    <button class="ModuleButton" id="DropdownTypeNewCharacterStorage"
+                        static-i18n="type_storage_title_one">Storage</button>
+                </div>
+            </div>
+
+            <div id="NewHirelingProfession" class="dropdown BoxMaxSize" style="border:none;">
+                <h1 class="CharacterNameText" static-i18n="profesion_title">Profession</h1>
+                <p class="CharacterNameText BlueFont" id="DropdownNewHirelingTypeString">???</p>
+                <div class="dropdown-content">
+                    <button class="ModuleButton" id="DropdownNewHirelingTypeTorch_bearer"
+                        static-i18n="profession_torch_bearer_title">Torch bearer</button>
+                    <button class="ModuleButton" id="DropdownNewHirelingTypeWarrior"
+                        static-i18n="profession_warrior_title">Warrior</button>
+                    <button class="ModuleButton" id="DropdownNewHirelingTypeMagic_user"
+                        static-i18n="profession_magic_user_title">Magic-user</button>
+                </div>
+            </div>
+
+            <div id="NewPlayerArchetype" class="dropdown BoxMaxSize" style="border:none;">
+                <h1 class="CharacterNameText" static-i18n="archetype_title">Archetype</h1>
+                <p class="CharacterNameText BlueFont" id="DropdownNewPlayerArchetypeString">???</p>
+                <div class="dropdown-content">
+                    <button class="ModuleButton" id="DropdownNewPlayerArchetypeNone"
+                        static-i18n="archetype_none_title">None</button>
+                    <button class="ModuleButton" id="DropdownNewPlayerArchetypeFighter"
+                        static-i18n="archetype_fighter_title">Fighter</button>
+                    <button class="ModuleButton" id="DropdownNewPlayerArchetypeThief"
+                        static-i18n="archetype_thief_title">Thief</button>
+                    <button class="ModuleButton" id="DropdownNewPlayerArchetypeWizard"
+                        static-i18n="archetype_wizard_title">Wizard</button>
+                    <button class="ModuleButton" id="DropdownNewPlayerArchetypePriest"
+                        static-i18n="archetype_priest_title">Priest</button>
+                    <button class="ModuleButton" id="DropdownNewPlayerArchetypeBrawler"
+                        static-i18n="archetype_brawler_title">Brawler</button>
+                    <button class="ModuleButton" id="DropdownNewPlayerArchetypeRanger"
+                        static-i18n="archetype_ranger_title">Ranger</button>
+                    <button class="ModuleButton" id="DropdownNewPlayerArchetypeBard"
+                        static-i18n="archetype_bard_title">Bard</button>
+                    <button class="ModuleButton" id="DropdownNewPlayerArchetypeAlchemist"
+                        static-i18n="archetype_alchemist_title">Alchemist</button>
+                    <button class="ModuleButton" id="DropdownNewPlayerArchetypeBarbarian"
+                        static-i18n="archetype_barbarian_title">Barbarian</button>
+                </div>
+            </div>
+
+            </div>
+            <p id="characterGenStatPreviewText" hidden></p>
+            <p id="characterGenTraitPreviewText" hidden></p>
+
+            <div id="characterGenEquipmentPreviewText" class="OfflineChoices"></div>
+
+            <div class="OfflineButtonRow">
+                <button class="ModuleButton" id="RerollCharacterGeneration">
+                    <img src="SVG/rolling-dice-cup.svg" alt="">
+                    <p static-i18n="reroll_character_generation">Reroll</p>
+                </button>
+                <button class="ModuleButton" id="DownloadCharacterSheetPdf">
+                    <img src="SVG/bookmarklet.svg" alt="">
+                    <p static-i18n="download_character_sheet_pdf">Save as PDF</p>
+                </button>
+                <button class="ModuleButton" id="PrintCharacterSheet">
+                    <img src="SVG/bookmarklet.svg" alt="">
+                    <p static-i18n="print_character_sheet">Print</p>
+                </button>
+            </div>
+
+            <label class="OfflineToggle">
+                <input type="checkbox" id="GreyOutUnusableSlots" checked>
+                <span static-i18n="grey_out_unusable_slots">Grey out unusable inventory boxes</span>
+            </label>
+        </div>
+
+        <div id="characterSheetHost"></div>
+
+        <a class="OfflineBackLink" href="index.html" static-i18n="back_to_durfsheets_link">Back to Durf Sheets</a>
+    </div>
+
+    <script src="js/offline.js?v=23" type="module"></script>
+</body>
+
+</html>

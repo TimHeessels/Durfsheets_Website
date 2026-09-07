@@ -1,5 +1,3 @@
-// Immutable data tables and schema definitions for DurfSheets.
-// Extracted verbatim from js/app.js; none of these are ever reassigned or mutated.
 
 //Stat dicts
 export const intItemStatsDict = [

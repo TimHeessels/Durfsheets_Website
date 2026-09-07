@@ -5,33 +5,38 @@ import {
     sendPasswordResetEmail, updateProfile, signInWithPopup, signInAnonymously,
     GoogleAuthProvider, signOut, deleteUser, fetchSignInMethodsForEmail,
     signInWithEmailAndPassword, createUserWithEmailAndPassword
-} from './core/firebase.js?v=22';
+} from './core/firebase.js?v=23';
 
-// Shared helpers, formerly the global functions from js/functions.js.
 import {
     distributeAmount, GetUniqueID, SafeParseInt, SafeParseBool, LimitStringLength,
     downloadJSON, ConfirmWindowPopup, NegativeAlert, LogUpdateToast, CheckIfDiceInput,
     FormatDictionaryToReadable, FormatListToReadable, formatTimestamp,
     generateDistinctColors, reorderItemList, isValidInt, isValidDice,
     convertToPredetermined, sleep
-} from './lib/helpers.js?v=22';
-import { updateSearchList } from './lib/dom-helpers.js?v=22';
-import d20 from './lib/d20.js?v=22';
-import { applicationVersion, IMGUR_CLIENT_ID } from './core/config.js?v=22';
+} from './lib/helpers.js?v=23';
+import { updateSearchList } from './lib/dom-helpers.js?v=23';
+import d20 from './lib/d20.js?v=23';
+import { applicationVersion, IMGUR_CLIENT_ID } from './core/config.js?v=23';
 import {
     intItemStatsDict, stringValueStatsDict, boolItemStatsDict, enemyStatblocks,
     defaultValues, traitModifiers, characterStats, researchEventsAmount,
     carousingEventsAmount, accountingEventsAmount, blunderTableAmount,
     hirelingPossibleBackgrounds, hirelingPossibleQuirks, character_possible_names
-} from './core/constants.js?v=22';
-import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=22';
-import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=22';
-import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox } from './features/dice.js?v=22';
+} from './core/constants.js?v=23';
+import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=23';
+import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=23';
+import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox } from './features/dice.js?v=23';
 import { BuildLog, BuildSessionRecap, BuildRumoursWindow, BuildQuestsWindow,
-         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=22';
-import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder } from './features/images.js?v=22';
-
-
+         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=23';
+import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder } from './features/images.js?v=23';
+import {
+    InitCharacterGeneratorUI, SetNewCharacterType, GenerateCharacter,
+    GetGeneratedCharacterInfo, GetGeneratedCharacterBasicInfo,
+    GenerateRandomSpellbook, GetTraitTriggerKey, GetRandomSpell,
+    GetDefaultItemClass, GetPresetItemByKey,
+    dropdownsCharTypes, dropdownsHirlingProfessions, dropdownsPlayerArchetypes
+} from './features/character-generator.js?v=23';
+import { LoadPresetData } from './core/presets-loader.js?v=23';
 
 //VARIABLES
 const itemTipInstances = [];
@@ -46,12 +51,7 @@ inventory.InventorySystem['backpack'].InventorySlotsInUseByDuplicated = 0;
 inventory.InventorySystem['backpack'].InventoryCarryingCapacity = 0;
 inventory.InventorySystem['backpack'].OpenInventorySlots = 0;
 
-
-
-
-
 var bubblerOptions;
-
 
 //Firebase setup
 function SetupApp() {
@@ -144,7 +144,6 @@ function SetupApp() {
         statTippies[key] = tippy(button.parentElement, { content: i18next.t('stat_boxes.' + key + "_description"), })[0];
     };
 
-
     for (const key of boolItemStatsDict) {
         const button = document.getElementById("inspectItem" + key);
         if (button && button.parentElement) {
@@ -206,6 +205,10 @@ function SetupApp() {
 
     //Setup bubbler
     var context = new Bubbler(bubblerOptions);
+
+    LoadPresetData();
+
+    InitCharacterGeneratorUI();
 
     ResetDiceRollInfo(true);
 }
@@ -318,8 +321,6 @@ function SetupActiveParty() {
         BuildQuestsWindow();
     });
 
-
-
     onValue(ref(fb.db, "Parties/" + session.currentPartyID + "/GameMaster/GMID"), (snapshot) => {
         if (!snapshot.exists())
             return;
@@ -342,54 +343,16 @@ function SetupActiveParty() {
         UpdateActiveEnemylist();
     });
 
-    fetch('JsonFiles/PresetItems.json?v=' + applicationVersion)
-        .then(response => response.json())
-        .then(data => {
-            presets.databasePresetItems = data;
-
-            if (presets.databasePresetItems != null) {
-                UpdatePresetItemList();
-            }
-        })
-        .catch(error => {
-            console.error('Error loading PresetItems.json:', error);
-        });
-
-    fetch('JsonFiles/PresetEnemyList.json?v=' + applicationVersion)
-        .then(response => response.json())
-        .then(data => {
-            presets.databasePresetEnemies = data;
-
-            if (presets.databasePresetEnemies != null) {
-                UpdatePresetEnemyList();
-            }
-        })
-        .catch(error => {
-            console.error('Error loading PresetEnemyList.json:', error);
-        });
-
-    fetch('JsonFiles/PresetSpells.json?v=' + applicationVersion)
-        .then(response => response.json())
-        .then(data => {
-            presets.databasePresetSpells = data;
-            if (presets.databasePresetSpells != null) {
-                UpdatePresetSpellList();
-            }
-        })
-        .catch(error => {
-            console.error('Error loading PresetSpells.json:', error);
-        });
-
-    //Setup character generation stuff
-    fetch('JsonFiles/CharacterGenerator.json?v=' + applicationVersion)
-        .then(response => response.json())
-        .then(data => {
-            presets.databaseCharacterGenerator = data;
+    LoadPresetData().then(() => {
+        if (presets.databasePresetItems != null)
+            UpdatePresetItemList();
+        if (presets.databasePresetEnemies != null)
+            UpdatePresetEnemyList();
+        if (presets.databasePresetSpells != null)
+            UpdatePresetSpellList();
+        if (presets.databaseCharacterGenerator != null)
             UpdatePresetTraitList();
-        })
-        .catch(error => {
-            console.error('Error loading CharacterGenerator.json:', error);
-        });
+    });
 
     //Update the game master notes
     gmNoteQuill.setSelection(null);
@@ -584,7 +547,6 @@ function TraitModifierChanged(id, sign, value) {
     document.getElementById(id + '_div').style.color = (isValidDice(value) || isValidInt(value)) ? "green" : "red";
 }
 
-
 function resetTitle() {
     session.notificationCount = 0;
     updateTitle();
@@ -653,7 +615,6 @@ document.getElementById("forgotPasswordButton").addEventListener("click", async 
             // ..
         });
 });
-
 
 document.getElementById("submitEmailLogin").addEventListener("click", async () => {
     const email = document.getElementById("emailInput").value.trim();
@@ -770,10 +731,6 @@ document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
             return;
         }
 
-        //Permanent light never burns out, so a party whose light is entirely
-        //permanent has nothing to roll for. That is a good position to be in, not
-        //an error, so say so plainly instead of reusing the "no light" warning -
-        //and say it before asking the player to confirm a roll that cannot happen.
         var depletableAvailable = 0;
         for (const [key, value] of Object.entries(lightDice.uniquePlayersWithLightItems)) {
             depletableAvailable += SafeParseInt(value['DepletableLightDiceActive']);
@@ -804,10 +761,6 @@ document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
             //const themeColors = generateDistinctColors(Object.entries(uniquePlayersWithLightItems).length); 
             var count = 0;
             for (const [key, value] of Object.entries(lightDice.uniquePlayersWithLightItems)) {
-                //SafeParseInt: DepletableLightDiceActive is only written for characters
-                //whose sheet has been opened, so it is missing for the rest and would
-                //make the whole sum NaN. Permanent light dice are deliberately not
-                //counted here - they never burn out, so they are never rolled for.
                 lightDiceToRoll += SafeParseInt(value['DepletableLightDiceActive']);
                 count++;
             }
@@ -816,7 +769,6 @@ document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
 
                 const updates = {};
 
-
                 rollResult.sets[0].rolls.forEach(die => {
                     if (die.value == 1) {
                         dyingDice++;
@@ -824,10 +776,6 @@ document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
                     }
                 });
 
-                //If every light die in the party rolls a 1 at once, a random encounter occurs
-                //(see 'Light' in the Durf manual, p. 20). Captured before the loop below, which
-                //spends dyingDice down as it takes charges off items. The app has no encounter
-                //table, so this warns the GM rather than rolling anything.
                 var allLightDiceRolledOne = lightDiceToRoll > 0 && dyingDice >= lightDiceToRoll;
 
                 var totalResultText = i18next.t('popups.light_dice_rolled_title', { listofcharacters: FormatListToReadable(charNames) });
@@ -923,13 +871,11 @@ function CloseDiceRollPanel() {
     ui.currentSkillCheckIsOpposed = false;
 }
 
-
 function ForgetSavedParty(partyID, partyName) {
     ConfirmWindowPopup(i18next.t('popups.want_to_forget_party', { partyName, partyName }), function () {
         remove(ref(fb.db, "Users/" + session.user.uid + "/PreviousParties/" + partyID));
     });
 }
-
 
 function UserUpdated() {
     console.log("user: " + session.user);
@@ -990,8 +936,6 @@ function UserUpdated() {
                 //TODO: Show none text
             }
         });
-
-
 
         get(ref(fb.db, 'Users/' + session.user.uid + "/LastSeenVersion")).then((snapshot) => {
             var updates = "";
@@ -1107,10 +1051,6 @@ async function ChangeTreasureValue(name, key) {
 }
 
 const existingIcons = {};
-/**
- * Build the two-letter initials placeholder shown when a user has no avatar.
- * `className` differs between the active-user panel and the character buttons.
- */
 function CreateUserInitialsTag(userName, className) {
     const nameText = document.createElement("div");
     nameText.className = className;
@@ -1121,18 +1061,9 @@ function CreateUserInitialsTag(userName, className) {
     return nameText;
 }
 
-/**
- * Fall back to the initials placeholder when an avatar image fails to load.
- *
- * The null-ImageURL case is handled inline where the icon is built; this covers
- * the case where a URL exists but the request fails - an expired Google avatar
- * URL, an offline/blocked CDN, or Firefox's Opaque Response Blocking, which
- * rejects lh3.googleusercontent.com responses when the page is served over a
- * local http:// origin. Without this the user is left with a broken-image icon.
- */
 function AttachAvatarFallback(icon, userName, tagClassName, appendTo) {
     icon.addEventListener('error', function () {
-        if (icon.dataset.avatarFailed) return; // only ever fall back once
+        if (icon.dataset.avatarFailed) return;
         icon.dataset.avatarFailed = "1";
         icon.removeAttribute('src');
         icon.style.backgroundColor = "black";
@@ -1143,7 +1074,6 @@ function AttachAvatarFallback(icon, userName, tagClassName, appendTo) {
 
 function UpdateActiveUserList() {
     const container = document.getElementById("ActiveUsers");
-
 
     for (const [uid, userData] of Object.entries(session.activeUserList)) {
         const existing = existingIcons[uid];
@@ -1168,7 +1098,6 @@ function UpdateActiveUserList() {
         existingIcons[uid]['icon'].className = "user-icon-static active-user-icon";
         AttachAvatarFallback(existingIcons[uid]['icon'], userData.userName, "nameTagIcon", existingIcons[uid]['wrapper']);
         if (userData.ImageURL == null) {
-            // Mark as already handled: an empty src can itself fire 'error'.
             existingIcons[uid]['icon'].dataset.avatarFailed = "1";
             existingIcons[uid]['icon'].style.backgroundColor = "black";
             if (!existing)
@@ -1286,7 +1215,6 @@ async function UpdateCharacterList(characterList) {
     });
     UpdateCharacterButtons();
 
-
     var allTorchBearingPlayers = "";
     if (Object.entries(lightDice.uniquePlayersWithLightItems).length > 0) {
         var charNames = [];
@@ -1396,8 +1324,6 @@ function UpdateCharacterButtons() {
 
             button.appendChild(icon);
 
-            // Positioned initials placeholder, used for a missing URL and reused
-            // by the error fallback below when a URL is present but fails to load.
             const addPositionedNameTag = function () {
                 const nameText = CreateUserInitialsTag(userData.userName, "nameTagClass");
                 nameText.style.position = "absolute";
@@ -1407,7 +1333,7 @@ function UpdateCharacterButtons() {
             };
 
             icon.addEventListener('error', function () {
-                if (icon.dataset.avatarFailed) return; // only ever fall back once
+                if (icon.dataset.avatarFailed) return;
                 icon.dataset.avatarFailed = "1";
                 icon.removeAttribute('src');
                 icon.style.backgroundColor = "black";
@@ -1415,8 +1341,6 @@ function UpdateCharacterButtons() {
             });
 
             if (userData.ImageURL == null) {
-                // Mark as already handled: an empty src can itself fire 'error',
-                // which would otherwise append a second name tag.
                 icon.dataset.avatarFailed = "1";
                 icon.style.backgroundColor = "black";
                 addPositionedNameTag();
@@ -1438,7 +1362,6 @@ function UpdateCharacterButtons() {
         }
     }
 }
-
 
 //Create new party
 document.getElementById("CreateNewParty").addEventListener("click", function (event) {
@@ -1529,8 +1452,6 @@ document.querySelectorAll('.OpenManualButton').forEach(button => {
     });
 });
 
-
-
 function handleFileUpload(event) {
     const file = event.target.files[0];
     if (!file) return;
@@ -1598,466 +1519,17 @@ document.querySelectorAll('.OpenUserSettingsButton').forEach(button => {
     });
 });
 
-
 var createCharacterModal = document.getElementById("createCharacterModal");
 //Add new character
-document.getElementById("AddNewCharacterButton").addEventListener("click", function (event) {
+document.getElementById("AddNewCharacterButton").addEventListener("click", async function (event) {
     if (!session.validParty) {
         NegativeAlert(i18next.t('popups.adding_character_to_not_active_party'));
         return;
     }
+    await LoadPresetData();
     SetNewCharacterType("Player");
     createCharacterModal.style.display = "block";
 });
-
-
-var generatedCharacterInfo = {};
-var generatedCharacterBasicInfo = {};
-var generatedEquipment = {};
-//Starting gold per belongings table, kept out of the item buckets (see AddBelongingsSetTo).
-var generatedGold = {};
-var generatedGoldNote = {};
-//Index of the option chosen for archetypes whose starting gear offers one (Priest, Brawler).
-var generatedGearChoice = 0;
-//The archetype's set items, built once for the preview and reused for the character.
-var generatedArchetypeGear = {};
-document.getElementById("RerollCharacterGeneration").addEventListener("click", function (event) { GenerateCharacter(); });
-function GenerateCharacter() {
-    var randomInt = Math.floor(Math.random() * character_possible_names);
-    let characterType = document.getElementById('DropdownTypeNewCharacterString').dataset.typeReference;
-    if (characterType == null || characterType == "" || characterType == "player")
-        characterType = "Player";
-
-    if (characterType == "Player")
-        document.getElementById('modalCharacterName').textContent = i18next.t('character_generation.character_names.character_name_' + randomInt + '_title');
-    else if (characterType == "Pet")
-        document.getElementById('modalCharacterName').textContent = i18next.t('character_generation.pet_names.pet_name_' + randomInt + '_title');
-
-    let hirelingProfession = document.getElementById('DropdownNewHirelingTypeString').dataset.typeReference;
-    if (hirelingProfession == null || hirelingProfession == "")
-        hirelingProfession = dropdownsHirlingProfessions[0];
-
-    let playerArchetype = document.getElementById('DropdownNewPlayerArchetypeString').dataset.typeReference;
-    if (playerArchetype == null || playerArchetype == "")
-        playerArchetype = dropdownsPlayerArchetypes[0];
-
-    let userName = LimitStringLength(document.getElementById('modalPlayerName').textContent);
-    if (userName == null || userName == "" || userName == "party")
-        userName = "Party";
-
-    let playerName = LimitStringLength(document.getElementById('modalCharacterName').textContent);
-    if (playerName == null || playerName == "") {
-        NegativeAlert(i18next.t('popups.name_cannot_be_empty_title'));
-        return;
-    }
-
-    //One bucket per table we might roll on: the general table, the three stat tables and
-    //every archetype. They are all rolled up front so the player can switch between them in
-    //the preview without regenerating.
-    generatedEquipment = {};
-    generatedGold = {};
-    generatedGoldNote = {};
-    generatedGearChoice = 0;
-    generatedEquipment['General'] = {};
-    characterStats.forEach(stat => generatedEquipment[stat] = {});
-    dropdownsPlayerArchetypes.forEach(archetype => generatedEquipment[archetype] = {});
-    generatedCharacterBasicInfo = {};
-    generatedCharacterBasicInfo['CharacterName'] = playerName;
-    generatedCharacterBasicInfo['CurrentArmor'] = 0;
-    generatedCharacterBasicInfo['MaxArmor'] = 0;
-    generatedCharacterBasicInfo['HD'] = 1;
-    generatedCharacterBasicInfo['Wounds'] = 0;
-    generatedCharacterBasicInfo['characterType'] = characterType;
-    generatedCharacterBasicInfo['HirelingProffesion'] = hirelingProfession;
-    generatedCharacterBasicInfo['characterState'] = "Active";
-    generatedCharacterBasicInfo['DepletableLightDiceActive'] = 0;
-    generatedCharacterBasicInfo['PermanentLightDiceActive'] = 0;
-
-    generatedCharacterInfo = {};
-    generatedCharacterInfo['User'] = session.user.displayName ?? "Party";
-    document.getElementById('modalPlayerName').textContent = generatedCharacterInfo['User'];
-    generatedCharacterInfo['Gold'] = 0;
-
-    generatedCharacterInfo['Stats'] = {};
-    var randomSkill = 1 + Math.floor(Math.random() * 6);
-    var randomSTR = 1 + Math.floor(Math.random() * 3);
-    var randomDEX = 1 + Math.floor(Math.random() * 3);
-    var randomWIL = 1 + Math.floor(Math.random() * 3);
-    generatedCharacterInfo['Stats']['DEX'] = (characterType != "Player") ? randomSkill : randomDEX;
-    generatedCharacterInfo['Stats']['STR'] = (characterType != "Player") ? randomSkill : randomSTR;
-    generatedCharacterInfo['Stats']['WIL'] = (characterType != "Player") ? randomSkill : randomWIL;
-    generatedCharacterInfo['XP'] = 0;
-    generatedCharacterInfo['Items'] = {};
-
-    document.getElementById('characterGenTraitPreviewText').innerHTML = i18next.t('short_words.none');
-    document.getElementById('characterGenStatPreviewText').innerHTML = i18next.t('short_words.none');
-    document.getElementById('characterGenEquipmentPreviewText').innerHTML = i18next.t('short_words.none');
-
-    if (characterType == "Player") {
-        document.getElementById('characterGenEquipmentPreviewText').innerHTML = generatedCharacterInfo['Gold'] + " " + i18next.t('gold_title');
-
-        generatedCharacterInfo['Archetype'] = playerArchetype;
-
-        //Generate random trait based on Stats. The pool comes from the type labels in
-        //CharacterGenerator.json rather than hardcoded index ranges, so adding a trait to
-        //that file is enough to make it rollable. Archetype effects are keyed by name
-        //instead of a number and are granted separately below, so they are filtered out.
-        var statSum = (randomDEX + randomSTR + randomWIL);
-        var wantedTraitType = statSum <= 4 ? 'boon' : (statSum >= 8 ? 'bane' : 'normal');
-        var traitPool = Object.keys(presets.databaseCharacterGenerator['TraitList']).filter(function (key) {
-            return /^\d+$/.test(key) && presets.databaseCharacterGenerator['TraitList'][key]['type'] == wantedTraitType;
-        });
-        var randomTraitID = traitPool[Math.floor(Math.random() * traitPool.length)];
-        generatedCharacterInfo['Traits'] = {};
-        var newTrait = {};
-        var newTraitID = GetUniqueID();
-        newTrait['TraitEffect'] = i18next.t('character_generation.character_traits.trait_' + randomTraitID + '_description');
-        newTrait['TraitName'] = i18next.t('character_generation.character_traits.trait_' + randomTraitID + '_title');
-        generatedCharacterInfo['Traits'][newTraitID] = newTrait;
-        if (presets.databaseCharacterGenerator['TraitList'][randomTraitID]['TraitModifiers']) //Add modifiers if there are any
-            generatedCharacterInfo['Traits'][newTraitID]['TraitModifiers'] = presets.databaseCharacterGenerator['TraitList'][randomTraitID]['TraitModifiers'];
-        if (presets.databaseCharacterGenerator['TraitList'][randomTraitID]['TraitTriggers']) //Add triggers if there are any
-            generatedCharacterInfo['Traits'][newTraitID]['TraitTriggers'] = presets.databaseCharacterGenerator['TraitList'][randomTraitID]['TraitTriggers'];
-
-        if (playerArchetype != "None") {
-            var archetypeData = presets.databaseCharacterGenerator['archetypes']['archetype_' + playerArchetype.toLocaleLowerCase()];
-            var archetypeTraitList = [];
-            if (archetypeData['traits'])
-                archetypeTraitList = archetypeData['traits'];
-
-            archetypeTraitList.forEach(element => {
-                newTraitID = GetUniqueID();
-                newTrait = {};
-                newTrait['TraitEffect'] = i18next.t('character_generation.character_traits.trait_' + element + '_description');
-                newTrait['TraitName'] = i18next.t('character_generation.character_traits.trait_' + element + '_title');
-                generatedCharacterInfo['Traits'][newTraitID] = newTrait;
-                //Modifiers belong to the trait itself (e.g. 'scrolllearned'), not to a key
-                //named after the archetype - there is no such entry in TraitList.
-                if (presets.databaseCharacterGenerator['TraitList'][element]['TraitModifiers']) //Add modifiers if there are any
-                    generatedCharacterInfo['Traits'][newTraitID]['TraitModifiers'] = presets.databaseCharacterGenerator['TraitList'][element]['TraitModifiers'];
-                if (presets.databaseCharacterGenerator['TraitList'][element]['TraitTriggers']) //Add triggers if there are any
-                    generatedCharacterInfo['Traits'][newTraitID]['TraitTriggers'] = presets.databaseCharacterGenerator['TraitList'][element]['TraitTriggers'];
-            });
-        }
-
-        //Same derivation as SyncLightDiceExemption, just written straight onto the object
-        //instead of through UpdateCharacterElement: this character does not exist in the
-        //database yet, so it is saved as part of the one update() at the end of generation.
-        if (GetTraitTriggerKey('no_lightdice_check_trigger', generatedCharacterInfo['Traits']) != null)
-            generatedCharacterBasicInfo['exemptFromLightDice'] = true;
-
-        //Display list of all traits
-        var htmlText = "<ul>";
-        for (const [key, value] of Object.entries(generatedCharacterInfo['Traits'])) {
-            htmlText += "<li style='list-style-type: disc;'>";
-            htmlText += value['TraitName'] + ": " + value['TraitEffect'];
-            htmlText += "</li>";
-        }
-        htmlText += "</ul>";
-        document.getElementById('characterGenTraitPreviewText').innerHTML = htmlText;
-        //Generate random item(s) from the general belongings table
-        var belongings = presets.databaseCharacterGenerator["GeneralBelongings"];
-        var randomSet = belongings[Math.floor(Math.random() * belongings.length)];
-
-        AddBelongingsSetTo('General', randomSet);
-
-        //Generate an item from the highest stat table
-        const values = [randomSTR, randomDEX, randomWIL];
-        const max = Math.max(randomSTR, randomDEX, randomWIL);
-        const tiedIndices = values.map((v, i) => v === max ? i : -1).filter(i => i !== -1);
-        const randomIndex = tiedIndices[Math.floor(Math.random() * tiedIndices.length)];
-        var highestStat = "STR";
-        if (randomIndex == 1) highestStat = "DEX";
-        if (randomIndex == 2) highestStat = "WIL";
-
-        //Generate random item(s) from the highest stat table
-        characterStats.forEach(element => {
-            belongings = presets.databaseCharacterGenerator[element + 'Belongings'];
-            if (belongings != null) {
-                randomSet = belongings[Math.floor(Math.random() * belongings.length)];
-                AddBelongingsSetTo(element, randomSet);
-            }
-            else
-                console.log("There are no items for the " + element + " stat.");
-        });
-
-        //Generate random item(s) from the chosen classes table
-        dropdownsPlayerArchetypes.forEach(element => {
-            if (element != "None") { //Skip none as it should not have class items
-                belongings = presets.databaseCharacterGenerator[element + 'Belongings'];
-                if (belongings != null) {
-                    randomSet = belongings[Math.floor(Math.random() * belongings.length)];
-                    AddBelongingsSetTo(element, randomSet);
-                }
-                else
-                    console.log("There are no items for the " + element + " class.");
-            }
-        });
-
-        //Display the correct item list for highest stat, or class if selected other than None
-        DisplaySelectedItemGenType(generatedCharacterInfo['Archetype'] == "None" ? highestStat : generatedCharacterInfo['Archetype'], values);
-
-        //Display generated stats
-        document.getElementById('characterGenStatPreviewText').innerHTML = '<ul><li style="list-style-type: disc;">STR: ' + generatedCharacterInfo['Stats']['STR']
-            + '</li><li style="list-style-type: disc;">DEX: ' + generatedCharacterInfo['Stats']['DEX']
-            + '</li><li style="list-style-type: disc;">WIL: ' + generatedCharacterInfo['Stats']['WIL'] + "</li></ul>";
-    }
-    else if (characterType == "Hireling") {
-        if (generatedCharacterBasicInfo['HirelingProffesion'] == "Warrior") {
-            //A warrior hireling has a weapon and random armor (see 'Hirelings' in the Durf
-            //manual, p. 31).
-            var warriorGear = [GetRandomShopItemKey('weapon'), GetRandomShopItemKey('armor')];
-            var warriorGearNames = [];
-            warriorGear.forEach(itemKey => {
-                if (itemKey == null)
-                    return;
-                generatedCharacterInfo['Items'][GetUniqueID()] = GetPresetItemByKey(itemKey);
-                warriorGearNames.push(i18next.t('preset_items.' + itemKey + '_name'));
-            });
-            document.getElementById('characterGenEquipmentPreviewText').innerHTML = FormatListToReadable(warriorGearNames);
-        }
-
-        if (generatedCharacterBasicInfo['HirelingProffesion'] == "Magic_user") {
-            var randomSpellbook = GenerateRandomSpellbook();
-            generatedCharacterInfo['Items'][GetUniqueID()] = randomSpellbook;
-
-            var spellNames = [];
-            for (const [spellKey, currentSpell] of Object.entries(randomSpellbook['Spells'])) {
-                spellNames.push(currentSpell['SpellName']);
-                //currentSpell['SpellEffect']
-                //currentSpell['SpellLevel']
-            }
-            document.getElementById('characterGenEquipmentPreviewText').innerHTML = i18next.t('preset_items.spellbook_name') + " " + i18next.t('containing_title') + " " + FormatListToReadable(spellNames);
-        }
-
-        //Add background as trait
-        generatedCharacterInfo['Traits'] = {};
-        let newTrait = {};
-        newTrait["TraitName"] = "Background";
-        newTrait["TraitEffect"] = i18next.t('character_generation.hireling_backgrounds.background_' + Math.floor(Math.random() * hirelingPossibleBackgrounds) + '_title');
-        generatedCharacterInfo['Traits'][GetUniqueID()] = newTrait;
-        document.getElementById('characterGenTraitPreviewText').innerHTML = '<ul><li style="list-style-type: disc;">' + newTrait["TraitName"] + " - " + newTrait["TraitEffect"] + "</li>";
-
-        newTrait = {};
-        newTrait["TraitName"] = "Quirk";
-        newTrait["TraitEffect"] = i18next.t('character_generation.hireling_quirks.quirks_' + Math.floor(Math.random() * hirelingPossibleQuirks) + '_title');
-        generatedCharacterInfo['Traits'][GetUniqueID()] = newTrait;
-        document.getElementById('characterGenTraitPreviewText').innerHTML += "<li>" + newTrait["TraitName"] + " - " + newTrait["TraitEffect"] + "</li><ul>";
-
-    }
-    if (characterType == "Hireling" || characterType == "Pet")
-        document.getElementById('characterGenStatPreviewText').innerHTML = '<ul><li style="list-style-type: disc;">SKILL: ' + generatedCharacterInfo['Stats']['STR'] + "</li></ul>";
-
-}
-
-/**
- * One line of the starting-equipment preview: the item's name, the spells it contains if it
- * is a scroll or spellbook, any extra note the belongings table added, and where the item
- * came from ("(Thief equipment)").
- */
-function BuildEquipmentPreviewLine(item, sourceLabel) {
-    var line = "<li style='list-style-type: disc;'>" + item['ItemName'];
-
-    if (item['Spells']) {
-        var spellNames = [];
-        for (const [spellKey, currentSpell] of Object.entries(item['Spells']))
-            spellNames.push(currentSpell['SpellName']);
-        line += " " + i18next.t('containing_title') + " " + FormatListToReadable(spellNames);
-    }
-    if (item['ExtraInfo'])
-        line += ", " + item['ExtraInfo'];
-
-    return line + " " + sourceLabel + "<br></li>";
-}
-
-function DisplaySelectedItemGenType(tableName, statValues) {
-
-    var htmlText = "<ul>";
-    for (const [key, value] of Object.entries(generatedEquipment['General']))
-        htmlText += BuildEquipmentPreviewLine(value, i18next.t('general_belongings'));
-
-    if (generatedEquipment[tableName])
-        for (const [key, value] of Object.entries(generatedEquipment[tableName]))
-            htmlText += BuildEquipmentPreviewLine(value, i18next.t(tableName + '_belongings'));
-
-    //The items the archetype hands over are part of the starting equipment, so they belong
-    //in the same list rather than in a sentence of their own underneath it. These are built
-    //here and kept, so the preview shows the very items the character ends up with - a
-    //spellbook rolls its spells once, rather than rolling different ones for the preview.
-    generatedArchetypeGear = {};
-    if (generatedCharacterInfo['Archetype'] && generatedCharacterInfo['Archetype'] != "None")
-        AddArchetypeStartingGearTo(generatedArchetypeGear, generatedCharacterInfo['Archetype']);
-
-    for (const [key, value] of Object.entries(generatedArchetypeGear)) {
-        //The item the player picks is already shown by the choice buttons under the list,
-        //so listing it here as well would show it twice.
-        if (value['FromArchetypeChoice'])
-            continue;
-        htmlText += BuildEquipmentPreviewLine(value, i18next.t('archetype_belongings', {
-            archetypeName: i18next.t('archetype_' + generatedCharacterInfo['Archetype'].toLocaleLowerCase() + '_title')
-        }));
-    }
-    //Gold is stored gold rather than an item, so it gets its own line at the end.
-    var startingGold = SafeParseInt(generatedGold['General']) + SafeParseInt(generatedGold[tableName]);
-    if (startingGold > 0) {
-        var goldNote = generatedGoldNote[tableName] || generatedGoldNote['General'] || "";
-        htmlText += "<li style='list-style-type: disc;'>" + i18next.t('starting_gold_preview', { goldAmount: startingGold })
-            + (goldNote ? ", " + goldNote : "") + "</li>";
-    }
-
-    htmlText += "</ul>";
-    document.getElementById('characterGenEquipmentPreviewText').innerHTML = htmlText;
-
-    //Only show the stat select buttons when needed.
-    if (generatedCharacterInfo['Archetype'] == dropdownsPlayerArchetypes[0]) {
-        document.getElementById('characterGenEquipmentPreviewText').innerHTML += "<br>" + i18next.t('explain_highest_starting_stat');
-        var buttonDiv = document.createElement("div");
-        characterStats.forEach(element => {
-            var switchGeneratedTypeButton = document.createElement("button");
-            switchGeneratedTypeButton.style = "margin-right: 20px;  margin-top: 10px;";
-            switchGeneratedTypeButton.innerHTML = i18next.t(element.toLocaleLowerCase() + "_title"); //TODO: Display highest
-            switchGeneratedTypeButton.addEventListener("click", function (event) {
-                DisplaySelectedItemGenType(element, statValues);
-            });
-            switchGeneratedTypeButton.className = "ModuleButton" + (element == tableName ? " selectedButton" : "");
-            buttonDiv.appendChild(switchGeneratedTypeButton);
-        });
-        document.getElementById('characterGenEquipmentPreviewText').appendChild(buttonDiv);
-    }
-    else {
-        var preview = document.getElementById('characterGenEquipmentPreviewText');
-        var gear = GetArchetypeStartingGear(tableName);
-
-        //The set items themselves are already in the equipment list above; what is left here
-        //is what the player still has to decide.
-        if (gear) {
-            //Only the player can decide what the item actually is (which instrument, which
-            //creature the trophy came from), so that is a note rather than a choice.
-            if (gear.note)
-                preview.innerHTML += "<br>" + i18next.t('archetype_gear_note.' + gear.note);
-        }
-
-        //Where the book offers a real choice, let the player make it.
-        if (gear && gear.choice) {
-            preview.innerHTML += "<br>" + i18next.t('archetype_gear_choice.' + gear.choice.label);
-            var choiceDiv = document.createElement("div");
-            gear.choice.options.forEach((option, index) => {
-                var optionButton = document.createElement("button");
-                optionButton.style = "margin-right: 20px; margin-top: 10px;";
-                optionButton.innerHTML = option.label
-                    ? i18next.t('archetype_gear_choice.' + option.label)
-                    : i18next.t('preset_items.' + option.key + '_name');
-                optionButton.className = "ModuleButton" + (index == generatedGearChoice ? " selectedButton" : "");
-                optionButton.addEventListener("click", function () {
-                    generatedGearChoice = index;
-                    DisplaySelectedItemGenType(tableName, statValues);
-                });
-                choiceDiv.appendChild(optionButton);
-            });
-            preview.appendChild(choiceDiv);
-        }
-    }
-
-    generatedCharacterInfo['Items'] = Object.assign(
-        {},
-        generatedEquipment['General'],
-        generatedEquipment[tableName]
-    );
-
-    //On top of the rolled table, an archetype also starts with a few set items. They were
-    //built for the preview above, so hand over those exact items - without the marker the
-    //preview used, which is not part of the item itself.
-    for (const [key, value] of Object.entries(generatedArchetypeGear)) {
-        var gearItem = Object.assign({}, value);
-        delete gearItem['FromArchetypeChoice'];
-        generatedCharacterInfo['Items'][key] = gearItem;
-    }
-
-    //Starting gold from both tables is stored gold, not an inventory item.
-    generatedCharacterInfo['Gold'] = SafeParseInt(generatedGold['General']) + SafeParseInt(generatedGold[tableName]);
-}
-
-function GenerateItemCharacterCreation(itemKey, overrideInfo, randomSpells) {
-    var returnItem = GetPresetItemByKey(itemKey);
-
-    //Fill scrolls and spellbooks with the spells their belongings entry asks for. An entry
-    //is a spell level (2), a dice notation when the book rolls for the level ("1d3"), or a
-    //spell name when the book names one ("Guided Strike").
-    if (randomSpells) {
-        //Keyed by id, not an array: the ids are non-numeric, so an array would keep them as
-        //named properties with length 0 and Firebase would write the book out with no spells.
-        returnItem['Spells'] = {};
-        for (let i = 0; i < randomSpells.length; i++) {
-            var spell = GetSpellForBelongings(randomSpells[i]);
-            if (spell)
-                returnItem['Spells'][GetUniqueID()] = spell;
-        }
-    }
-
-    if (overrideInfo)
-        returnItem['ExtraInfo'] = i18next.t('preset_items.' + overrideInfo);
-
-    return returnItem;
-}
-
-/**
- * Rolls one set from a belongings table into a generated-equipment bucket.
- *
- * Entries may ask for more than one of an item ("two axes", "two Supply"), which becomes
- * that many separate inventory items - each needs its own id, as items are stored by key.
- */
-/**
- * The items an archetype starts with on top of its d6 roll ("Starts with a set of
- * lockpicks", p.54-57).
- *
- * Fixed items are handed over automatically. Where the book offers a choice the player
- * picks one, and where only the player can decide the specifics (which weapon, which
- * instrument) the generator shows a note instead.
- */
-function GetArchetypeStartingGear(archetype) {
-    var gearTable = presets.databaseCharacterGenerator['ArchetypeStartingGear'];
-    return (gearTable && gearTable[archetype]) ? gearTable[archetype] : null;
-}
-
-function AddArchetypeStartingGearTo(items, archetype) {
-    var gear = GetArchetypeStartingGear(archetype);
-    if (!gear) return;
-
-    var entries = (gear.fixed ?? []).map(entry => ({ entry: entry, isChoice: false }));
-    if (gear.choice)
-        entries.push({ entry: gear.choice.options[generatedGearChoice] ?? gear.choice.options[0], isChoice: true });
-
-    entries.forEach(({ entry, isChoice }) => {
-        //An entry is either a bare item key or an object that can also ask for spells.
-        var isPlainKey = (typeof entry === 'string');
-        var newItem = GenerateItemCharacterCreation(isPlainKey ? entry : entry.key, null, isPlainKey ? null : entry.randomSpells);
-        //Flagged so the preview can skip it: the choice buttons already show this one.
-        if (isChoice)
-            newItem['FromArchetypeChoice'] = true;
-        items[GetUniqueID()] = newItem;
-    });
-}
-
-function AddBelongingsSetTo(bucketName, belongingsSet) {
-    var equipmentBucket = generatedEquipment[bucketName];
-    for (const [itemName, value] of Object.entries(belongingsSet)) {
-        //Starting gold goes into the character's stored gold, not into a slot of its own.
-        //It is tracked per table so switching tables in the preview swaps the gold too.
-        if (itemName == "gold") {
-            generatedGold[bucketName] = SafeParseInt(value.goldValue);
-            generatedGoldNote[bucketName] = value.overrideInfo ? i18next.t('preset_items.' + value.overrideInfo) : "";
-            continue;
-        }
-
-        var amount = SafeParseInt(value.amount, 1, 99);
-        for (let i = 0; i < amount; i++) {
-            var genId = GetUniqueID();
-            equipmentBucket[genId] = GenerateItemCharacterCreation(itemName, value.overrideInfo, value.randomSpells);
-            if (value.petStats)
-                equipmentBucket[genId]['PetStats'] = value.petStats;
-        }
-    }
-}
 
 document.getElementById("ActuallyCreateCharacterButton").addEventListener("click", function (event) {
 
@@ -2070,6 +1542,9 @@ document.getElementById("ActuallyCreateCharacterButton").addEventListener("click
         NegativeAlert(i18next.t('popups.name_cannot_be_empty_title'));
         return;
     }
+
+    var generatedCharacterInfo = GetGeneratedCharacterInfo();
+    var generatedCharacterBasicInfo = GetGeneratedCharacterBasicInfo();
 
     generatedCharacterBasicInfo['CharacterName'] = characterName;
     generatedCharacterInfo['User'] = playerName;
@@ -2095,8 +1570,6 @@ document.getElementById("ActuallyCreateCharacterButton").addEventListener("click
             //newPetBasicInfo['MaxArmor'] = 0;
             newPetBasicInfo['HD'] = SafeParseInt(value['PetStats']['HD']);
             //newPetBasicInfo['Wounds'] = 0;
-            //Most companions are pets, but some are people - the fighter's squire is a
-            //torch-bearer, so the entry can ask for a hireling instead.
             newPetBasicInfo['characterType'] = value['PetStats']['characterType'] ?? "Pet";
             if (value['PetStats']['profession'])
                 newPetBasicInfo['HirelingProffesion'] = value['PetStats']['profession'];
@@ -2115,8 +1588,6 @@ document.getElementById("ActuallyCreateCharacterButton").addEventListener("click
             newPetInfo['Stats']['WIL'] = SafeParseInt(value['PetStats']['Skill']);
             //newPetInfo['XP'] = 0;
 
-            //Give the pet the attack its belongings entry describes (Bite, Kick, Claws...),
-            //so it can actually be used to deal damage instead of being a name with stats.
             newPetInfo['Items'] = {};
             for (const [attackName, attackData] of Object.entries(value['PetStats']['Items'] ?? {})) {
                 var petAttack = GetDefaultItemClass(attackName);
@@ -2139,29 +1610,12 @@ document.getElementById("ActuallyCreateCharacterButton").addEventListener("click
 
     update(ref(fb.db), updates);
 
-
     SelectCharacter(randomCharacterID);
     if (petsList.length > 0)
         AddToLog(i18next.t('welcome_message_new_character_with_pets' + (petsList.length > 1 ? "_other" : "_one"), { characterName: generatedCharacterBasicInfo['CharacterName'], petsNames: FormatListToReadable(petsList) }));
     else
         AddToLog(i18next.t('welcome_message_new_character', { characterName: generatedCharacterBasicInfo['CharacterName'] }));
 });
-
-function GenerateRandomSpellbook() {
-    var spellBook = GetDefaultItemClass(i18next.t('preset_items.spellbook_name'), i18next.t('preset_items.spellbook_info'));
-    var spellAmount = d20.roll("d3");
-    spellBook['Spells'] = {};
-    for (let index = 0; index < spellAmount; index++) {
-        const thresholds = [2, 7, 12, 16, 19];
-        const randomSpell = d20.roll("d20");
-        let tier = 0;
-        while (tier < thresholds.length && randomSpell > thresholds[tier]) {
-            tier++;
-        }
-        spellBook['Spells'][GetUniqueID()] = GetRandomSpell(tier);
-    }
-    return spellBook;
-}
 
 function ArcaneBlockTicksChanged() {
     var checkedCount = Array.from(document.querySelectorAll("#ArcaneBlockTicks input[type='checkbox']")).filter(checkbox => checkbox.checked).length;
@@ -2172,7 +1626,6 @@ function ArcaneStrikesTicksChanged() {
     var checkedCount = Array.from(document.querySelectorAll("#ArcaneStrikesTicks input[type='checkbox']")).filter(checkbox => checkbox.checked).length;
     UpdateCharacterElement("ArcaneStrikesRemaining", checkedCount);
 }
-
 
 let playerSelectOption = "";
 var playerSelectModal = document.getElementById("playerSelectModal");
@@ -2203,7 +1656,6 @@ function UpdateCurrentSelectedRadioPlayer() {
 function OpenCharacterSelectScreen(titleText, selectionOption, playerOnlySelection = false) {
     playerSelectModal.style.display = "block";
     document.getElementById("PlayerSelectTitle").textContent = titleText;
-
 
     const characterContainer = document.getElementById("PlayerSelectModal");
     characterContainer.innerHTML = "";
@@ -2306,8 +1758,6 @@ document.getElementById("ConfirmPlayerButton").addEventListener("click", async f
                     }
                     var tradingPlayerOpenInventorySlots = snapshot.val();
 
-                    //Respect the item's own container where the receiver has one, falling
-                    //back to the backpack the same way AddItem does.
                     var inventoryTypeToCheck = tempItem['InventoryType'];
                     if (inventoryTypeToCheck == null || tradingPlayerOpenInventorySlots[inventoryTypeToCheck] == null)
                         inventoryTypeToCheck = 'backpack';
@@ -2325,7 +1775,6 @@ document.getElementById("ConfirmPlayerButton").addEventListener("click", async f
 
                         console.log("tradingPlayerID: " + tradingPlayerID);
                         //Add item to trading player, they may have this item already but we're just letting the fallback combiner handle this
-                        //Land it in the container we just decremented, not whatever the giver called it
                         tempItem['InventoryType'] = inventoryTypeToCheck;
                         set(ref(fb.db, "Parties/" + session.currentPartyID + "/Characters/" + tradingPlayerID + "/Items/" + GetUniqueID()), tempItem);
 
@@ -2400,11 +1849,8 @@ document.getElementById("ConvertItem").addEventListener("click", function (event
     var convertedItem = inventory.itemList[inventory.itemIDInspecting];
     convertedItem.ItemName = i18next.t('preset_items.converted_supply_name');
     convertedItem.ExtraInfo = i18next.t('preset_items.converted_supply_info');
-    //Deleted rather than set to null: Firebase drops null keys on write, so removing it
-    //here keeps the local item identical to the one that comes back from the database.
     delete convertedItem.SpecialItemTag;
     SetStatistic("SuppliesUsed", 1);
-    //Without this the conversion only lived in memory and reverted on the next reload.
     UpdateCharacterElement("Items/" + inventory.itemIDInspecting, convertedItem);
     InspectItem(inventory.itemIDInspecting);
 });
@@ -2528,13 +1974,6 @@ document.getElementById("RemoveTraitButton").addEventListener("click", function 
     });
 });
 
-//The exemption is owned by the trait trigger, but it is mirrored onto the character's basic
-//info because that is the only place the party list can read it: the light dice tally in
-//RebuildCharacterButtons runs for every party member off the CharactersBasic subscription,
-//while traits live under Characters/<id>/Traits and are only ever subscribed for the
-//character YOU have selected. Deriving it at tally time would therefore work for your own
-//character and silently miss everyone else's. So it stays a mirror - but a derived one:
-//call this after anything that adds, edits or removes a trait, and never set the flag by hand.
 function SyncLightDiceExemption() {
     if ((GetTraitTriggerKey('no_lightdice_check_trigger') != null))
         UpdateCharacterElement('exemptFromLightDice', true, true);
@@ -2547,7 +1986,6 @@ function AddTrait(traitToAdd, inspectAfter = false) {
     var newTraitID = GetUniqueID();
     character.selecterCharTraitList[newTraitID] = traitToAdd;
     UpdateCharacterElement("Traits/" + newTraitID, traitToAdd);
-    //A trait added here can already carry triggers, so the mirror has to follow the write.
     SyncLightDiceExemption();
     if (inspectAfter)
         EditTraitButton(newTraitID);
@@ -2663,21 +2101,6 @@ function GetTraitModifier(modifier) {
     return resultDict;
 }
 
-//Defaults to the selected character's traits, but takes an explicit collection so a
-//character that is not selected yet - the one the generator just rolled - can be checked
-//with the same lookup instead of a parallel one that could drift from it.
-function GetTraitTriggerKey(trigger, traitList = character.selecterCharTraitList) {
-    for (const [key, value] of Object.entries(traitList)) {
-        if (!value['TraitTriggers'])
-            continue;
-        var asd = value['TraitTriggers'][trigger];
-        if (asd) {
-            return key;
-        }
-    }
-    return null;
-}
-
 function SaveEdittedTrait() {
     if (traitInspecting == -1)
         return;
@@ -2705,9 +2128,6 @@ function SaveEdittedTrait() {
         character.selecterCharTraitList[traitInspecting]['TraitModifiers'] = ui.currentTraitModifiers;
         hasChanges = true;
     }
-    //The triggers are rebuilt from the checkboxes on every save, so a save that changed
-    //nothing else still has to count as a change - otherwise the rewritten triggers stay in
-    //memory and never reach the database.
     var previousTriggers = JSON.stringify(character.selecterCharTraitList[traitInspecting]['TraitTriggers'] ?? {});
     character.selecterCharTraitList[traitInspecting]['TraitTriggers'] = {};
     if (document.getElementById('death_save_xp_trigger').checked)
@@ -2725,8 +2145,6 @@ function SaveEdittedTrait() {
     }
 
     traitInspecting = -1;
-    //Derived from the triggers that were just written, so it runs on every save rather than
-    //only when a modifier changed - the triggers above are rewritten either way.
     SyncLightDiceExemption();
     if (ui.madeTraitModChanges)
         SelectCharacter(character.selectedCharacter);
@@ -2781,8 +2199,6 @@ function UpdatePresetTraitList() {
     UpdateSearchListItems();
 }
 
-//A character's spell power is half their WIL, rounded up. It caps the spell level they can
-//research and is the value spell descriptions refer to.
 function GetSpellPower(currentWil) {
     var spellPower = Math.ceil(SafeParseInt(currentWil) * .5);
     spellPower += GetTraitModifier('magic_number_mod')['Result'];
@@ -2791,8 +2207,6 @@ function GetSpellPower(currentWil) {
 
 function GetSpellEffectWithX(stringToConvert, currentWil) {
     var convertedWil = GetSpellPower(currentWil);
-    //Spells write their X value as '$'. Replace every one of them (a few spells use it
-    //twice) with the character's actual spell power.
     return stringToConvert.split('$').join("<i>X(" + convertedWil + ")</i>");
 }
 
@@ -2875,6 +2289,10 @@ function UpdatePresetItemList() {
     var presetitemsToFillIntoList = [];
 
     for (const [presetItemKey, presetItemData] of Object.entries(presets.databasePresetItems)) {
+
+        if (presetItemData.table != "shop")
+            continue;
+
         var li = document.createElement("li");
         li.appendChild(document.createTextNode(''));
         var completeItemName = "";
@@ -2900,7 +2318,6 @@ function UpdatePresetItemList() {
 
         li.addEventListener("click", async function (event) {
             console.log("presetItemKey: " + presetItemKey);
-            //A spellbook can be taken as-is (empty) or rolled up with random spells in it.
             if (presetItemKey == "spellbook") {
                 ConfirmWindowPopup(i18next.t('popups.generate_spellbook_confirm'), function () {
                     AddItemPopup(GenerateRandomSpellbook(), false);
@@ -3004,7 +2421,6 @@ async function AddItemPopup(presetItem, showItemEditName) {
 
             const inventoryTypeRadios = document.querySelectorAll('input[name="inventoryTypeSelectToggle"]');
             document.getElementById('customItemPreName').textContent = presetItem.ItemName;
-            //Seeded from the select rather than a hardcoded 1 so the label is right on first paint.
             document.getElementById('supply_action_tag').lastChild.nodeValue = " " + i18next.t('use_supply_from_inventory', { count: +numberSel.value, remaining: CountSpecialItems("supply") });
             document.getElementById('buyItemCostInputField').value = SafeParseInt(presetItem.ItemValue, 1, 99999);
 
@@ -3022,9 +2438,6 @@ async function AddItemPopup(presetItem, showItemEditName) {
                 const amountText = amount > 1 ? amount : '';
                 const paymentAction = document.querySelector('input[name="swal-action"]:checked').value;
                 const totalBoxSz = amount * SafeParseInt(presetItem.BoxSize);
-                //Each supply spent frees the slot it occupied, so exchanging N supplies for N
-                //one-slot items is slot neutral and has to stay possible with a full pack.
-                //Crediting a flat 1 here blocked every multi-supply exchange.
                 const slotsFreedBySupplies = paymentAction === 'supply' ? amount : 0;
                 const availableSlots = inventory.InventorySystem[inventoryTypeToggle].OpenInventorySlots + slotsFreedBySupplies;
                 const canFit = totalBoxSz <= availableSlots;
@@ -3381,10 +2794,6 @@ function AddItem(itemToAdd, amountToAdd, costPerItem, inspectItemAfter, addToLog
     }
 }
 
-//OpenInventorySlots is derived state that is normally only recalculated while the inventory
-//re-renders. Anything that removes an item and adds another in the same tick (the supply
-//exchange) would otherwise see the stale pre-removal count and refuse the add - after the
-//supplies were already consumed. Releasing the slot here keeps the count usable immediately.
 function ReleaseInventorySlot(itemToRemove) {
     var itemData = inventory.itemList[itemToRemove];
     if (itemData == null)
@@ -3401,8 +2810,6 @@ function ReleaseInventorySlot(itemToRemove) {
 
 function RemoveItems(itemsToRemove) {
     for (let index = 0; index < itemsToRemove.length; index++) {
-        //Compared against the id, not the item object it maps to - the old comparison was
-        //always false, so the inspect panel could be left pointing at a deleted item.
         if (inventory.itemIDInspecting == itemsToRemove[index])
             inventory.itemIDInspecting = -1;
         ReleaseInventorySlot(itemsToRemove[index]);
@@ -3463,7 +2870,6 @@ async function EditStat(statName, type) {
             SetItemStatBlockString(statName);
     }
 }
-
 
 //Save the information on the modal to the item and push to database
 function SaveItem() {
@@ -3552,7 +2958,6 @@ editableElements.forEach(editableDiv => {
     });
 });
 
-
 //Item inspect modal
 var inspectItemModal = document.getElementById("inspectItemModal");
 async function InspectItem(itemToInspect) {
@@ -3593,7 +2998,6 @@ async function InspectItem(itemToInspect) {
         });
         document.getElementById('ConvertItem').style.display = (specialTag == "supply") ? '' : 'none';
 
-
         if (inventory.itemList[inventory.itemIDInspecting].SpecialItemTag == "stress") {
             document.getElementById("specialItemName").textContent = inventory.itemList[inventory.itemIDInspecting]['ItemName'] != null ? inventory.itemList[inventory.itemIDInspecting]['ItemName'] : "Item name";
             document.getElementById("specialItemExplain").textContent = i18next.t('explain_stress_item_title');
@@ -3610,7 +3014,6 @@ async function InspectItem(itemToInspect) {
             document.getElementById("specialItemExplain").innerHTML = i18next.t('explain_supply_item_title');
             return;
         }
-
 
         document.getElementById("inspectItemName").textContent = inventory.itemList[inventory.itemIDInspecting]['ItemName'] != null ? inventory.itemList[inventory.itemIDInspecting]['ItemName'] : "Item name";
         document.getElementById("inspectItemExtraInfo").textContent = inventory.itemList[inventory.itemIDInspecting]['ExtraInfo'] != null ? inventory.itemList[inventory.itemIDInspecting]['ExtraInfo'] : "";
@@ -3752,7 +3155,6 @@ document.getElementById("LevelupButton").addEventListener("click", function (eve
     var xpToSpend = GetNextLevelXP(lastKnownVariables['HD']);
     document.getElementById("XPToSpendText").textContent = i18next.t('xp_to_spend_level_up', { xpToSpend: xpToSpend, currentHD: lastKnownVariables['HD'], newHD: (lastKnownVariables['HD'] + 1) })
 });
-
 
 //Confirm levelup    
 document.getElementById("ConfirmLevelupButton").addEventListener("click", function (event) {
@@ -3905,7 +3307,6 @@ function addCharacterButton(id, characterInfo) {
         charShortStats.className = "ShortStats";
     }, (woundDifference == 0 && armorDifference == 0) ? 0 : 3000);
 
-
     var exemptFromLightDice = false;
     if ((charType != "Player" || charState != "Active"))
         exemptFromLightDice = true;
@@ -4025,7 +3426,6 @@ function SelectCharacter(idToSelect) {
 
     if (session.user != null)
         set(ref(fb.db, 'Parties/' + session.currentPartyID + '/activeUsers/' + session.user.uid + "/SelectedCharacter"), idToSelect);
-
 
     document.getElementById('OpenEnemyMenu').style.display = (session.user.uid == session.activeGMIDID) ? "" : "none";
 
@@ -4526,9 +3926,6 @@ function FirebaseUpdateItems() {
     return new Promise((resolve, reject) => {
 
         if (character.selectedCharacter != -1) {
-            //A STR or WIL change re-runs this to rebuild the slots, so drop the previous
-            //listener first. Without this every stat change stacks another one, and the next
-            //item write then redraws the inventory once per listener.
             if (ItemsChangesRef)
                 off(ItemsChangesRef);
             ItemsChangesRef = ref(fb.db, 'Parties/' + session.currentPartyID + '/Characters/' + character.selectedCharacter + "/Items");
@@ -4748,9 +4145,6 @@ function UpdateArcaneBoxes() {
 
 function UpdateBackpackCarryingCapacity() {
 
-    //A player's slots are 10 + STR. STR itself never exceeds 8, so the 18 here only guards
-    //against out-of-range data; trait modifiers are added afterwards and may pass it, which
-    //is what boons like 'Organized' (+1 slot) are for.
     var returnval = 10 + lastKnownVariables['Stats']['STR'];
     if (returnval > 18) returnval = 18;
     if (lastKnownVariables['CharacterType'] == "Pet") returnval = 10;
@@ -4934,7 +4328,6 @@ function updateSlotUsability(inventoryType) {
 function UpdateItemSlots(itemToFill) {
 
     //Reset calculated stats based on item data
-    //Object, not array - itemList is keyed by Firebase push-ID (see state.js)
     inventory.itemList = {};
     inventory.EquippedLightItems = [];
     if (lastKnownVariables['Arcane'] == null)
@@ -5045,13 +4438,11 @@ function UpdateItemSlots(itemToFill) {
         if (inventory.InventorySystem[thisItemIsStoredIn] == null)
             thisItemIsStoredIn = 'backpack';
 
-
         inventory.InventorySystem[thisItemIsStoredIn].OpenInventorySlots -= thisIndividualItemSize;
         if (inventory.InventorySystem[thisItemIsStoredIn].OpenInventorySlots < 0 && thisIndividualItemSize > largestItemThatDoesntFit) {
             itemThatDoesntFit = itemID;
             largestItemThatDoesntFit = thisIndividualItemSize;
         }
-
 
         const item = document.createElement("div");
         item.classList.add("item");
@@ -5160,8 +4551,6 @@ function UpdateItemSlots(itemToFill) {
         //Weapon value
         if (thisItemWeaponValue != "" || thisItemWeaponValue != "0") {
 
-            //A broken weapon only deals 1 damage until it is repaired, so the attack button
-            //has to use that value too - not just the number shown on the item.
             var weaponDamage = thisItemBroken ? 1 : thisItemWeaponValue;
 
             //Check if this item can deal damage
@@ -5216,7 +4605,6 @@ function UpdateItemSlots(itemToFill) {
                 div.className = "SpellSlot smallMargin" + (canCastSpell ? " cantCastSpell" : "");
                 div.id = "SpellSlot" + key;
 
-
                 div.innerHTML = "<b class='BoldTitle'>" + spellName + spellLevelText + "</b>: " + GetSpellEffectWithX(traitEffect, lastKnownVariables['Stats']['WIL']) + "</p>";
                 clickDiv.appendChild(div);
             }
@@ -5252,7 +4640,6 @@ function UpdateItemSlots(itemToFill) {
         index++
     });
 
-
     //If there are no items that deal damage say so
     if (document.getElementById('DamageEnemyItemButtons').innerHTML == "")
         document.getElementById('DamageEnemyItemButtons').innerHTML = "<p>" + i18next.t('no_items_with_damage_explain') + "</p>";
@@ -5272,7 +4659,6 @@ function UpdateItemSlots(itemToFill) {
         if (url)
             HandleDamageEnemyAmount(url);
     });
-
 
     if (itemThatDoesntFit != null) {
 
@@ -5543,31 +4929,8 @@ document.getElementById("UserNameButton").addEventListener("click", inputEvt => 
 
 document.getElementById("loyalToButton").addEventListener("click", inputEvt => {
 
-
     OpenCharacterSelectScreen((lastKnownVariables['CharacterType'] == "Vehicle" || lastKnownVariables['CharacterType'] == "Storage") ? i18next.t('ownedby_selectnew_title', { characterName: lastKnownVariables['CharacterName'] }) : i18next.t('loyalto_selectnew_title', { characterName: lastKnownVariables['CharacterName'] }), "selectNewLoyalty", true);
 });
-
-//Character type for new characters
-const dropdownsCharTypes = ["Player", "Pet", "Hireling", "Vehicle", "Storage"];
-document.getElementById('DropdownTypeNewCharacterString').dataset.typeReference = dropdownsCharTypes[0];
-dropdownsCharTypes.forEach(function (characterType) {
-    document.getElementById(`DropdownTypeNewCharacter${characterType}`).addEventListener("click", function () {
-        SetNewCharacterType(characterType);
-    });
-});
-
-function SetNewCharacterType(characterType) {
-    //Reset specific stuff to default when switching character type
-    document.getElementById('DropdownTypeNewCharacterString').dataset.typeReference = characterType;
-    document.getElementById('DropdownTypeNewCharacterString').textContent = i18next.t('type_' + characterType.toLowerCase() + '_title_one');
-    document.getElementById('DropdownNewPlayerArchetypeString').dataset.typeReference = dropdownsPlayerArchetypes[0];
-    document.getElementById('DropdownNewPlayerArchetypeString').textContent = i18next.t("archetype_" + dropdownsPlayerArchetypes[0].toLowerCase() + "_title");
-    document.getElementById('DropdownNewHirelingTypeString').dataset.typeReference = dropdownsHirlingProfessions[0];
-    document.getElementById('DropdownNewHirelingTypeString').textContent = i18next.t("profession_" + (dropdownsHirlingProfessions[0].toLowerCase() + "_title"));
-    document.getElementById('NewHirelingProfession').style.display = characterType == "Hireling" ? "block" : "none";
-    document.getElementById('NewPlayerArchetype').style.display = characterType == "Player" ? "block" : "none";
-    GenerateCharacter();
-}
 
 //Character type
 dropdownsCharTypes.forEach(function (characterType) {
@@ -5594,32 +4957,11 @@ function ChangeCharacterState(newCharacterState) {
 }
 
 //Hireling proffesions
-const dropdownsHirlingProfessions = ["Torch_bearer", "Warrior", "Magic_user"];
-document.getElementById('DropdownNewHirelingTypeString').dataset.typeReference = dropdownsHirlingProfessions[0];
 dropdownsHirlingProfessions.forEach(function (professionType) {
-    document.getElementById(`DropdownHirelingType${professionType}`).addEventListener("click", function () {
+    document.getElementById("DropdownHirelingType" + professionType).addEventListener("click", function () {
         UpdateCharacterElement('HirelingProffesion', professionType, true);
     });
-    document.getElementById(`DropdownNewHirelingType${professionType}`).addEventListener("click", function () {
-        document.getElementById('DropdownNewHirelingTypeString').dataset.typeReference = professionType;
-        document.getElementById('DropdownNewHirelingTypeString').textContent = i18next.t("profession_" + (professionType.toLowerCase() + "_title"));
-        GenerateCharacter();
-    });
 });
-
-
-//Player classes
-const dropdownsPlayerArchetypes = ["None", "Fighter", "Thief", "Wizard", "Priest", "Brawler", "Ranger", "Bard", "Alchemist", "Barbarian"];
-document.getElementById('DropdownNewPlayerArchetypeString').dataset.typeReference = dropdownsPlayerArchetypes[0];
-dropdownsPlayerArchetypes.forEach(function (archetype) {
-    document.getElementById(`DropdownNewPlayerArchetype${archetype}`).addEventListener("click", function () {
-        console.log("Change starting archetype");
-        document.getElementById('DropdownNewPlayerArchetypeString').dataset.typeReference = archetype;
-        document.getElementById('DropdownNewPlayerArchetypeString').textContent = i18next.t("archetype_" + (archetype.toLowerCase() + "_title"));
-        GenerateCharacter();
-    });
-});
-
 
 document.getElementById("SKILLString").addEventListener("click", inputEvt => {
     let text;
@@ -5637,9 +4979,6 @@ document.getElementById("SKILLString").addEventListener("click", inputEvt => {
 });
 
 document.getElementById("strDrainButton").addEventListener("click", inputEvt => {
-    //The backpack scales with STR, check if there arent any items being deleted by this action.
-    //A drain that kills is exempt: losing the last point of STR is fatal (p. 26), and a full
-    //backpack must not save a character from that.
     var isFatal = SafeParseInt(lastKnownVariables['Stats']['STR']) - 1 < 1;
     if (!isFatal && inventory.InventorySystem['backpack'].OpenInventorySlots < 1) {
         NegativeAlert(i18next.t('popups.cannot_drain_str_error'));
@@ -5662,8 +5001,6 @@ function DrainStat(statToDrain) {
     newStats['Stats'][statToDrain] = (lastKnownVariables['Stats'][statToDrain] - 1);
     newStats['Stats'][statToDrain + 'Drain'] = SafeParseInt(lastKnownVariables['Stats'][statToDrain + 'Drain']);
 
-    //An attribute falling below 1 is fatal (see 'Attribute Recovery' in the Durf manual, p. 26),
-    //so reaching 0 kills. The log already said as much; the character state has to follow.
     var died = newStats['Stats'][statToDrain] < 1;
     if (died) {
         newStats['Stats'][statToDrain] = 0;
@@ -5683,7 +5020,6 @@ function DrainStat(statToDrain) {
         }
     });
 
-
     UpdateCharacterElement("Stats", newStats['Stats']);
     if (died)
         UpdateCharacterElement("characterState", "Dead", true);
@@ -5692,7 +5028,6 @@ function DrainStat(statToDrain) {
 document.getElementById("hdDrainButton").addEventListener("click", inputEvt => {
     lastKnownVariables['HD']--;
 
-    //HD falling below 1 is fatal, the same as an attribute (see p. 26), so reaching 0 kills.
     var died = lastKnownVariables['HD'] < 1;
     if (died) {
         lastKnownVariables['HD'] = 0;
@@ -5777,7 +5112,6 @@ document.getElementById("WoundsString").addEventListener("click", inputEvt => {
     let text;
     var oldValue = lastKnownVariables['Wounds'];
     let person = prompt(i18next.t('popups.edit_wounds_confirm'), oldValue);
-
 
     if (person == null || person == "" || isNaN(person)) {
         //text = "User cancelled the prompt.";
@@ -5864,10 +5198,8 @@ function toolkitDamageAmountChanged() {
     var useArmor = !document.getElementById('ignoreArmorCheckbox').checked;
     var useShields = !document.getElementById('ignoreShieldsCheckbox').checked;
 
-
     var damageAmount = SafeParseInt(document.getElementById('toolkitDamageAmount').value, 1, 999);
     var damageReduced = useShields ? SafeParseInt(lastKnownVariables['DamageReduction']) : 0;
-    //Damage reduction never takes an attack below 1 damage (see 'Shields' in the Durf manual).
     damageAmount = Math.max(1, damageAmount - damageReduced);
     var currentArmor = SafeParseInt(lastKnownVariables['Armor']['Current']);
 
@@ -5901,8 +5233,6 @@ function toolkitDamageAmountChanged() {
 
     if (gm.selectedEnemy != -1 && Object.keys(gm.activeEnemies).length > 0)
         document.getElementById('takeDamageButton').value += " " + i18next.t('negative_effect_button_enemy_add', { enemyName: gm.activeEnemies[gm.selectedEnemy]['EnemyName'] });
-
-
 
     //Calculate chance of death
     var deathString = damageReduced > 0 ? i18next.t('damage_reduced_title', { damageReduced: damageReduced }) : "";
@@ -6031,7 +5361,6 @@ function PlayerDamageResult(checkIfDead, deathRoll) {
         i18next.t('popups.character_death_check_result_failed_explain', { deathRoll: deathRoll, rollNeeded: rollNeeded }) :
         i18next.t('popups.character_death_check_result_success_explain', { deathRoll: deathRoll, rollNeeded: rollNeeded })) + "</p>";
 
-
     document.getElementById("acceptAndCloseDiceRollButton").style.display = "flex";
 
     const updates = [];
@@ -6081,7 +5410,6 @@ function toolkitSpellResearchLevelChanged() {
     if (spellLevelToResearch > 5)
         spellLevelToResearch = 5;
 
-    //Level 0 spells and levels above the character's spell power can't be researched.
     var spellPower = GetSpellPower(lastKnownVariables['Stats']['WIL']);
     var cappedBySpellPower = spellPower >= 1 && spellLevelToResearch > spellPower;
     if (cappedBySpellPower)
@@ -6141,46 +5469,7 @@ document.getElementById('researchSpellButton').addEventListener('click', (event)
     });
 });
 
-function GetRandomSpell(spellLevel) {
-
-    var spellOptions = [];
-    var searchSpellList = Object.keys(presets.databasePresetSpells);
-    for (let i = 0; i < searchSpellList.length; i++) {
-        if (SafeParseInt(presets.databasePresetSpells[i]['SpellLevel']) == spellLevel)
-            spellOptions.push(presets.databasePresetSpells[i])
-    }
-    return spellOptions[Math.floor(Math.random() * spellOptions.length)];
-}
-
-/**
- * Resolves one entry of a belongings table's `randomSpells` list into a spell.
- *
- * The book asks for spells in three ways, so an entry can be:
- *   2               a spell of that level
- *   "1d3"           roll the dice for the level first (wizard's "roll a d3 for level")
- *   "Guided Strike" that exact spell, when the book names one
- */
-function GetSpellForBelongings(spellReference) {
-    if (typeof spellReference === 'string' && isNaN(spellReference)) {
-        //Dice notation asks us to roll for the level, anything else names a spell.
-        if (/^\d*d\d+$/i.test(spellReference.trim()))
-            return GetRandomSpell(d20.roll(spellReference));
-
-        var wanted = spellReference.trim().toLowerCase();
-        for (const spell of Object.values(presets.databasePresetSpells)) {
-            if (spell['SpellName'].trim().toLowerCase() == wanted)
-                return spell;
-        }
-        console.warn("No spell named '" + spellReference + "'; rolling a random level 1 spell instead.");
-        return GetRandomSpell(1);
-    }
-
-    return GetRandomSpell(SafeParseInt(spellReference));
-}
-
-
 //===================================================================================================
-
 
 //ADD XP
 //===================================================================================================
@@ -6251,7 +5540,6 @@ document.getElementById('loseXPButton').addEventListener('click', (event) => {
     toolkitXPAmountChanged();
 });
 //===================================================================================================
-
 
 //ADD GOLD
 //===================================================================================================
@@ -6363,7 +5651,6 @@ document.getElementById('spendGoldButton').addEventListener('click', (event) => 
 });
 
 document.getElementById('hireBookKeeper').addEventListener('click', (event) => {
-    //Letting the accountant go is free and rolls nothing.
     if (session.hasBookKeeper) {
         ConfirmWindowPopup(i18next.t('popups.fire_bookkeeper_confirm'), function () {
             set(ref(fb.db, 'Parties/' + session.currentPartyID + '/HasBookKeeper'), false);
@@ -6372,7 +5659,6 @@ document.getElementById('hireBookKeeper').addEventListener('click', (event) => {
         return;
     }
 
-    //Hiring costs 50 GP and rolls a d6; on a 6 an accounting event happens.
     var bookKeeperCost = SafeParseInt(defaultValues['bookKeeperCost']);
     if (lastKnownVariables['Gold'] < bookKeeperCost) {
         NegativeAlert(i18next.t('popups.hire_bookkeeper_not_enough_gold', { goldAmount: bookKeeperCost }));
@@ -6457,11 +5743,6 @@ document.getElementById('carouseButton').addEventListener('click', (event) => {
         carousingPromt = i18next.t('popups.carousing_confirm_can_pay', { carousingMinCost: carousingMinCost, carousingMaxCost: carousingMaxCost });
 
     ConfirmWindowPopup(carousingPromt, function () {
-        //Carousing takes two d6 (see 'Carousing' in the Durf manual, p. 59): the first sets the
-        //cost, the second decides whether an event happens. Both are thrown together so the
-        //player can see them - the roll panel closes on accept, so a second roll started from
-        //that callback would be torn down before it could be read - and the result text spells
-        //out which die did what.
         RollDice("2d6", i18next.t('popups.carousing_roll_title', { characterName: lastKnownVariables['CharacterName'] }), function (rollResult) {
             var costDie = rollResult.sets[0].rolls[0].value;
             var eventDie = rollResult.sets[0].rolls[1].value;
@@ -6470,10 +5751,6 @@ document.getElementById('carouseButton').addEventListener('click', (event) => {
     });
 });
 
-/**
- * Resolves a carousing session from its two dice: the first sets how much gold is frittered
- * away (and so the XP earned), the second triggers an event on a 6.
- */
 function ResolveCarousing(costDieResult, eventDieResult) {
     var actualCarousingCost = (costDieResult + lastKnownVariables['HD']) * 100;
     var debt = actualCarousingCost - lastKnownVariables['Gold'];
@@ -6513,7 +5790,6 @@ function ResolveCarousing(costDieResult, eventDieResult) {
 
     carousingResult += " ";
 
-    //A carousing event happens on a 6.
     if (eventDieResult == 6 && carousingEventsAmount > 0) {
         var randomEventInt = Math.floor(Math.random() * carousingEventsAmount);
         var randomCarousingEventName = i18next.t('carousing_events.carousing_' + randomEventInt + "_name");
@@ -6524,7 +5800,6 @@ function ResolveCarousing(costDieResult, eventDieResult) {
     else
         carousingResult += i18next.t('popups.carousing_no_event_happened');
 
-    //Spell out which die did what, since both were thrown at once.
     var diceExplain = i18next.t('popups.carousing_dice_explain', {
         costDie: costDieResult,
         currentHD: lastKnownVariables['HD'],
@@ -6688,7 +5963,6 @@ function GetRestoreResultText(currentValue, newValue) {
         return "(" + currentValue + " > " + newValue + ")";
 }
 
-
 document.getElementById("FullRestEntirepartyButton").addEventListener("click", async function () {
     var restText = i18next.t('popups.full_rest_entire_party_completed');
     const restDBUpdates = {};
@@ -6738,7 +6012,6 @@ document.getElementById("FullRestEntirepartyButton").addEventListener("click", a
         }
     });
 
-
     await get(ref(fb.db, 'Parties/' + session.currentPartyID + '/Characters')).then(async (snapshot) => {
 
         console.log("Normal: " + snapshot.exists());
@@ -6775,7 +6048,6 @@ document.getElementById("FullRestEntirepartyButton").addEventListener("click", a
     });
 
     //Update all healed stuff at the end in one go
-
 
     GMToolsModal.style.display = "none";
 
@@ -6898,9 +6170,6 @@ function RemoveStressFromInventory(stressToHeal) {
 document.getElementById('toolkitRepairArmorAmount').addEventListener('input', repairArmourAmountChanged);
 document.getElementById('useSupplyForRepair').addEventListener('change', UpdateRepairArmorSupplyLock);
 
-//A Supply restores a fixed 3 Armor, so while the supply toggle is on the amount is set for
-//the player and can't be edited. Unticking it hands the field back for anything unusual the
-//table wants to do (repairing by hand, then removing a supply themselves).
 function UpdateRepairArmorSupplyLock() {
     var useSupply = document.getElementById('useSupplyForRepair').checked;
     var amountField = document.getElementById('toolkitRepairArmorAmount');
@@ -6913,7 +6182,6 @@ function UpdateRepairArmorSupplyLock() {
 }
 
 function repairArmourAmountChanged() {
-    //While a Supply is being spent the amount is fixed, so nothing to validate here.
     if (document.getElementById('useSupplyForRepair').checked) {
         document.getElementById('toolkitRepairArmorAmount').value = defaultValues['armorRestoredPerSupply'];
         return;
@@ -6951,11 +6219,9 @@ function RepairArmor(amountToRepair) {
 
     var useSupply = document.getElementById('useSupplyForRepair').checked;
 
-    //Spending a Supply always restores exactly 3 Armor, whatever the field happens to say.
     if (useSupply)
         amountToRepair = defaultValues['armorRestoredPerSupply'];
 
-    //Never restore past the armor the character actually has.
     if (lastKnownVariables['Armor']['Current'] + amountToRepair > lastKnownVariables['Armor']['Max'])
         amountToRepair = lastKnownVariables['Armor']['Max'] - lastKnownVariables['Armor']['Current'];
 
@@ -7032,85 +6298,14 @@ function CountHardStress() {
 
 //===================================================================================================
 
-function GetDefaultItemClass(itemName = "New item", ExtraInfo = "", SpecialItemTag = "") {
-    var itemClass = {};
-    itemClass['ItemName'] = itemName;
-    itemClass['ExtraInfo'] = ExtraInfo;
-    itemClass['BoxSize'] = 1;
-    itemClass['ItemSize'] = 1;
-    itemClass['IsBroken'] = false;
-    itemClass['ItemValue'] = 1;
-    itemClass['WeaponValue'] = 0;
-    itemClass['ArmorValue'] = 0;
-    itemClass['DepletableLightDice'] = 0;
-    itemClass['PermanentLightDice'] = 0;
-    if (SpecialItemTag != "")
-        itemClass['SpecialItemTag'] = SpecialItemTag;
-    return itemClass;
-}
-
-/**
- * Picks a random item key off the book's shop tables, optionally limited to one category
- * ('weapon', 'armor', ...). Membership is data-driven: items carry `"table": "shop"` in
- * PresetItems.json, which keeps one-off belongings gear (haunted silver sword, prize pelt),
- * the ten-times-price silver variants, and non-items like Improvised out of random rolls.
- * Returns null if nothing matches, so callers can skip rather than generate a broken item.
- */
-function GetRandomShopItemKey(category = null) {
-    var options = Object.keys(presets.databasePresetItems).filter(key => {
-        var item = presets.databasePresetItems[key];
-        if (item == null || item['table'] != "shop")
-            return false;
-        return category == null || item['category'] == category;
-    });
-
-    if (options.length < 1) {
-        console.warn("No shop items found" + (category == null ? "" : " for category " + category));
-        return null;
-    }
-    return options[Math.floor(Math.random() * options.length)];
-}
-
-function GetPresetItemByKey(itemReference) {
-    var returnItem = GetDefaultItemClass(i18next.t('preset_items.' + itemReference + "_name"), i18next.t('preset_items.' + itemReference + "_info"));
-    var presetItem = presets.databasePresetItems[itemReference];
-
-    if (presetItem != null) {
-        if (presetItem.BoxSize != null) returnItem['BoxSize'] = presetItem.BoxSize;
-        if (presetItem.ItemSize != null) returnItem['ItemSize'] = presetItem.ItemSize;
-        if (presetItem.IsBroken != null) returnItem['IsBroken'] = presetItem.IsBroken;
-        if (presetItem.ItemValue != null) returnItem['ItemValue'] = presetItem.ItemValue;
-        if (presetItem.WeaponValue != null) returnItem['WeaponValue'] = presetItem.WeaponValue;
-        if (presetItem.ArmorValue != null) returnItem['ArmorValue'] = presetItem.ArmorValue;
-        if (presetItem.DepletableLightDice != null) returnItem['DepletableLightDice'] = presetItem.DepletableLightDice;
-        if (presetItem.PermanentLightDice != null) returnItem['PermanentLightDice'] = presetItem.PermanentLightDice;
-        if (presetItem.DamageReduction != null) returnItem['DamageReduction'] = presetItem.DamageReduction;
-        if (presetItem.ArcaneStrikes != null) returnItem['ArcaneStrikes'] = presetItem.ArcaneStrikes;
-        if (presetItem.ArcaneBlocks != null) returnItem['ArcaneBlocks'] = presetItem.ArcaneBlocks;
-        if (presetItem.IsMagical != null) returnItem['IsMagical'] = presetItem.IsMagical;
-        if (presetItem.SpecialItemTag != null) returnItem['SpecialItemTag'] = presetItem.SpecialItemTag;
-        return returnItem;
-    }
-
-    console.warn(itemReference + " had no reference in preset items and is now using default item values");
-    return returnItem;
-}
-
 //Blunder table
 //===================================================================================================
 
-/**
- * Rolls one entry off the blunder table and logs it, on top of whatever the current roll
- * already resolved. Used by the "Roll blunder" button, which is offered after a spell is cast
- * successfully: a failed cast blunders on its own, but effects like the Chaos Conduit bane
- * (p. 13) and Violet Incense (p. 84) blunder regardless of the result.
- */
 function RollExtraBlunder() {
     var blunderText = i18next.t('blunder_table.blunder_' + Math.floor(Math.random() * blunderTableAmount));
     var resultText = i18next.t('popups.extra_blunder_rolled', { characterName: lastKnownVariables['CharacterName'], blunderText });
 
     CloseDiceRollPanel();
-    //InformationAlert logs the text itself.
     InformationAlert(resultText, i18next.t('popups.extra_blunder_title'));
 }
 
@@ -7288,11 +6483,6 @@ function SkillCheckStart(diceBuff, diceBreak) {
 }
 
 function SkillCheckComplete(rollResult) {
-    //Guards the buff/break dice: those are added with AddDice and tracked incrementally, so
-    //a completion callback arriving while one is in flight must not wipe the pool. It still
-    //has to rebuild the panel, though - returning outright left the result text and the
-    //accept callback showing the pre-buff roll, which is how buffed rolls reached the log
-    //unbuffed.
     if (stressRoll) {
         SkillCheckActivate();
         return;
@@ -7394,8 +6584,6 @@ async function AddSkillCheckDie(direction, logReasonKey) {
     //Same side as before: keep the frozen dice and add a single new one to the box.
     var addedDice = await AddDice("1d6", logReason);
     if (addedDice == null) {
-        //AddDice hid the roll buttons before failing. Rebuild the panel so the check is
-        //still acceptable on the dice that are already on the table.
         SkillCheckActivate();
         return;
     }
@@ -7407,9 +6595,6 @@ async function AddSkillCheckDie(direction, logReasonKey) {
         skillCheckDiceIds.push(die.id);
     });
 
-    //Only now is the pool complete, so this is the first point at which it is safe to
-    //re-register the accept callback and reveal the button again (SkillCheckActivate does
-    //both). AddDice deliberately leaves the button hidden until this runs.
     SkillCheckActivate();
 }
 
@@ -7481,9 +6666,6 @@ function SkillCheckActivate() {
         BuffsExplain += ((ui.BuffBreakTotal > 0) ? i18next.t('buff_roll') : i18next.t('break_roll')) + " " + (i + 1) + ": " + skillCheckBuffs[i] + "<br>";
     }
 
-    //SkillCheckStart silently folds hard stress into the break count, so without this the
-    //player just sees dice subtracting from the roll with no explanation. Shown on the panel
-    //rather than as an alert so it does not block the roll or write a log line every check.
     var hardStressBreaks = CountHardStress();
     if (hardStressBreaks > 0)
         BuffsExplain += i18next.t('breaks_skillcheck_hard_stress_roll', { breaksAdded: hardStressBreaks }) + "<br>";
@@ -7554,9 +6736,6 @@ function SkillCheckActivate() {
             if (!skillCheckSucceed)
                 skillcheckLogResult += " " + i18next.t('blunder_table.blunder_' + Math.floor(Math.random() * blunderTableAmount));
             else {
-                //A failed cast already blunders above. A successful one normally doesn't, but
-                //some effects blunder regardless - the Chaos Conduit bane (p. 13) and Violet
-                //Incense (p. 84) - so offer the roll instead of forcing it.
                 document.getElementById("blunderButton").style.display = "flex";
                 document.getElementById("blunderButton").onclick = function () { RollExtraBlunder(); };
             }
@@ -7599,8 +6778,6 @@ function SkillCheckActivate() {
 
         console.log("currentSkillCheckIsSpell: " + ui.currentSkillCheckIsSpell);
         console.log("skillCheckSucceed: " + skillCheckSucceed);
-        //Casting costs a Stress, except on a natural 20 (see 'Spellbooks' in the Durf
-        //manual). That is the rolled 20 itself, not the crit threshold a trait can lower.
         if (ui.currentSkillCheckIsSpell && skillCheckSucceed && skillCheckD20result != 20)
             AddStress();
 
@@ -7686,7 +6863,6 @@ async function HandleDamageEnemyAmount(damageString, weaponName = "") {
         return;
 
     var damageReduce = SafeParseInt(gm.activeEnemies[gm.selectedEnemy]['DamageReduction']);
-    //Damage reduction never takes an attack below 1 damage, same as for players.
     playerDamageAmount = Math.max(1, playerDamageAmount - damageReduce);
 
     if (SafeParseBool(gm.activeEnemies[gm.selectedEnemy]['IsDead'])) {
@@ -7720,9 +6896,6 @@ async function HandleDamageEnemyAmount(damageString, weaponName = "") {
     var enemyHD = SafeParseInt(gm.activeEnemies[gm.selectedEnemy]['HD']);
     var enemyWounds = SafeParseInt(gm.activeEnemies[gm.selectedEnemy]['Wounds']);
 
-    //Same death check as the players get: rolling the HD as d6s kills on a total equal to
-    //or below the wounds, and wounds that can't beat the HD can't be fatal so they aren't
-    //rolled for at all.
     var enemyIsDead = false;
     var diceResult = 0;
     if (woundDamage > 0 && enemyWounds > enemyHD) {
@@ -7862,7 +7035,6 @@ function InspectEnemy(enemyID) {
         gm.selectedEnemy = -1;
     else
         gm.selectedEnemy = enemyID;
-
 
     //Update the enemy notes
     enemyExtraInfoNoteQuill.setSelection(null);
@@ -8028,13 +7200,10 @@ document.querySelectorAll('.rollCombatOrder').forEach(button => {
 
         RollDice("2d6", i18next.t('popups.rolling_combat_order_explain'), function (rollResult) {
 
-
             var pcRoll = rollResult.sets[0].rolls[0].value;
             var enemyRoll = rollResult.sets[0].rolls[1].value;
             var result = "";
 
-            //A tie goes to the enemies: in dim light the party only acts first by rolling
-            //strictly higher (see 'Combat' in the Durf manual).
             if (enemyRoll >= pcRoll)
                 result += i18next.t('popups.combat_order_result_enemies', { pcRoll: pcRoll, enemyRoll: enemyRoll });
             else
@@ -8174,7 +7343,6 @@ function RemoveEnemy(id) {
 }
 
 //Events
-
 
 document.getElementById("removeEventButton").addEventListener("click", function (event) {
     if (gm.selectedEvent == -1)
@@ -8385,7 +7553,6 @@ function OpenGMTools() {
         }
         let characterName = value['CharacterName'] + stateSuffix;
 
-
         const isChecked = characterState == "Active" ? 'checked="true"' : '';
         const checkboxHTML = `
             <div class="character-item">
@@ -8589,8 +7756,6 @@ document.getElementById("addCustomSessionEnemy").addEventListener("click", async
     }
 });
 
-
-
 ///
 ///Supplies
 ///
@@ -8641,9 +7806,6 @@ document.getElementById("HirelingsCityButton").addEventListener("click", functio
 });
 
 function RollForHirelings(settlementKey, normalRoll, doubleRoll, amountOfDice = 1, resultMultiplier = 1) {
-    //Advertising (25gp) throws twice as many dice, so twice as many have to be kept as well.
-    //Keeping only amountOfDice would sort the extra dice to the back and throw them away,
-    //leaving the doubled roll no better than the normal one.
     const isDouble = document.getElementById('doubleHirelingRoll').checked;
     const diceAmount = isDouble ? doubleRoll : normalRoll;
     const keepCount = isDouble ? amountOfDice * 2 : amountOfDice;
@@ -8725,7 +7887,6 @@ document.querySelectorAll('.PrivacyButton').forEach(button => {
     });
 });
 
-
 function ShowPrivacyNotification() {
     const paras = i18next.t("privacy_statement.paragraphs", { returnObjects: true });
     if (paras == null)
@@ -8740,7 +7901,6 @@ function ShowPrivacyNotification() {
 
 window.onresize = reportWindowSize;
 
-//Localization - registered last so SetupApp and everything it calls are defined.
 onLocalisationReady(SetupApp);
 initLocalisation();
 

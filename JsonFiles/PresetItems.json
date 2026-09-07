@@ -124,15 +124,20 @@
     },
     "ammo": {
         "ItemValue": 5,
-        "category": "weapon"
+        "category": "weapon",
+        "table": "shop",
+        "notAWeapon": true
     },
     "flask_oil": {
         "ItemValue": 10,
-        "category": "weapon"
+        "category": "weapon",
+        "table": "shop",
+        "notAWeapon": true
     },
     "flask_holy_water": {
         "ItemValue": 50,
-        "category": "consumable"
+        "category": "consumable",
+        "table": "shop"
     },
     "silver_sword": {
         "BoxSize": 2,
@@ -200,21 +205,25 @@
     "supply": {
         "ItemValue": 10,
         "SpecialItemTag": "supply",
-        "category": "tool"
+        "category": "tool",
+        "table": "shop"
     },
     "rations": {
         "ItemValue": 10,
-        "category": "tool"
+        "category": "tool",
+        "table": "shop"
     },
     "torch": {
         "ItemValue": 5,
         "DepletableLightDice": 2,
-        "category": "tool"
+        "category": "tool",
+        "table": "shop"
     },
     "lantern": {
         "ItemValue": 5,
         "DepletableLightDice": 5,
-        "category": "tool"
+        "category": "tool",
+        "table": "shop"
     },
     "stack_100_gold": {
         "ItemValue": 100,
@@ -222,67 +231,83 @@
     },
     "lockpicks": {
         "ItemValue": 30,
-        "category": "tool"
+        "category": "tool",
+        "table": "shop"
     },
     "tent": {
         "ItemValue": 30,
-        "category": "tool"
+        "category": "tool",
+        "table": "shop"
     },
     "instrument": {
         "ItemValue": 30,
-        "category": "tool"
+        "category": "tool",
+        "table": "shop"
     },
     "map": {
         "ItemValue": 30,
-        "category": "tool"
+        "category": "tool",
+        "table": "shop"
     },
     "book": {
         "ItemValue": 30,
-        "category": "tool"
+        "category": "tool",
+        "table": "shop"
     },
     "spyglass": {
         "ItemValue": 200,
-        "category": "tool"
+        "category": "tool",
+        "table": "shop"
     },
     "fine_clothes": {
         "ItemValue": 200,
-        "category": "tool"
+        "category": "tool",
+        "table": "shop"
     },
     "alchemy_kit": {
         "ItemValue": 200,
-        "category": "tool"
+        "category": "tool",
+        "table": "shop"
     },
     "alchemy_vial": {
         "ItemValue": 10,
-        "category": "tool"
+        "category": "tool",
+        "table": "shop"
     },
     "magic_wand": {
         "ItemValue": 200,
-        "category": "magic"
+        "category": "magic",
+        "table": "shop"
     },
     "spellbook": {
         "ItemValue": 200,
-        "category": "magic"
+        "category": "magic",
+        "table": "shop"
     },
     "spell_scroll": {
         "ItemValue": 100,
-        "category": "magic"
+        "category": "magic",
+        "table": "shop"
     },
     "mule": {
         "ItemValue": 100,
-        "category": "tool"
+        "category": "tool",
+        "table": "shop"
     },
     "horse": {
         "ItemValue": 500,
-        "category": "tool"
+        "category": "tool",
+        "table": "shop"
     },
     "wagon": {
         "ItemValue": 1000,
-        "category": "tool"
+        "category": "tool",
+        "table": "shop"
     },
     "ship": {
         "ItemValue": 5000,
-        "category": "tool"
+        "category": "tool",
+        "table": "shop"
     },
     "lute_inscribed": {
         "ItemValue": 30,
@@ -290,55 +315,68 @@
     },
     "grappling_hook": {
         "ItemValue": 30,
-        "category": "tool"
+        "category": "tool",
+        "table": "shop"
     },
     "whisky_bottle": {
         "ItemValue": 30,
-        "category": "consumable"
+        "category": "consumable",
+        "table": "shop"
     },
     "smoke_bomb": {
         "ItemValue": 30,
-        "category": "tool"
+        "category": "tool",
+        "table": "shop"
     },
     "bear_trap": {
         "ItemValue": 30,
-        "category": "tool"
+        "category": "tool",
+        "table": "shop"
     },
     "deer_jerky_two": {
         "ItemValue": 10,
-        "category": "tool"
+        "category": "tool",
+        "table": "shop"
     },
     "vial_of_poison": {
         "ItemValue": 30,
-        "category": "tool"
+        "category": "tool",
+        "table": "shop"
     },
     "bundle_rope": {
         "ItemValue": 30,
-        "category": "tool"
+        "category": "tool",
+        "table": "shop"
     },
     "invisibility_potion": {
         "ItemValue": 200,
-        "category": "consumable"
+        "category": "consumable",
+        "table": "shop"
     },
     "slug_potion": {
         "ItemValue": 200,
-        "category": "consumable"
+        "category": "consumable",
+        "table": "shop"
     },
     "crystal_ball": {
         "ItemValue": 200,
-        "category": "magic"
+        "category": "magic",
+        "table": "shop"
     },
     "dramatic_cape": {
         "ItemValue": 30,
-        "category": "oddity"
+        "category": "oddity",
+        "table": "shop"
     },
     "cone_shaped_hat": {
         "ItemValue": 30,
-        "category": "oddity"
+        "category": "oddity",
+        "table": "shop"
     },
     "tonic_health": {
         "ItemValue": 200,
-        "category": "consumable"
+        "category": "consumable",
+        "table": "shop"
     },
     "stick_world_tree": {
         "IsMagical": true,
@@ -442,7 +480,8 @@
     },
     "warhorn": {
         "ItemValue": 30,
-        "category": "tool"
+        "category": "tool",
+        "table": "shop"
     },
     "obsidian_spyglass": {
         "ItemValue": 200,
@@ -456,17 +495,20 @@
     "serpent_scale_cloak": {
         "ItemValue": 200,
         "IsMagical": true,
-        "category": "magic"
+        "category": "magic",
+        "table": "shop"
     },
     "crystal_orb_pair": {
         "ItemValue": 200,
         "IsMagical": true,
-        "category": "magic"
+        "category": "magic",
+        "table": "shop"
     },
     "flame_rod": {
         "ItemValue": 200,
         "IsMagical": true,
-        "category": "magic"
+        "category": "magic",
+        "table": "shop"
     },
     "oracle_bones": {
         "IsMagical": true,
@@ -482,28 +524,34 @@
     },
     "gas_mask": {
         "ItemValue": 30,
-        "category": "tool"
+        "category": "tool",
+        "table": "shop"
     },
     "bomb": {
         "ItemValue": 30,
-        "category": "tool"
+        "category": "tool",
+        "table": "shop"
     },
     "alchemists_fire": {
         "ItemValue": 30,
-        "category": "tool"
+        "category": "tool",
+        "table": "shop"
     },
     "reflective_goggles": {
         "ItemValue": 30,
-        "category": "tool"
+        "category": "tool",
+        "table": "shop"
     },
     "safety_gloves": {
         "ItemValue": 30,
-        "category": "tool"
+        "category": "tool",
+        "table": "shop"
     },
     "flares_three": {
         "ItemValue": 30,
         "DepletableLightDice": 4,
-        "category": "tool"
+        "category": "tool",
+        "table": "shop"
     },
     "prize_pelt": {
         "BoxSize": 2,
@@ -518,14 +566,16 @@
     },
     "porcupine_potion": {
         "ItemValue": 200,
-        "category": "consumable"
+        "category": "consumable",
+        "table": "shop"
     },
     "war_paints": {
         "category": "oddity"
     },
     "manacles": {
         "ItemValue": 30,
-        "category": "tool"
+        "category": "tool",
+        "table": "shop"
     },
     "bronze_arm_ring": {
         "IsMagical": true,
@@ -545,11 +595,13 @@
     },
     "acid_spit_potion": {
         "ItemValue": 200,
-        "category": "consumable"
+        "category": "consumable",
+        "table": "shop"
     },
     "metal_chain": {
         "ItemValue": 30,
-        "category": "tool"
+        "category": "tool",
+        "table": "shop"
     },
     "gold_medal": {
         "ItemValue": 300,
@@ -573,7 +625,8 @@
     },
     "antivenom": {
         "ItemValue": 200,
-        "category": "consumable"
+        "category": "consumable",
+        "table": "shop"
     },
     "whistle": {
         "category": "tool"
@@ -583,7 +636,8 @@
     },
     "woodland_cowl": {
         "ItemValue": 30,
-        "category": "tool"
+        "category": "tool",
+        "table": "shop"
     },
     "fishing_gear": {
         "category": "tool"
@@ -599,7 +653,8 @@
         "BoxSize": 2,
         "ItemValue": 10,
         "WeaponValue": 4,
-        "category": "weapon"
+        "category": "weapon",
+        "table": "shop"
     },
     "mouthpaste": {
         "IsMagical": true,
@@ -614,7 +669,8 @@
     },
     "holy_symbol": {
         "ItemValue": 30,
-        "category": "magic"
+        "category": "magic",
+        "table": "shop"
     },
     "trophy": {
         "category": "oddity"

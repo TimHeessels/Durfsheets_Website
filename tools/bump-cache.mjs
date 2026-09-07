@@ -1,53 +1,43 @@
-// Rewrites every `?v=` cache-busting marker to match applicationVersion.
-//
-// DurfSheets is served as plain static files, so a browser that already has
-// css/style.css or js/app.js in its cache will happily keep using the old copy
-// after a deploy. The `?v=N` query string is what makes each release look like a
-// new URL. Keeping those markers correct by hand does not scale: index.html and
-// the whole ES module graph each carry their own, and a marker that is merely
-// STALE is worse than one that is missing, because it pins the file to an old
-// version instead of just revalidating it.
-//
-// Module imports are the subtle part. `<script src="js/main.js?v=21">` does NOT
-// pass ?v=21 down to anything main.js imports - each import specifier is its own
-// URL and needs its own marker, or the browser serves cached module code beneath
-// a freshly-loaded entry point.
-//
-// The JSON data files under JsonFiles/ are fetched at runtime from app.js and
-// carry their own markers built from applicationVersion, so they are covered by
-// rewriting app.js rather than by listing them here. They MUST stay busted: the
-// item picker resolves each row's name through i18next, so a stale
-// PresetItems.json paired with a fresh en.json renders "[missing]
-// preset_items.<key>_name" for any item a release removed.
-//
-// Vendor files under js/vendor/ are deliberately left alone: they only change
-// when the library itself is replaced, at which point the filename or contents
-// change anyway.
-//
-// Usage: node tools/bump-cache.mjs          (rewrite to applicationVersion)
-//        node tools/bump-cache.mjs --check  (report only; exit 1 if stale)
 import { readFileSync, writeFileSync } from 'fs';
 
 const root = new URL('..', import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), 'utf8');
 
 const check = process.argv.includes('--check');
+const bump = process.argv.includes('--bump');
 
-const config = read('js/core/config.js');
-const version = config.match(/export const applicationVersion\s*=\s*(\d+)/)?.[1];
+const CONFIG = 'js/core/config.js';
+const CACHE_RE = /(export const cacheVersion\s*=\s*)(\d+)/;
+
+let config = read(CONFIG);
+let version = config.match(CACHE_RE)?.[2];
 if (!version) {
-    console.error('Could not read applicationVersion from js/core/config.js');
+    console.error(`Could not read cacheVersion from ${CONFIG}`);
     process.exit(1);
 }
 
-// Every file that can carry a marker. i18n.js builds its own marker from
-// applicationVersion at runtime, so it needs no rewriting here.
+if (bump) {
+    if (check) {
+        console.error('--bump and --check cannot be combined.');
+        process.exit(1);
+    }
+    const next = String(Number(version) + 1);
+    config = config.replace(CACHE_RE, `$1${next}`);
+    writeFileSync(new URL(CONFIG, root), config);
+    console.log(`cacheVersion ${version} -> ${next}`);
+    version = next;
+}
+
 const TARGETS = [
-    'index.html',
-    'js/main.js', 'js/app.js',
+    'index.html', 'offline.html',
+    'js/main.js', 'js/app.js', 'js/offline.js',
     'js/core/config.js', 'js/core/constants.js', 'js/core/custom-dice.js',
-    'js/core/dice-themes.js', 'js/core/firebase.js', 'js/core/i18n.js', 'js/core/state.js',
-    'js/features/dice.js', 'js/features/images.js', 'js/features/log.js',
+    'js/core/dice-themes.js', 'js/core/firebase.js', 'js/core/i18n.js',
+    'js/core/presets-loader.js', 'js/core/state.js',
+    'js/features/character-generator.js', 'js/features/character-sheet.js',
+    'js/features/character-sheet-pdf.js',
+    'js/features/dice.js', 'js/features/images.js',
+    'js/features/log.js',
     'js/lib/d20.js', 'js/lib/dom-helpers.js', 'js/lib/helpers.js',
 ];
 
