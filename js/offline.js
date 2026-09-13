@@ -1,24 +1,30 @@
-import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=23';
-import { LoadPresetData } from './core/presets-loader.js?v=23';
+import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=29';
+import { LoadPresetData } from './core/presets-loader.js?v=29';
 import {
     InitCharacterGeneratorUI, SetNewCharacterType, SetOnCharacterGenerated
-} from './features/character-generator.js?v=23';
-import { RenderCharacterSheet } from './features/character-sheet.js?v=23';
-import { DownloadCharacterSheetPdf } from './features/character-sheet-pdf.js?v=23';
+} from './features/character-generator.js?v=29';
+import { RenderCharacterSheet } from './features/character-sheet.js?v=29';
+import { DownloadCharacterSheetPdf } from './features/character-sheet-pdf.js?v=29';
 
 onLocalisationReady(async () => {
     await LoadPresetData();
 
     const sheetHost = document.getElementById('characterSheetHost');
     const greyOutToggle = document.getElementById('GreyOutUnusableSlots');
+    const itemStatsToggle = document.getElementById('ShowItemStats');
 
     let lastInfo = null;
     let lastBasicInfo = null;
 
+    function GetSheetOptions() {
+        return {
+            greyOutUnusableSlots: greyOutToggle.checked,
+            showItemStats: itemStatsToggle.checked
+        };
+    }
+
     function DrawSheet() {
-        RenderCharacterSheet(sheetHost, lastInfo, lastBasicInfo, {
-            greyOutUnusableSlots: greyOutToggle.checked
-        });
+        RenderCharacterSheet(sheetHost, lastInfo, lastBasicInfo, GetSheetOptions());
     }
 
     SetOnCharacterGenerated((characterInfo, characterBasicInfo) => {
@@ -28,14 +34,11 @@ onLocalisationReady(async () => {
     });
 
     greyOutToggle.addEventListener('change', DrawSheet);
+    itemStatsToggle.addEventListener('change', DrawSheet);
 
     InitCharacterGeneratorUI();
 
     SetNewCharacterType("Player");
-
-    document.getElementById('PrintCharacterSheet').addEventListener('click', function () {
-        window.print();
-    });
 
     const pdfButton = document.getElementById('DownloadCharacterSheetPdf');
     pdfButton.addEventListener('click', async function () {
@@ -43,7 +46,7 @@ onLocalisationReady(async () => {
 
         pdfButton.disabled = true;
         try {
-            await DownloadCharacterSheetPdf(lastInfo, lastBasicInfo);
+            await DownloadCharacterSheetPdf(lastInfo, lastBasicInfo, GetSheetOptions());
         } catch (error) {
             console.error(error);
             Swal.fire({

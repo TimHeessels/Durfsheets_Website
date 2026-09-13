@@ -5,7 +5,7 @@ import {
     sendPasswordResetEmail, updateProfile, signInWithPopup, signInAnonymously,
     GoogleAuthProvider, signOut, deleteUser, fetchSignInMethodsForEmail,
     signInWithEmailAndPassword, createUserWithEmailAndPassword
-} from './core/firebase.js?v=23';
+} from './core/firebase.js?v=29';
 
 import {
     distributeAmount, GetUniqueID, SafeParseInt, SafeParseBool, LimitStringLength,
@@ -13,30 +13,30 @@ import {
     FormatDictionaryToReadable, FormatListToReadable, formatTimestamp,
     generateDistinctColors, reorderItemList, isValidInt, isValidDice,
     convertToPredetermined, sleep
-} from './lib/helpers.js?v=23';
-import { updateSearchList } from './lib/dom-helpers.js?v=23';
-import d20 from './lib/d20.js?v=23';
-import { applicationVersion, IMGUR_CLIENT_ID } from './core/config.js?v=23';
+} from './lib/helpers.js?v=29';
+import { updateSearchList } from './lib/dom-helpers.js?v=29';
+import d20 from './lib/d20.js?v=29';
+import { applicationVersion, IMGUR_CLIENT_ID } from './core/config.js?v=29';
 import {
     intItemStatsDict, stringValueStatsDict, boolItemStatsDict, enemyStatblocks,
     defaultValues, traitModifiers, characterStats, researchEventsAmount,
     carousingEventsAmount, accountingEventsAmount, blunderTableAmount,
     hirelingPossibleBackgrounds, hirelingPossibleQuirks, character_possible_names
-} from './core/constants.js?v=23';
-import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=23';
-import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=23';
-import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox } from './features/dice.js?v=23';
+} from './core/constants.js?v=29';
+import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=29';
+import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=29';
+import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox } from './features/dice.js?v=29';
 import { BuildLog, BuildSessionRecap, BuildRumoursWindow, BuildQuestsWindow,
-         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=23';
-import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder } from './features/images.js?v=23';
+         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=29';
+import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder } from './features/images.js?v=29';
 import {
     InitCharacterGeneratorUI, SetNewCharacterType, GenerateCharacter,
     GetGeneratedCharacterInfo, GetGeneratedCharacterBasicInfo,
     GenerateRandomSpellbook, GetTraitTriggerKey, GetRandomSpell,
     GetDefaultItemClass, GetPresetItemByKey,
     dropdownsCharTypes, dropdownsHirlingProfessions, dropdownsPlayerArchetypes
-} from './features/character-generator.js?v=23';
-import { LoadPresetData } from './core/presets-loader.js?v=23';
+} from './features/character-generator.js?v=29';
+import { LoadPresetData } from './core/presets-loader.js?v=29';
 
 //VARIABLES
 const itemTipInstances = [];

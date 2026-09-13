@@ -29,7 +29,7 @@ if (bump) {
 }
 
 const TARGETS = [
-    'index.html', 'offline.html',
+    'index.html', 'generator.html',
     'js/main.js', 'js/app.js', 'js/offline.js',
     'js/core/config.js', 'js/core/constants.js', 'js/core/custom-dice.js',
     'js/core/dice-themes.js', 'js/core/firebase.js', 'js/core/i18n.js',

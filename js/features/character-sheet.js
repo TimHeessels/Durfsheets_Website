@@ -1,4 +1,4 @@
-import { SafeParseInt } from '../lib/helpers.js?v=23';
+import { SafeParseInt } from '../lib/helpers.js?v=29';
 
 export const PRINTED_SLOT_COUNT = 20;
 
@@ -62,6 +62,16 @@ export function PackItemsIntoSlots(items, slotCount) {
     return { placed: placed, overflow: overflow };
 }
 
+function MakeEditable(el) {
+    el.contentEditable = 'true';
+    el.addEventListener('paste', function (event) {
+        event.preventDefault();
+        var plain = (event.clipboardData || window.clipboardData).getData('text');
+        document.execCommand('insertText', false, plain.replace(/\s+/g, ' '));
+    });
+    return el;
+}
+
 function Field(coords, className, text, editable) {
     var el = document.createElement('div');
     el.className = 'DurfSheetField ' + (className || '');
@@ -71,14 +81,8 @@ function Field(coords, className, text, editable) {
     if (coords.height != null) el.style.height = coords.height + '%';
     if (text != null) el.textContent = text;
 
-    if (editable !== false) {
-        el.contentEditable = 'true';
-        el.addEventListener('paste', function (event) {
-            event.preventDefault();
-            var plain = (event.clipboardData || window.clipboardData).getData('text');
-            document.execCommand('insertText', false, plain.replace(/\s+/g, ' '));
-        });
-    }
+    if (editable !== false)
+        MakeEditable(el);
     return el;
 }
 
@@ -97,11 +101,52 @@ function EntryList(entries) {
     return list;
 }
 
-export function SlotItemText(item) {
+export function ItemStatsText(item) {
+    var parts = [];
+
+    var damage = SafeParseInt(item['WeaponValue']);
+    if (damage > 0)
+        parts.push(damage + ' DMG');
+
+    var armor = SafeParseInt(item['ArmorValue']);
+    if (armor > 0)
+        parts.push(armor + ' ARMOR');
+
+    var light = SafeParseInt(item['DepletableLightDice']) + SafeParseInt(item['PermanentLightDice']);
+    if (light > 0)
+        parts.push(light + ' LIGHT DICE');
+
+    return parts.join(', ');
+}
+
+export function SlotItemText(item, showItemStats = true) {
     var text = item['ItemName'] || '';
     if (item['IsBroken'])
         text += ' (' + i18next.t('item_broken_title') + ')';
+    if (showItemStats) {
+        var stats = ItemStatsText(item);
+        if (stats != '')
+            text += ' (' + stats + ')';
+    }
     return text;
+}
+
+export function CollectItemDescriptions(items) {
+    var entries = [];
+    var seen = {};
+    for (const item of items) {
+        var info = (item['ExtraInfo'] || '').trim();
+        if (info == '') continue;
+
+        //Carrying two torches does not need the same line twice.
+        var name = item['ItemName'] || '';
+        var key = name + String.fromCharCode(0) + info;
+        if (seen[key]) continue;
+        seen[key] = true;
+
+        entries.push({ name: name, effect: info });
+    }
+    return entries;
 }
 
 function GetSpellPower(currentWil) {
@@ -132,6 +177,7 @@ export function RenderCharacterSheet(hostElement, characterInfo, characterBasicI
 
     var opts = options || {};
     var greyOutUnusableSlots = opts.greyOutUnusableSlots !== false;
+    var showItemStats = opts.showItemStats !== false;
 
     var info = characterInfo || {};
     var basic = characterBasicInfo || {};
@@ -145,7 +191,7 @@ export function RenderCharacterSheet(hostElement, characterInfo, characterBasicI
 
     var art = document.createElement('img');
     art.className = 'DurfSheetArt';
-    art.src = 'img/DurfSheetPrint.png?v=23';
+    art.src = 'img/DurfSheetPrint.png?v=29';
     art.alt = '';
     sheet.appendChild(art);
 
@@ -205,7 +251,7 @@ export function RenderCharacterSheet(hostElement, characterInfo, characterBasicI
             continue;
         }
 
-        var text = held.isContinuation ? DITTO_MARK : SlotItemText(held.entry.item);
+        var text = held.isContinuation ? DITTO_MARK : SlotItemText(held.entry.item, showItemStats);
         var itemField = Field(
             { left: column.item, top: top, width: column.width, height: C.slotRowHeight },
             'DurfSheetSlotItem' + (held.isContinuation ? ' DurfSheetSlotDitto' : ''), text);
@@ -241,7 +287,29 @@ export function RenderCharacterSheet(hostElement, characterInfo, characterBasicI
         var label = document.createElement('strong');
         label.textContent = i18next.t('sheet_overflow_title') + ' ';
         over.appendChild(label);
-        over.appendChild(document.createTextNode(packed.overflow.map(SlotItemText).join(', ')));
+        over.appendChild(document.createTextNode(packed.overflow.map(function (item) {
+            return SlotItemText(item, showItemStats);
+        }).join(', ')));
         hostElement.appendChild(over);
+    }
+
+    //Item descriptions, as a second page: they do not fit in a slot box.
+    var descriptions = CollectItemDescriptions(items);
+    if (descriptions.length > 0) {
+        var page2 = document.createElement('div');
+        page2.className = 'DurfSheetPage2';
+
+        var heading = document.createElement('h2');
+        heading.className = 'DurfSheetPage2Title';
+        heading.textContent = i18next.t('sheet_item_details_title');
+        page2.appendChild(heading);
+
+        var body = document.createElement('div');
+        body.className = 'DurfSheetPage2Body';
+        body.appendChild(EntryList(descriptions));
+        MakeEditable(body);
+        page2.appendChild(body);
+
+        hostElement.appendChild(page2);
     }
 }

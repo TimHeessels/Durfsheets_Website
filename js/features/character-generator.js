@@ -1,12 +1,12 @@
 import {
     GetUniqueID, SafeParseInt, LimitStringLength, FormatListToReadable, NegativeAlert
-} from '../lib/helpers.js?v=23';
+} from '../lib/helpers.js?v=29';
 import {
     characterStats, character_possible_names,
     hirelingPossibleBackgrounds, hirelingPossibleQuirks
-} from '../core/constants.js?v=23';
-import { presets, session, character } from '../core/state.js?v=23';
-import d20 from '../lib/d20.js?v=23';
+} from '../core/constants.js?v=29';
+import { presets, session, character } from '../core/state.js?v=29';
+import d20 from '../lib/d20.js?v=29';
 
 //Character type for new characters
 export const dropdownsCharTypes = ["Player", "Pet", "Hireling", "Vehicle", "Storage"];
@@ -232,12 +232,8 @@ export function GenerateCharacter() {
 
         //Generate an item from the highest stat table
         const values = [randomSTR, randomDEX, randomWIL];
-        const max = Math.max(randomSTR, randomDEX, randomWIL);
-        const tiedIndices = values.map((v, i) => v === max ? i : -1).filter(i => i !== -1);
-        const randomIndex = tiedIndices[Math.floor(Math.random() * tiedIndices.length)];
-        var highestStat = "STR";
-        if (randomIndex == 1) highestStat = "DEX";
-        if (randomIndex == 2) highestStat = "WIL";
+        const tiedStats = GetHighestStats(values);
+        const highestStat = tiedStats[Math.floor(Math.random() * tiedStats.length)];
 
         //Generate random item(s) from the highest stat table
         characterStats.forEach(element => {
@@ -334,6 +330,12 @@ function BuildEquipmentPreviewLine(item, sourceLabel) {
     return line + " " + sourceLabel + "<br></li>";
 }
 
+//Stats tied for highest, as names
+function GetHighestStats(statValues) {
+    var max = Math.max(...statValues);
+    return characterStats.filter((stat, index) => statValues[index] === max);
+}
+
 function DisplaySelectedItemGenType(tableName, statValues) {
 
     var htmlText = "<ul>";
@@ -367,19 +369,33 @@ function DisplaySelectedItemGenType(tableName, statValues) {
 
     //Only show the stat select buttons when needed.
     if (generatedCharacterInfo['Archetype'] == dropdownsPlayerArchetypes[0]) {
-        document.getElementById('characterGenEquipmentPreviewText').innerHTML += "<br>" + i18next.t('explain_highest_starting_stat');
+        var preview = document.getElementById('characterGenEquipmentPreviewText');
+        var tiedStats = GetHighestStats(statValues);
+        var statName = function (stat) { return i18next.t(stat.toLocaleLowerCase() + "_title"); };
+
+        preview.innerHTML += "<br>" + (tiedStats.length > 1
+            ? i18next.t('explain_tied_starting_stat', { statList: FormatListToReadable(tiedStats.map(statName)) })
+            : i18next.t('explain_highest_starting_stat', { statName: statName(tiedStats[0]) }));
+
         var buttonDiv = document.createElement("div");
-        characterStats.forEach(element => {
+        buttonDiv.className = "StatChoiceRow";
+        characterStats.forEach((element, index) => {
+            var isHighest = tiedStats.includes(element);
             var switchGeneratedTypeButton = document.createElement("button");
-            switchGeneratedTypeButton.style = "margin-right: 20px;  margin-top: 10px;";
-            switchGeneratedTypeButton.innerHTML = i18next.t(element.toLocaleLowerCase() + "_title"); //TODO: Display highest
-            switchGeneratedTypeButton.addEventListener("click", function (event) {
-                DisplaySelectedItemGenType(element, statValues);
+            switchGeneratedTypeButton.textContent = i18next.t('stat_with_value_label', {
+                statName: statName(element), statValue: statValues[index]
             });
-            switchGeneratedTypeButton.className = "ModuleButton" + (element == tableName ? " selectedButton" : "");
+            switchGeneratedTypeButton.className = "ModuleButton StatChoiceButton"
+                + (element == tableName ? " selectedButton" : "")
+                + (isHighest ? "" : " DisabledStatButton");
+            switchGeneratedTypeButton.disabled = !isHighest;
+            if (isHighest)
+                switchGeneratedTypeButton.addEventListener("click", function () {
+                    DisplaySelectedItemGenType(element, statValues);
+                });
             buttonDiv.appendChild(switchGeneratedTypeButton);
         });
-        document.getElementById('characterGenEquipmentPreviewText').appendChild(buttonDiv);
+        preview.appendChild(buttonDiv);
     }
     else {
         var preview = document.getElementById('characterGenEquipmentPreviewText');

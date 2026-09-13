@@ -1,13 +1,13 @@
-import { SafeParseInt } from '../lib/helpers.js?v=23';
+import { SafeParseInt } from '../lib/helpers.js?v=29';
 import {
     SHEET_COORDS, PRINTED_SLOT_COUNT, DITTO_MARK,
-    GetSlotCapacity, PackItemsIntoSlots, SlotItemText, CollectSpells
-} from './character-sheet.js?v=23';
+    GetSlotCapacity, PackItemsIntoSlots, SlotItemText, CollectSpells, CollectItemDescriptions
+} from './character-sheet.js?v=29';
 
-const ART_URL = 'img/DurfSheetPrint.png?v=23';
+const ART_URL = 'img/DurfSheetPrint.png?v=29';
 
 //The sheet's own handwriting face, so the PDF matches the screen.
-const FONT_URL = 'fonts/Kalam-Regular.ttf?v=23';
+const FONT_URL = 'fonts/Kalam-Regular.ttf?v=29';
 
 //Both are large and only needed once Save as PDF is pressed, so they load on demand.
 const PDFLIB_URL = 'js/vendor/pdf-lib.min.js';
@@ -27,14 +27,16 @@ const FIELD_PADDING = 1.5;
 //Matches .DurfSheetField in css/character-sheet.css.
 const FIELD_COLOUR = [0.067, 0.337, 0.8];
 
-//Sizes track the on-screen em scale: the sheet is 1.65vh per em when printed and
-//the page is PAGE_HEIGHT tall, so 1em is about 9.8pt.
+//Em scale, as a fraction of page height
 const EM = PAGE_HEIGHT * 0.0165;
 const SIZE_VALUE = EM * 1.7;
 const SIZE_STAT = EM * 2.2;
 const SIZE_NAME = EM * 1.8;
 const SIZE_SLOT = EM * 1.05;
 const SIZE_TEXTBOX = EM * 1.02;
+
+//Margin around the item-details page, which has no artwork to align to.
+const PAGE2_MARGIN = EM * 2.5;
 
 //Percentages in SHEET_COORDS are measured from the top-left of the artwork;
 //PDF user space counts up from the bottom-left.
@@ -92,8 +94,11 @@ function EntryLines(entries) {
     }).join('\n');
 }
 
-export async function BuildCharacterSheetPdf(characterInfo, characterBasicInfo) {
+export async function BuildCharacterSheetPdf(characterInfo, characterBasicInfo, options) {
     await LoadPdfLibraries();
+
+    const opts = options || {};
+    const showItemStats = opts.showItemStats !== false;
 
     const PDFLib = window.PDFLib;
     const { PDFName, PDFString } = PDFLib;
@@ -153,7 +158,7 @@ export async function BuildCharacterSheetPdf(characterInfo, characterBasicInfo) 
         //backgroundColor and borderColor must be passed as undefined rather than
         //left out: pdf-lib defaults them to pale blue and black when the key is
         //absent, which would tint and outline every box on the artwork.
-        field.addToPage(page, Object.assign({
+        field.addToPage(opts.page || page, Object.assign({
             font: font,
             textColor: colour,
             borderWidth: 0,
@@ -207,7 +212,7 @@ export async function BuildCharacterSheetPdf(characterInfo, characterBasicInfo) 
         const top = C.slotRowTops[(slot - 1) % 10];
         const held = slotContent[slot];
         const text = held
-            ? (held.isContinuation ? DITTO_MARK : SlotItemText(held.entry.item))
+            ? (held.isContinuation ? DITTO_MARK : SlotItemText(held.entry.item, showItemStats))
             : '';
 
         AddField(
@@ -226,6 +231,30 @@ export async function BuildCharacterSheetPdf(characterInfo, characterBasicInfo) 
     AddField(C.spells, EntryLines(CollectSpells(items, stats['WIL'])), SIZE_TEXTBOX,
         { name: 'spells', multiline: true });
 
+    //Item descriptions, on a page of their own: they do not fit in a slot box.
+    //No artwork here, so the field is free to span the whole page.
+    const descriptions = CollectItemDescriptions(items);
+    if (descriptions.length > 0) {
+        const detailsPage = pdf.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
+
+        detailsPage.drawText(i18next.t('sheet_item_details_title'), {
+            x: PAGE2_MARGIN,
+            y: PAGE_HEIGHT - PAGE2_MARGIN - SIZE_NAME,
+            size: SIZE_NAME,
+            font: font,
+            color: colour,
+        });
+
+        const top = (PAGE2_MARGIN + SIZE_NAME * 1.8) / PAGE_HEIGHT * 100;
+        AddField({
+            left: PAGE2_MARGIN / PAGE_WIDTH * 100,
+            top: top,
+            width: 100 - (PAGE2_MARGIN * 2 / PAGE_WIDTH * 100),
+            height: 100 - top - (PAGE2_MARGIN / PAGE_HEIGHT * 100),
+        }, EntryLines(descriptions), SIZE_TEXTBOX,
+            { name: 'itemdetails', multiline: true, page: detailsPage });
+    }
+
     //pdf-lib regenerates appearances on save and rewrites every /DA back to
     //Helvetica, undoing the font work above. The appearances are already correct.
     return await pdf.save({ updateFieldAppearances: false });
@@ -236,8 +265,8 @@ function SafeFileName(name) {
     return (trimmed || 'durf-character') + '.pdf';
 }
 
-export async function DownloadCharacterSheetPdf(characterInfo, characterBasicInfo) {
-    const bytes = await BuildCharacterSheetPdf(characterInfo, characterBasicInfo);
+export async function DownloadCharacterSheetPdf(characterInfo, characterBasicInfo, options) {
+    const bytes = await BuildCharacterSheetPdf(characterInfo, characterBasicInfo, options);
     const blob = new Blob([bytes], { type: 'application/pdf' });
     const url = URL.createObjectURL(blob);
 

@@ -10,8 +10,8 @@ import {
     createUserWithEmailAndPassword
 } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-auth.js";
 
-import { betaType, firebaseConfigBeta, firebaseConfigPrivate } from './config.js?v=23';
-import { fb } from './state.js?v=23';
+import { betaType, firebaseConfigBeta, firebaseConfigPrivate } from './config.js?v=29';
+import { fb } from './state.js?v=29';
 
 export function initFirebase() {
     fb.app = initializeApp(betaType == "internal" ? firebaseConfigPrivate : firebaseConfigBeta);

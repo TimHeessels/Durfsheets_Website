@@ -851,6 +851,18 @@ body {
     position: relative;
 }
 
+.ModuleButtonLink {
+    display: inline-block;
+    box-sizing: border-box;
+    text-align: center;
+    text-decoration: none;
+    color: white;
+}
+
+.ModuleButtonLink:hover {
+    color: white;
+}
+
 .ModuleButton img {
     height: 40px;
     margin-top: 10px;
@@ -868,6 +880,26 @@ body {
 .ModuleButton:hover {
     background-color: rgba(1, 1, 1, 0.8);
     cursor: pointer;
+}
+
+.StatChoiceRow {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.ModuleButton.StatChoiceButton {
+    min-width: 90px;
+    justify-content: center;
+}
+
+.ModuleButton.DisabledStatButton,
+.ModuleButton.DisabledStatButton:hover {
+    background-color: rgba(1, 1, 1, 0.15);
+    color: #a7a7a7;
+    cursor: default;
 }
 
 .BlueFont {
