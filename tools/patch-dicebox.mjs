@@ -60,6 +60,19 @@ async function main() {
         report.push('removed  debug console.log in collision detection');
     }
 
+    //Safari: canplaythrough often never fires for un-gestured audio, so the
+    //promise never settles and initialize() hangs. See CLAUDE.md.
+    const audioOld = 'i.oncanplaythrough = () => t(i), i.crossOrigin = "anonymous", i.src = e, i.onerror = (s) => n(s);';
+    const audioNew = 'i.oncanplaythrough = i.onloadeddata = () => t(i), i.crossOrigin = "anonymous", i.preload = "auto", i.src = e, i.onerror = (s) => n(s), setTimeout(() => t(void 0), 2000);';
+    if (src.includes(audioOld)) {
+        src = src.split(audioOld).join(audioNew);
+        report.push('patched  loadAudio for WebKit (loadeddata + 2s timeout)');
+    } else if (!src.includes(audioNew)) {
+        console.error('FAIL: could not find the loadAudio body to patch.');
+        console.error('      The library layout changed - update audioOld in this script.');
+        process.exit(1);
+    }
+
     const missing = keys.filter(k => !new RegExp('\\n  ' + k + ': \\{').test(src));
     if (missing.length) {
         console.error('FAIL: these die types are still missing after patching: ' + missing.join(', '));

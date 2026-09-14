@@ -581,6 +581,7 @@
     "deal_damage_confirm_double": "{{result}} (Critical hit)",
     "deal_damage_direct": "Direct damage (ignore armor)",
     "unsuportedDice": "The dice you're tring to roll isn't available here.",
+    "diceBoxUnavailable": "The dice roller could not start. Please reload the page.",
     "supplies": {
       "village": {
         "message": "The GM is rolling to see how many supplies are there in this village...",

@@ -16850,7 +16850,7 @@ class Cp {
   loadAudio(e) {
     return new Promise((t, n) => {
       let i = new Audio();
-      i.oncanplaythrough = () => t(i), i.crossOrigin = "anonymous", i.src = e, i.onerror = (s) => n(s);
+      i.oncanplaythrough = i.onloadeddata = () => t(i), i.crossOrigin = "anonymous", i.preload = "auto", i.src = e, i.onerror = (s) => n(s), setTimeout(() => t(void 0), 2000);
     }).catch((t) => {
       console.error("Unable to load audio");
     });

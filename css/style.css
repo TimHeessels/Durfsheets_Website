@@ -1,11 +1,13 @@
 @font-face {
     font-family: DURFont;
     src: url('../fonts/DURFont.otf');
+    font-display: swap;
 }
 
 @font-face {
     font-family: ButtonFont;
     src: url('../fonts/Unageo-Black.ttf') format('truetype');
+    font-display: swap;
 }
 
 h1,
@@ -134,6 +136,7 @@ h3 {
 .item {
     background-color: #fff;
     cursor: grab;
+    -webkit-user-select: none;
     user-select: none;
     display: flex;
     align-items: center;

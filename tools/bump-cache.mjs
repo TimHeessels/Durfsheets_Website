@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from 'fs';
+import { readFileSync, writeFileSync, readdirSync } from 'fs';
 
 const root = new URL('..', import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), 'utf8');
@@ -28,17 +28,27 @@ if (bump) {
     version = next;
 }
 
+//Walked, not listed - a hardcoded list silently misses newly added files
+const SCAN_DIRS = ['js', 'css'];
+const SCAN_EXT = ['.js', '.css'];
+const SKIP_DIRS = ['js/vendor'];
+
+function walk(dir, found = []) {
+    const here = new URL(dir + '/', root);
+    for (const entry of readdirSync(here, { withFileTypes: true })) {
+        const rel = dir + '/' + entry.name;
+        if (entry.isDirectory()) {
+            if (!SKIP_DIRS.includes(rel)) walk(rel, found);
+        } else if (SCAN_EXT.some(e => entry.name.endsWith(e))) {
+            found.push(rel);
+        }
+    }
+    return found;
+}
+
 const TARGETS = [
     'index.html', 'generator.html',
-    'js/main.js', 'js/app.js', 'js/offline.js',
-    'js/core/config.js', 'js/core/constants.js', 'js/core/custom-dice.js',
-    'js/core/dice-themes.js', 'js/core/firebase.js', 'js/core/i18n.js',
-    'js/core/presets-loader.js', 'js/core/state.js',
-    'js/features/character-generator.js', 'js/features/character-sheet.js',
-    'js/features/character-sheet-pdf.js',
-    'js/features/dice.js', 'js/features/images.js',
-    'js/features/log.js',
-    'js/lib/d20.js', 'js/lib/dom-helpers.js', 'js/lib/helpers.js',
+    ...SCAN_DIRS.flatMap(d => walk(d)),
 ];
 
 const lineOf = (text, index) => text.slice(0, index).split('\n').length;

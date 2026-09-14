@@ -7,22 +7,44 @@ import { getDiceTheme, DEFAULT_DICE_THEME } from '../core/dice-themes.js?v=29';
 //Link: https://deepwiki.com/3d-dice/dice-box-threejs/7-advanced-usage
 var diceBox = null;
 var miniDiceBox = null;
-window.onload = async function () {
-    diceBox = new DiceBox("#dice-box", {
-        offscreen: true,
-        sounds: true,
-        strength: 2,
-        baseScale: 70,
-        assetPath: './assets/dice-box/' // include the trailing backslash
-    });
-    miniDiceBox = new DiceBox("#mini-dice-box", {
-        sounds: true,
-        strength: 2,
-        baseScale: 70,
-        assetPath: './assets/dice-box/' // include the trailing backslash
-    });
-    await diceBox.initialize();
-    await miniDiceBox.initialize();
+
+//Runs now if the load event already fired - dice.js is imported from app.js,
+//so a late module graph would miss window.onload entirely.
+function OnPageLoaded(callback) {
+    if (document.readyState === 'complete')
+        callback();
+    else
+        window.addEventListener('load', callback);
+}
+
+OnPageLoaded(async function () {
+    try {
+        diceBox = new DiceBox("#dice-box", {
+            offscreen: true,
+            sounds: true,
+            strength: 2,
+            baseScale: 70,
+            assetPath: './assets/dice-box/' // include the trailing backslash
+        });
+        miniDiceBox = new DiceBox("#mini-dice-box", {
+            sounds: true,
+            strength: 2,
+            baseScale: 70,
+            assetPath: './assets/dice-box/' // include the trailing backslash
+        });
+        await diceBox.initialize();
+        await miniDiceBox.initialize();
+    } catch (error) {
+        console.error("Dice box failed to initialize:", error);
+    }
+});
+
+//Guards every roll - an uninitialized box would throw or silently do nothing
+function DiceBoxReady(box) {
+    if (box != null && box.initialized)
+        return true;
+    NegativeAlert(i18next.t('popups.diceBoxUnavailable'));
+    return false;
 }
 
 
@@ -33,6 +55,9 @@ async function ApplyDiceTheme(box, theme) {
 }
 
 export async function RollMiniDice(predeterminedRoll, explain, theme = null) {
+
+    if (!DiceBoxReady(miniDiceBox))
+        return;
 
     document.getElementById('MiniDiceRollPanel').style.opacity = "1";
     document.getElementById('MiniDiceRollPanel').style.pointerEvents = "unset";
@@ -50,6 +75,11 @@ export async function RollMiniDice(predeterminedRoll, explain, theme = null) {
 }
 
 export async function RollDice(diceToRoll, logReason, onRollCompleteCallback, theme = null) {
+
+    if (!DiceBoxReady(diceBox)) {
+        onRollCompleteCallback(null);
+        return;
+    }
 
     console.log("diceToRoll: " + diceToRoll);
     var predetermined = convertToPredetermined(diceToRoll);
@@ -102,6 +132,9 @@ export async function RollDice(diceToRoll, logReason, onRollCompleteCallback, th
 
 export async function AddDice(diceToRoll, logReason, theme = null) {
 
+    if (!DiceBoxReady(diceBox))
+        return null;
+
     var predetermined = convertToPredetermined(diceToRoll);
 
     if (!predetermined.includes("d")) {
@@ -138,6 +171,9 @@ export async function AddDice(diceToRoll, logReason, theme = null) {
 
 export async function RemoveDiceFromBox(diceIndexes) {
     if (diceIndexes.length == 0)
+        return;
+
+    if (diceBox == null || !diceBox.initialized)
         return;
 
     await diceBox.remove(diceIndexes);
