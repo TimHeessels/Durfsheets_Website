@@ -1,12 +1,12 @@
 import {
     GetUniqueID, SafeParseInt, LimitStringLength, FormatListToReadable, NegativeAlert
-} from '../lib/helpers.js?v=30';
+} from '../lib/helpers.js?v=31';
 import {
     characterStats, character_possible_names,
     hirelingPossibleBackgrounds, hirelingPossibleQuirks
-} from '../core/constants.js?v=30';
-import { presets, session, character } from '../core/state.js?v=30';
-import d20 from '../lib/d20.js?v=30';
+} from '../core/constants.js?v=31';
+import { presets, session, character } from '../core/state.js?v=31';
+import d20 from '../lib/d20.js?v=31';
 
 //Character type for new characters
 export const dropdownsCharTypes = ["Player", "Pet", "Hireling", "Vehicle", "Storage"];
@@ -20,6 +20,7 @@ const REQUIRED_ELEMENT_IDS = [
     'characterGenStatPreviewText', 'characterGenTraitPreviewText', 'characterGenEquipmentPreviewText',
     'DropdownTypeNewCharacterString', 'DropdownNewHirelingTypeString', 'DropdownNewPlayerArchetypeString',
     'NewHirelingProfession', 'NewPlayerArchetype',
+    'NewPlayerGenerationOptions', 'GenerateStartingTrait', 'GenerateStartingItems',
 ];
 
 export function InitCharacterGeneratorUI() {
@@ -30,7 +31,13 @@ export function InitCharacterGeneratorUI() {
 
     var reroll = document.getElementById("RerollCharacterGeneration");
     if (reroll)
-        reroll.addEventListener("click", function () { GenerateCharacter(); });
+        reroll.addEventListener("click", function () { AskWhatToReroll(); });
+
+    ['GenerateStartingTrait', 'GenerateStartingItems'].forEach(function (toggleID) {
+        var toggle = document.getElementById(toggleID);
+        if (toggle)
+            toggle.addEventListener("change", function () { GenerateCharacter(); });
+    });
 
     var typeString = document.getElementById('DropdownTypeNewCharacterString');
     if (typeString)
@@ -80,7 +87,8 @@ export function SetNewCharacterType(characterType) {
     document.getElementById('DropdownNewHirelingTypeString').textContent = i18next.t("profession_" + (dropdownsHirlingProfessions[0].toLowerCase() + "_title"));
     document.getElementById('NewHirelingProfession').style.display = characterType == "Hireling" ? "block" : "none";
     document.getElementById('NewPlayerArchetype').style.display = characterType == "Player" ? "block" : "none";
-    GenerateCharacter();
+    document.getElementById('NewPlayerGenerationOptions').style.display = characterType == "Player" ? "block" : "none";
+    GenerateCharacter({ stats: true, items: true, name: true });
 }
 
 var generatedCharacterInfo = {};
@@ -90,6 +98,51 @@ var generatedGold = {};
 var generatedGoldNote = {};
 var generatedGearChoice = 0;
 var generatedArchetypeGear = {};
+
+//Rolls kept between re-generations
+var rolledStats = null;
+var rolledStatsRange = null;
+var rolledName = null;
+var rolledNameType = null;
+var rolledTraitID = null;
+var rolledHighestStat = null;
+var rolledArchetypeGearKey = null;
+var rolledGearChoiceArchetype = null;
+var rolledHirelingGear = null;
+var rolledBackground = null;
+var rolledQuirk = null;
+
+function GetDefaultRerollFlags() {
+    return { stats: false, items: false, name: false };
+}
+
+//Generation toggles, Player only
+function GenerateTraitEnabled() {
+    var toggle = document.getElementById('GenerateStartingTrait');
+    return toggle == null || toggle.checked;
+}
+
+function GenerateItemsEnabled() {
+    var toggle = document.getElementById('GenerateStartingItems');
+    return toggle == null || toggle.checked;
+}
+
+//Roll a belongings set into its bucket, keeping what is already there
+function EnsureBelongingsFor(bucketName, tableName, rerollItems) {
+    if (!rerollItems && generatedEquipment[bucketName] != null)
+        return;
+
+    generatedEquipment[bucketName] = {};
+    delete generatedGold[bucketName];
+    delete generatedGoldNote[bucketName];
+
+    var belongings = presets.databaseCharacterGenerator[tableName];
+    if (belongings == null) {
+        console.log("There are no items for " + tableName + ".");
+        return;
+    }
+    AddBelongingsSetTo(bucketName, belongings[Math.floor(Math.random() * belongings.length)]);
+}
 
 export function GetGeneratedCharacterInfo() { return generatedCharacterInfo; }
 export function GetGeneratedCharacterBasicInfo() { return generatedCharacterBasicInfo; }
@@ -102,16 +155,75 @@ function NotifyCharacterGenerated() {
         onCharacterGenerated(generatedCharacterInfo, generatedCharacterBasicInfo);
 }
 
-export function GenerateCharacter() {
-    var randomInt = Math.floor(Math.random() * character_possible_names);
+//Ask which parts of the character to reroll
+function AskWhatToReroll() {
     let characterType = document.getElementById('DropdownTypeNewCharacterString').dataset.typeReference;
     if (characterType == null || characterType == "" || characterType == "player")
         characterType = "Player";
 
-    if (characterType == "Player")
-        document.getElementById('modalCharacterName').textContent = i18next.t('character_generation.character_names.character_name_' + randomInt + '_title');
-    else if (characterType == "Pet")
-        document.getElementById('modalCharacterName').textContent = i18next.t('character_generation.pet_names.pet_name_' + randomInt + '_title');
+    var axes = [{ key: 'stats', label: i18next.t('reroll_axis.stats'), checked: true }];
+    if (characterType != "Player" || GenerateItemsEnabled())
+        axes.push({ key: 'items', label: i18next.t('reroll_axis.items'), checked: true });
+    axes.push({ key: 'name', label: i18next.t('reroll_axis.name'), checked: false });
+
+    var htmlText = '<div style="text-align:left">';
+    axes.forEach(axis => {
+        htmlText += '<label><input type="checkbox" id="rerollAxis_' + axis.key + '"'
+            + (axis.checked ? ' checked' : '') + '> ' + axis.label + '</label><br>';
+    });
+    htmlText += '</div>';
+
+    Swal.fire({
+        title: i18next.t('popups.reroll_what_title'),
+        html: htmlText,
+        focusConfirm: false,
+        showCancelButton: true,
+        confirmButtonText: i18next.t('reroll_character_generation'),
+        cancelButtonText: i18next.t('short_words.cancel'),
+        preConfirm: () => {
+            var flags = GetDefaultRerollFlags();
+            var picked = false;
+            axes.forEach(axis => {
+                var box = document.getElementById('rerollAxis_' + axis.key);
+                flags[axis.key] = box != null && box.checked;
+                if (flags[axis.key])
+                    picked = true;
+            });
+            if (!picked) {
+                Swal.showValidationMessage(i18next.t('popups.reroll_nothing_selected'));
+                return false;
+            }
+            return flags;
+        }
+    }).then((result) => {
+        if (result.isConfirmed)
+            GenerateCharacter(result.value);
+    });
+}
+
+export function GenerateCharacter(reroll = null) {
+    reroll = reroll || GetDefaultRerollFlags();
+    let characterType = document.getElementById('DropdownTypeNewCharacterString').dataset.typeReference;
+    if (characterType == null || characterType == "" || characterType == "player")
+        characterType = "Player";
+
+    //Keep the name so switching archetype does not discard a typed one
+    var typedName = document.getElementById('modalCharacterName').textContent;
+    if (!reroll.name && rolledNameType == characterType && typedName != null && typedName != "")
+        rolledName = typedName;
+
+    if (reroll.name || rolledName == null || rolledNameType != characterType) {
+        var randomInt = Math.floor(Math.random() * character_possible_names);
+        if (characterType == "Player")
+            rolledName = i18next.t('character_generation.character_names.character_name_' + randomInt + '_title');
+        else if (characterType == "Pet")
+            rolledName = i18next.t('character_generation.pet_names.pet_name_' + randomInt + '_title');
+        else
+            rolledName = null;
+        rolledNameType = characterType;
+    }
+    if (rolledName != null)
+        document.getElementById('modalCharacterName').textContent = rolledName;
 
     let hirelingProfession = document.getElementById('DropdownNewHirelingTypeString').dataset.typeReference;
     if (hirelingProfession == null || hirelingProfession == "")
@@ -131,13 +243,22 @@ export function GenerateCharacter() {
         return;
     }
 
-    generatedEquipment = {};
-    generatedGold = {};
-    generatedGoldNote = {};
-    generatedGearChoice = 0;
-    generatedEquipment['General'] = {};
-    characterStats.forEach(stat => generatedEquipment[stat] = {});
-    dropdownsPlayerArchetypes.forEach(archetype => generatedEquipment[archetype] = {});
+    if (reroll.items) {
+        generatedEquipment = {};
+        generatedGold = {};
+        generatedGoldNote = {};
+        generatedArchetypeGear = {};
+        rolledArchetypeGearKey = null;
+        rolledHighestStat = null;
+        rolledHirelingGear = null;
+        rolledBackground = null;
+        rolledQuirk = null;
+        generatedGearChoice = 0;
+    }
+    if (playerArchetype != rolledGearChoiceArchetype) {
+        generatedGearChoice = 0;
+        rolledGearChoiceArchetype = playerArchetype;
+    }
     generatedCharacterBasicInfo = {};
     generatedCharacterBasicInfo['CharacterName'] = playerName;
     generatedCharacterBasicInfo['CurrentArmor'] = 0;
@@ -156,111 +277,115 @@ export function GenerateCharacter() {
     generatedCharacterInfo['Gold'] = 0;
 
     generatedCharacterInfo['Stats'] = {};
-    var randomSkill = 1 + Math.floor(Math.random() * 6);
-    var randomSTR = 1 + Math.floor(Math.random() * 3);
-    var randomDEX = 1 + Math.floor(Math.random() * 3);
-    var randomWIL = 1 + Math.floor(Math.random() * 3);
-    generatedCharacterInfo['Stats']['DEX'] = (characterType != "Player") ? randomSkill : randomDEX;
-    generatedCharacterInfo['Stats']['STR'] = (characterType != "Player") ? randomSkill : randomSTR;
-    generatedCharacterInfo['Stats']['WIL'] = (characterType != "Player") ? randomSkill : randomWIL;
+    var wantedRange = (characterType != "Player") ? "skill" : "player";
+    if (reroll.stats || rolledStats == null || rolledStatsRange != wantedRange) {
+        if (wantedRange == "skill") {
+            var randomSkill = 1 + Math.floor(Math.random() * 6);
+            rolledStats = { STR: randomSkill, DEX: randomSkill, WIL: randomSkill };
+        }
+        else
+            rolledStats = {
+                STR: 1 + Math.floor(Math.random() * 3),
+                DEX: 1 + Math.floor(Math.random() * 3),
+                WIL: 1 + Math.floor(Math.random() * 3)
+            };
+        rolledStatsRange = wantedRange;
+        rolledTraitID = null;
+        rolledHighestStat = null;
+    }
+    characterStats.forEach(stat => generatedCharacterInfo['Stats'][stat] = rolledStats[stat]);
     generatedCharacterInfo['XP'] = 0;
     generatedCharacterInfo['Items'] = {};
+    generatedCharacterInfo['Traits'] = {};
 
     document.getElementById('characterGenTraitPreviewText').innerHTML = i18next.t('short_words.none');
     document.getElementById('characterGenStatPreviewText').innerHTML = i18next.t('short_words.none');
     document.getElementById('characterGenEquipmentPreviewText').innerHTML = i18next.t('short_words.none');
 
     if (characterType == "Player") {
+        var traitsEnabled = GenerateTraitEnabled();
+        var itemsEnabled = GenerateItemsEnabled();
+
         document.getElementById('characterGenEquipmentPreviewText').innerHTML = generatedCharacterInfo['Gold'] + " " + i18next.t('gold_title');
 
         generatedCharacterInfo['Archetype'] = playerArchetype;
 
-        //Generate random trait based on Stats
-        var statSum = (randomDEX + randomSTR + randomWIL);
-        var wantedTraitType = statSum <= 4 ? 'boon' : (statSum >= 8 ? 'bane' : 'normal');
-        var traitPool = Object.keys(presets.databaseCharacterGenerator['TraitList']).filter(function (key) {
-            return /^\d+$/.test(key) && presets.databaseCharacterGenerator['TraitList'][key]['type'] == wantedTraitType;
-        });
-        var randomTraitID = traitPool[Math.floor(Math.random() * traitPool.length)];
-        generatedCharacterInfo['Traits'] = {};
-        var newTrait = {};
-        var newTraitID = GetUniqueID();
-        newTrait['TraitEffect'] = i18next.t('character_generation.character_traits.trait_' + randomTraitID + '_description');
-        newTrait['TraitName'] = i18next.t('character_generation.character_traits.trait_' + randomTraitID + '_title');
-        generatedCharacterInfo['Traits'][newTraitID] = newTrait;
-        if (presets.databaseCharacterGenerator['TraitList'][randomTraitID]['TraitModifiers']) //Add modifiers if there are any
-            generatedCharacterInfo['Traits'][newTraitID]['TraitModifiers'] = presets.databaseCharacterGenerator['TraitList'][randomTraitID]['TraitModifiers'];
-        if (presets.databaseCharacterGenerator['TraitList'][randomTraitID]['TraitTriggers']) //Add triggers if there are any
-            generatedCharacterInfo['Traits'][newTraitID]['TraitTriggers'] = presets.databaseCharacterGenerator['TraitList'][randomTraitID]['TraitTriggers'];
+        if (traitsEnabled) {
+            //Generate random trait based on Stats
+            var statSum = (rolledStats['STR'] + rolledStats['DEX'] + rolledStats['WIL']);
+            var wantedTraitType = statSum <= 4 ? 'boon' : (statSum >= 8 ? 'bane' : 'normal');
+            if (rolledTraitID == null) {
+                var traitPool = Object.keys(presets.databaseCharacterGenerator['TraitList']).filter(function (key) {
+                    return /^\d+$/.test(key) && presets.databaseCharacterGenerator['TraitList'][key]['type'] == wantedTraitType;
+                });
+                rolledTraitID = traitPool[Math.floor(Math.random() * traitPool.length)];
+            }
+            var randomTraitID = rolledTraitID;
+            var newTrait = {};
+            var newTraitID = GetUniqueID();
+            newTrait['TraitEffect'] = i18next.t('character_generation.character_traits.trait_' + randomTraitID + '_description');
+            newTrait['TraitName'] = i18next.t('character_generation.character_traits.trait_' + randomTraitID + '_title');
+            generatedCharacterInfo['Traits'][newTraitID] = newTrait;
+            if (presets.databaseCharacterGenerator['TraitList'][randomTraitID]['TraitModifiers']) //Add modifiers if there are any
+                generatedCharacterInfo['Traits'][newTraitID]['TraitModifiers'] = presets.databaseCharacterGenerator['TraitList'][randomTraitID]['TraitModifiers'];
+            if (presets.databaseCharacterGenerator['TraitList'][randomTraitID]['TraitTriggers']) //Add triggers if there are any
+                generatedCharacterInfo['Traits'][newTraitID]['TraitTriggers'] = presets.databaseCharacterGenerator['TraitList'][randomTraitID]['TraitTriggers'];
 
-        if (playerArchetype != "None") {
-            var archetypeData = presets.databaseCharacterGenerator['archetypes']['archetype_' + playerArchetype.toLocaleLowerCase()];
-            var archetypeTraitList = [];
-            if (archetypeData['traits'])
-                archetypeTraitList = archetypeData['traits'];
+            if (playerArchetype != "None") {
+                var archetypeData = presets.databaseCharacterGenerator['archetypes']['archetype_' + playerArchetype.toLocaleLowerCase()];
+                var archetypeTraitList = [];
+                if (archetypeData['traits'])
+                    archetypeTraitList = archetypeData['traits'];
 
-            archetypeTraitList.forEach(element => {
-                newTraitID = GetUniqueID();
-                newTrait = {};
-                newTrait['TraitEffect'] = i18next.t('character_generation.character_traits.trait_' + element + '_description');
-                newTrait['TraitName'] = i18next.t('character_generation.character_traits.trait_' + element + '_title');
-                generatedCharacterInfo['Traits'][newTraitID] = newTrait;
-                if (presets.databaseCharacterGenerator['TraitList'][element]['TraitModifiers']) //Add modifiers if there are any
-                    generatedCharacterInfo['Traits'][newTraitID]['TraitModifiers'] = presets.databaseCharacterGenerator['TraitList'][element]['TraitModifiers'];
-                if (presets.databaseCharacterGenerator['TraitList'][element]['TraitTriggers']) //Add triggers if there are any
-                    generatedCharacterInfo['Traits'][newTraitID]['TraitTriggers'] = presets.databaseCharacterGenerator['TraitList'][element]['TraitTriggers'];
+                archetypeTraitList.forEach(element => {
+                    newTraitID = GetUniqueID();
+                    newTrait = {};
+                    newTrait['TraitEffect'] = i18next.t('character_generation.character_traits.trait_' + element + '_description');
+                    newTrait['TraitName'] = i18next.t('character_generation.character_traits.trait_' + element + '_title');
+                    generatedCharacterInfo['Traits'][newTraitID] = newTrait;
+                    if (presets.databaseCharacterGenerator['TraitList'][element]['TraitModifiers']) //Add modifiers if there are any
+                        generatedCharacterInfo['Traits'][newTraitID]['TraitModifiers'] = presets.databaseCharacterGenerator['TraitList'][element]['TraitModifiers'];
+                    if (presets.databaseCharacterGenerator['TraitList'][element]['TraitTriggers']) //Add triggers if there are any
+                        generatedCharacterInfo['Traits'][newTraitID]['TraitTriggers'] = presets.databaseCharacterGenerator['TraitList'][element]['TraitTriggers'];
+                });
+            }
+
+            if (GetTraitTriggerKey('no_lightdice_check_trigger', generatedCharacterInfo['Traits']) != null)
+                generatedCharacterBasicInfo['exemptFromLightDice'] = true;
+
+            //Display list of all traits
+            var htmlText = "<ul>";
+            for (const [key, value] of Object.entries(generatedCharacterInfo['Traits'])) {
+                htmlText += "<li style='list-style-type: disc;'>";
+                htmlText += value['TraitName'] + ": " + value['TraitEffect'];
+                htmlText += "</li>";
+            }
+            htmlText += "</ul>";
+            document.getElementById('characterGenTraitPreviewText').innerHTML = htmlText;
+        }
+
+        const values = characterStats.map(stat => rolledStats[stat]);
+
+        if (itemsEnabled) {
+            EnsureBelongingsFor('General', 'GeneralBelongings', reroll.items);
+            characterStats.forEach(element => EnsureBelongingsFor(element, element + 'Belongings', reroll.items));
+            dropdownsPlayerArchetypes.forEach(element => {
+                if (element != "None") //Skip none as it should not have class items
+                    EnsureBelongingsFor(element, element + 'Belongings', reroll.items);
             });
+
+            //Keep the tie-break so switching archetype does not move the stat table
+            const tiedStats = GetHighestStats(values);
+            if (rolledHighestStat == null || !tiedStats.includes(rolledHighestStat))
+                rolledHighestStat = tiedStats[Math.floor(Math.random() * tiedStats.length)];
+
+            //Display the correct item list for highest stat, or class if selected other than None
+            DisplaySelectedItemGenType(generatedCharacterInfo['Archetype'] == "None" ? rolledHighestStat : generatedCharacterInfo['Archetype'], values);
         }
-
-        if (GetTraitTriggerKey('no_lightdice_check_trigger', generatedCharacterInfo['Traits']) != null)
-            generatedCharacterBasicInfo['exemptFromLightDice'] = true;
-
-        //Display list of all traits
-        var htmlText = "<ul>";
-        for (const [key, value] of Object.entries(generatedCharacterInfo['Traits'])) {
-            htmlText += "<li style='list-style-type: disc;'>";
-            htmlText += value['TraitName'] + ": " + value['TraitEffect'];
-            htmlText += "</li>";
+        else {
+            generatedCharacterInfo['Gold'] = 0;
+            document.getElementById('characterGenEquipmentPreviewText').innerHTML = i18next.t('short_words.none');
         }
-        htmlText += "</ul>";
-        document.getElementById('characterGenTraitPreviewText').innerHTML = htmlText;
-        //Generate random item(s) from the general belongings table
-        var belongings = presets.databaseCharacterGenerator["GeneralBelongings"];
-        var randomSet = belongings[Math.floor(Math.random() * belongings.length)];
-
-        AddBelongingsSetTo('General', randomSet);
-
-        //Generate an item from the highest stat table
-        const values = [randomSTR, randomDEX, randomWIL];
-        const tiedStats = GetHighestStats(values);
-        const highestStat = tiedStats[Math.floor(Math.random() * tiedStats.length)];
-
-        //Generate random item(s) from the highest stat table
-        characterStats.forEach(element => {
-            belongings = presets.databaseCharacterGenerator[element + 'Belongings'];
-            if (belongings != null) {
-                randomSet = belongings[Math.floor(Math.random() * belongings.length)];
-                AddBelongingsSetTo(element, randomSet);
-            }
-            else
-                console.log("There are no items for the " + element + " stat.");
-        });
-
-        //Generate random item(s) from the chosen classes table
-        dropdownsPlayerArchetypes.forEach(element => {
-            if (element != "None") { //Skip none as it should not have class items
-                belongings = presets.databaseCharacterGenerator[element + 'Belongings'];
-                if (belongings != null) {
-                    randomSet = belongings[Math.floor(Math.random() * belongings.length)];
-                    AddBelongingsSetTo(element, randomSet);
-                }
-                else
-                    console.log("There are no items for the " + element + " class.");
-            }
-        });
-
-        //Display the correct item list for highest stat, or class if selected other than None
-        DisplaySelectedItemGenType(generatedCharacterInfo['Archetype'] == "None" ? highestStat : generatedCharacterInfo['Archetype'], values);
 
         //Display generated stats
         document.getElementById('characterGenStatPreviewText').innerHTML = '<ul><li style="list-style-type: disc;">STR: ' + generatedCharacterInfo['Stats']['STR']
@@ -268,8 +393,13 @@ export function GenerateCharacter() {
             + '</li><li style="list-style-type: disc;">WIL: ' + generatedCharacterInfo['Stats']['WIL'] + "</li></ul>";
     }
     else if (characterType == "Hireling") {
+        if (rolledHirelingGear == null)
+            rolledHirelingGear = {};
+
         if (generatedCharacterBasicInfo['HirelingProffesion'] == "Warrior") {
-            var warriorGear = [GetRandomShopItemKey('weapon'), GetRandomShopItemKey('armor')];
+            if (rolledHirelingGear['warrior'] == null)
+                rolledHirelingGear['warrior'] = [GetRandomShopItemKey('weapon'), GetRandomShopItemKey('armor')];
+            var warriorGear = rolledHirelingGear['warrior'];
             var warriorGearNames = [];
             warriorGear.forEach(itemKey => {
                 if (itemKey == null)
@@ -281,7 +411,9 @@ export function GenerateCharacter() {
         }
 
         if (generatedCharacterBasicInfo['HirelingProffesion'] == "Magic_user") {
-            var randomSpellbook = GenerateRandomSpellbook();
+            if (rolledHirelingGear['spellbook'] == null)
+                rolledHirelingGear['spellbook'] = GenerateRandomSpellbook();
+            var randomSpellbook = rolledHirelingGear['spellbook'];
             generatedCharacterInfo['Items'][GetUniqueID()] = randomSpellbook;
 
             var spellNames = [];
@@ -294,16 +426,20 @@ export function GenerateCharacter() {
         }
 
         //Add background as trait
-        generatedCharacterInfo['Traits'] = {};
+        if (rolledBackground == null)
+            rolledBackground = Math.floor(Math.random() * hirelingPossibleBackgrounds);
+        if (rolledQuirk == null)
+            rolledQuirk = Math.floor(Math.random() * hirelingPossibleQuirks);
+
         let newTrait = {};
         newTrait["TraitName"] = "Background";
-        newTrait["TraitEffect"] = i18next.t('character_generation.hireling_backgrounds.background_' + Math.floor(Math.random() * hirelingPossibleBackgrounds) + '_title');
+        newTrait["TraitEffect"] = i18next.t('character_generation.hireling_backgrounds.background_' + rolledBackground + '_title');
         generatedCharacterInfo['Traits'][GetUniqueID()] = newTrait;
         document.getElementById('characterGenTraitPreviewText').innerHTML = '<ul><li style="list-style-type: disc;">' + newTrait["TraitName"] + " - " + newTrait["TraitEffect"] + "</li>";
 
         newTrait = {};
         newTrait["TraitName"] = "Quirk";
-        newTrait["TraitEffect"] = i18next.t('character_generation.hireling_quirks.quirks_' + Math.floor(Math.random() * hirelingPossibleQuirks) + '_title');
+        newTrait["TraitEffect"] = i18next.t('character_generation.hireling_quirks.quirks_' + rolledQuirk + '_title');
         generatedCharacterInfo['Traits'][GetUniqueID()] = newTrait;
         document.getElementById('characterGenTraitPreviewText').innerHTML += "<li>" + newTrait["TraitName"] + " - " + newTrait["TraitEffect"] + "</li><ul>";
 
@@ -311,8 +447,7 @@ export function GenerateCharacter() {
     if (characterType == "Hireling" || characterType == "Pet")
         document.getElementById('characterGenStatPreviewText').innerHTML = '<ul><li style="list-style-type: disc;">SKILL: ' + generatedCharacterInfo['Stats']['STR'] + "</li></ul>";
 
-    if (characterType != "Player")
-        NotifyCharacterGenerated();
+    NotifyCharacterGenerated();
 }
 
 function BuildEquipmentPreviewLine(item, sourceLabel) {
@@ -346,9 +481,13 @@ function DisplaySelectedItemGenType(tableName, statValues) {
         for (const [key, value] of Object.entries(generatedEquipment[tableName]))
             htmlText += BuildEquipmentPreviewLine(value, i18next.t(tableName + '_belongings'));
 
-    generatedArchetypeGear = {};
-    if (generatedCharacterInfo['Archetype'] && generatedCharacterInfo['Archetype'] != "None")
-        AddArchetypeStartingGearTo(generatedArchetypeGear, generatedCharacterInfo['Archetype']);
+    var archetypeGearKey = generatedCharacterInfo['Archetype'] + "/" + generatedGearChoice;
+    if (rolledArchetypeGearKey != archetypeGearKey) {
+        generatedArchetypeGear = {};
+        if (generatedCharacterInfo['Archetype'] && generatedCharacterInfo['Archetype'] != "None")
+            AddArchetypeStartingGearTo(generatedArchetypeGear, generatedCharacterInfo['Archetype']);
+        rolledArchetypeGearKey = archetypeGearKey;
+    }
 
     for (const [key, value] of Object.entries(generatedArchetypeGear)) {
         if (value['FromArchetypeChoice'])
@@ -391,7 +530,9 @@ function DisplaySelectedItemGenType(tableName, statValues) {
             switchGeneratedTypeButton.disabled = !isHighest;
             if (isHighest)
                 switchGeneratedTypeButton.addEventListener("click", function () {
+                    rolledHighestStat = element;
                     DisplaySelectedItemGenType(element, statValues);
+                    NotifyCharacterGenerated();
                 });
             buttonDiv.appendChild(switchGeneratedTypeButton);
         });
@@ -419,6 +560,7 @@ function DisplaySelectedItemGenType(tableName, statValues) {
                 optionButton.addEventListener("click", function () {
                     generatedGearChoice = index;
                     DisplaySelectedItemGenType(tableName, statValues);
+                    NotifyCharacterGenerated();
                 });
                 choiceDiv.appendChild(optionButton);
             });
@@ -426,6 +568,11 @@ function DisplaySelectedItemGenType(tableName, statValues) {
         }
     }
 
+    CommitSelectedItems(tableName);
+}
+
+//Write the selected equipment bucket into the character
+function CommitSelectedItems(tableName) {
     generatedCharacterInfo['Items'] = Object.assign(
         {},
         generatedEquipment['General'],
@@ -439,8 +586,6 @@ function DisplaySelectedItemGenType(tableName, statValues) {
     }
 
     generatedCharacterInfo['Gold'] = SafeParseInt(generatedGold['General']) + SafeParseInt(generatedGold[tableName]);
-
-    NotifyCharacterGenerated();
 }
 
 function GenerateItemCharacterCreation(itemKey, overrideInfo, randomSpells) {

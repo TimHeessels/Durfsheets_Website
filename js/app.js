@@ -5,7 +5,7 @@ import {
     sendPasswordResetEmail, updateProfile, signInWithPopup, signInAnonymously,
     GoogleAuthProvider, signOut, deleteUser, fetchSignInMethodsForEmail,
     signInWithEmailAndPassword, createUserWithEmailAndPassword
-} from './core/firebase.js?v=30';
+} from './core/firebase.js?v=31';
 
 import {
     distributeAmount, GetUniqueID, SafeParseInt, SafeParseBool, LimitStringLength,
@@ -13,30 +13,30 @@ import {
     FormatDictionaryToReadable, FormatListToReadable, formatTimestamp,
     generateDistinctColors, reorderItemList, isValidInt, isValidDice,
     convertToPredetermined, sleep
-} from './lib/helpers.js?v=30';
-import { updateSearchList } from './lib/dom-helpers.js?v=30';
-import d20 from './lib/d20.js?v=30';
-import { applicationVersion, IMGUR_CLIENT_ID } from './core/config.js?v=30';
+} from './lib/helpers.js?v=31';
+import { updateSearchList } from './lib/dom-helpers.js?v=31';
+import d20 from './lib/d20.js?v=31';
+import { applicationVersion, IMGUR_CLIENT_ID } from './core/config.js?v=31';
 import {
     intItemStatsDict, stringValueStatsDict, boolItemStatsDict, enemyStatblocks,
     defaultValues, traitModifiers, characterStats, researchEventsAmount,
     carousingEventsAmount, accountingEventsAmount, blunderTableAmount,
     hirelingPossibleBackgrounds, hirelingPossibleQuirks, character_possible_names
-} from './core/constants.js?v=30';
-import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=30';
-import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=30';
-import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox } from './features/dice.js?v=30';
+} from './core/constants.js?v=31';
+import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=31';
+import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=31';
+import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox } from './features/dice.js?v=31';
 import { BuildLog, BuildSessionRecap, BuildRumoursWindow, BuildQuestsWindow,
-         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=30';
-import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder } from './features/images.js?v=30';
+         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=31';
+import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder } from './features/images.js?v=31';
 import {
     InitCharacterGeneratorUI, SetNewCharacterType, GenerateCharacter,
     GetGeneratedCharacterInfo, GetGeneratedCharacterBasicInfo,
     GenerateRandomSpellbook, GetTraitTriggerKey, GetRandomSpell,
     GetDefaultItemClass, GetPresetItemByKey,
     dropdownsCharTypes, dropdownsHirlingProfessions, dropdownsPlayerArchetypes
-} from './features/character-generator.js?v=30';
-import { LoadPresetData } from './core/presets-loader.js?v=30';
+} from './features/character-generator.js?v=31';
+import { LoadPresetData } from './core/presets-loader.js?v=31';
 
 //VARIABLES
 const itemTipInstances = [];
@@ -236,9 +236,13 @@ function SetupActiveParty() {
             character.firebaseCharacterBasic = snapshot.val();
             session.validParty = true;
 
-            //Selected character was removed elsewhere
-            if (character.selectedCharacter != -1 && character.firebaseCharacterBasic?.[character.selectedCharacter] == null)
+            //Selected character was removed elsewhere. WatchCharacterExists owns the
+            //notification, so this only closes the race when it lands first.
+            if (character.selectedCharacter != -1 && character.firebaseCharacterBasic?.[character.selectedCharacter] == null) {
+                OffAllCharacterListeners();
+                lastKnownVariables['Stats'] = null;
                 SelectCharacter(-1);
+            }
 
             UpdateCharacterList(snapshot);
             SetActiveClasses();
@@ -869,7 +873,7 @@ function CloseDiceRollPanel() {
     document.getElementById('DiceBoxBackground').style.pointerEvents = "none";
     document.getElementById('RollResults').className = "RollingCurrentResult";
     document.getElementById('RollResultLargeText').innerHTML = "<h1 id= 'RollResultLargeText'></h1>";
-    document.getElementById('OpposedRollResultText').innerHTML = "<h2 id= 'OpposedRollResultText'></h2>";
+    document.getElementById('OpposedRollResultText').textContent = "";
     document.getElementById('RollResultBuffs').innerHTML = "<p id= 'RollResultBuffs'></p>";
     document.getElementById('RollResultSmallText').innerHTML = "<p id= 'RollResultSmallText'></p>";
     ui.currentSkillCheckIsSpell = false;
@@ -1500,7 +1504,7 @@ document.getElementById("RemoveCharacterButton").addEventListener("click", funct
     ConfirmWindowPopup(i18next.t('popups.confirm_remove_character', { charName: charName }), function () {
         var characterToDelete = character.selectedCharacter;
         DeleteAllCharacterImages();
-        SelectCharacter(-1); //TODO: Find a way to kick everyone off this character
+        SelectCharacter(-1);
 
         const updates = {};
         updates["Parties/" + session.currentPartyID + "/Characters/" + characterToDelete] = null;
@@ -3423,6 +3427,7 @@ let ItemsChangesRef = null;
 let GoldChangesRef = null;
 let ArcaneBlocksChangesRef = null;
 let ArcaneStrikesChangesRef = null;
+let characterExistsRef = null;
 
 //Current values
 let lastKnownVariables = [];
@@ -3474,6 +3479,8 @@ async function setCharacterFirebaseData() {
 
     OffAllCharacterListeners();
 
+    WatchCharacterExists();
+
     await FirebaseUpdateTraits();
     await FirebaseUpdatePlayerNotes();
     await FirebaseUpdateCharacterName();
@@ -3499,6 +3506,21 @@ async function setCharacterFirebaseData() {
 
     document.getElementById('Character').style.opacity = 1;
     switchingCharacter = false;
+}
+
+//Kicks this client off a character deleted elsewhere
+function WatchCharacterExists() {
+    const watchedCharacter = character.selectedCharacter;
+    characterExistsRef = ref(fb.db, 'Parties/' + session.currentPartyID + '/Characters/' + watchedCharacter);
+    onValue(characterExistsRef, (snapshot) => {
+        if (snapshot.exists() || character.selectedCharacter != watchedCharacter)
+            return;
+
+        OffAllCharacterListeners();
+        lastKnownVariables['Stats'] = null;
+        SelectCharacter(-1);
+        InformationAlert(i18next.t('popups.character_no_longer_available'));
+    });
 }
 
 function OffAllCharacterListeners() {
@@ -3542,6 +3564,8 @@ function OffAllCharacterListeners() {
         off(XPChangesRef);
     if (TraitChangesRef)
         off(TraitChangesRef);
+    if (characterExistsRef)
+        off(characterExistsRef);
 }
 
 //-------------------------------------------------------------------------------------
@@ -3749,9 +3773,10 @@ function FirebaseUpdateStats() {
                 //Since stats for characters other than players are synced, just take the STR val
                 lastKnownVariables['Stats']['SKILL'] = lastKnownVariables['Stats']['STR'];
                 document.getElementById('SKILLString').innerHTML = "<div " + (strDrained ? 'class="cantCastSpell"' : '') + ">" + lastKnownVariables['Stats']['STR'] + (strDrained ? "/" + (lastKnownVariables['Stats']['STR'] + lastKnownVariables['Stats']['STRDrain']) : "") + "</div>";
+
+                UpdateBackpackCarryingCapacity();
             }
 
-            UpdateBackpackCarryingCapacity();
             resolve();
         });
     });
@@ -4153,6 +4178,8 @@ function UpdateArcaneBoxes() {
 }
 
 function UpdateBackpackCarryingCapacity() {
+    if (!SelectedCharacterExists() || lastKnownVariables['Stats'] == null)
+        return;
 
     var returnval = 10 + lastKnownVariables['Stats']['STR'];
     if (returnval > 18) returnval = 18;
@@ -6367,35 +6394,19 @@ function GetEnemyDisplayName(value) {
     return "[" + enemyNumber + "] " + value['EnemyName'];
 }
 
-function CreateSkillCheckOption(id, optionText, isChecked) {
-    var wrapper = document.createElement("div");
-
-    var input = document.createElement("input");
-    input.type = "radio";
-    input.name = "skillCheckTarget";
-    input.className = "HiddenRadioButton";
-    input.id = id;
-    input.checked = isChecked;
-    wrapper.appendChild(input);
-
-    var label = document.createElement("label");
-    label.className = "SkillCheckOption";
-    label.htmlFor = id;
-
-    var nameSpan = document.createElement("span");
-    nameSpan.className = "SkillCheckOptionName";
-    nameSpan.textContent = optionText;
-    label.appendChild(nameSpan);
-
-    wrapper.appendChild(label);
-    return wrapper;
+//The popup reuses the encounter panel's own enemy button, so the rows cannot drift from it.
+function CreateSkillCheckEnemyOption(key, value, isSelected) {
+    var option = CreateEnemyButton(value, false);
+    option.id = "skillCheckTarget" + key;
+    option.className = "ModuleButton SkillCheckOption" + (isSelected ? " selectedButton" : "");
+    return option;
 }
 
 function PopupCheckSkillCheck(element, isCastingSpell) {
     currentSkillCheck = element;
     ui.currentSkillCheckIsSpell = isCastingSpell;
 
-    var elementLabel = i18next.t(currentSkillCheck.toLowerCase() + '_title');
+    var statLabel = i18next.t(currentSkillCheck.toLowerCase() + '_title');
     var plainCheckText = ui.currentSkillCheckIsSpell ? i18next.t('roll_for_spell_title') : i18next.t(currentSkillCheck.toLowerCase() + '_check_button');
 
     //Spells never allow an opposed roll, so they show neither the enemy list nor the empty-state note.
@@ -6404,18 +6415,26 @@ function PopupCheckSkillCheck(element, isCastingSpell) {
     var showNoEnemiesText = !ui.currentSkillCheckIsSpell && !showOpposedSection;
 
     //The selection can go stale while the popup is open (Firebase sync, GM deletes or hides an NPC).
-    var IsSelectable = (key) => key != -1 && gm.activeEnemies != null && IsEnemyTargetable(gm.activeEnemies[key]);
+    var IsSelectable = (key) => !ui.currentSkillCheckIsSpell && key != -1 && gm.activeEnemies != null && IsEnemyTargetable(gm.activeEnemies[key]);
+
+    //Opens on the opposed tab when the player already had an enemy inspected.
+    var isOpposedMode = showOpposedSection && IsSelectable(gm.selectedEnemy);
 
     Swal.fire({
+        title: ui.currentSkillCheckIsSpell ? i18next.t('spell_check_title') : i18next.t('skill_check_popup_title', { element: statLabel }),
         html: `
             <div class="SkillCheckPopup">
-                <div id="skillCheckPlainOption"></div>
-                ${showOpposedSection || showNoEnemiesText ? `
-                <p class="SkillCheckSectionLabel">${i18next.t('opposed_roll_against_label', { element: elementLabel })}</p>` : ``}
-                ${showOpposedSection ? `
-                <div class="SkillCheckOptionList" id="skillCheckOptionList"></div>` : ``}
-                ${showNoEnemiesText ? `
-                <p class="SkillCheckEmptyText">${i18next.t('opposed_roll_no_enemies_explain')}</p>` : ``}
+                ${!ui.currentSkillCheckIsSpell ? `
+                <div class="SkillCheckTabRow">
+                    <button type="button" class="ModuleButton SkillCheckTab" id="skillCheckTabPlain">${i18next.t('skill_check_title')}</button>
+                    <button type="button" class="ModuleButton SkillCheckTab" id="skillCheckTabOpposed" ${showOpposedSection ? `` : `disabled`}>${i18next.t('opposed_roll_tab')}</button>
+                </div>` : ``}
+                <div class="SkillCheckPane" id="skillCheckPaneOpposed">
+                    ${showOpposedSection ? `
+                    <div class="SkillCheckOptionList" id="skillCheckOptionList"></div>` : ``}
+                    ${showNoEnemiesText ? `
+                    <p class="SkillCheckEmptyText">${i18next.t('opposed_roll_no_enemies_explain')}</p>` : ``}
+                </div>
             </div>
             `,
         showDenyButton: false,
@@ -6425,25 +6444,26 @@ function PopupCheckSkillCheck(element, isCastingSpell) {
         width: 600,
         didOpen: () => {
             const confirmButton = Swal.getConfirmButton();
-            const plainOptionEl = document.getElementById('skillCheckPlainOption');
+            const plainTab = document.getElementById('skillCheckTabPlain');
+            const opposedTab = document.getElementById('skillCheckTabOpposed');
+            const opposedPane = document.getElementById('skillCheckPaneOpposed');
             const listEl = document.getElementById('skillCheckOptionList');
 
             const RenderModalState = () => {
-                var selected = IsSelectable(gm.selectedEnemy) ? gm.selectedEnemy : -1;
+                //The opposed tab is meaningless without a live target, so it falls back to the plain check.
+                if (isOpposedMode && !IsSelectable(gm.selectedEnemy))
+                    isOpposedMode = false;
 
-                confirmButton.textContent = selected != -1
-                    ? i18next.t('opposed_roll_button', { element: elementLabel, enemyName: GetEnemyDisplayName(gm.activeEnemies[selected]) })
+                confirmButton.textContent = isOpposedMode
+                    ? i18next.t('opposed_roll_make', { enemyName: GetEnemyDisplayName(gm.activeEnemies[gm.selectedEnemy]) })
                     : plainCheckText;
 
-                //The plain, unopposed check sits above the enemy list as its own option.
-                plainOptionEl.innerHTML = "";
-                var plainOption = CreateSkillCheckOption("skillCheckTargetNone", plainCheckText, selected == -1);
-                plainOption.querySelector("input").onchange = function () {
-                    if (gm.selectedEnemy != -1)
-                        InspectEnemy(gm.selectedEnemy); //InspectEnemy toggles, so this deselects
-                    RenderModalState();
-                };
-                plainOptionEl.appendChild(plainOption);
+                if (plainTab != null)
+                    plainTab.className = "ModuleButton SkillCheckTab" + (isOpposedMode ? "" : " selectedButton");
+                if (opposedTab != null)
+                    opposedTab.className = "ModuleButton SkillCheckTab" + (isOpposedMode ? " selectedButton" : "");
+
+                opposedPane.style.display = isOpposedMode ? "flex" : "none";
 
                 if (listEl == null)
                     return;
@@ -6451,8 +6471,8 @@ function PopupCheckSkillCheck(element, isCastingSpell) {
                 listEl.innerHTML = "";
 
                 GetPlayerVisibleEnemies().forEach(([key, value]) => {
-                    var enemyOption = CreateSkillCheckOption("skillCheckTarget" + key, GetEnemyDisplayName(value), selected == key);
-                    enemyOption.querySelector("input").onchange = function () {
+                    var enemyOption = CreateSkillCheckEnemyOption(key, value, gm.selectedEnemy == key);
+                    enemyOption.onclick = function () {
                         if (gm.selectedEnemy != key)
                             InspectEnemy(key);
                         RenderModalState();
@@ -6461,25 +6481,44 @@ function PopupCheckSkillCheck(element, isCastingSpell) {
                 });
             };
 
+            if (plainTab != null)
+                plainTab.onclick = function () {
+                    isOpposedMode = false;
+                    if (gm.selectedEnemy != -1)
+                        InspectEnemy(gm.selectedEnemy); //InspectEnemy toggles, so this deselects
+                    RenderModalState();
+                };
+
+            if (opposedTab != null)
+                opposedTab.onclick = function () {
+                    isOpposedMode = true;
+                    //An opposed roll needs a target, so the first enemy stands in until the player picks another.
+                    if (!IsSelectable(gm.selectedEnemy)) {
+                        var firstEnemy = GetPlayerVisibleEnemies()[0];
+                        if (firstEnemy != null)
+                            InspectEnemy(firstEnemy[0]);
+                    }
+                    RenderModalState();
+                };
+
             RenderModalState();
         }
     }).then((result) => {
         if (!result.isConfirmed)
             return;
 
-        var selected = IsSelectable(gm.selectedEnemy) ? gm.selectedEnemy : -1;
-
-        if (selected == -1) {
+        if (!isOpposedMode || !IsSelectable(gm.selectedEnemy)) {
             ui.currentSkillCheckIsOpposed = false;
             SkillCheckStart(0, 0);
             return;
         }
 
         ui.currentSkillCheckIsOpposed = true;
+        var selected = gm.selectedEnemy;
         var roll = d20.roll("1d20");
         var skillValue = SafeParseInt(gm.activeEnemies[selected]['Skill']);
         currentOpposedEnemyRollResult = roll + skillValue;
-        document.getElementById('OpposedRollResultText').innerHTML = "<h2 id= 'RollResultLargeText'>" + gm.activeEnemies[selected]['EnemyName'] + ": " + currentOpposedEnemyRollResult + "</h2>";
+        document.getElementById('OpposedRollResultText').textContent = gm.activeEnemies[selected]['EnemyName'] + ": " + currentOpposedEnemyRollResult;
         SkillCheckStart(0, 0);
     });
 }
@@ -6698,11 +6737,13 @@ function SkillCheckActivate() {
     SetSkillCheckDieButtonText("addBuffButton", buffCancels ? 'remove_break_button' : 'add_buff_button', "SVG/upgrade.svg", buffCancels);
     SetSkillCheckDieButtonText("addBreakButton", breakCancels ? 'remove_buff_button' : 'add_break_button', "SVG/broken-axe.svg", breakCancels);
 
-    //On a plain check the best a buff can ever add is a 6, so once even that falls short of
-    //16 there is no point in letting the player spend stress or buffs on it. Removing a break
-    //still helps, and combined buffs have no ceiling, so neither is blocked.
-    var buffIsHopeless = !ui.currentSkillCheckIsOpposed && !combineDice && !buffCancels &&
-        skillCheckD20result + SafeParseInt(lastKnownVariables['Stats'][currentSkillCheck]) + 6 < 16;
+    //The best a buff can ever add is a 6, so once even that falls short of the target there is
+    //no point in letting the player spend stress or buffs on it. An opposed roll's target is the
+    //enemy's total, already rolled by now, and a tie goes to the instigator, so matching it is
+    //enough. Removing a break still helps, and combined buffs have no ceiling, so neither is blocked.
+    var targetValue = ui.currentSkillCheckIsOpposed ? SafeParseInt(currentOpposedEnemyRollResult) : 16;
+    var buffIsHopeless = !combineDice && !buffCancels &&
+        skillCheckD20result + SafeParseInt(lastKnownVariables['Stats'][currentSkillCheck]) + 6 < targetValue;
 
     SetSkillCheckButtonDisabled("pushForStressButton", buffIsHopeless);
     SetSkillCheckButtonDisabled("addBuffButton", buffIsHopeless);

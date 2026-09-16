@@ -1596,64 +1596,57 @@ div.OverflowScroll {
     text-align: left;
 }
 
+/* Segmented control: Skill check / Opposed roll. Styled as ModuleButtons to match the toolkit tabs. */
+.SkillCheckTabRow {
+    display: flex;
+    gap: 5px;
+}
 
+.SkillCheckTab {
+    flex: 1;
+    cursor: pointer;
+}
 
+.SkillCheckTab:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
 
-.SkillCheckSectionLabel {
-    margin: 0px;
-    font-family: "Roboto";
-    font-size: 0.75em;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #7a7a7a;
+/* Shown/hidden from JS with display flex/none */
+.SkillCheckPane {
+    flex-direction: column;
+    gap: 5px;
 }
 
 .SkillCheckEmptyText {
-    margin: 0px 0px 0px 15px;
+    margin: 0px;
     font-family: "Roboto";
-    font-style: italic;
     font-size: 0.85em;
     line-height: 1.4;
-    color: #7a7a7a;
+    color: #5a5a5a;
 }
 
 .SkillCheckOptionList {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 5px;
     max-height: 260px;
     overflow-y: auto;
 }
 
 .SkillCheckOption {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 15px;
-    min-height: 48px;
-    padding: 8px 15px;
-    background-color: white;
-    color: black;
-    border: solid 1px #d5d5d5;
-    border-radius: 6px;
+    width: 100%;
     cursor: pointer;
-    transition: all 0.2s ease;
+    text-align: left;
 }
 
-.SkillCheckOption:hover {
-    border-color: #7066e0;
+/* The encounter panel centres the name and wellness word; in the list they read better left-anchored. */
+.SkillCheckOption .ShortStats {
+    justify-content: flex-start;
+    width: 100%;
+    margin: 0px;
 }
 
-input[type="radio"]:checked+.SkillCheckOption {
-    border: solid 2px #7066e0;
-    background-color: #eeecfc;
-    padding: 7px 14px;
-}
-
-.SkillCheckOptionName {
-    font-family: ButtonFont;
-    font-size: 0.95em;
-}
 /* Roll result buttons: icon left of the text so more fit per row */
 .RollResultButtons {
     display: flex;

@@ -12,14 +12,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kalam&family=Roboto:wght@100;400;500&display=swap"
         rel="stylesheet">
-    <link type="text/css" rel="stylesheet" href="css/cssReset.css?v=30">
-    <link type="text/css" rel="stylesheet" href="css/style.css?v=30">
-    <link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=30">
-    <link type="text/css" rel="stylesheet" href="css/toastify.min.css?v=30">
+    <link type="text/css" rel="stylesheet" href="css/cssReset.css?v=31">
+    <link type="text/css" rel="stylesheet" href="css/style.css?v=31">
+    <link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=31">
+    <link type="text/css" rel="stylesheet" href="css/toastify.min.css?v=31">
     <link type="text/css" rel="stylesheet" href="https://www.gstatic.com/firebasejs/ui/6.0.1/firebase-ui-auth.css" />
-    <link type="text/css" rel="stylesheet" href="css/fireworkCSS.css?v=30" />
-    <link type="text/css" rel="stylesheet" href="css/quill.snow.css?v=30" />
-    <link type="text/css" rel="stylesheet" href="css/bubbler.min.css?v=30" />
+    <link type="text/css" rel="stylesheet" href="css/fireworkCSS.css?v=31" />
+    <link type="text/css" rel="stylesheet" href="css/quill.snow.css?v=31" />
+    <link type="text/css" rel="stylesheet" href="css/bubbler.min.css?v=31" />
     <link rel="apple-touch-icon" sizes="76x76" href="./apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png">
@@ -657,6 +657,18 @@
                         static-i18n="archetype_barbarian_title">Warrior</button>
                 </div>
             </div>
+            <div id="NewPlayerGenerationOptions" class="BoxMaxSize" style="border:none;">
+                <div class="character-item">
+                    <input type="checkbox" id="GenerateStartingTrait" name="GenerateStartingTrait" checked>
+                    <label for="GenerateStartingTrait" static-i18n="generate_starting_trait">Generate starting
+                        trait</label>
+                </div>
+                <div class="character-item">
+                    <input type="checkbox" id="GenerateStartingItems" name="GenerateStartingItems" checked>
+                    <label for="GenerateStartingItems" static-i18n="generate_starting_items">Generate starting
+                        items</label>
+                </div>
+            </div>
             <div class="BoxFullWidth" style="border:none; margin-bottom: 20px;">
                 <h3 style="margin-top: 20px;" static-i18n="stats_title">Stats</h3>
                 <p id="characterGenStatPreviewText">Yeet</p>
@@ -906,12 +918,16 @@
                         <h4 class="StatBorderText" static-i18n="item_broken_title">&nbsp;Broken/worn: </h4>
                         <p id="inspectItemIsBroken">?</p>
                     </div>
+                </div>
+                <div class="BoxFullWidth hideOnSpecialItems" style="border:none">
+                <div class="StatBlockList">
                     <div class="StatBorder HoverEffect">
                         <img class="StatSVG" src="SVG/battle-gear.svg" alt="">
                         <h4 class="StatBorderText" static-i18n="item_equiped_title">&nbsp;Item equipped: </h4>
                         <p id="inspectItemIsEquipped">?</p>
                     </div>
-                </div>
+                    </div>
+                    </div>
             </div>
             <div id="SpellsOnItemList" class="BoxFullWidth hideOnSpecialItems">
             </div>
@@ -1600,7 +1616,7 @@
             </div>
         </div>
     </div>
-    <script src="js/main.js?v=30" type="module"></script>
+    <script src="js/main.js?v=31" type="module"></script>
 </body>
 
 </html>

@@ -1,7 +1,7 @@
-import { inc, dec, updateSearchList } from './lib/dom-helpers.js?v=30';
+import { inc, dec, updateSearchList } from './lib/dom-helpers.js?v=31';
 
 window.inc = inc;
 window.dec = dec;
 window.updateSearchList = updateSearchList;
 
-await import('./app.js?v=30');
+await import('./app.js?v=31');
