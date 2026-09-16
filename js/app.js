@@ -5,7 +5,7 @@ import {
     sendPasswordResetEmail, updateProfile, signInWithPopup, signInAnonymously,
     GoogleAuthProvider, signOut, deleteUser, fetchSignInMethodsForEmail,
     signInWithEmailAndPassword, createUserWithEmailAndPassword
-} from './core/firebase.js?v=29';
+} from './core/firebase.js?v=30';
 
 import {
     distributeAmount, GetUniqueID, SafeParseInt, SafeParseBool, LimitStringLength,
@@ -13,30 +13,30 @@ import {
     FormatDictionaryToReadable, FormatListToReadable, formatTimestamp,
     generateDistinctColors, reorderItemList, isValidInt, isValidDice,
     convertToPredetermined, sleep
-} from './lib/helpers.js?v=29';
-import { updateSearchList } from './lib/dom-helpers.js?v=29';
-import d20 from './lib/d20.js?v=29';
-import { applicationVersion, IMGUR_CLIENT_ID } from './core/config.js?v=29';
+} from './lib/helpers.js?v=30';
+import { updateSearchList } from './lib/dom-helpers.js?v=30';
+import d20 from './lib/d20.js?v=30';
+import { applicationVersion, IMGUR_CLIENT_ID } from './core/config.js?v=30';
 import {
     intItemStatsDict, stringValueStatsDict, boolItemStatsDict, enemyStatblocks,
     defaultValues, traitModifiers, characterStats, researchEventsAmount,
     carousingEventsAmount, accountingEventsAmount, blunderTableAmount,
     hirelingPossibleBackgrounds, hirelingPossibleQuirks, character_possible_names
-} from './core/constants.js?v=29';
-import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=29';
-import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=29';
-import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox } from './features/dice.js?v=29';
+} from './core/constants.js?v=30';
+import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=30';
+import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=30';
+import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox } from './features/dice.js?v=30';
 import { BuildLog, BuildSessionRecap, BuildRumoursWindow, BuildQuestsWindow,
-         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=29';
-import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder } from './features/images.js?v=29';
+         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=30';
+import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder } from './features/images.js?v=30';
 import {
     InitCharacterGeneratorUI, SetNewCharacterType, GenerateCharacter,
     GetGeneratedCharacterInfo, GetGeneratedCharacterBasicInfo,
     GenerateRandomSpellbook, GetTraitTriggerKey, GetRandomSpell,
     GetDefaultItemClass, GetPresetItemByKey,
     dropdownsCharTypes, dropdownsHirlingProfessions, dropdownsPlayerArchetypes
-} from './features/character-generator.js?v=29';
-import { LoadPresetData } from './core/presets-loader.js?v=29';
+} from './features/character-generator.js?v=30';
+import { LoadPresetData } from './core/presets-loader.js?v=30';
 
 //VARIABLES
 const itemTipInstances = [];
@@ -235,6 +235,11 @@ function SetupActiveParty() {
                 character.firebaseCharacterBasicLastData = character.firebaseCharacterBasic;
             character.firebaseCharacterBasic = snapshot.val();
             session.validParty = true;
+
+            //Selected character was removed elsewhere
+            if (character.selectedCharacter != -1 && character.firebaseCharacterBasic?.[character.selectedCharacter] == null)
+                SelectCharacter(-1);
+
             UpdateCharacterList(snapshot);
             SetActiveClasses();
         }
@@ -3228,11 +3233,15 @@ function addCharacterButton(id, characterInfo) {
         charState = "Active";
 
     //Name
+    let charName = characterInfo['CharacterName'];
+    if (charName == null || charName == undefined || charName == "")
+        charName = "Name";
+
     var charNameElement = document.createElement("P");
     if (charType != "Player")
-        charNameElement.innerHTML = '<div><i aria-hidden="true" class="fa-solid ' + charTypeFontAwesome[charType] + '"></i>&nbsp;' + characterInfo['CharacterName'] + '</div>';
+        charNameElement.innerHTML = '<div><i aria-hidden="true" class="fa-solid ' + charTypeFontAwesome[charType] + '"></i>&nbsp;' + charName + '</div>';
     else
-        charNameElement.innerHTML = characterInfo['CharacterName'];
+        charNameElement.innerHTML = charName;
     charNameElement.className = "NamePanelP";
     namePlateElement.appendChild(charNameElement);
 
@@ -4798,8 +4807,14 @@ function removeElementsByClass(className) {
     }
 }
 
+//Guards writes against a character deleted elsewhere
+function SelectedCharacterExists() {
+    return character.selectedCharacter != -1 &&
+        character.firebaseCharacterBasic?.[character.selectedCharacter] != null;
+}
+
 function UpdateCharacterElement(keyToChange, valueToChange, isBasicElement = false) {
-    if (character.selectedCharacter == -1)
+    if (!SelectedCharacterExists())
         return;
 
     const REF = ref(fb.db, "Parties/" + session.currentPartyID + "/Characters" + (isBasicElement ? "Basic" : "") + "/" + character.selectedCharacter + "/" + keyToChange);
@@ -4813,7 +4828,7 @@ function UpdateCharacterElement(keyToChange, valueToChange, isBasicElement = fal
 //   { key: "name", value: "Thorne", isBasic: true }
 //]);
 function UpdateCharacterElements(updateItems) {
-    if (character.selectedCharacter == -1 || !Array.isArray(updateItems) || updateItems.length === 0)
+    if (!SelectedCharacterExists() || !Array.isArray(updateItems) || updateItems.length === 0)
         return;
 
     const updates = {};
@@ -7309,7 +7324,7 @@ document.getElementById("moraleRollButton").addEventListener("click", function (
 document.getElementById("enemyCopy").addEventListener("click", function (event) {
     if (gm.selectedEnemy != -1) {
         if (gm.activeEnemies[gm.selectedEnemy] != null) {
-            var copiedEnemy = { ...activeEnemies[gm.selectedEnemy] }
+            var copiedEnemy = { ...gm.activeEnemies[gm.selectedEnemy] }
             copiedEnemy['EnemyNumber'] = null;
             UpdateEnemy(GetUniqueID(), copiedEnemy);
         }

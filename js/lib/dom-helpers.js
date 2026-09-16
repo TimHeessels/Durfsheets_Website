@@ -1,4 +1,4 @@
-import { SafeParseInt } from './helpers.js?v=29';
+import { SafeParseInt } from './helpers.js?v=30';
 
 
 //Search update

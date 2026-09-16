@@ -1,4 +1,4 @@
-import { cacheVersion } from './config.js?v=29';
+import { cacheVersion } from './config.js?v=30';
 
 let appStarter = null;
 
