@@ -4,8 +4,9 @@ import {
     onChildAdded, onChildChanged, off, increment, serverTimestamp, onDisconnect,
     sendPasswordResetEmail, updateProfile, signInWithPopup, signInAnonymously,
     GoogleAuthProvider, signOut, deleteUser, fetchSignInMethodsForEmail,
-    signInWithEmailAndPassword, createUserWithEmailAndPassword
-} from './core/firebase.js?v=31';
+    signInWithEmailAndPassword, createUserWithEmailAndPassword,
+    linkWithPopup, linkWithCredential, EmailAuthProvider
+} from './core/firebase.js?v=35';
 
 import {
     distributeAmount, GetUniqueID, SafeParseInt, SafeParseBool, LimitStringLength,
@@ -13,30 +14,30 @@ import {
     FormatDictionaryToReadable, FormatListToReadable, formatTimestamp,
     generateDistinctColors, reorderItemList, isValidInt, isValidDice,
     convertToPredetermined, sleep
-} from './lib/helpers.js?v=31';
-import { updateSearchList } from './lib/dom-helpers.js?v=31';
-import d20 from './lib/d20.js?v=31';
-import { applicationVersion, IMGUR_CLIENT_ID } from './core/config.js?v=31';
+} from './lib/helpers.js?v=35';
+import { updateSearchList } from './lib/dom-helpers.js?v=35';
+import d20 from './lib/d20.js?v=35';
+import { applicationVersion, IMGUR_CLIENT_ID } from './core/config.js?v=35';
 import {
     intItemStatsDict, stringValueStatsDict, boolItemStatsDict, enemyStatblocks,
     defaultValues, traitModifiers, characterStats, researchEventsAmount,
     carousingEventsAmount, accountingEventsAmount, blunderTableAmount,
     hirelingPossibleBackgrounds, hirelingPossibleQuirks, character_possible_names
-} from './core/constants.js?v=31';
-import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=31';
-import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=31';
-import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox } from './features/dice.js?v=31';
+} from './core/constants.js?v=35';
+import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=35';
+import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=35';
+import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox } from './features/dice.js?v=35';
 import { BuildLog, BuildSessionRecap, BuildRumoursWindow, BuildQuestsWindow,
-         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=31';
-import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder } from './features/images.js?v=31';
+         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=35';
+import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder } from './features/images.js?v=35';
 import {
     InitCharacterGeneratorUI, SetNewCharacterType, GenerateCharacter,
     GetGeneratedCharacterInfo, GetGeneratedCharacterBasicInfo,
     GenerateRandomSpellbook, GetTraitTriggerKey, GetRandomSpell,
     GetDefaultItemClass, GetPresetItemByKey,
     dropdownsCharTypes, dropdownsHirlingProfessions, dropdownsPlayerArchetypes
-} from './features/character-generator.js?v=31';
-import { LoadPresetData } from './core/presets-loader.js?v=31';
+} from './features/character-generator.js?v=35';
+import { LoadPresetData } from './core/presets-loader.js?v=35';
 
 //VARIABLES
 const itemTipInstances = [];
@@ -215,6 +216,11 @@ function SetupApp() {
 
 function SetupActiveParty() {
 
+    //Only set up a party once
+    if (session.activePartySetupID == session.currentPartyID)
+        return;
+    session.activePartySetupID = session.currentPartyID;
+
     onValue(ref(fb.db, 'Parties/' + session.currentPartyID + '/PartyName'), (snapshot) => {
         if (snapshot != null)
             session.partyName = snapshot.val();
@@ -339,12 +345,20 @@ function SetupActiveParty() {
 
     //Update active users
     onValue(ref(fb.db, 'Parties/' + session.currentPartyID + '/activeUsers'), (snapshot) => {
-        if (!snapshot.exists())
-            return;
-
-        session.activeUserList = snapshot.val();
+        session.activeUserList = snapshot.exists() ? snapshot.val() : {};
         UpdateActiveUserList();
+
+        //Removed while still in the party, so re-register rather than leave a partial node
+        if (session.user != null && !session.kicked && session.activeUserList[session.user.uid] == null)
+            RegisterActiveUser();
     });
+
+    //Kicked by the GM
+    if (session.user != null)
+        onValue(ref(fb.db, 'Parties/' + session.currentPartyID + '/KickedUsers/' + session.user.uid), (snapshot) => {
+            if (snapshot.val())
+                KickedFromParty();
+        });
 
     //Update active monsters
     onValue(ref(fb.db, 'Parties/' + session.currentPartyID + '/ActiveEnemies'), (snapshot) => {
@@ -528,9 +542,7 @@ function SetupActiveParty() {
     });
 
     //Set user as active
-    var userStatusRef = ref(fb.db, 'Parties/' + session.currentPartyID + '/activeUsers/' + session.user.uid);
-    set(userStatusRef, { userName: session.user.displayName, ImageURL: session.user.photoURL, online: true, lastActive: serverTimestamp(), SelectedCharacter: character.selectedCharacter });
-    onDisconnect(userStatusRef).update({ online: false });
+    RegisterActiveUser();
 
     //Set latest activity for this party
     var timestamp = Date.now();
@@ -569,9 +581,44 @@ function updateTitle() {
     }
 }
 
+//Anonymous accounts are upgraded in place so the uid and its data survive
+function IsAnonymousSession() {
+    return fb.auth.currentUser != null && fb.auth.currentUser.isAnonymous;
+}
+
+const anonymousLinkConflictCodes = [
+    'auth/credential-already-in-use',
+    'auth/email-already-in-use',
+    'auth/provider-already-linked',
+    'auth/account-exists-with-different-credential'
+];
+
+function ConfirmAbandonAnonymousAccount() {
+    return new Promise(resolve => {
+        ConfirmWindowPopup(i18next.t('popups.anon_account_not_transferable'),
+            function () { resolve(true); },
+            function () { resolve(false); });
+    });
+}
+
 document.getElementById("GoogleLoginButton").addEventListener("click", async function (event) {
     fb.provider = new GoogleAuthProvider();
     try {
+        if (IsAnonymousSession()) {
+            try {
+                const linked = await linkWithPopup(fb.auth.currentUser, fb.provider);
+                session.user = linked.user;
+                console.log("Anonymous account upgraded:", session.user);
+                return;
+            } catch (error) {
+                if (!anonymousLinkConflictCodes.includes(error.code))
+                    throw error;
+
+                //That Google account already exists, so the two cannot be merged here
+                if (!await ConfirmAbandonAnonymousAccount())
+                    return;
+            }
+        }
         const result = await signInWithPopup(fb.auth, fb.provider);
         session.user = result.user;
         console.log("User signed in:", session.user);
@@ -649,6 +696,10 @@ document.getElementById("submitEmailLogin").addEventListener("click", async () =
         }
 
         if (methods.length > 0) {
+            //Existing account, so an anonymous session cannot be carried over
+            if (IsAnonymousSession())
+                if (!await ConfirmAbandonAnonymousAccount())
+                    return;
             const result = await signInWithEmailAndPassword(fb.auth, email, password);
             user = result.user;
         } else {
@@ -662,8 +713,24 @@ document.getElementById("submitEmailLogin").addEventListener("click", async () =
                 alert("Welcome, please enter a username.");
                 return;
             }
-            const result = await createUserWithEmailAndPassword(fb.auth, email, password);
-            user = result.user;
+            if (IsAnonymousSession()) {
+                const credential = EmailAuthProvider.credential(email, password);
+                try {
+                    const linked = await linkWithCredential(fb.auth.currentUser, credential);
+                    user = linked.user;
+                } catch (error) {
+                    if (!anonymousLinkConflictCodes.includes(error.code))
+                        throw error;
+                    if (!await ConfirmAbandonAnonymousAccount())
+                        return;
+                    const result = await createUserWithEmailAndPassword(fb.auth, email, password);
+                    user = result.user;
+                }
+            }
+            else {
+                const result = await createUserWithEmailAndPassword(fb.auth, email, password);
+                user = result.user;
+            }
             await updateProfile(user, { displayName: username });
         }
         document.getElementById("EmailBackground").style.display = "none";
@@ -971,6 +1038,10 @@ function UserUpdated() {
     } else {
         document.getElementById('LoggedOut').style.display = "flex";
         document.getElementById('LoggedIn').style.display = "none";
+        session.validParty = false;
+        //Release the setup guard so signing back in re-runs SetupActiveParty
+        session.activePartySetupID = null;
+        TogglePartyOverview(true);
     }
 }
 
@@ -1060,6 +1131,68 @@ async function ChangeTreasureValue(name, key) {
 }
 
 const existingIcons = {};
+
+//update() rather than set() so a re-register keeps the user's InspectingItem lock
+function RegisterActiveUser() {
+    if (session.user == null || session.kicked || session.currentPartyID == '' || session.currentPartyID == -1)
+        return;
+    var userStatusRef = ref(fb.db, 'Parties/' + session.currentPartyID + '/activeUsers/' + session.user.uid);
+    update(userStatusRef, { userName: session.user.displayName, ImageURL: session.user.photoURL, online: true, lastActive: serverTimestamp(), SelectedCharacter: character.selectedCharacter });
+    onDisconnect(userStatusRef).update({ online: false });
+}
+
+//Leave under our own power - only we can cancel our onDisconnect, which would
+//otherwise resurrect the node as a nameless {online:false}
+async function KickedFromParty() {
+    if (session.kicked || session.user == null)
+        return;
+    session.kicked = true;
+
+    var partyID = session.currentPartyID;
+    var selfRef = ref(fb.db, 'Parties/' + partyID + '/activeUsers/' + session.user.uid);
+    try {
+        await onDisconnect(selfRef).cancel();
+    } catch (error) {
+        console.error("Kick cleanup error:", error);
+    }
+    //Clear the flag so rejoining is an ordinary join
+    remove(ref(fb.db, 'Parties/' + partyID + '/KickedUsers/' + session.user.uid));
+    remove(selfRef);
+
+    //Awaited, not InformationAlert - the reload would tear the popup down unseen
+    await Swal.fire({
+        title: i18next.t('popups.kicked_from_party_title'),
+        html: i18next.t('popups.kicked_from_party'),
+        icon: 'info',
+        allowOutsideClick: false,
+        confirmButtonText: i18next.t('popups.accept_info')
+    });
+    SetRoomNameAndReload('');
+}
+
+//Kicking is the active GM's, and never your own icon
+function CanKickActiveUser(uid) {
+    return session.user != null && uid != session.user.uid && session.user.uid == session.activeGMIDID;
+}
+
+//Flag then remove - the kicked client reads the flag to tell a kick from a clobbered node
+function RemoveActiveUser(uid) {
+    if (!CanKickActiveUser(uid))
+        return;
+    var userData = session.activeUserList[uid];
+    if (userData == null)
+        return;
+    var partyID = session.currentPartyID;
+    var userName = userData.userName || i18next.t('unknown_user');
+    ConfirmWindowPopup(i18next.t('popups.confirm_remove_active_user', { userName }), function () {
+        //One update so the flag cannot land after the removal, which would let them re-register
+        var kick = {};
+        kick['KickedUsers/' + uid] = true;
+        kick['activeUsers/' + uid] = null;
+        update(ref(fb.db, 'Parties/' + partyID), kick);
+    });
+}
+
 function CreateUserInitialsTag(userName, className) {
     const nameText = document.createElement("div");
     nameText.className = className;
@@ -1084,6 +1217,18 @@ function AttachAvatarFallback(icon, userName, tagClassName, appendTo) {
 function UpdateActiveUserList() {
     const container = document.getElementById("ActiveUsers");
 
+    //Drop icons whose user is no longer listed
+    for (const uid of Object.keys(existingIcons)) {
+        if (session.activeUserList != null && session.activeUserList[uid] != null)
+            continue;
+        if (userTipInstances[uid] != null) {
+            userTipInstances[uid].destroy();
+            delete userTipInstances[uid];
+        }
+        existingIcons[uid]['wrapper'].remove();
+        delete existingIcons[uid];
+    }
+
     for (const [uid, userData] of Object.entries(session.activeUserList)) {
         const existing = existingIcons[uid];
 
@@ -1091,7 +1236,10 @@ function UpdateActiveUserList() {
         if (!existing) {
             existingIcons[uid] = {};
             existingIcons[uid]['wrapper'] = document.createElement("div");
+            existingIcons[uid]['wrapper'].addEventListener("click", function () { RemoveActiveUser(uid); });
         }
+        //Re-evaluated per pass - the GM id can land after the list is first built
+        existingIcons[uid]['wrapper'].style.cursor = CanKickActiveUser(uid) ? "pointer" : "";
         existingIcons[uid]['wrapper'].className = "active-user-wrapper";
         existingIcons[uid]['wrapper'].setAttribute("data-uid", uid);
         existingIcons[uid]['wrapper'].id = "UserIcon_" + uid;
@@ -2989,7 +3137,7 @@ async function InspectItem(itemToInspect) {
         return;
     }
 
-    if (session.user != null)
+    if (session.user != null && !session.kicked)
         set(ref(fb.db, 'Parties/' + session.currentPartyID + '/activeUsers/' + session.user.uid + "/InspectingItem"), itemToInspect);
 
     inventory.itemIDInspecting = itemToInspect;
@@ -3438,7 +3586,7 @@ function SelectCharacter(idToSelect) {
     if (idToSelect != -1 && switchingCharacter)
         return;
 
-    if (session.user != null)
+    if (session.user != null && !session.kicked)
         set(ref(fb.db, 'Parties/' + session.currentPartyID + '/activeUsers/' + session.user.uid + "/SelectedCharacter"), idToSelect);
 
     document.getElementById('OpenEnemyMenu').style.display = (session.user.uid == session.activeGMIDID) ? "" : "none";

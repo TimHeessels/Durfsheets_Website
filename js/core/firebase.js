@@ -7,11 +7,12 @@ import {
     getAuth, sendPasswordResetEmail, updateProfile, signInWithPopup,
     signInAnonymously, GoogleAuthProvider, signOut, deleteUser,
     fetchSignInMethodsForEmail, signInWithEmailAndPassword,
-    createUserWithEmailAndPassword
+    createUserWithEmailAndPassword, linkWithPopup, linkWithCredential,
+    EmailAuthProvider
 } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-auth.js";
 
-import { betaType, firebaseConfigBeta, firebaseConfigPrivate } from './config.js?v=31';
-import { fb } from './state.js?v=31';
+import { betaType, firebaseConfigBeta, firebaseConfigPrivate } from './config.js?v=35';
+import { fb } from './state.js?v=35';
 
 export function initFirebase() {
     fb.app = initializeApp(betaType == "internal" ? firebaseConfigPrivate : firebaseConfigBeta);
@@ -27,5 +28,6 @@ export {
     getAuth, sendPasswordResetEmail, updateProfile, signInWithPopup,
     signInAnonymously, GoogleAuthProvider, signOut, deleteUser,
     fetchSignInMethodsForEmail, signInWithEmailAndPassword,
-    createUserWithEmailAndPassword
+    createUserWithEmailAndPassword, linkWithPopup, linkWithCredential,
+    EmailAuthProvider
 };

@@ -22,6 +22,8 @@ export const session = {
     originalTitle: "Durf Sheets",
     notificationCount: 0,
     isPageFocused: true,
+    activePartySetupID: null,
+    kicked: false,
 };
 
 export const character = {
