@@ -12,14 +12,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kalam&family=Roboto:wght@100;400;500&display=swap"
         rel="stylesheet">
-    <link type="text/css" rel="stylesheet" href="css/cssReset.css?v=35">
-    <link type="text/css" rel="stylesheet" href="css/style.css?v=35">
-    <link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=35">
-    <link type="text/css" rel="stylesheet" href="css/toastify.min.css?v=35">
+    <link type="text/css" rel="stylesheet" href="css/cssReset.css?v=36">
+    <link type="text/css" rel="stylesheet" href="css/style.css?v=36">
+    <link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=36">
+    <link type="text/css" rel="stylesheet" href="css/toastify.min.css?v=36">
     <link type="text/css" rel="stylesheet" href="https://www.gstatic.com/firebasejs/ui/6.0.1/firebase-ui-auth.css" />
-    <link type="text/css" rel="stylesheet" href="css/fireworkCSS.css?v=35" />
-    <link type="text/css" rel="stylesheet" href="css/quill.snow.css?v=35" />
-    <link type="text/css" rel="stylesheet" href="css/bubbler.min.css?v=35" />
+    <link type="text/css" rel="stylesheet" href="css/fireworkCSS.css?v=36" />
+    <link type="text/css" rel="stylesheet" href="css/quill.snow.css?v=36" />
+    <link type="text/css" rel="stylesheet" href="css/bubbler.min.css?v=36" />
     <link rel="apple-touch-icon" sizes="76x76" href="./apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png">
@@ -849,12 +849,24 @@
                 <p style="margin-top: 50px;" id="specialItemExplain"></p>
                 <div style="height: 50px;"></div>
             </div>
-            <div class="BoxFullWidth hideOnSpecialItems" style="border:none">
-                <div class="ItemInspectLeftTitle">
-                    <h1 static-i18n="item_name_title">Item name</h1>
+            <div class="BoxFullWidth ItemInspectHeader hideOnSpecialItems">
+                <div class="ItemInspectNameBlock">
+                    <div class="ItemInspectLeftTitle">
+                        <h1 static-i18n="item_name_title">Item name</h1>
+                    </div>
+                    <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
+                        id="inspectItemName">Item name</div>
                 </div>
-                <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
-                    id="inspectItemName">Item name</div>
+                <div class="EquipToggle">
+                    <button id="inspectItemCarriedButton" type="button" aria-pressed="true">
+                        <img src="SVG/swap-bag.svg" alt="">
+                        <span static-i18n="item_carried_button">Carried</span>
+                    </button>
+                    <button id="inspectItemEquippedButton" type="button" aria-pressed="false">
+                        <img src="SVG/battle-gear.svg" alt="">
+                        <span static-i18n="item_equipped_button">Equipped</span>
+                    </button>
+                </div>
             </div>
             <div class="BoxFullWidth hideOnSpecialItems" style="border:none">
                 <div class="ItemInspectLeftTitle">
@@ -863,71 +875,71 @@
                 <div contenteditable="true" class="editable ItemInspectRightText BlueFont multi-line"
                     id="inspectItemExtraInfo"></div>
             </div>
+            <div id="inspectItemEquipInfo" class="BoxFullWidth ItemEquipInfo hideOnSpecialItems">
+                <p><span id="inspectItemInfoStat" class="ItemInfoStat"></span><span id="inspectItemInfoMain"></span></p>
+                <p id="inspectItemInfoDetail" class="ItemInfoDetail"></p>
+            </div>
             <div class="BoxFullWidth hideOnSpecialItems" style="border:none">
                 <div class="ItemInspectLeftTitle">
                     <h1 static-i18n="stats_title">Stats</h1>
                 </div>
-                <div class="StatBlockList">
-                    <div class="StatBorder HoverEffect">
-                        <i class="fa-solid fa-arrow-up-right-dots"></i>
-                        <h4 class="StatBorderText" static-i18n="item_size_title"> Item size: </h4>
-                        <p id="inspectItemBoxSize">?</p>
+                <div class="ItemStatGroups">
+                    <div class="ItemStatGroup">
+                        <h4 static-i18n="item_stat_group_defense">Defense</h4>
+                        <div class="ItemStatRow">
+                            <span static-i18n="armor_title">Armor</span>
+                            <p id="inspectItemArmorValue" class="ItemStatValue">?</p>
+                        </div>
+                        <div class="ItemStatRow">
+                            <span static-i18n="damage_reduction_title">Damage reduction</span>
+                            <p id="inspectItemDamageReduction" class="ItemStatValue">?</p>
+                        </div>
                     </div>
-                    <div class="StatBorder HoverEffect">
-                        <i class="fa-solid fa-shield"></i>
-                        <h4 class="StatBorderText" static-i18n="armor_title"> Armor: </h4>
-                        <p id="inspectItemArmorValue">?</p>
+                    <div class="ItemStatGroup">
+                        <h4 static-i18n="item_stat_group_offense">Offense</h4>
+                        <div class="ItemStatRow">
+                            <span static-i18n="damage_title">Damage</span>
+                            <p id="inspectItemWeaponValue" class="ItemStatValue">?</p>
+                        </div>
                     </div>
-                    <div class="StatBorder HoverEffect">
-                        <i class="fa-solid fa-circle-minus"></i>
-                        <h4 class="StatBorderText" static-i18n="damage_reduction_title"> Damage reduction: </h4>
-                        <p id="inspectItemDamageReduction">?</p>
+                    <div class="ItemStatGroup">
+                        <h4 static-i18n="item_stat_group_light">Light</h4>
+                        <div class="ItemStatRow">
+                            <span static-i18n="light_dice_title">Light dice</span>
+                            <p id="inspectItemDepletableLightDice" class="ItemStatValue">?</p>
+                        </div>
+                        <div class="ItemStatRow">
+                            <span static-i18n="permanent_light_dice_title">Permanent light</span>
+                            <p id="inspectItemPermanentLightDice" class="ItemStatValue">?</p>
+                        </div>
                     </div>
-                    <div class="StatBorder HoverEffect">
-                        <i class="fa-solid fa-burst"></i>
-                        <h4 class="StatBorderText" static-i18n="damage_title"> Damage: </h4>
-                        <p id="inspectItemWeaponValue">?</p>
+                    <div class="ItemStatGroup">
+                        <h4 static-i18n="item_stat_group_arcane">Arcane</h4>
+                        <div class="ItemStatRow">
+                            <span static-i18n="arcane_blocks_title">Arcane blocks</span>
+                            <p id="inspectItemArcaneBlocks" class="ItemStatValue">?</p>
+                        </div>
+                        <div class="ItemStatRow">
+                            <span static-i18n="arcane_strikes_title">Arcane strikes</span>
+                            <p id="inspectItemArcaneStrikes" class="ItemStatValue">?</p>
+                        </div>
                     </div>
-                    <div class="StatBorder HoverEffect">
-                        <i class="fa-solid fa-sun"></i>
-                        <h4 class="StatBorderText" static-i18n="light_dice_title"> Light Dice: </h4>
-                        <p id="inspectItemDepletableLightDice">?</p>
-                    </div>
-                    <div class="StatBorder HoverEffect">
-                        <i class="fa-solid fa-sun"></i>
-                        <h4 class="StatBorderText" static-i18n="permanent_light_dice_title"> Permanent light: </h4>
-                        <p id="inspectItemPermanentLightDice">?</p>
-                    </div>
-                    <div class="StatBorder HoverEffect">
-                        <i class="fa-solid fa-hand-sparkles"></i>
-                        <h4 class="StatBorderText" static-i18n="arcane_blocks_title"> Arcane blocks: </h4>
-                        <p id="inspectItemArcaneBlocks">?</p>
-                    </div>
-                    <div class="StatBorder HoverEffect">
-                        <i class="fa-solid fa-hand-sparkles"></i>
-                        <h4 class="StatBorderText" static-i18n="arcane_strikes_title"> Arcane strikes: </h4>
-                        <p id="inspectItemArcaneStrikes">?</p>
-                    </div>
-                    <div class="StatBorder HoverEffect">
-                        <img class="StatSVG" src="SVG/sparkles.svg" alt="">
-                        <h4 class="StatBorderText" static-i18n="item_magical_title">&nbsp;Magical item: </h4>
-                        <p id="inspectItemIsMagical">?</p>
-                    </div>
-                    <div class="StatBorder HoverEffect">
-                        <img class="StatSVG" src="SVG/broken-axe.svg" alt="">
-                        <h4 class="StatBorderText" static-i18n="item_broken_title">&nbsp;Broken/worn: </h4>
-                        <p id="inspectItemIsBroken">?</p>
+                    <div class="ItemStatGroup">
+                        <h4 static-i18n="item_stat_group_item">Item</h4>
+                        <div class="ItemStatRow">
+                            <span static-i18n="item_size_title">Item size</span>
+                            <p id="inspectItemBoxSize" class="ItemStatValue">?</p>
+                        </div>
+                        <div class="ItemStatRow">
+                            <span static-i18n="item_magical_title">Magical</span>
+                            <p id="inspectItemIsMagical" class="ItemStatValue">?</p>
+                        </div>
+                        <div class="ItemStatRow">
+                            <span static-i18n="item_broken_title">Broken/worn</span>
+                            <p id="inspectItemIsBroken" class="ItemStatValue">?</p>
+                        </div>
                     </div>
                 </div>
-                <div class="BoxFullWidth hideOnSpecialItems" style="border:none">
-                <div class="StatBlockList">
-                    <div class="StatBorder HoverEffect">
-                        <img class="StatSVG" src="SVG/battle-gear.svg" alt="">
-                        <h4 class="StatBorderText" static-i18n="item_equiped_title">&nbsp;Item equipped: </h4>
-                        <p id="inspectItemIsEquipped">?</p>
-                    </div>
-                    </div>
-                    </div>
             </div>
             <div id="SpellsOnItemList" class="BoxFullWidth hideOnSpecialItems">
             </div>
@@ -1042,8 +1054,6 @@
                     </div>
                 </div>
                 <div id="PartyButtons" style="Display:none;">
-
-
                     <div class="roundedPanel">
                         <h2 static-i18n="settings_title">Party settings</h2>
 
@@ -1067,6 +1077,18 @@
                         </div>
                     </div>
                 </div>
+                
+                <div id="OfflinePlayMenuLoggedIn" style="Display:none;">
+                    <div class="roundedPanel">
+                        <h2 static-i18n="offline_title">Welcome</h2>
+                        <p style="text-align: left;" static-i18n="offline_explain">Yeet</p>
+                        <br><br>
+                        <a class="ModuleButton activePartyButtons ModuleButtonLink" href="generator.html"> <img
+                                src="SVG/rolling-dice-cup.svg" alt="">
+                            <p static-i18n="roll_offline_character_title">Offline character</p>
+                        </a>
+                    </div>  
+                    </div>
             </div>
             <div id="LoggedOut" class="FlexAlign" style="display: none;">
 
@@ -1113,7 +1135,7 @@
                     <h2 static-i18n="offline_title">Welcome</h2>
                     <p style="text-align: left;" static-i18n="offline_explain">Yeet</p>
                     <br><br>
-                    <a class="ModuleButton activePartyButtons ModuleButtonLink" href="offline.html"> <img
+                    <a class="ModuleButton activePartyButtons ModuleButtonLink" href="generator.html"> <img
                             src="SVG/rolling-dice-cup.svg" alt="">
                         <p static-i18n="roll_offline_character_title">Offline character</p>
                     </a>
@@ -1151,7 +1173,6 @@
             <div id="FullSessionRecapWindow"></div>
         </div>
         <div id="CreditsPanel">
-            <p><a href="offline.html" static-i18n="roll_offline_character_title">Roll a character</a></p>
             <p static-i18n="durf_made_by" data-url="https://emielboven.itch.io/">Durf is made by <a
                     href="https://emielboven.itch.io/" target="blank">Emiel Boven</a></p>
             <p static-i18n="this_site_made_by" data-url="https://timheessels.com/">This site is made by <a
@@ -1616,7 +1637,7 @@
             </div>
         </div>
     </div>
-    <script src="js/main.js?v=35" type="module"></script>
+    <script src="js/main.js?v=36" type="module"></script>
 </body>
 
 </html>

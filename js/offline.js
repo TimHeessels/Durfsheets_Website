@@ -1,10 +1,10 @@
-import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=35';
-import { LoadPresetData } from './core/presets-loader.js?v=35';
+import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=36';
+import { LoadPresetData } from './core/presets-loader.js?v=36';
 import {
     InitCharacterGeneratorUI, SetNewCharacterType, SetOnCharacterGenerated
-} from './features/character-generator.js?v=35';
-import { RenderCharacterSheet } from './features/character-sheet.js?v=35';
-import { DownloadCharacterSheetPdf } from './features/character-sheet-pdf.js?v=35';
+} from './features/character-generator.js?v=36';
+import { RenderCharacterSheet } from './features/character-sheet.js?v=36';
+import { DownloadCharacterSheetPdf } from './features/character-sheet-pdf.js?v=36';
 
 onLocalisationReady(async () => {
     await LoadPresetData();

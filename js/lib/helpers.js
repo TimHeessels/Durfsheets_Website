@@ -219,37 +219,6 @@ export function hslToHex(h, s, l) {
     return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
 }
 
-//TODO: Reorder with respect to inventory type
-
-//TODO: Reorder with respect to inventory type
-export function reorderItemList(itemList, oldIndex, newIndex, inventoryType) {
-    const targetType = inventoryType ?? 'backpack';
-
-    // Filter only items matching the given (or default) InventoryType
-    const group = Object.entries(itemList)
-        .filter(([_, v]) => (v.InventoryType ?? 'backpack') === targetType)
-        .sort((a, b) => (a[1].Index ?? Infinity) - (b[1].Index ?? Infinity));
-
-    const len = group.length;
-    if (len === 0 || oldIndex === newIndex) return itemList;
-    if (oldIndex < 0 || oldIndex >= len || newIndex < 0 || newIndex >= len) {
-        console.warn(`reorderItemList: index out of range (len=${len}, old=${oldIndex}, new=${newIndex})`);
-        return itemList;
-    }
-
-    // Reorder within the filtered group
-    const [moved] = group.splice(oldIndex, 1);
-    group.splice(newIndex, 0, moved);
-
-    // Update only the relevant items in itemList
-    group.forEach(([key, value], idx) => {
-        value.Index = idx;
-        itemList[key] = value;
-    });
-
-    return { ...itemList };
-}
-
 export function isValidInt(input) {
     input = input.trim();
     // Check: plain number (integer or decimal, positive or negative)

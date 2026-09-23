@@ -14,8 +14,7 @@ export const stringValueStatsDict = [
 ]
 export const boolItemStatsDict = [
     "IsMagical",
-    "IsBroken",
-    "IsEquipped"
+    "IsBroken"
 ];
 export const enemyStatblocks = [
     "Wounds",

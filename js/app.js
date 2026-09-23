@@ -6,38 +6,38 @@ import {
     GoogleAuthProvider, signOut, deleteUser, fetchSignInMethodsForEmail,
     signInWithEmailAndPassword, createUserWithEmailAndPassword,
     linkWithPopup, linkWithCredential, EmailAuthProvider
-} from './core/firebase.js?v=35';
+} from './core/firebase.js?v=36';
 
 import {
     distributeAmount, GetUniqueID, SafeParseInt, SafeParseBool, LimitStringLength,
     downloadJSON, ConfirmWindowPopup, NegativeAlert, LogUpdateToast, CheckIfDiceInput,
     FormatDictionaryToReadable, FormatListToReadable, formatTimestamp,
-    generateDistinctColors, reorderItemList, isValidInt, isValidDice,
+    generateDistinctColors, isValidInt, isValidDice,
     convertToPredetermined, sleep
-} from './lib/helpers.js?v=35';
-import { updateSearchList } from './lib/dom-helpers.js?v=35';
-import d20 from './lib/d20.js?v=35';
-import { applicationVersion, IMGUR_CLIENT_ID } from './core/config.js?v=35';
+} from './lib/helpers.js?v=36';
+import { updateSearchList } from './lib/dom-helpers.js?v=36';
+import d20 from './lib/d20.js?v=36';
+import { applicationVersion, IMGUR_CLIENT_ID } from './core/config.js?v=36';
 import {
     intItemStatsDict, stringValueStatsDict, boolItemStatsDict, enemyStatblocks,
     defaultValues, traitModifiers, characterStats, researchEventsAmount,
     carousingEventsAmount, accountingEventsAmount, blunderTableAmount,
     hirelingPossibleBackgrounds, hirelingPossibleQuirks, character_possible_names
-} from './core/constants.js?v=35';
-import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=35';
-import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=35';
-import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox } from './features/dice.js?v=35';
+} from './core/constants.js?v=36';
+import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=36';
+import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=36';
+import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox } from './features/dice.js?v=36';
 import { BuildLog, BuildSessionRecap, BuildRumoursWindow, BuildQuestsWindow,
-         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=35';
-import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder } from './features/images.js?v=35';
+         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=36';
+import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder } from './features/images.js?v=36';
 import {
     InitCharacterGeneratorUI, SetNewCharacterType, GenerateCharacter,
     GetGeneratedCharacterInfo, GetGeneratedCharacterBasicInfo,
     GenerateRandomSpellbook, GetTraitTriggerKey, GetRandomSpell,
     GetDefaultItemClass, GetPresetItemByKey,
     dropdownsCharTypes, dropdownsHirlingProfessions, dropdownsPlayerArchetypes
-} from './features/character-generator.js?v=35';
-import { LoadPresetData } from './core/presets-loader.js?v=35';
+} from './features/character-generator.js?v=36';
+import { LoadPresetData } from './core/presets-loader.js?v=36';
 
 //VARIABLES
 const itemTipInstances = [];
@@ -125,35 +125,25 @@ function SetupApp() {
     });
 
     //Setup stat boxes
-    var statTippies = [];
-    for (const key of intItemStatsDict) {
-        const button = document.getElementById("inspectItem" + key);
-        if (button && button.parentElement) {
+    const itemStatTypes = [[intItemStatsDict, "int"], [stringValueStatsDict, "text"], [boolItemStatsDict, "bool"]];
+    for (const [statKeys, statType] of itemStatTypes) {
+        for (const key of statKeys) {
+            const button = document.getElementById("inspectItem" + key);
+            if (!button || !button.parentElement)
+                continue;
             button.parentElement.addEventListener("click", function () {
-                EditStat(key, "int");
+                EditStat(key, statType);
             });
-            statTippies[key] = tippy(button.parentElement, { content: i18next.t('stat_boxes.' + key + "_description"), })[0];
-        }
-    };
-    for (const key of stringValueStatsDict) {
-        const button = document.getElementById("inspectItem" + key);
-        if (button && button.parentElement) {
-            button.parentElement.addEventListener("click", function () {
-                EditStat(key, "text");
+            button.parentElement.addEventListener("mouseenter", function () {
+                hoveredItemStat = key;
+                RenderItemInfo();
             });
-        }
-        statTippies[key] = tippy(button.parentElement, { content: i18next.t('stat_boxes.' + key + "_description"), })[0];
-    };
-
-    for (const key of boolItemStatsDict) {
-        const button = document.getElementById("inspectItem" + key);
-        if (button && button.parentElement) {
-            button.parentElement.addEventListener("click", function () {
-                EditStat(key, "bool");
+            button.parentElement.addEventListener("mouseleave", function () {
+                hoveredItemStat = null;
+                RenderItemInfo();
             });
         }
-        statTippies[key] = tippy(button.parentElement, { content: i18next.t('stat_boxes.' + key + "_description"), })[0];
-    };
+    }
 
     var enemyStatTippies = [];
     for (const key of enemyStatblocks) {
@@ -981,6 +971,7 @@ function UserUpdated() {
             if (snapshot.exists()) {
                 session.previousPartyIds = snapshot.val();
                 document.getElementById('PartySelectMenuButtons').innerHTML = "";
+                
 
                 for (const [key, value] of Object.entries(session.previousPartyIds)) {
                     var newButtonholder = document.createElement("div");
@@ -1325,6 +1316,7 @@ function SetActiveClasses() {
     document.getElementById('ListPanels').style.display = (session.partyOverviewOpen && session.validParty) ? "inline" : "none";
     document.getElementById('playersListTitle').style.display = (session.partyOverviewOpen && session.validParty) ? "inline" : "none";
     document.getElementById('PartyButtons').style.display = (!session.validParty) ? "block" : "none";
+    document.getElementById('OfflinePlayMenuLoggedIn').style.display = (!session.validParty) ? "block" : "none";
     document.getElementById('PartySelectMenu').style.display = (session.partyOverviewOpen && !session.validParty) ? "block" : "none";
 }
 
@@ -3025,6 +3017,7 @@ async function EditStat(statName, type) {
             SetItemStatBlockBool(statName);
         if (type == 'text')
             SetItemStatBlockString(statName);
+        RenderItemInfo();
     }
 }
 
@@ -3185,19 +3178,25 @@ async function InspectItem(itemToInspect) {
         SetItemStatBlockInt('ArcaneStrikes');
         SetItemStatBlockBool('IsBroken');
         SetItemStatBlockBool('IsMagical');
-        SetItemStatBlockBool('IsEquipped');
+        hoveredItemStat = null;
+        SetItemEquipState(SafeParseBool(inventory.itemList[inventory.itemIDInspecting]['IsEquipped']));
         RebuildItemSpellList();
     }
 }
 function SetItemStatBlockString(elementID) {
-    document.getElementById("inspectItem" + elementID).textContent = inventory.itemList[inventory.itemIDInspecting][elementID];
+    var stringValue = inventory.itemList[inventory.itemIDInspecting][elementID];
+    var element = document.getElementById("inspectItem" + elementID);
+    element.textContent = stringValue;
+    element.classList.toggle('isActive', stringValue != null && String(stringValue).trim() != "" && String(stringValue).trim() != "0");
 }
 
 function SetItemStatBlockBool(elementID) {
 
     var boolValue = SafeParseBool(inventory.itemList[inventory.itemIDInspecting][elementID]);
     inventory.itemList[inventory.itemIDInspecting][elementID] = boolValue;
-    document.getElementById("inspectItem" + elementID).textContent = boolValue ? i18next.t('short_words.yes') : i18next.t('short_words.no');
+    var element = document.getElementById("inspectItem" + elementID);
+    element.textContent = boolValue ? i18next.t('short_words.yes') : i18next.t('short_words.no');
+    element.classList.toggle('isActive', boolValue);
 }
 
 function SetItemStatBlockInt(elementID, minAmount = 0) {
@@ -3206,8 +3205,57 @@ function SetItemStatBlockInt(elementID, minAmount = 0) {
     if (intValue < minAmount)
         intValue = minAmount;
     inventory.itemList[inventory.itemIDInspecting][elementID] = intValue;
-    document.getElementById("inspectItem" + elementID).textContent = intValue;
+    var element = document.getElementById("inspectItem" + elementID);
+    element.textContent = intValue;
+    element.classList.toggle('isActive', intValue > 0);
 }
+
+//Equip toggle
+function SetItemEquipState(isEquipped) {
+    if (inventory.itemList[inventory.itemIDInspecting] == null)
+        return;
+    inventory.itemList[inventory.itemIDInspecting]['IsEquipped'] = isEquipped;
+    document.getElementById("inspectItemCarriedButton").setAttribute('aria-pressed', !isEquipped);
+    document.getElementById("inspectItemEquippedButton").setAttribute('aria-pressed', isEquipped);
+    RenderItemInfo();
+}
+
+//Item info banner
+var hoveredItemStat = null;
+function RenderItemInfo() {
+    var item = inventory.itemList[inventory.itemIDInspecting];
+    if (item == null)
+        return;
+    var isEquipped = SafeParseBool(item['IsEquipped']);
+    var infoBox = document.getElementById("inspectItemEquipInfo");
+    infoBox.classList.toggle('showingStat', hoveredItemStat != null);
+
+    if (hoveredItemStat == null) {
+        document.getElementById("inspectItemInfoStat").textContent = "";
+        document.getElementById("inspectItemInfoMain").textContent = i18next.t(isEquipped ? 'item_equip_info_equipped' : 'item_equip_info_carried');
+        document.getElementById("inspectItemInfoDetail").textContent = i18next.t('item_equip_info_hover');
+        return;
+    }
+
+    var key = 'stat_boxes.' + hoveredItemStat;
+    var value = item[hoveredItemStat];
+    if (hoveredItemStat == 'WeaponValue' && SafeParseBool(item['IsBroken']))
+        value = 1;
+    if (value == null || String(value).trim() == "")
+        value = 0;
+
+    var text;
+    if (i18next.exists(key + '_always'))
+        text = i18next.t(key + '_always', { value: value });
+    else
+        text = i18next.t(key + (isEquipped ? '_equipped' : '_carried'), { value: value });
+
+    document.getElementById("inspectItemInfoStat").textContent = i18next.t(key + '_name');
+    document.getElementById("inspectItemInfoMain").textContent = text;
+    document.getElementById("inspectItemInfoDetail").textContent = "";
+}
+document.getElementById("inspectItemCarriedButton").addEventListener("click", () => SetItemEquipState(false));
+document.getElementById("inspectItemEquippedButton").addEventListener("click", () => SetItemEquipState(true));
 
 async function EditEnemyStat(statName) {
     if (!statName)
@@ -4899,8 +4947,14 @@ function UpdateItemSlots(itemToFill) {
             {
                 animation: 50,
                 draggable: ".draggableSlot",
+                swap: true,
+                onMove: (evt, originalEvent) => {
+                    UpdateSwapPreview(originalEvent);
+                    return false;
+                },
                 onStart: (evt) => {
                     draggedItemId = evt.item.firstElementChild.id;
+                    StartSwapPreview(evt.from, evt.item);
 
                     // Enable drop behavior and hover effects on buttons
                     document.querySelectorAll('.type-button').forEach(button => {
@@ -4910,6 +4964,7 @@ function UpdateItemSlots(itemToFill) {
                     });
                 },
                 onEnd: function (evt) {
+                    const swapTarget = EndSwapPreview();
 
                     // Cleanup (optional)
                     document.querySelectorAll('.type-button').forEach(button => {
@@ -4927,15 +4982,15 @@ function UpdateItemSlots(itemToFill) {
 
                     draggedItemId = null;
 
-                    var oldIndex = evt.oldIndex;
-                    var newIndex = evt.newIndex;
-
-                    console.log("oldIndex: " + oldIndex + ", newIndex: " + newIndex);
-
-                    if (oldIndex == newIndex)
+                    if (swapTarget == null)
                         return;
 
-                    UpdateCharacterElement("Items", reorderItemList(inventory.itemList, oldIndex, newIndex));
+                    const draggedID = evt.item.firstElementChild.dataset.id;
+                    const targetID = swapTarget.firstElementChild.dataset.id;
+                    UpdateCharacterElements([
+                        { key: "Items/" + draggedID + "/Index", value: inventory.itemList[targetID].Index, isBasic: false },
+                        { key: "Items/" + targetID + "/Index", value: inventory.itemList[draggedID].Index, isBasic: false }
+                    ]);
                 }
             });
     }
@@ -4973,6 +5028,55 @@ function onDrop(e) {
     e.preventDefault();
     inventorySlotDroppedOnButton = e.currentTarget;
     MoveItemToOtherInventoryType(draggedItemId.replace(/^ItemBox/, ''), inventorySlotDroppedOnButton.id.replace(/OpenButton$/, ''))
+}
+
+//Swap preview while dragging inventory slots
+let swapDrag = null;
+function StartSwapPreview(container, draggedSlot) {
+    const containerRect = container.getBoundingClientRect();
+    const slots = [...container.querySelectorAll('.draggableSlot')].map(slot => {
+        const rect = slot.getBoundingClientRect();
+        return { slot, x: rect.left - containerRect.left, y: rect.top - containerRect.top, w: rect.width, h: rect.height };
+    });
+    swapDrag = { container, slots, origin: slots.find(s => s.slot == draggedSlot), target: null };
+    container.classList.add('swapDragging');
+}
+
+function UpdateSwapPreview(pointerEvent) {
+    if (swapDrag == null || pointerEvent == null || pointerEvent.clientX == null)
+        return;
+    const containerRect = swapDrag.container.getBoundingClientRect();
+    const px = pointerEvent.clientX - containerRect.left;
+    const py = pointerEvent.clientY - containerRect.top;
+    const hovered = swapDrag.slots.find(s => px >= s.x && px < s.x + s.w && py >= s.y && py < s.y + s.h);
+    if (hovered == null || hovered == swapDrag.target)
+        return;
+
+    ClearSwapPreviewTransforms();
+    if (hovered == swapDrag.origin) {
+        swapDrag.target = null;
+        return;
+    }
+    const origin = swapDrag.origin;
+    swapDrag.target = hovered;
+    hovered.slot.style.transform = `translate(${origin.x - hovered.x}px, ${origin.y - hovered.y}px)`;
+    origin.slot.style.transform = `translate(${hovered.x - origin.x}px, ${hovered.y - origin.y}px)`;
+}
+
+function ClearSwapPreviewTransforms() {
+    swapDrag.origin.slot.style.transform = "";
+    if (swapDrag.target != null)
+        swapDrag.target.slot.style.transform = "";
+}
+
+function EndSwapPreview() {
+    if (swapDrag == null)
+        return null;
+    ClearSwapPreviewTransforms();
+    swapDrag.container.classList.remove('swapDragging');
+    const target = swapDrag.target?.slot ?? null;
+    swapDrag = null;
+    return target;
 }
 
 function removeElementsByClass(className) {

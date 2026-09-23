@@ -153,6 +153,10 @@ h3 {
     background-color: #888;
 }
 
+.swapDragging .draggableSlot {
+    transition: transform 120ms ease;
+}
+
 #SelectCharacterList {
     display: flex;
     gap: 20px;
@@ -1168,6 +1172,184 @@ div.OverflowScroll {
     border-bottom: solid 1px black;
 }
 
+.ItemInspectHeader {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 10px 30px;
+}
+
+.ItemInspectNameBlock {
+    flex: 1 1 300px;
+    min-width: 0;
+}
+
+.EquipToggle {
+    display: flex;
+    border: 2px solid black;
+    margin-bottom: 20px;
+}
+
+.EquipToggle button {
+    font-family: ButtonFont;
+    font-size: 1.1em;
+    padding: 10px 22px;
+    border: none;
+    background-color: white;
+    color: #6b6b6b;
+    cursor: pointer;
+    flex: 1;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.EquipToggle img {
+    height: 1.4em;
+    filter: invert(1);
+    opacity: .55;
+}
+
+.EquipToggle button:hover img {
+    opacity: 1;
+}
+
+.EquipToggle button + button {
+    border-left: 2px solid black;
+}
+
+.EquipToggle button:hover {
+    color: black;
+}
+
+.EquipToggle button[aria-pressed="true"] {
+    background-color: #1156cc;
+    color: white;
+    cursor: default;
+}
+
+.EquipToggle button[aria-pressed="true"] img {
+    filter: none;
+    opacity: 1;
+}
+
+.ItemEquipInfo {
+    box-sizing: border-box;
+    justify-content: center;
+    min-height: 90px;
+    margin: 0px 0px 10px;
+    padding: 12px 20px;
+    background-color: #e3e9fb;
+    color: #1156cc;
+    font-family: ButtonFont;
+}
+
+.ItemEquipInfo p {
+    margin: 2px 0px;
+}
+
+.ItemInfoStat {
+    font-family: DURFont;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-right: 12px;
+    color: #0d3f99;
+}
+
+.ItemInfoStat:empty {
+    display: none;
+}
+
+.ItemInfoDetail {
+    font-size: .9em;
+    color: #4a5a8c;
+}
+
+.ItemInfoDetail:empty {
+    display: none;
+}
+
+.ItemEquipInfo.showingStat .ItemInfoDetail {
+    font-size: 1em;
+    color: #1156cc;
+}
+
+#inspectItemExtraInfo {
+    margin-left: 0px;
+    padding: 5px 20px;
+    word-break: break-word;
+}
+
+.ItemStatGroups {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 20px;
+    align-items: start;
+    margin: 10px 0px 40px;
+}
+
+.ItemStatGroup {
+    border: 2px solid black;
+}
+
+.ItemStatGroup h4 {
+    margin: 0px;
+    padding: 6px 12px;
+    background-color: black;
+    color: white;
+    letter-spacing: 1px;
+}
+
+.ItemStatRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 8px 6px 12px;
+    font-family: ButtonFont;
+    background-color: white;
+}
+
+.ItemStatRow {
+    cursor: pointer;
+}
+
+.ItemStatRow:hover {
+    background-color: #e3e9fb;
+    box-shadow: inset 4px 0px 0px #1156cc;
+}
+
+.ItemStatRow + .ItemStatRow {
+    border-top: 1px solid #d5d5d5;
+}
+
+.ItemStatValue {
+    box-sizing: border-box;
+    flex-shrink: 0;
+    min-width: 52px;
+    max-width: 110px;
+    height: 48px;
+    margin: 0px;
+    padding: 0px 6px;
+    line-height: 46px;
+    text-align: center;
+    border: 1px solid black;
+    color: #9a9a9a;
+    background-color: white;
+    font-size: 1.1em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ItemStatValue.isActive {
+    background-color: #f3eedc;
+    color: black;
+}
+
 .BoxRightText {
     text-align: center;
     margin: 20px;
@@ -1519,6 +1701,15 @@ div.OverflowScroll {
 
     .modal-content {
         width: 90%;
+    }
+
+    .EquipToggle {
+        width: 100%;
+    }
+
+    .ItemStatGroups {
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 12px;
     }
 
     #CenterPageContent {
