@@ -12,14 +12,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kalam&family=Roboto:wght@100;400;500&display=swap"
         rel="stylesheet">
-    <link type="text/css" rel="stylesheet" href="css/cssReset.css?v=36">
-    <link type="text/css" rel="stylesheet" href="css/style.css?v=36">
-    <link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=36">
-    <link type="text/css" rel="stylesheet" href="css/toastify.min.css?v=36">
+    <link type="text/css" rel="stylesheet" href="css/cssReset.css?v=38">
+    <link type="text/css" rel="stylesheet" href="css/style.css?v=38">
+    <link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=38">
+    <link type="text/css" rel="stylesheet" href="css/toastify.min.css?v=38">
     <link type="text/css" rel="stylesheet" href="https://www.gstatic.com/firebasejs/ui/6.0.1/firebase-ui-auth.css" />
-    <link type="text/css" rel="stylesheet" href="css/fireworkCSS.css?v=36" />
-    <link type="text/css" rel="stylesheet" href="css/quill.snow.css?v=36" />
-    <link type="text/css" rel="stylesheet" href="css/bubbler.min.css?v=36" />
+    <link type="text/css" rel="stylesheet" href="css/fireworkCSS.css?v=38" />
+    <link type="text/css" rel="stylesheet" href="css/quill.snow.css?v=38" />
+    <link type="text/css" rel="stylesheet" href="css/bubbler.min.css?v=38" />
     <link rel="apple-touch-icon" sizes="76x76" href="./apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png">
@@ -785,9 +785,6 @@
                 <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
                     id="inspectSpellLevel">0</div>
             </div>
-            <button style="margin-bottom: 30px;" id="RemoveSpellButton" class="ModuleButton"
-                static-i18n="remove_spell_button">Remove this
-                spell</button>
             <p class="BoxFullWidth" static-i18n="spell_modifier_explain">Tip: The $ in spell effects represents your X
                 value, which is half of your WIL</p>
             <br><br>
@@ -941,7 +938,21 @@
                     </div>
                 </div>
             </div>
-            <div id="SpellsOnItemList" class="BoxFullWidth hideOnSpecialItems">
+            <div class="BoxFullWidth SpellSection hideOnSpecialItems">
+                <div class="ItemInspectLeftTitle">
+                    <h1 static-i18n="spells_title">Spells</h1>
+                </div>
+                <div class="EquipToggle SpellModeToggle">
+                    <button id="SpellModeNone" type="button" aria-pressed="true" static-i18n="spell_mode_none">Notes</button>
+                    <button id="SpellModeScroll" type="button" aria-pressed="false" static-i18n="spell_mode_scroll">Scroll</button>
+                    <button id="SpellModeSpellbook" type="button" aria-pressed="false" static-i18n="spell_mode_spellbook">Spellbook</button>
+                </div>
+                <div class="BoxFullWidth ItemEquipInfo SpellModeBanner">
+                    <p id="SpellModeBanner"></p>
+                </div>
+                <div id="SpellsOnItemList">
+                    <button id="AddSpellButton" type="button" class="AddSpellRow" static-i18n="add_spell_row">Add spell</button>
+                </div>
             </div>
             <div style="width:100%">
                 <button id="DestroyInspectingItemButton" class="ModuleButton">
@@ -965,12 +976,7 @@
                 </button>
                 <button id="ConvertItem" class="ModuleButton"> <img src="SVG/recycle.svg" alt="">
                     <p static-i18n="convert_supply_button">Convert<br>Supply</p>
-                </button>
-                <button id="AddSpellButton" class="ModuleButton hideOnSpecialItems"> <img src="SVG/book-aura.svg"
-                        alt="">
-                    <p static-i18n="add_spell_button">Add<br>Spell</p>
-                </button>
-            </div>
+                </button>            </div>
         </div>
     </div>
 
@@ -1215,7 +1221,7 @@
                             <br>
 
                             <h4 static-i18n="PlayerDamageEnemyTitle"></h4>
-                            <div id="DamageEnemyItemButtons" style="margin-bottom: 20px; display: flex; gap:10px">
+                            <div id="DamageEnemyItemButtons" style="margin-bottom: 20px; display: flex; flex-wrap: wrap; gap:10px">
                                 <!--Filled in by code-->
                             </div>
                             <h4 static-i18n="EnemyDamagePlayerTitle" style="margin-top: 40px;"></h4>
@@ -1637,7 +1643,7 @@
             </div>
         </div>
     </div>
-    <script src="js/main.js?v=36" type="module"></script>
+    <script src="js/main.js?v=38" type="module"></script>
 </body>
 
 </html>

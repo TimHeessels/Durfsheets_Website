@@ -18,6 +18,7 @@ for (const [table, sets] of Object.entries(read('JsonFiles/CharacterGenerator.js
 }
 
 const CATEGORIES = new Set(['tool', 'weapon', 'armor', 'consumable', 'magic', 'oddity']);
+const SPELL_MODES = new Set(['scroll', 'spellbook']);
 
 const problems = [];
 
@@ -29,6 +30,10 @@ for (const [table, sets] of Object.entries(generator)) {
             if (NON_ITEMS.has(key)) continue;
             if (opts && opts.petStats) {
                 if (!(`${key}_name` in strings)) problems.push(`${table}: pet "${key}" has no preset_items.${key}_name`);
+                continue;
+            }
+            if (opts && opts.grantsTrait) {
+                if (!(opts.grantsTrait in generator.TraitList)) problems.push(`${table}: "${key}" grants unknown trait "${opts.grantsTrait}"`);
                 continue;
             }
             referenced.add(key);
@@ -53,6 +58,8 @@ for (const key of Object.keys(items)) {
     const category = items[key].category;
     if (!category) problems.push(`${key}: no category`);
     else if (!CATEGORIES.has(category)) problems.push(`${key}: category "${category}" has no filter button`);
+    const spellMode = items[key].SpellMode;
+    if (spellMode != null && !SPELL_MODES.has(spellMode)) problems.push(`${key}: unknown SpellMode "${spellMode}"`);
 }
 
 const KEEP = new Set(['converted_supply', 'plate_armor_inherited', 'clearly_stolen', 'gold']);

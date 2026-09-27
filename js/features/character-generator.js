@@ -1,12 +1,12 @@
 import {
     GetUniqueID, SafeParseInt, LimitStringLength, FormatListToReadable, NegativeAlert
-} from '../lib/helpers.js?v=36';
+} from '../lib/helpers.js?v=38';
 import {
     characterStats, character_possible_names,
     hirelingPossibleBackgrounds, hirelingPossibleQuirks
-} from '../core/constants.js?v=36';
-import { presets, session, character } from '../core/state.js?v=36';
-import d20 from '../lib/d20.js?v=36';
+} from '../core/constants.js?v=38';
+import { presets, session, character } from '../core/state.js?v=38';
+import d20 from '../lib/d20.js?v=38';
 
 //Character type for new characters
 export const dropdownsCharTypes = ["Player", "Pet", "Hireling", "Vehicle", "Storage"];
@@ -98,6 +98,8 @@ var generatedGold = {};
 var generatedGoldNote = {};
 var generatedGearChoice = 0;
 var generatedArchetypeGear = {};
+var generatedBelongingTraits = {};
+var committedBelongingTraitIDs = [];
 
 //Rolls kept between re-generations
 var rolledStats = null;
@@ -133,6 +135,7 @@ function EnsureBelongingsFor(bucketName, tableName, rerollItems) {
         return;
 
     generatedEquipment[bucketName] = {};
+    delete generatedBelongingTraits[bucketName];
     delete generatedGold[bucketName];
     delete generatedGoldNote[bucketName];
 
@@ -245,6 +248,7 @@ export function GenerateCharacter(reroll = null) {
 
     if (reroll.items) {
         generatedEquipment = {};
+        generatedBelongingTraits = {};
         generatedGold = {};
         generatedGoldNote = {};
         generatedArchetypeGear = {};
@@ -320,16 +324,7 @@ export function GenerateCharacter(reroll = null) {
                 });
                 rolledTraitID = traitPool[Math.floor(Math.random() * traitPool.length)];
             }
-            var randomTraitID = rolledTraitID;
-            var newTrait = {};
-            var newTraitID = GetUniqueID();
-            newTrait['TraitEffect'] = i18next.t('character_generation.character_traits.trait_' + randomTraitID + '_description');
-            newTrait['TraitName'] = i18next.t('character_generation.character_traits.trait_' + randomTraitID + '_title');
-            generatedCharacterInfo['Traits'][newTraitID] = newTrait;
-            if (presets.databaseCharacterGenerator['TraitList'][randomTraitID]['TraitModifiers']) //Add modifiers if there are any
-                generatedCharacterInfo['Traits'][newTraitID]['TraitModifiers'] = presets.databaseCharacterGenerator['TraitList'][randomTraitID]['TraitModifiers'];
-            if (presets.databaseCharacterGenerator['TraitList'][randomTraitID]['TraitTriggers']) //Add triggers if there are any
-                generatedCharacterInfo['Traits'][newTraitID]['TraitTriggers'] = presets.databaseCharacterGenerator['TraitList'][randomTraitID]['TraitTriggers'];
+            generatedCharacterInfo['Traits'][GetUniqueID()] = BuildGeneratorTrait(rolledTraitID);
 
             if (playerArchetype != "None") {
                 var archetypeData = presets.databaseCharacterGenerator['archetypes']['archetype_' + playerArchetype.toLocaleLowerCase()];
@@ -338,15 +333,7 @@ export function GenerateCharacter(reroll = null) {
                     archetypeTraitList = archetypeData['traits'];
 
                 archetypeTraitList.forEach(element => {
-                    newTraitID = GetUniqueID();
-                    newTrait = {};
-                    newTrait['TraitEffect'] = i18next.t('character_generation.character_traits.trait_' + element + '_description');
-                    newTrait['TraitName'] = i18next.t('character_generation.character_traits.trait_' + element + '_title');
-                    generatedCharacterInfo['Traits'][newTraitID] = newTrait;
-                    if (presets.databaseCharacterGenerator['TraitList'][element]['TraitModifiers']) //Add modifiers if there are any
-                        generatedCharacterInfo['Traits'][newTraitID]['TraitModifiers'] = presets.databaseCharacterGenerator['TraitList'][element]['TraitModifiers'];
-                    if (presets.databaseCharacterGenerator['TraitList'][element]['TraitTriggers']) //Add triggers if there are any
-                        generatedCharacterInfo['Traits'][newTraitID]['TraitTriggers'] = presets.databaseCharacterGenerator['TraitList'][element]['TraitTriggers'];
+                    generatedCharacterInfo['Traits'][GetUniqueID()] = BuildGeneratorTrait(element);
                 });
             }
 
@@ -450,6 +437,19 @@ export function GenerateCharacter(reroll = null) {
     NotifyCharacterGenerated();
 }
 
+//Build a trait from its TraitList entry
+function BuildGeneratorTrait(traitKey) {
+    var traitData = presets.databaseCharacterGenerator['TraitList'][traitKey];
+    var newTrait = {};
+    newTrait['TraitEffect'] = i18next.t('character_generation.character_traits.trait_' + traitKey + '_description');
+    newTrait['TraitName'] = i18next.t('character_generation.character_traits.trait_' + traitKey + '_title');
+    if (traitData['TraitModifiers'])
+        newTrait['TraitModifiers'] = traitData['TraitModifiers'];
+    if (traitData['TraitTriggers'])
+        newTrait['TraitTriggers'] = traitData['TraitTriggers'];
+    return newTrait;
+}
+
 function BuildEquipmentPreviewLine(item, sourceLabel) {
     var line = "<li style='list-style-type: disc;'>" + item['ItemName'];
 
@@ -476,10 +476,14 @@ function DisplaySelectedItemGenType(tableName, statValues) {
     var htmlText = "<ul>";
     for (const [key, value] of Object.entries(generatedEquipment['General']))
         htmlText += BuildEquipmentPreviewLine(value, i18next.t('general_belongings'));
+    for (const [key, value] of Object.entries(generatedBelongingTraits['General'] ?? {}))
+        htmlText += BuildEquipmentPreviewLine({ ItemName: value['TraitName'], ExtraInfo: value['TraitEffect'] }, i18next.t('general_belongings'));
 
     if (generatedEquipment[tableName])
         for (const [key, value] of Object.entries(generatedEquipment[tableName]))
             htmlText += BuildEquipmentPreviewLine(value, i18next.t(tableName + '_belongings'));
+    for (const [key, value] of Object.entries(generatedBelongingTraits[tableName] ?? {}))
+        htmlText += BuildEquipmentPreviewLine({ ItemName: value['TraitName'], ExtraInfo: value['TraitEffect'] }, i18next.t(tableName + '_belongings'));
 
     var archetypeGearKey = generatedCharacterInfo['Archetype'] + "/" + generatedGearChoice;
     if (rolledArchetypeGearKey != archetypeGearKey) {
@@ -586,6 +590,18 @@ function CommitSelectedItems(tableName) {
     }
 
     generatedCharacterInfo['Gold'] = SafeParseInt(generatedGold['General']) + SafeParseInt(generatedGold[tableName]);
+
+    //Traits granted by belongings
+    committedBelongingTraitIDs.forEach(traitID => delete generatedCharacterInfo['Traits'][traitID]);
+    committedBelongingTraitIDs = [];
+    [generatedBelongingTraits['General'], generatedBelongingTraits[tableName]].forEach(bucket => {
+        for (const [traitID, trait] of Object.entries(bucket ?? {})) {
+            generatedCharacterInfo['Traits'][traitID] = trait;
+            committedBelongingTraitIDs.push(traitID);
+        }
+    });
+    if (GetTraitTriggerKey('no_lightdice_check_trigger', generatedCharacterInfo['Traits']) != null)
+        generatedCharacterBasicInfo['exemptFromLightDice'] = true;
 }
 
 function GenerateItemCharacterCreation(itemKey, overrideInfo, randomSpells) {
@@ -622,6 +638,8 @@ function AddArchetypeStartingGearTo(items, archetype) {
     entries.forEach(({ entry, isChoice }) => {
         var isPlainKey = (typeof entry === 'string');
         var newItem = GenerateItemCharacterCreation(isPlainKey ? entry : entry.key, null, isPlainKey ? null : entry.randomSpells);
+        if (!isPlainKey && entry.randomSpellbook)
+            newItem['Spells'] = GenerateRandomSpellbook()['Spells'];
         if (isChoice)
             newItem['FromArchetypeChoice'] = true;
         items[GetUniqueID()] = newItem;
@@ -631,6 +649,11 @@ function AddArchetypeStartingGearTo(items, archetype) {
 function AddBelongingsSetTo(bucketName, belongingsSet) {
     var equipmentBucket = generatedEquipment[bucketName];
     for (const [itemName, value] of Object.entries(belongingsSet)) {
+        if (value.grantsTrait) {
+            generatedBelongingTraits[bucketName] ??= {};
+            generatedBelongingTraits[bucketName][GetUniqueID()] = BuildGeneratorTrait(value.grantsTrait);
+            continue;
+        }
         if (itemName == "gold") {
             generatedGold[bucketName] = SafeParseInt(value.goldValue);
             generatedGoldNote[bucketName] = value.overrideInfo ? i18next.t('preset_items.' + value.overrideInfo) : "";
@@ -649,6 +672,7 @@ function AddBelongingsSetTo(bucketName, belongingsSet) {
 
 export function GenerateRandomSpellbook() {
     var spellBook = GetDefaultItemClass(i18next.t('preset_items.spellbook_name'), i18next.t('preset_items.spellbook_info'));
+    spellBook['SpellMode'] = "spellbook";
     var spellAmount = d20.roll("d3");
     spellBook['Spells'] = {};
     for (let index = 0; index < spellAmount; index++) {
@@ -755,6 +779,7 @@ export function GetPresetItemByKey(itemReference) {
         if (presetItem.ArcaneBlocks != null) returnItem['ArcaneBlocks'] = presetItem.ArcaneBlocks;
         if (presetItem.IsMagical != null) returnItem['IsMagical'] = presetItem.IsMagical;
         if (presetItem.SpecialItemTag != null) returnItem['SpecialItemTag'] = presetItem.SpecialItemTag;
+        if (presetItem.SpellMode != null) returnItem['SpellMode'] = presetItem.SpellMode;
         return returnItem;
     }
 

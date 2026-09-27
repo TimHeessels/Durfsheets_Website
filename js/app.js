@@ -6,7 +6,7 @@ import {
     GoogleAuthProvider, signOut, deleteUser, fetchSignInMethodsForEmail,
     signInWithEmailAndPassword, createUserWithEmailAndPassword,
     linkWithPopup, linkWithCredential, EmailAuthProvider
-} from './core/firebase.js?v=36';
+} from './core/firebase.js?v=38';
 
 import {
     distributeAmount, GetUniqueID, SafeParseInt, SafeParseBool, LimitStringLength,
@@ -14,30 +14,30 @@ import {
     FormatDictionaryToReadable, FormatListToReadable, formatTimestamp,
     generateDistinctColors, isValidInt, isValidDice,
     convertToPredetermined, sleep
-} from './lib/helpers.js?v=36';
-import { updateSearchList } from './lib/dom-helpers.js?v=36';
-import d20 from './lib/d20.js?v=36';
-import { applicationVersion, IMGUR_CLIENT_ID } from './core/config.js?v=36';
+} from './lib/helpers.js?v=38';
+import { updateSearchList } from './lib/dom-helpers.js?v=38';
+import d20 from './lib/d20.js?v=38';
+import { applicationVersion, IMGUR_CLIENT_ID } from './core/config.js?v=38';
 import {
     intItemStatsDict, stringValueStatsDict, boolItemStatsDict, enemyStatblocks,
-    defaultValues, traitModifiers, characterStats, researchEventsAmount,
+    defaultValues, spellModeCapacity, traitModifiers, characterStats, researchEventsAmount,
     carousingEventsAmount, accountingEventsAmount, blunderTableAmount,
     hirelingPossibleBackgrounds, hirelingPossibleQuirks, character_possible_names
-} from './core/constants.js?v=36';
-import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=36';
-import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=36';
-import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox } from './features/dice.js?v=36';
+} from './core/constants.js?v=38';
+import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=38';
+import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=38';
+import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox } from './features/dice.js?v=38';
 import { BuildLog, BuildSessionRecap, BuildRumoursWindow, BuildQuestsWindow,
-         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=36';
-import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder } from './features/images.js?v=36';
+         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=38';
+import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder } from './features/images.js?v=38';
 import {
     InitCharacterGeneratorUI, SetNewCharacterType, GenerateCharacter,
     GetGeneratedCharacterInfo, GetGeneratedCharacterBasicInfo,
     GenerateRandomSpellbook, GetTraitTriggerKey, GetRandomSpell,
     GetDefaultItemClass, GetPresetItemByKey,
     dropdownsCharTypes, dropdownsHirlingProfessions, dropdownsPlayerArchetypes
-} from './features/character-generator.js?v=36';
-import { LoadPresetData } from './core/presets-loader.js?v=36';
+} from './features/character-generator.js?v=38';
+import { LoadPresetData } from './core/presets-loader.js?v=38';
 
 //VARIABLES
 const itemTipInstances = [];
@@ -75,25 +75,19 @@ function SetupApp() {
                 icon: '<i class="fa-solid fa-hand-fist"></i>',
                 label: i18next.t('str_check_title'),
                 callback: function () {
-                    PopupCheckSkillCheck("STR", false);
+                    PopupCheckSkillCheck("STR");
                 }
             }, {
                 icon: '<i class="fa-solid fa-running"></i>',
                 label: i18next.t('dex_check_title'),
                 callback: function () {
-                    PopupCheckSkillCheck("DEX", false);
+                    PopupCheckSkillCheck("DEX");
                 }
             }, {
                 icon: '<i class="fa-solid fa-hat-wizard"></i>',
                 label: i18next.t('wil_check_title'),
                 callback: function () {
-                    PopupCheckSkillCheck("WIL", false);
-                }
-            }, {
-                icon: '<i class="fa-solid fa-wand-magic"></i>',
-                label: 'Cast a spell',
-                callback: function () {
-                    CastSpellCheck();
+                    PopupCheckSkillCheck("WIL");
                 }
             }, {
                 icon: '<i class="fa-solid fa-dice"></i>',
@@ -500,6 +494,7 @@ function SetupActiveParty() {
         //Set default values
         var defaultValue = 0;
         if (id == "write_down_spells_mod") defaultValue = defaultValues['write_down_spells'];
+        if (id == "write_scroll_mod") defaultValue = defaultValues['write_scroll'];
         if (id == "crit_number_mod") defaultValue = defaultValues['critNumber'];
         if (id == "xp_mod") defaultValue = defaultValues['xpToNextLevel'];
         if (id == "healing_night_rest_mod") defaultValue = defaultValues['healingNightRest'];
@@ -934,6 +929,7 @@ function CloseDiceRollPanel() {
     document.getElementById('RollResultBuffs').innerHTML = "<p id= 'RollResultBuffs'></p>";
     document.getElementById('RollResultSmallText').innerHTML = "<p id= 'RollResultSmallText'></p>";
     ui.currentSkillCheckIsSpell = false;
+    ui.currentSpellName = null;
     ui.currentSkillCheckIsOpposed = false;
 }
 
@@ -2018,37 +2014,131 @@ document.getElementById("AddSpellButton").addEventListener("click", function (ev
     newSpell["SpellLevel"] = 0;
     var spellID = GetUniqueID();
     inventory.itemList[inventory.itemIDInspecting]['Spells'][spellID] = newSpell;
-    AddSpellToInspectItem(newSpell["SpellName"], newSpell["SpellEffect"], 0, spellID);
+    RebuildItemSpellList();
     EditSpellButton(spellID);
 });
 
-function AddSpellToInspectItem(spellName, spellEffect, spellLevel, spellID) {
-    inventory.spellsOnItemAmount++;
-    var spellListid = document.getElementById('SpellsOnItemList');
-    var newDiv = document.createElement("div");
-    newDiv.className = "BoxFullWidth";
-    newDiv.style = "border:none";
+//Spell mode toggle
+function SetSpellMode(spellMode) {
+    var item = inventory.itemList[inventory.itemIDInspecting];
+    if (item == null)
+        return;
+    if (spellMode == null)
+        delete item['SpellMode'];
+    else
+        item['SpellMode'] = spellMode;
+    RebuildItemSpellList();
+}
+document.getElementById("SpellModeNone").addEventListener("click", () => SetSpellMode(null));
+document.getElementById("SpellModeScroll").addEventListener("click", () => SetSpellMode("scroll"));
+document.getElementById("SpellModeSpellbook").addEventListener("click", () => SetSpellMode("spellbook"));
 
-    var spellTitleDiv = document.createElement("div");
-    spellTitleDiv.className = "ItemInspectLeftTitle";
-    newDiv.appendChild(spellTitleDiv);
+function GetSpellCastBlock(item, spell) {
+    var spellMode = item['SpellMode'];
+    if (spellMode != "scroll" && spellMode != "spellbook")
+        return i18next.t('spell_cast_blocked_mode');
+    var spellLevel = SafeParseInt(spell['SpellLevel']);
+    if (spellLevel > 0 && GetSpellPower(lastKnownVariables['Stats']?.['WIL']) < spellLevel)
+        return i18next.t('spell_cast_blocked_level');
+    if (spellMode == "spellbook" && inventory.InventorySystem['backpack'].OpenInventorySlots <= 0)
+        return i18next.t('spell_cast_blocked_backpack');
+    return null;
+}
 
-    var spellTitleText = document.createElement("h1");
-    spellTitleText.textContent = "Spell " + inventory.spellsOnItemAmount;
-    spellTitleDiv.appendChild(spellTitleText);
+function AddSpellToInspectItem(item, spell, spellID, slotNumber) {
+    var spellMode = item['SpellMode'];
+    var capacity = spellModeCapacity[spellMode];
 
-    var spelName = document.createElement("div");
-    spelName.id = "editSpell" + spellID;
-    spelName.className = "HoverEffect ItemInspectRightText BlueFont single-line";
+    var slot = document.createElement("div");
+    slot.className = "SpellItemSlot" + (capacity != null && slotNumber > capacity ? " OverCapacity" : "");
 
-    spelName.addEventListener("click", function (event) {
-        EditSpellButton(spellID);
+    var slotLabel = document.createElement("p");
+    slotLabel.className = "SpellSlotLabel";
+    slotLabel.textContent = i18next.t('spell_slot_label', { number: slotNumber }) + (capacity != null ? " / " + capacity : "");
+    slot.appendChild(slotLabel);
+
+    var spellTitle = document.createElement("p");
+    spellTitle.className = "BlueFont SpellSlotName";
+    spellTitle.textContent = spell['SpellName'];
+    var spellLevel = SafeParseInt(spell['SpellLevel']);
+    if (spellLevel > 0) {
+        var levelBadge = document.createElement("span");
+        levelBadge.className = "SpellLevelBadge";
+        levelBadge.textContent = i18next.t('short_words.level_condensed') + " " + spellLevel;
+        spellTitle.appendChild(levelBadge);
+    }
+    slot.appendChild(spellTitle);
+
+    var spellEffect = document.createElement("p");
+    spellEffect.className = "BlueFont SpellSlotEffect";
+    spellEffect.innerHTML = GetSpellEffectWithX(spell['SpellEffect'] ?? "", lastKnownVariables['Stats']?.['WIL']);
+    slot.appendChild(spellEffect);
+
+    var buttons = document.createElement("div");
+    buttons.className = "SpellSlotButtons";
+    slot.appendChild(buttons);
+
+    var editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.className = "SpellEditButton";
+    editButton.textContent = i18next.t('spell_edit_button');
+    editButton.addEventListener("click", () => EditSpellButton(spellID));
+    buttons.appendChild(editButton);
+
+    var removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "SpellEditButton SpellRemoveButton";
+    removeButton.textContent = i18next.t('spell_remove_button');
+    removeButton.addEventListener("click", () => RemoveSpellFromItem(spellID));
+    buttons.appendChild(removeButton);
+
+    var castButton = document.createElement("button");
+    castButton.type = "button";
+    castButton.className = "SpellCastButton";
+    castButton.textContent = i18next.t(spellMode == "spellbook" ? 'spell_roll_to_cast_button' : 'spell_cast_button');
+    var castBlock = GetSpellCastBlock(item, spell);
+    castButton.disabled = castBlock != null;
+    castButton.title = castBlock ?? "";
+    castButton.addEventListener("click", () => CastSpellFromItem(spellID));
+    buttons.appendChild(castButton);
+
+    document.getElementById('SpellsOnItemList').insertBefore(slot, document.getElementById('AddSpellButton'));
+}
+
+function CastSpellFromItem(spellID) {
+    var itemID = inventory.itemIDInspecting;
+    var item = inventory.itemList[itemID];
+    var spell = item?.['Spells']?.[spellID];
+    if (spell == null || GetSpellCastBlock(item, spell) != null)
+        return;
+
+    var spellName = spell['SpellName'];
+    if (item['SpellMode'] == "spellbook") {
+        SaveItem();
+        currentSkillCheck = "WIL";
+        ui.currentSkillCheckIsSpell = true;
+        ui.currentSkillCheckIsOpposed = false;
+        ui.currentSpellName = spellName;
+        SkillCheckStart(0, 0);
+        return;
+    }
+
+    var itemName = item['ItemName'];
+    AddToLog(i18next.t('popups.spell_cast_scroll', { characterName: lastKnownVariables['CharacterName'], spellName, itemName }));
+    Swal.fire({
+        title: i18next.t('popups.spell_cast_scroll_destroy_title'),
+        text: i18next.t('popups.spell_cast_scroll_destroy_explain', { itemName }),
+        showCancelButton: true,
+        confirmButtonText: i18next.t('popups.spell_cast_scroll_destroy_button'),
+        cancelButtonText: i18next.t('popups.spell_cast_scroll_keep_button')
+    }).then((result) => {
+        if (!result.isConfirmed || inventory.itemList[itemID] == null)
+            return;
+        if (inventory.itemIDInspecting == itemID)
+            inspectItemModal.style.display = "none";
+        RemoveItem(itemID);
+        AddToLog(i18next.t('popups.destroy_item_success', { characterName: lastKnownVariables['CharacterName'], itemName }));
     });
-
-    var spellLevelText = spellLevel > 0 ? " (lvl " + spellLevel + ")" : "";
-    spelName.innerHTML = "<b class='BoldTitle'>" + spellName + spellLevelText + "</b>: " + spellEffect + "</p>";
-    newDiv.appendChild(spelName);
-    spellListid.appendChild(newDiv);
 }
 
 var spellInspecting = -1;
@@ -2143,21 +2233,15 @@ function AddTrait(traitToAdd, inspectAfter = false) {
     }
 }
 
-document.getElementById("RemoveSpellButton").addEventListener("click", function (event) {
-    if (spellInspecting == -1)
+function RemoveSpellFromItem(spellID) {
+    var spells = inventory.itemList[inventory.itemIDInspecting]?.['Spells'];
+    if (spells?.[spellID] == null)
         return;
-    if (inventory.itemList[inventory.itemIDInspecting] == null)
-        return;
-    if (inventory.itemList[inventory.itemIDInspecting]['Spells'] == null)
-        return;
-    if (inventory.itemList[inventory.itemIDInspecting]['Spells'][spellInspecting] == null)
-        return;
-    ConfirmWindowPopup(i18next.t("popups.remove_spell_confirm", { spellName: inventory.itemList[inventory.itemIDInspecting]['Spells'][spellInspecting]['SpellName'] }), function () {
-        delete inventory.itemList[inventory.itemIDInspecting]['Spells'][spellInspecting];
-        editSpellModal.style.display = "none";
+    ConfirmWindowPopup(i18next.t("popups.remove_spell_confirm", { spellName: spells[spellID]['SpellName'] }), function () {
+        delete spells[spellID];
         RebuildItemSpellList();
     });
-});
+}
 
 function SaveEdittedSpell() {
     if (spellInspecting == -1)
@@ -2181,23 +2265,42 @@ function SaveEdittedSpell() {
     var spellLevel = SafeParseInt(document.getElementById("inspectSpellLevel").textContent);
     inventory.itemList[inventory.itemIDInspecting]['Spells'][spellInspecting]['SpellLevel'] = spellLevel
 
-    if (spellLevel > 0) {
-        var traitMod = GetTraitModifier('write_down_spells_mod');
-        var costPerLevel = (defaultValues['write_down_spells'] + traitMod['Result']);
-        if (costPerLevel < 0) costPerLevel = 0;
-        var spellCost = (spellLevel * costPerLevel);
-        console.log("costPerLevel: " + costPerLevel);
-        if (lastKnownVariables['Gold'] - spellCost >= 0)
-            ConfirmWindowPopup(i18next.t('popups.confirm_spell_cost', { spellCost, writeCost: costPerLevel }) + (costPerLevel != defaultValues['write_down_spells'] ? (" " + i18next.t('trait_modifier.modified_explain', { defaultValue: defaultValues['write_down_spells'], traitName: traitMod['TraitName'] })) : ""), function () {
-                UpdateCharacterElement("Gold", SafeParseInt(lastKnownVariables['Gold'] - spellCost));
-                SetStatistic("SpendOnSpells", spellCost);
-                InformationAlert(i18next.t('popups.spell_cost_success', { characterName: lastKnownVariables['CharacterName'], spellCost: spellCost, spellName: spellName, spellHoldingItem: inventory.itemList[inventory.itemIDInspecting]['ItemName'] }));
-            });
-        else
-            NegativeAlert(i18next.t('popups.spell_cost_failed', { spellCost: lastKnownVariables['Gold'], writeCost: costPerLevel }));
-    }
+    var spellMode = inventory.itemList[inventory.itemIDInspecting]['SpellMode'];
+    if (spellLevel > 0 && (spellMode == "scroll" || spellMode == "spellbook"))
+        AskSpellWritingCost(spellLevel, spellName, inventory.itemList[inventory.itemIDInspecting]['ItemName'], spellMode);
     spellInspecting = -1;
     RebuildItemSpellList();
+}
+
+//Price follows the spell mode
+function AskSpellWritingCost(spellLevel, spellName, spellHoldingItem, spellMode) {
+    var isScroll = spellMode == "scroll";
+    var defaultCost = defaultValues[isScroll ? 'write_scroll' : 'write_down_spells'];
+    var costMod = GetTraitModifier(isScroll ? 'write_scroll_mod' : 'write_down_spells_mod');
+    var spellCost = spellLevel * Math.max(0, defaultCost + costMod['Result']);
+    var gold = SafeParseInt(lastKnownVariables['Gold']);
+
+    var explainText = i18next.t(isScroll ? 'popups.spell_cost_explain_scroll' : 'popups.spell_cost_explain_spellbook', { spellCost, gold });
+    if (costMod['Result'] != 0)
+        explainText += " " + i18next.t('trait_modifier.modified_explain', { defaultValue: defaultCost, traitName: costMod['TraitName'] });
+
+    Swal.fire({
+        title: i18next.t('popups.spell_cost_title'),
+        text: explainText,
+        icon: "question",
+        showCancelButton: true,
+        confirmButtonText: i18next.t(isScroll ? 'popups.spell_cost_scroll_button' : 'popups.spell_cost_spellbook_button', { spellCost }),
+        cancelButtonText: i18next.t('popups.spell_cost_free_button'),
+        didOpen: () => {
+            Swal.getConfirmButton().disabled = gold < spellCost;
+        }
+    }).then((result) => {
+        if (!result.isConfirmed || spellCost <= 0)
+            return;
+        UpdateCharacterElement("Gold", SafeParseInt(lastKnownVariables['Gold'] - spellCost));
+        SetStatistic("SpendOnSpells", spellCost);
+        InformationAlert(i18next.t('popups.spell_cost_success', { characterName: lastKnownVariables['CharacterName'], spellCost, spellName, spellHoldingItem }));
+    });
 }
 
 function SavePresetTrait(characterTraitReference) {
@@ -2919,10 +3022,12 @@ function AddItem(itemToAdd, amountToAdd, costPerItem, inspectItemAfter, addToLog
         }
 
         var itemID;
-        for (let index = 0; index < amountToAdd; index++) {
-            itemID = GetUniqueID();
-            UpdateCharacterElement("Items/" + itemID, itemToAdd);
-        }
+        CommitItemsWithArmorChange(GetEquippedArmor(itemToAdd) * amountToAdd, () => {
+            for (let index = 0; index < amountToAdd; index++) {
+                itemID = GetUniqueID();
+                UpdateCharacterElement("Items/" + itemID, itemToAdd);
+            }
+        });
 
         var inventoryTypeName = inventory.InventorySystem[itemToAdd['InventoryType']].InventoryTypeName;
         if (inventoryTypeName == null || inventoryTypeName == "")
@@ -2957,20 +3062,44 @@ function ReleaseInventorySlot(itemToRemove) {
     inventory.InventorySystem[storedIn].OpenInventorySlots += SafeParseInt(itemData['BoxSize']);
 }
 
+//Equipped armor
+function GetEquippedArmor(item) {
+    return SafeParseBool(item?.['IsEquipped']) ? SafeParseInt(item['ArmorValue']) : 0;
+}
+
+function GetEquippedArmorTotal(itemList) {
+    var total = 0;
+    for (const item of Object.values(itemList))
+        total += GetEquippedArmor(item);
+    return total;
+}
+
+function CommitItemsWithArmorChange(armorDelta, writeItems) {
+    var newCurrent = Math.max(0, SafeParseInt(lastKnownVariables['Armor']?.['Current']) + armorDelta);
+    if (armorDelta < 0)
+        UpdateCharacterElement("CurrentArmor", newCurrent, true);
+    writeItems();
+    if (armorDelta > 0)
+        UpdateCharacterElement("CurrentArmor", newCurrent, true);
+}
+
 function RemoveItems(itemsToRemove) {
+    var armorDelta = 0;
     for (let index = 0; index < itemsToRemove.length; index++) {
         if (inventory.itemIDInspecting == itemsToRemove[index])
             inventory.itemIDInspecting = -1;
+        armorDelta -= GetEquippedArmor(inventory.itemList[itemsToRemove[index]]);
         ReleaseInventorySlot(itemsToRemove[index]);
         delete inventory.itemList[itemsToRemove[index]];
     }
-    UpdateCharacterElement("Items", inventory.itemList);
+    CommitItemsWithArmorChange(armorDelta, () => UpdateCharacterElement("Items", inventory.itemList));
 }
 
 function RemoveItem(itemToRemove) {
+    var armorDelta = -GetEquippedArmor(inventory.itemList[itemToRemove]);
     ReleaseInventorySlot(itemToRemove);
     delete inventory.itemList[itemToRemove];
-    UpdateCharacterElement("Items", inventory.itemList);
+    CommitItemsWithArmorChange(armorDelta, () => UpdateCharacterElement("Items", inventory.itemList));
     if (inventory.itemIDInspecting == itemToRemove)
         inventory.itemIDInspecting = -1;
 }
@@ -3071,7 +3200,8 @@ function SaveItem() {
         if (oldItemName != inventory.itemList[inventory.itemIDInspecting]['ItemName']) {
             AddToLog(i18next.t('popups.change_item_succeeded', { characterName: lastKnownVariables['CharacterName'], oldItemName: oldItemName, itemName: inventory.itemList[inventory.itemIDInspecting]['ItemName'] }));
         }
-        UpdateCharacterElement("Items/" + inventory.itemIDInspecting, inventory.itemList[inventory.itemIDInspecting]);
+        var armorDelta = GetEquippedArmorTotal(inventory.itemList) - SafeParseInt(lastKnownVariables['Armor']?.['Max']);
+        CommitItemsWithArmorChange(armorDelta, () => UpdateCharacterElement("Items/" + inventory.itemIDInspecting, inventory.itemList[inventory.itemIDInspecting]));
     }
     inspectItemModal.style.display = "none";
     inventory.itemIDInspecting = -1;
@@ -3232,7 +3362,7 @@ function RenderItemInfo() {
 
     if (hoveredItemStat == null) {
         document.getElementById("inspectItemInfoStat").textContent = "";
-        document.getElementById("inspectItemInfoMain").textContent = i18next.t(isEquipped ? 'item_equip_info_equipped' : 'item_equip_info_carried');
+        document.getElementById("inspectItemInfoMain").textContent = "";
         document.getElementById("inspectItemInfoDetail").textContent = i18next.t('item_equip_info_hover');
         return;
     }
@@ -3317,12 +3447,22 @@ function SetEnemyStatBlock(elementID, currentStat) {
 }
 
 function RebuildItemSpellList() {
-    document.getElementById('SpellsOnItemList').innerHTML = "";
-    inventory.spellsOnItemAmount = 0;
-    if (inventory.itemList[inventory.itemIDInspecting]['Spells'] != null)
-        for (const [key, value] of Object.entries(inventory.itemList[inventory.itemIDInspecting]['Spells'])) {
-            AddSpellToInspectItem(value['SpellName'], value['SpellEffect'], SafeParseInt(value['SpellLevel']), key);
-        }
+    var item = inventory.itemList[inventory.itemIDInspecting];
+    if (item == null)
+        return;
+    var spellMode = item['SpellMode'];
+    document.getElementById("SpellModeNone").setAttribute('aria-pressed', spellMode != "scroll" && spellMode != "spellbook");
+    document.getElementById("SpellModeScroll").setAttribute('aria-pressed', spellMode == "scroll");
+    document.getElementById("SpellModeSpellbook").setAttribute('aria-pressed', spellMode == "spellbook");
+
+    var banner = document.getElementById("SpellModeBanner");
+    banner.textContent = i18next.t('spell_mode_banner_' + ((spellMode == "scroll" || spellMode == "spellbook") ? spellMode : "none"));
+
+    document.querySelectorAll('#SpellsOnItemList .SpellItemSlot').forEach(slot => slot.remove());
+    var slotNumber = 0;
+    if (item['Spells'] != null)
+        for (const [key, value] of Object.entries(item['Spells']))
+            AddSpellToInspectItem(item, value, key, ++slotNumber);
 }
 
 //Level up modal
@@ -4160,10 +4300,11 @@ function FirebaseUpdateItems() {
                 off(ItemsChangesRef);
             ItemsChangesRef = ref(fb.db, 'Parties/' + session.currentPartyID + '/Characters/' + character.selectedCharacter + "/Items");
             onValue(ItemsChangesRef, (snapshot) => {
-                UpdateItemSlots(snapshot?.val() || []);
-                UpdateArcaneBoxes();
-                UpdateLightDiceInfo();
-                UpdateArmorInfo();
+                if (UpdateItemSlots(snapshot?.val() || []) !== false) {
+                    UpdateArcaneBoxes();
+                    UpdateLightDiceInfo();
+                    UpdateArmorInfo();
+                }
                 resolve();
             });
         }
@@ -4634,7 +4775,7 @@ function UpdateItemSlots(itemToFill) {
     if (hasChangesInIndex) {
         //Update the new list and just trigger a reload
         UpdateCharacterElement("Items", inventory.itemList);
-        return;
+        return false;
     }
 
     //An item you were inspecting is no longer availabe
@@ -4827,17 +4968,17 @@ function UpdateItemSlots(itemToFill) {
                 var traitEffect = value['SpellEffect'];
 
                 var spellLevel = SafeParseInt(value['SpellLevel']);
-                var spellLevelText = spellLevel > 0 ? " (" + i18next.t('short_words.level_condensed') + " " + spellLevel + ")" : "";
+                var spellLevelText = spellLevel > 0 ? "<span class='SpellLevelBadge'>" + i18next.t('short_words.level_condensed') + " " + spellLevel + "</span>" : "";
                 var canCastSpell = false;
                 if (spellLevel > 0)
-                    if (Math.ceil(lastKnownVariables['Stats']['WIL'] / 2) < spellLevel)
+                    if (GetSpellPower(lastKnownVariables['Stats']['WIL']) < spellLevel)
                         canCastSpell = true;
 
                 const div = document.createElement('div');
                 div.className = "SpellSlot smallMargin" + (canCastSpell ? " cantCastSpell" : "");
                 div.id = "SpellSlot" + key;
 
-                div.innerHTML = "<b class='BoldTitle'>" + spellName + spellLevelText + "</b>: " + GetSpellEffectWithX(traitEffect, lastKnownVariables['Stats']['WIL']) + "</p>";
+                div.innerHTML = "<b class='BoldTitle'>" + spellName + "</b>" + spellLevelText + "<br>" + GetSpellEffectWithX(traitEffect, lastKnownVariables['Stats']['WIL']);
                 clickDiv.appendChild(div);
             }
         }
@@ -4874,7 +5015,7 @@ function UpdateItemSlots(itemToFill) {
 
     //If there are no items that deal damage say so
     if (document.getElementById('DamageEnemyItemButtons').innerHTML == "")
-        document.getElementById('DamageEnemyItemButtons').innerHTML = "<p>" + i18next.t('no_items_with_damage_explain') + "</p>";
+        document.getElementById('DamageEnemyItemButtons').innerHTML = "<p style='flex-basis: 100%'>" + i18next.t('no_items_with_damage_explain') + "</p>";
 
     var customDamageButton = document.createElement('button');
     customDamageButton.className = "ModuleButton";
@@ -5531,7 +5672,7 @@ function toolkitDamageAmountChanged() {
     //Calculate chance of death
     var deathString = damageReduced > 0 ? i18next.t('damage_reduced_title', { damageReduced: damageReduced }) : "";
     var totalDamage = lastKnownVariables['Wounds'] + currentWoundDamage;
-    var percentChanceOfDying = calculateProbability(totalDamage, lastKnownVariables['HD'], lastKnownVariables['HD'] * 6);
+    var percentChanceOfDying = DeathChancePercent(totalDamage, SafeParseInt(lastKnownVariables['HD']), GetTraitModifier('death_die_mod')['Result']);
     if (currentWoundDamage < 1)
         percentChanceOfDying = 0;
     if (percentChanceOfDying <= 0)
@@ -5545,14 +5686,28 @@ function toolkitDamageAmountChanged() {
     document.getElementById('ToolkitTakeDamageInfo').innerHTML = deathString;
 }
 
-function calculateProbability(A, B_min, B_max) {
-    if (A <= B_min) {
-        return 0;
+//Chance that HD d6 plus the death modifier total at or below the wounds
+function DeathChancePercent(wounds, hitDice, deathMod) {
+    if (hitDice < 1)
+        return 100;
+    var totals = [1];
+    for (let die = 0; die < hitDice; die++) {
+        var next = new Array(totals.length + 6).fill(0);
+        totals.forEach((ways, total) => {
+            for (let face = 1; face <= 6; face++)
+                next[total + face] += ways;
+        });
+        totals = next;
     }
-    const B_range = B_max - B_min;
-    const A_range = A - B_min;
-    const probability = (A_range / B_range) * 100;
-    return Math.round(probability);
+    var fatal = 0;
+    totals.forEach((ways, total) => {
+        if (total + deathMod <= wounds)
+            fatal += ways;
+    });
+    var chance = fatal / Math.pow(6, hitDice);
+    if (chance <= 0) return 0;
+    if (chance >= 1) return 100;
+    return Math.min(99, Math.max(1, Math.round(chance * 100)));
 }
 
 document.getElementById('takeDamageButton').addEventListener('click', (event) => {
@@ -5561,7 +5716,8 @@ document.getElementById('takeDamageButton').addEventListener('click', (event) =>
 
 function TakePlayerDamage() {
 
-    var checkIfDead = lastKnownVariables['Wounds'] + currentWoundDamage > SafeParseInt(lastKnownVariables['HD']);
+    var deathMod = GetTraitModifier('death_die_mod')['Result'];
+    var checkIfDead = lastKnownVariables['Wounds'] + currentWoundDamage >= SafeParseInt(lastKnownVariables['HD']) + deathMod;
 
     if (currentWoundDamage < 1)
         checkIfDead = false;
@@ -5576,7 +5732,7 @@ function TakePlayerDamage() {
 function MakeDeathRoll(rollingReason) {
     RollDice(lastKnownVariables['HD'] + "d6", i18next.t('popups.' + rollingReason, { characterName: lastKnownVariables['CharacterName'], beatRoll: (lastKnownVariables['Wounds'] + currentWoundDamage) }), function (rollResult) {
 
-        var isdead = (rollResult.total <= (lastKnownVariables['Wounds'] + currentWoundDamage));
+        var isdead = (rollResult.total + GetTraitModifier('death_die_mod')['Result'] <= (lastKnownVariables['Wounds'] + currentWoundDamage));
         var resultText = isdead ? i18next.t('deathroll_will_kill') : i18next.t('deathroll_will_save');
 
         console.log("rollResult.total: " + rollResult.total);
@@ -6028,7 +6184,7 @@ document.getElementById('payTaxesButton').addEventListener('click', (event) => {
 });
 
 document.getElementById('carouseButton').addEventListener('click', (event) => {
-    var carousingMinCost = lastKnownVariables['HD'] * 100;
+    var carousingMinCost = (1 + lastKnownVariables['HD']) * 100;
     var carousingMaxCost = (6 + lastKnownVariables['HD']) * 100;
     var carousingPromt = "";
     if (lastKnownVariables['Gold'] < carousingMaxCost)
@@ -6621,13 +6777,6 @@ async function CustomSkillCheck() {
 
 var currentSkillCheck = null;
 
-function CastSpellCheck() {
-    if (inventory.InventorySystem['backpack'].OpenInventorySlots > 0)
-        PopupCheckSkillCheck("WIL", true);
-    else
-        NegativeAlert(i18next.t('popups.roll_for_spell_failed_full_inventory'));
-}
-
 var currentOpposedEnemyRollResult = 0;
 
 //Only NPCs the GM has revealed, and that are still alive, can be rolled against.
@@ -6654,33 +6803,31 @@ function CreateSkillCheckEnemyOption(key, value, isSelected) {
     return option;
 }
 
-function PopupCheckSkillCheck(element, isCastingSpell) {
+function PopupCheckSkillCheck(element) {
     currentSkillCheck = element;
-    ui.currentSkillCheckIsSpell = isCastingSpell;
+    ui.currentSkillCheckIsSpell = false;
 
     var statLabel = i18next.t(currentSkillCheck.toLowerCase() + '_title');
-    var plainCheckText = ui.currentSkillCheckIsSpell ? i18next.t('roll_for_spell_title') : i18next.t(currentSkillCheck.toLowerCase() + '_check_button');
+    var plainCheckText = i18next.t(currentSkillCheck.toLowerCase() + '_check_button');
 
-    //Spells never allow an opposed roll, so they show neither the enemy list nor the empty-state note.
-    var visibleEnemies = ui.currentSkillCheckIsSpell ? [] : GetPlayerVisibleEnemies();
+    var visibleEnemies = GetPlayerVisibleEnemies();
     var showOpposedSection = visibleEnemies.length > 0;
-    var showNoEnemiesText = !ui.currentSkillCheckIsSpell && !showOpposedSection;
+    var showNoEnemiesText = !showOpposedSection;
 
     //The selection can go stale while the popup is open (Firebase sync, GM deletes or hides an NPC).
-    var IsSelectable = (key) => !ui.currentSkillCheckIsSpell && key != -1 && gm.activeEnemies != null && IsEnemyTargetable(gm.activeEnemies[key]);
+    var IsSelectable = (key) => key != -1 && gm.activeEnemies != null && IsEnemyTargetable(gm.activeEnemies[key]);
 
     //Opens on the opposed tab when the player already had an enemy inspected.
     var isOpposedMode = showOpposedSection && IsSelectable(gm.selectedEnemy);
 
     Swal.fire({
-        title: ui.currentSkillCheckIsSpell ? i18next.t('spell_check_title') : i18next.t('skill_check_popup_title', { element: statLabel }),
+        title: i18next.t('skill_check_popup_title', { element: statLabel }),
         html: `
             <div class="SkillCheckPopup">
-                ${!ui.currentSkillCheckIsSpell ? `
                 <div class="SkillCheckTabRow">
                     <button type="button" class="ModuleButton SkillCheckTab" id="skillCheckTabPlain">${i18next.t('skill_check_title')}</button>
                     <button type="button" class="ModuleButton SkillCheckTab" id="skillCheckTabOpposed" ${showOpposedSection ? `` : `disabled`}>${i18next.t('opposed_roll_tab')}</button>
-                </div>` : ``}
+                </div>
                 <div class="SkillCheckPane" id="skillCheckPaneOpposed">
                     ${showOpposedSection ? `
                     <div class="SkillCheckOptionList" id="skillCheckOptionList"></div>` : ``}
@@ -6780,10 +6927,13 @@ function SkillCheckStart(diceBuff, diceBreak) {
     ui.BuffBreakTotal = diceBuff - diceBreak;
     stressRoll = false;
     var skillCheckTranslation = i18next.t(currentSkillCheck.toLowerCase() + '_title');
+    var rollingMessage = ui.currentSkillCheckIsSpell ?
+        i18next.t('popups.character_rolling_spell', { characterName: lastKnownVariables['CharacterName'], spellName: ui.currentSpellName }) :
+        i18next.t('popups.character_rolling_skillcheck', { characterName: lastKnownVariables['CharacterName'], skillCheckTranslation: skillCheckTranslation });
     if (ui.BuffBreakTotal == 0)
-        RollDice('1d20', i18next.t('popups.character_rolling_skillcheck', { characterName: lastKnownVariables['CharacterName'], skillCheckTranslation: skillCheckTranslation }), SkillCheckComplete);
+        RollDice('1d20', rollingMessage, SkillCheckComplete);
     else
-        RollDice('1d20+' + Math.abs(ui.BuffBreakTotal) + 'd6', i18next.t('popups.character_rolling_skillcheck', { characterName: lastKnownVariables['CharacterName'], skillCheckTranslation: skillCheckTranslation }), SkillCheckComplete);
+        RollDice('1d20+' + Math.abs(ui.BuffBreakTotal) + 'd6', rollingMessage, SkillCheckComplete);
 
     SetStatDiceResultText("??", 0, "??");
 }
@@ -7038,8 +7188,8 @@ function SkillCheckActivate() {
         //Skill checks and casting spells
         skillCheckSucceedImage.src = skillCheckSucceed ? "SVG/check-mark.svg" : "SVG/hazard-sign.svg";
         if (ui.currentSkillCheckIsSpell) {
-            document.getElementById('SkillCheckResultText').textContent = skillCheckSucceed ? i18next.t('spell_casting_success') : i18next.t('spell_casting_failed');
-            skillcheckLogResult = i18next.t('popups.spell_cast_result_' + (skillCheckSucceed ? "success" : "failed"), { characterName: lastKnownVariables['CharacterName'], lastSkillCheckTotalValue: lastSkillCheckTotalValue })
+            document.getElementById('SkillCheckResultText').textContent = i18next.t(skillCheckSucceed ? 'spell_casting_success' : 'spell_casting_failed', { spellName: ui.currentSpellName });
+            skillcheckLogResult = i18next.t('popups.spell_cast_result_' + (skillCheckSucceed ? "success" : "failed"), { characterName: lastKnownVariables['CharacterName'], spellName: ui.currentSpellName, lastSkillCheckTotalValue: lastSkillCheckTotalValue })
 
             if (!skillCheckSucceed)
                 skillcheckLogResult += " " + i18next.t('blunder_table.blunder_' + Math.floor(Math.random() * blunderTableAmount));
@@ -7206,7 +7356,7 @@ async function HandleDamageEnemyAmount(damageString, weaponName = "") {
 
     var enemyIsDead = false;
     var diceResult = 0;
-    if (woundDamage > 0 && enemyWounds > enemyHD) {
+    if (woundDamage > 0 && enemyWounds >= enemyHD) {
         diceResult = d20.roll(enemyHD + "d6");
         enemyIsDead = diceResult <= enemyWounds;
     }
@@ -8116,7 +8266,6 @@ document.getElementById("HirelingsCityButton").addEventListener("click", functio
 function RollForHirelings(settlementKey, normalRoll, doubleRoll, amountOfDice = 1, resultMultiplier = 1) {
     const isDouble = document.getElementById('doubleHirelingRoll').checked;
     const diceAmount = isDouble ? doubleRoll : normalRoll;
-    const keepCount = isDouble ? amountOfDice * 2 : amountOfDice;
 
     const message = i18next.t(`popups.hirelings.${settlementKey}.message`);
     const locationLabel = i18next.t(`popups.hirelings.${settlementKey}.label`);
@@ -8128,8 +8277,12 @@ function RollForHirelings(settlementKey, normalRoll, doubleRoll, amountOfDice = 
             result.push(die.value);
         });
 
-        let total = result.sort((a, b) => b - a).slice(0, keepCount).reduce((a, b) => a + b, 0);
-        total = Math.ceil(total * resultMultiplier);
+        //Advertising rolls twice and keeps the higher result
+        let total = 0;
+        for (let start = 0; start < result.length; start += amountOfDice) {
+            const rollTotal = Math.ceil(result.slice(start, start + amountOfDice).reduce((a, b) => a + b, 0) * resultMultiplier);
+            total = Math.max(total, rollTotal);
+        }
 
         var torch = i18next.t('profession_torch_bearer_title');
         var warior = i18next.t('profession_warrior_title');

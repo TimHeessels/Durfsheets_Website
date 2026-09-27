@@ -76,6 +76,11 @@
       "fire_crackers": {}
     },
     {
+      "secret_handshake": {
+        "grantsTrait": "56"
+      }
+    },
+    {
       "bird_cage": {}
     },
     {
@@ -457,7 +462,7 @@
       "TraitModifiers": {
         "healing_night_rest_mod": {
           "sign": "+",
-          "value": "1d6"
+          "value": "1d6-1"
         }
       }
     },
@@ -572,7 +577,7 @@
     "44": {
       "type": "boon",
       "TraitModifiers": {
-        "healing_short_rest_mod": {
+        "stress_short_rest_mod": {
           "sign": "+",
           "value": "1"
         }
@@ -630,7 +635,7 @@
       }
     },
     "56": {
-      "type": "normal"
+      "type": "belonging"
     },
     "multiattack": {
       "type": "archetype_effect"
@@ -644,9 +649,9 @@
     "scrolllearned": {
       "type": "archetype_effect",
       "TraitModifiers": {
-        "write_down_spells_mod": {
+        "write_scroll_mod": {
           "sign": "-",
-          "value": "125"
+          "value": "25"
         }
       }
     },
@@ -1234,10 +1239,7 @@
       "fixed": [
         {
           "key": "spellbook",
-          "randomSpells": [
-            0,
-            1
-          ]
+          "randomSpellbook": true
         },
         "magic_wand"
       ]

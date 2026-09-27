@@ -41,7 +41,6 @@ export const inventory = {
     inventoryDivs: {},
     currentOpenInventory: "",
     itemIDInspecting: -1,
-    spellsOnItemAmount: 0,
 };
 
 export const gm = {
@@ -82,6 +81,7 @@ export const ui = {
     madeTraitModChanges: false,
     currentTraitModifiers: {},
     currentSkillCheckIsSpell: false,
+    currentSpellName: null,
     currentSkillCheckIsOpposed: false,
     BuffBreakTotal: 0,
 };

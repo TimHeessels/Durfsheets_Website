@@ -805,7 +805,7 @@
         "SpellName": "Rewind Time"
     },
     {
-        "SpellEffect": "Caster places a fragment of their soul in an object, permanently reducing their HD by 1. If they die, their body reforms next to the object over the course of a week, unless the object has been destroyed.8THE DEATH $ELL: Touched creature must make a STR save or die.",
+        "SpellEffect": "Caster places a fragment of their soul in an object, permanently reducing their HD by 1. If they die, their body reforms next to the object over the course of a week, unless the object has been destroyed.",
         "SpellLevel": 5,
         "SpellName": "Soul Storage"
     },

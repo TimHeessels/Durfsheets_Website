@@ -28,6 +28,7 @@ export const enemyStatblocks = [
 //Default values
 export const defaultValues = { //Can use dice connotation, but check if code supports it
     "write_down_spells": 200,
+    "write_scroll": 100,
     "critNumber": 20,
     "xpToNextLevel": 1000,
     "healingNightRest": 1,
@@ -36,9 +37,15 @@ export const defaultValues = { //Can use dice connotation, but check if code sup
     "bookKeeperCost": 50
 }
 
+export const spellModeCapacity = {
+    "scroll": 1,
+    "spellbook": 3
+};
+
 //Traitmodifiers
 export const traitModifiers = [
     "write_down_spells_mod",
+    "write_scroll_mod",
     "crit_number_mod",
     "inventory_number_mod",
     "magic_number_mod",
