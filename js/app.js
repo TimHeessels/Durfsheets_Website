@@ -6,7 +6,7 @@ import {
     GoogleAuthProvider, signOut, deleteUser, fetchSignInMethodsForEmail,
     signInWithEmailAndPassword, createUserWithEmailAndPassword,
     linkWithPopup, linkWithCredential, EmailAuthProvider
-} from './core/firebase.js?v=38';
+} from './core/firebase.js?v=39';
 
 import {
     distributeAmount, GetUniqueID, SafeParseInt, SafeParseBool, LimitStringLength,
@@ -14,30 +14,30 @@ import {
     FormatDictionaryToReadable, FormatListToReadable, formatTimestamp,
     generateDistinctColors, isValidInt, isValidDice,
     convertToPredetermined, sleep
-} from './lib/helpers.js?v=38';
-import { updateSearchList } from './lib/dom-helpers.js?v=38';
-import d20 from './lib/d20.js?v=38';
-import { applicationVersion, IMGUR_CLIENT_ID } from './core/config.js?v=38';
+} from './lib/helpers.js?v=39';
+import { updateSearchList } from './lib/dom-helpers.js?v=39';
+import d20 from './lib/d20.js?v=39';
+import { applicationVersion, IMGUR_CLIENT_ID } from './core/config.js?v=39';
 import {
     intItemStatsDict, stringValueStatsDict, boolItemStatsDict, enemyStatblocks,
     defaultValues, spellModeCapacity, traitModifiers, characterStats, researchEventsAmount,
     carousingEventsAmount, accountingEventsAmount, blunderTableAmount,
     hirelingPossibleBackgrounds, hirelingPossibleQuirks, character_possible_names
-} from './core/constants.js?v=38';
-import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=38';
-import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=38';
-import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox } from './features/dice.js?v=38';
+} from './core/constants.js?v=39';
+import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=39';
+import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=39';
+import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox } from './features/dice.js?v=39';
 import { BuildLog, BuildSessionRecap, BuildRumoursWindow, BuildQuestsWindow,
-         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=38';
-import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder } from './features/images.js?v=38';
+         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=39';
+import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder } from './features/images.js?v=39';
 import {
     InitCharacterGeneratorUI, SetNewCharacterType, GenerateCharacter,
     GetGeneratedCharacterInfo, GetGeneratedCharacterBasicInfo,
     GenerateRandomSpellbook, GetTraitTriggerKey, GetRandomSpell,
     GetDefaultItemClass, GetPresetItemByKey,
     dropdownsCharTypes, dropdownsHirlingProfessions, dropdownsPlayerArchetypes
-} from './features/character-generator.js?v=38';
-import { LoadPresetData } from './core/presets-loader.js?v=38';
+} from './features/character-generator.js?v=39';
+import { LoadPresetData } from './core/presets-loader.js?v=39';
 
 //VARIABLES
 const itemTipInstances = [];
@@ -2190,13 +2190,16 @@ function EditTraitButton(traitKey) {
     document.getElementById('death_save_xp_trigger').checked = false;
     document.getElementById('combine_buffs_trigger').checked = false;
     document.getElementById('no_lightdice_check_trigger').checked = false;
+    document.getElementById('lone_wolf_trigger').checked = false;
     if (character.selecterCharTraitList[traitKey]['TraitTriggers'] != null) {
         document.getElementById('death_save_xp_trigger').checked = SafeParseBool(character.selecterCharTraitList[traitKey]['TraitTriggers']['death_save_xp_trigger']);
         document.getElementById('combine_buffs_trigger').checked = SafeParseBool(character.selecterCharTraitList[traitKey]['TraitTriggers']['combine_buffs_trigger']);
         document.getElementById('no_lightdice_check_trigger').checked = SafeParseBool(character.selecterCharTraitList[traitKey]['TraitTriggers']['no_lightdice_check_trigger']);
+        document.getElementById('lone_wolf_trigger').checked = SafeParseBool(character.selecterCharTraitList[traitKey]['TraitTriggers']['lone_wolf_trigger']);
     }
 }
 document.getElementById('death_save_xp_trigger').addEventListener("change", function () { ui.madeTraitModChanges = true; });
+document.getElementById('lone_wolf_trigger').addEventListener("change", function () { ui.madeTraitModChanges = true; });
 document.getElementById('combine_buffs_trigger').addEventListener("change", function () { ui.madeTraitModChanges = true; });
 document.getElementById('no_lightdice_check_trigger').addEventListener("change", function () { ui.madeTraitModChanges = true; });
 
@@ -2322,6 +2325,7 @@ function SavePresetTrait(characterTraitReference) {
         document.getElementById('death_save_xp_trigger').checked = presets.databaseCharacterGenerator['TraitList'][characterTraitReference]['TraitTriggers']['death_save_xp_trigger'] != null;
         document.getElementById('combine_buffs_trigger').checked = presets.databaseCharacterGenerator['TraitList'][characterTraitReference]['TraitTriggers']['combine_buffs_trigger'] != null;
         document.getElementById('no_lightdice_check_trigger').checked = presets.databaseCharacterGenerator['TraitList'][characterTraitReference]['TraitTriggers']['no_lightdice_check_trigger'] != null;
+        document.getElementById('lone_wolf_trigger').checked = presets.databaseCharacterGenerator['TraitList'][characterTraitReference]['TraitTriggers']['lone_wolf_trigger'] != null;
     }
 
     ui.madeTraitModChanges = true;
@@ -2388,6 +2392,8 @@ function SaveEdittedTrait() {
         character.selecterCharTraitList[traitInspecting]['TraitTriggers']['combine_buffs_trigger'] = true;
     if (document.getElementById('no_lightdice_check_trigger').checked)
         character.selecterCharTraitList[traitInspecting]['TraitTriggers']['no_lightdice_check_trigger'] = true;
+    if (document.getElementById('lone_wolf_trigger').checked)
+        character.selecterCharTraitList[traitInspecting]['TraitTriggers']['lone_wolf_trigger'] = true;
     if (JSON.stringify(character.selecterCharTraitList[traitInspecting]['TraitTriggers']) != previousTriggers)
         hasChanges = true;
 
@@ -3657,7 +3663,7 @@ function addCharacterButton(id, characterInfo) {
     }, (woundDifference == 0 && armorDifference == 0) ? 0 : 3000);
 
     var exemptFromLightDice = false;
-    if ((charType != "Player" || charState != "Active"))
+    if ((charType != "Player" && charType != "Hireling" && charType != "Pet") || charState != "Active")
         exemptFromLightDice = true;
 
     if (!exemptFromLightDice) {
@@ -6282,13 +6288,55 @@ document.getElementById('restButton').addEventListener('click', (event) => {
 });
 
 document.getElementById('nightRestButton').addEventListener('click', (event) => {
-    var woundsHealMod = GetTraitModifier('healing_night_rest_mod');
-    var woundsToHeal = defaultValues['healingNightRest'] + woundsHealMod['Result'];
-
-    var stressHealMod = GetTraitModifier('stress_night_rest_mod');
-    var stressRelease = d20.roll(defaultValues['stressReleaseNightRest']) + stressHealMod['Result'];
-    RestoreStuff('nights', 0, 0, woundsToHeal, 0, stressRelease, 0);
+    var amounts = GetNightRestAmounts(true);
+    RestoreStuff('nights', 0, 0, amounts.wounds, 0, amounts.stress, 0);
 });
+
+document.querySelectorAll('input[name="nightRestMode"]').forEach(radio => {
+    radio.addEventListener('change', () => { UpdateRestoreText(); });
+});
+
+function GetNightRestMode() {
+    return document.querySelector('input[name="nightRestMode"]:checked')?.value ?? "sleep";
+}
+
+//Night rest amounts per mode
+function GetNightRestAmounts(rolled) {
+    switch (GetNightRestMode()) {
+        case "vigilWound":
+            return { wounds: defaultValues['healingNightRestVigil'], stress: 0 };
+        case "vigilStress":
+            return { wounds: 0, stress: rolled ? d20.roll(defaultValues['stressReleaseNightRestVigil']) : defaultValues['stressReleaseNightRestVigil'] };
+        case "vigilAlone":
+            return { wounds: 0, stress: 0 };
+    }
+
+    var woundsHealMod = GetTraitModifier('healing_night_rest_mod');
+    var stressHealMod = GetTraitModifier('stress_night_rest_mod');
+    var stressRelease;
+    if (rolled)
+        stressRelease = d20.roll(defaultValues['stressReleaseNightRest']) + stressHealMod['Result'];
+    else {
+        stressRelease = defaultValues['stressReleaseNightRest'];
+        if (stressHealMod['Result'] > 0)
+            stressRelease += " + " + stressHealMod['Result'];
+    }
+    return { wounds: defaultValues['healingNightRest'] + woundsHealMod['Result'], stress: stressRelease };
+}
+
+//Lone wolf vigil
+function UpdateNightRestModes() {
+    var loneWolfKey = GetTraitTriggerKey('lone_wolf_trigger');
+    var aloneRadio = document.getElementById('nightRestVigilAlone');
+    document.getElementById('nightRestVigilAloneOption').style.display = loneWolfKey != null ? "none" : "block";
+    if (loneWolfKey != null && aloneRadio.checked)
+        document.getElementById('nightRestSleep').checked = true;
+
+    var loneWolfText = document.getElementById('nightRestLoneWolfText');
+    loneWolfText.style.display = loneWolfKey != null ? "block" : "none";
+    if (loneWolfKey != null)
+        loneWolfText.textContent = i18next.t('night_rest_lone_wolf_explain', { traitName: character.selecterCharTraitList[loneWolfKey]['TraitName'] });
+}
 
 document.getElementById('shortRestButton').addEventListener('click', (event) => {
     var woundsHealMod = GetTraitModifier('healing_short_rest_mod');
@@ -6305,13 +6353,9 @@ function UpdateRestoreText() {
     document.getElementById("fullRestExplainText").innerHTML = GetRestoreText('full', 1, 1, 999, 999, 999, 999);
 
     //NIGHT
-    var woundsHealMod = GetTraitModifier('healing_night_rest_mod');
-    var woundsToHeal = defaultValues['healingNightRest'] + woundsHealMod['Result'];
-    var stressHealMod = GetTraitModifier('stress_night_rest_mod');
-    var stressRelease = defaultValues['stressReleaseNightRest'];
-    if (stressHealMod['Result'] > 0)
-        stressRelease += " + " + stressHealMod['Result'];
-    document.getElementById("nightsRestExplain").innerHTML = GetRestoreText('nights', 0, 0, woundsToHeal, 0, stressRelease, 0);
+    UpdateNightRestModes();
+    var nightAmounts = GetNightRestAmounts(false);
+    document.getElementById("nightsRestExplain").innerHTML = GetRestoreText('nights', 0, 0, nightAmounts.wounds, 0, nightAmounts.stress, 0);
 
     //SHORT
     var woundsHealMod = GetTraitModifier('healing_short_rest_mod');
@@ -7277,7 +7321,15 @@ async function HandleDamageEnemyAmount(damageString, weaponName = "") {
       <label>
         <input type="radio" name="myRadio" value="dealDamageCrit">
          ${i18next.t('popups.deal_damage_confirm_double', { result: (playerDamageAmount * 2) })}
+      </label><br>
+      <label>
+        <input type="radio" name="myRadio" value="dealDamageOverkill">
+         ${i18next.t('popups.deal_damage_confirm_triple', { result: (playerDamageAmount * 3) })}
       </label><br><br>
+      <label>
+        <input type="checkbox" id="dualWieldCheckbox">
+         ${i18next.t('popups.deal_damage_dual_wield')}
+      </label><br>
       <label>
         <input type="checkbox" id="directDamageCheckbox">
          ${i18next.t('popups.deal_damage_direct')}
@@ -7298,7 +7350,8 @@ async function HandleDamageEnemyAmount(damageString, weaponName = "") {
 
             return {
                 selectedOption: radio.value,
-                checkboxChecked: checkbox.checked
+                checkboxChecked: checkbox.checked,
+                dualWield: document.getElementById('dualWieldCheckbox').checked
             };
         }
     }).then((result) => {
@@ -7308,6 +7361,10 @@ async function HandleDamageEnemyAmount(damageString, weaponName = "") {
             console.log("Radio: " + result.value.selectedOption);
             if (result.value.selectedOption === "dealDamageCrit")
                 playerDamageAmount = playerDamageAmount * 2;
+            else if (result.value.selectedOption === "dealDamageOverkill")
+                playerDamageAmount = playerDamageAmount * 3;
+            if (result.value.dualWield)
+                playerDamageAmount += 1;
 
             ignoreArmor = result.value.checkboxChecked;
         }
@@ -7320,7 +7377,7 @@ async function HandleDamageEnemyAmount(damageString, weaponName = "") {
     if (playerDamageAmount <= 0)
         return;
 
-    var damageReduce = SafeParseInt(gm.activeEnemies[gm.selectedEnemy]['DamageReduction']);
+    var damageReduce = ignoreArmor ? 0 : SafeParseInt(gm.activeEnemies[gm.selectedEnemy]['DamageReduction']);
     playerDamageAmount = Math.max(1, playerDamageAmount - damageReduce);
 
     if (SafeParseBool(gm.activeEnemies[gm.selectedEnemy]['IsDead'])) {

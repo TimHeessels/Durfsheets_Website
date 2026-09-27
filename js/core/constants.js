@@ -33,6 +33,8 @@ export const defaultValues = { //Can use dice connotation, but check if code sup
     "xpToNextLevel": 1000,
     "healingNightRest": 1,
     "stressReleaseNightRest": "1d6",
+    "healingNightRestVigil": 1,
+    "stressReleaseNightRestVigil": "1d3",
     "armorRestoredPerSupply": 3,
     "bookKeeperCost": 50
 }

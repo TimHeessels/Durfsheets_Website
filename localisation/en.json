@@ -103,7 +103,7 @@
   "changelog_21": "Combat order ties go to the enemies<br><br>Shields and armour work on enemies too. A hit that gets blocked still does 1 damage instead of cancelling the whole attack<br><br>A natural 20 spellcast costs no Stress<br><br>Broken weapons deal 1 damage<br><br>You can't research spells above your WIL<br><br>Repairing armour with a supply restores exactly 3. Untick the supply box to enter your own amount<br><br>The level-up preview shows the right XP for the next level<br><br>Rolling all X's on light dice rolls indicates that an encounter takes place<br><br>Hiring costs 50 GP and actually deducts it, instead of being a free toggle<br><br>Hiring rolls a d6; on a 6 you get an accounting event from the book's table, logged like carousing and research events<br><br>The hiring button shows the price, and no longer says \"Costs ?? GP (Not functional yet)\"<br><br>Five popups showed \"[missing] &lt;key&gt;\" instead of their text<br><br>Added the missing \"Roll blunder\" button<br><br>Crit and fumble messages are translatable now, and say the weapon is \"broken\" rather than \"worn\" <br><br>Spell X issues fixed<br><br>Village and town hireling rolls said \"city\" in the message and log<br><br>Sword and silver sword do 4 damage, not 3<br><br>Greatsword, halberd and warhammer cost 20 GP, not 15<br><br>Sledgehammer had no damage, price or size at all: now 5 damage / 3 slots / 20 GP<br><br>The \"rough\" trait and silver weapons destroy items rather than making them \"worn\"<br><br>Every class gets its starting gear<br><br>Class starting gear also can offer choices<br><br>Every shield was created with 0 damage reduction, and magical items weren't marked as magic<br><br>Updated and correctly priced many items from the manual<br><br>Clicking a spellbook now asks whether to roll random spells into it<br><br>The 100 gold item had a unique unneeded category<br><br>Pets can't be bought as items any more, only rolled as companions, and they come with an attack (Bite, Kick, Claws)<br><br>The fighter's squire gets a torch-bearer hireling<br><br>Starting gold goes into stored gold instead of taking up an inventory slot<br><br>Every level is included from the manual<br><br>Carousing now rolls dice<br><br>Draining a stat to 0 now kills your character<br><br>Manual blunder button fixed<br><br>Big refactor of the code",
   "changelog_22": "Inventory bug fix",
   "changelog_23": "Fixed duplicating enemies button not working<br><br>Fixed issue with deleting a character while other people where still on it 'resurecting' the deleted character with weird stats.<br><br>Fixed some missing text for damage messages.<br><br>Added the option to create characters without generated items or traits.<br><br>Added the option to reroll specific elements on character generation.",
-  "changelog_24": "Made moving inventory items around feel better.<br><br>Current/max armor is calculated better now when changing armor values on items.<br><br>Fixed inconcistancies with HD death check rolling.<br><br>Fixed hireling taking sum instead of highest of roll.<br><br>Scribing a spell now asks which costs to pay for it (if any) + write scroll modifier to allow Wizard to save money.<br><br>Spellpower boon now correctly calculates WIL in spell overview.<br><br>Fixed carousing minimum value ((HD+1)×100).<br><br>Deep sleeper trait fixed for new characters.<br><br>Secret handschake ranom startin item now acts as a trait.<br><br>Many text fixes from new durf manual.<br><br>Adjusted some costs of items.<br><br>Reworked spellcasting system to toggle between note/scroll/spellbook for adding spells, and allowing to actually cast the spell from there.",
+  "changelog_24": "Made moving inventory items around feel better.<br><br>Current/max armor is calculated better now when changing armor values on items.<br><br>Fixed inconcistancies with HD death check rolling.<br><br>Fixed hireling taking sum instead of highest of roll.<br><br>Scribing a spell now asks which costs to pay for it (if any) + write scroll modifier to allow Wizard to save money.<br><br>Spellpower boon now correctly calculates WIL in spell overview.<br><br>Fixed carousing minimum value ((HD+1)×100).<br><br>Deep sleeper trait fixed for new characters.<br><br>Secret handschake ranom startin item now acts as a trait.<br><br>Many text fixes from new durf manual.<br><br>Adjusted some costs of items.<br><br>Reworked spellcasting system to toggle between note/scroll/spellbook for adding spells, and allowing to actually cast the spell from there.<br><br>Added 3x damage option when attacking enemies.<br><br>Added lone wolf trigger for traits that impact night rest. Also added more night rest options.<br><br>Pets and hirelings now also count towards light dice total needed.",
   "item_category_all": "All",
   "item_category_tool": "Tools",
   "item_category_weapon": "Weapons",
@@ -321,7 +321,12 @@
   "short_rest_button": "Short rest",
   "night_rest_button": "Nights rest",
   "restore_explain_short_rest": "A PC who spends a Turn catching their breath may spend a single Supply to repair weapons and armor.",
-  "restore_explain_nights_rest": "Spend a watch sleeping.",
+  "restore_explain_nights_rest": "Spend a watch sleeping or keeping vigil.",
+  "night_rest_mode_sleep": "Slept through the watch",
+  "night_rest_mode_vigil_wound": "Kept vigil with someone: remove 1 Wound",
+  "night_rest_mode_vigil_stress": "Kept vigil with someone: remove d3 Stress",
+  "night_rest_mode_vigil_alone": "Kept vigil alone: no recovery",
+  "night_rest_lone_wolf_explain": "{{traitName}}: keeping vigil alone counts as keeping vigil with someone.",
   "restore_explain_full_rest": "Spending an entire day in a safe haven.",
   "restore_armor_button": "Restore armor",
   "use_supply_to_repair_label": "Use supply to repair (3 armor)",
@@ -609,6 +614,8 @@
     "deal_damage_confirm": "Deal damage to {{enemyName}}?",
     "deal_damage_confirm_normal": "{{result}} (Normal hit)",
     "deal_damage_confirm_double": "{{result}} (Critical hit)",
+    "deal_damage_confirm_triple": "{{result}} (Overkill, 3x)",
+    "deal_damage_dual_wield": "Dual wield (+1 damage)",
     "deal_damage_direct": "Direct damage (ignore armor)",
     "unsuportedDice": "The dice you're tring to roll isn't available here.",
     "diceBoxUnavailable": "The dice roller could not start. Please reload the page.",
@@ -1900,6 +1907,7 @@
   "trait_trigger": {
     "death_save_xp_trigger": "Saved from death but lose all XP towards next level (Removed upon activation).",
     "combine_buffs_trigger": "Combine buffs/breaks instead of picking highest when rolling skill checks.",
-    "no_lightdice_check_trigger": "Dont count this character for light dice checks."
+    "no_lightdice_check_trigger": "Dont count this character for light dice checks.",
+    "lone_wolf_trigger": "Keeping vigil alone counts as keeping vigil with two people."
   }
 }

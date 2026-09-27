@@ -1,12 +1,12 @@
 import {
     GetUniqueID, SafeParseInt, LimitStringLength, FormatListToReadable, NegativeAlert
-} from '../lib/helpers.js?v=38';
+} from '../lib/helpers.js?v=39';
 import {
     characterStats, character_possible_names,
     hirelingPossibleBackgrounds, hirelingPossibleQuirks
-} from '../core/constants.js?v=38';
-import { presets, session, character } from '../core/state.js?v=38';
-import d20 from '../lib/d20.js?v=38';
+} from '../core/constants.js?v=39';
+import { presets, session, character } from '../core/state.js?v=39';
+import d20 from '../lib/d20.js?v=39';
 
 //Character type for new characters
 export const dropdownsCharTypes = ["Player", "Pet", "Hireling", "Vehicle", "Storage"];

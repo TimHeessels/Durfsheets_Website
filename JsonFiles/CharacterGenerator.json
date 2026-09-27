@@ -671,7 +671,10 @@
       "type": "archetype_effect"
     },
     "lonewolf": {
-      "type": "archetype_effect"
+      "type": "archetype_effect",
+      "TraitTriggers": {
+        "lone_wolf_trigger": true
+      }
     },
     "musicalinterlude": {
       "type": "archetype_effect"

@@ -1,4 +1,4 @@
-import { SafeParseInt } from '../lib/helpers.js?v=38';
+import { SafeParseInt } from '../lib/helpers.js?v=39';
 
 export const PRINTED_SLOT_COUNT = 20;
 
@@ -191,7 +191,7 @@ export function RenderCharacterSheet(hostElement, characterInfo, characterBasicI
 
     var art = document.createElement('img');
     art.className = 'DurfSheetArt';
-    art.src = 'img/DurfSheetPrint.png?v=38';
+    art.src = 'img/DurfSheetPrint.png?v=39';
     art.alt = '';
     sheet.appendChild(art);
 
