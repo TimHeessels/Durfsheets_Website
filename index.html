@@ -12,14 +12,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kalam&family=Roboto:wght@100;400;500&display=swap"
         rel="stylesheet">
-    <link type="text/css" rel="stylesheet" href="css/cssReset.css?v=39">
-    <link type="text/css" rel="stylesheet" href="css/style.css?v=39">
-    <link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=39">
-    <link type="text/css" rel="stylesheet" href="css/toastify.min.css?v=39">
+    <link type="text/css" rel="stylesheet" href="css/cssReset.css?v=40">
+    <link type="text/css" rel="stylesheet" href="css/style.css?v=40">
+    <link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=40">
+    <link type="text/css" rel="stylesheet" href="css/toastify.min.css?v=40">
     <link type="text/css" rel="stylesheet" href="https://www.gstatic.com/firebasejs/ui/6.0.1/firebase-ui-auth.css" />
-    <link type="text/css" rel="stylesheet" href="css/fireworkCSS.css?v=39" />
-    <link type="text/css" rel="stylesheet" href="css/quill.snow.css?v=39" />
-    <link type="text/css" rel="stylesheet" href="css/bubbler.min.css?v=39" />
+    <link type="text/css" rel="stylesheet" href="css/fireworkCSS.css?v=40" />
+    <link type="text/css" rel="stylesheet" href="css/quill.snow.css?v=40" />
+    <link type="text/css" rel="stylesheet" href="css/bubbler.min.css?v=40" />
     <link rel="apple-touch-icon" sizes="76x76" href="./apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png">
@@ -878,111 +878,120 @@
                 <div contenteditable="true" class="editable ItemInspectRightText BlueFont multi-line"
                     id="inspectItemExtraInfo"></div>
             </div>
-            <div id="inspectItemEquipInfo" class="BoxFullWidth ItemEquipInfo hideOnSpecialItems">
-                <p><span id="inspectItemInfoStat" class="ItemInfoStat"></span><span id="inspectItemInfoMain"></span></p>
-                <p id="inspectItemInfoDetail" class="ItemInfoDetail"></p>
+            <div class="ItemInspectColumns hideOnSpecialItems">
+                <div class="ItemInspectStats">
+                    <div class="ItemSectionTitle">
+                        <div class="ItemInspectLeftTitle">
+                            <h1 static-i18n="stats_title">Stats</h1>
+                        </div>
+                        <span class="ItemSectionHint" static-i18n="item_equip_info_hover">Hover a stat for details</span>
+                    </div>
+                    <div class="ItemStatGroups">
+                        <div class="ItemStatGroup">
+                            <h4 static-i18n="item_stat_group_defense">Defense</h4>
+                            <div class="ItemStatRow">
+                                <span static-i18n="armor_title">Armor</span>
+                                <p id="inspectItemArmorValue" class="ItemStatValue">?</p>
+                            </div>
+                            <div class="ItemStatRow">
+                                <span static-i18n="damage_reduction_title">Damage reduction</span>
+                                <p id="inspectItemDamageReduction" class="ItemStatValue">?</p>
+                            </div>
+                        </div>
+                        <div class="ItemStatGroup">
+                            <h4 static-i18n="item_stat_group_offense">Offense</h4>
+                            <div class="ItemStatRow">
+                                <span static-i18n="damage_title">Damage</span>
+                                <p id="inspectItemWeaponValue" class="ItemStatValue">?</p>
+                            </div>
+                        </div>
+                        <div class="ItemStatGroup">
+                            <h4 static-i18n="item_stat_group_light">Light</h4>
+                            <div class="ItemStatRow">
+                                <span static-i18n="light_dice_title">Light dice</span>
+                                <p id="inspectItemDepletableLightDice" class="ItemStatValue">?</p>
+                            </div>
+                            <div class="ItemStatRow">
+                                <span static-i18n="permanent_light_dice_title">Permanent light</span>
+                                <p id="inspectItemPermanentLightDice" class="ItemStatValue">?</p>
+                            </div>
+                        </div>
+                        <div class="ItemStatGroup">
+                            <h4 static-i18n="item_stat_group_arcane">Arcane</h4>
+                            <div class="ItemStatRow">
+                                <span static-i18n="arcane_blocks_title">Arcane blocks</span>
+                                <p id="inspectItemArcaneBlocks" class="ItemStatValue">?</p>
+                            </div>
+                            <div class="ItemStatRow">
+                                <span static-i18n="arcane_strikes_title">Arcane strikes</span>
+                                <p id="inspectItemArcaneStrikes" class="ItemStatValue">?</p>
+                            </div>
+                        </div>
+                        <div class="ItemStatGroup">
+                            <h4 static-i18n="item_stat_group_item">Item</h4>
+                            <div class="ItemStatRow">
+                                <span static-i18n="item_size_title">Item size</span>
+                                <p id="inspectItemBoxSize" class="ItemStatValue">?</p>
+                            </div>
+                            <div class="ItemStatRow">
+                                <span static-i18n="item_magical_title">Magical</span>
+                                <p id="inspectItemIsMagical" class="ItemStatValue">?</p>
+                            </div>
+                            <div class="ItemStatRow">
+                                <span static-i18n="item_broken_title">Broken/worn</span>
+                                <p id="inspectItemIsBroken" class="ItemStatValue">?</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="SpellSection" class="SpellSection">
+                    <div class="ItemSectionTitle">
+                        <div class="ItemInspectLeftTitle">
+                            <h1 static-i18n="spells_title">Spells</h1>
+                        </div>
+                        <button id="SpellsEnabledSwitch" type="button" class="SpellsSwitch" role="switch" aria-checked="false">
+                            <span id="SpellsEnabledLabel">Off</span>
+                            <span class="SpellsSwitchTrack"></span>
+                        </button>
+                    </div>
+                    <p class="SpellsOffText" static-i18n="spells_off_text">This item doesn't hold spells.</p>
+                    <div class="SpellsOnBody">
+                        <div class="EquipToggle SpellModeToggle">
+                            <button id="SpellModeNone" type="button" aria-pressed="true" static-i18n="spell_mode_none">Notes</button>
+                            <button id="SpellModeScroll" type="button" aria-pressed="false" static-i18n="spell_mode_scroll">Scroll</button>
+                            <button id="SpellModeSpellbook" type="button" aria-pressed="false" static-i18n="spell_mode_spellbook">Spellbook</button>
+                        </div>
+                        <p id="SpellModeBanner" class="SpellModeInfo"></p>
+                        <div id="SpellsOnItemList">
+                            <button id="AddSpellButton" type="button" class="AddSpellRow" static-i18n="add_spell_row">Add spell</button>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="BoxFullWidth hideOnSpecialItems" style="border:none">
-                <div class="ItemInspectLeftTitle">
-                    <h1 static-i18n="stats_title">Stats</h1>
-                </div>
-                <div class="ItemStatGroups">
-                    <div class="ItemStatGroup">
-                        <h4 static-i18n="item_stat_group_defense">Defense</h4>
-                        <div class="ItemStatRow">
-                            <span static-i18n="armor_title">Armor</span>
-                            <p id="inspectItemArmorValue" class="ItemStatValue">?</p>
-                        </div>
-                        <div class="ItemStatRow">
-                            <span static-i18n="damage_reduction_title">Damage reduction</span>
-                            <p id="inspectItemDamageReduction" class="ItemStatValue">?</p>
-                        </div>
-                    </div>
-                    <div class="ItemStatGroup">
-                        <h4 static-i18n="item_stat_group_offense">Offense</h4>
-                        <div class="ItemStatRow">
-                            <span static-i18n="damage_title">Damage</span>
-                            <p id="inspectItemWeaponValue" class="ItemStatValue">?</p>
-                        </div>
-                    </div>
-                    <div class="ItemStatGroup">
-                        <h4 static-i18n="item_stat_group_light">Light</h4>
-                        <div class="ItemStatRow">
-                            <span static-i18n="light_dice_title">Light dice</span>
-                            <p id="inspectItemDepletableLightDice" class="ItemStatValue">?</p>
-                        </div>
-                        <div class="ItemStatRow">
-                            <span static-i18n="permanent_light_dice_title">Permanent light</span>
-                            <p id="inspectItemPermanentLightDice" class="ItemStatValue">?</p>
-                        </div>
-                    </div>
-                    <div class="ItemStatGroup">
-                        <h4 static-i18n="item_stat_group_arcane">Arcane</h4>
-                        <div class="ItemStatRow">
-                            <span static-i18n="arcane_blocks_title">Arcane blocks</span>
-                            <p id="inspectItemArcaneBlocks" class="ItemStatValue">?</p>
-                        </div>
-                        <div class="ItemStatRow">
-                            <span static-i18n="arcane_strikes_title">Arcane strikes</span>
-                            <p id="inspectItemArcaneStrikes" class="ItemStatValue">?</p>
-                        </div>
-                    </div>
-                    <div class="ItemStatGroup">
-                        <h4 static-i18n="item_stat_group_item">Item</h4>
-                        <div class="ItemStatRow">
-                            <span static-i18n="item_size_title">Item size</span>
-                            <p id="inspectItemBoxSize" class="ItemStatValue">?</p>
-                        </div>
-                        <div class="ItemStatRow">
-                            <span static-i18n="item_magical_title">Magical</span>
-                            <p id="inspectItemIsMagical" class="ItemStatValue">?</p>
-                        </div>
-                        <div class="ItemStatRow">
-                            <span static-i18n="item_broken_title">Broken/worn</span>
-                            <p id="inspectItemIsBroken" class="ItemStatValue">?</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="BoxFullWidth SpellSection hideOnSpecialItems">
-                <div class="ItemInspectLeftTitle">
-                    <h1 static-i18n="spells_title">Spells</h1>
-                </div>
-                <div class="EquipToggle SpellModeToggle">
-                    <button id="SpellModeNone" type="button" aria-pressed="true" static-i18n="spell_mode_none">Notes</button>
-                    <button id="SpellModeScroll" type="button" aria-pressed="false" static-i18n="spell_mode_scroll">Scroll</button>
-                    <button id="SpellModeSpellbook" type="button" aria-pressed="false" static-i18n="spell_mode_spellbook">Spellbook</button>
-                </div>
-                <div class="BoxFullWidth ItemEquipInfo SpellModeBanner">
-                    <p id="SpellModeBanner"></p>
-                </div>
-                <div id="SpellsOnItemList">
-                    <button id="AddSpellButton" type="button" class="AddSpellRow" static-i18n="add_spell_row">Add spell</button>
-                </div>
-            </div>
-            <div style="width:100%">
-                <button id="DestroyInspectingItemButton" class="ModuleButton">
-                    <img src="SVG/spiky-explosion.svg" alt="">
-                    <p static-i18n="destroy_item_button">Destory<br>Item</p>
+            <div class="ItemActionButtons">
+                <button id="MoveItemButton" class="ModuleButton"> <img src="SVG/expense.svg" alt="">
+                    <p static-i18n="move_item_button">Move<br>Item</p>
                 </button>
                 <button id="SellInspectingItemButton" class="ModuleButton hideOnSpecialItems"> <img src="SVG/cash.svg"
                         alt="">
                     <p static-i18n="sell_item_button">Sell<br>Item</p>
                 </button>
-                <button id="DuplicateItemButton" class="ModuleButton">
-                    <img src="SVG/stack.svg" alt="">
-                    <p static-i18n="duplicate_item_button">Duplicate<br>Item</p>
-                </button>
                 <button id="AddToTreasurePileButton" class="ModuleButton hideOnSpecialItems"> <img
                         src="SVG/open-treasure-chest.svg" alt="">
                     <p static-i18n="add_to_treasurepile_button">Add to<br>Treasure pile</p>
                 </button>
-                <button id="MoveItemButton" class="ModuleButton"> <img src="SVG/expense.svg" alt="">
-                    <p static-i18n="move_item_button">Move<br>Item</p>
+                <button id="DuplicateItemButton" class="ModuleButton">
+                    <img src="SVG/stack.svg" alt="">
+                    <p static-i18n="duplicate_item_button">Duplicate<br>Item</p>
                 </button>
                 <button id="ConvertItem" class="ModuleButton"> <img src="SVG/recycle.svg" alt="">
                     <p static-i18n="convert_supply_button">Convert<br>Supply</p>
-                </button>            </div>
+                </button>
+                <button id="DestroyInspectingItemButton" class="ModuleButton DestroyItemButton">
+                    <img src="SVG/spiky-explosion.svg" alt="">
+                    <p static-i18n="destroy_item_button">Destory<br>Item</p>
+                </button>
+            </div>
         </div>
     </div>
 
@@ -1667,7 +1676,7 @@
             </div>
         </div>
     </div>
-    <script src="js/main.js?v=39" type="module"></script>
+    <script src="js/main.js?v=40" type="module"></script>
 </body>
 
 </html>

@@ -6,38 +6,38 @@ import {
     GoogleAuthProvider, signOut, deleteUser, fetchSignInMethodsForEmail,
     signInWithEmailAndPassword, createUserWithEmailAndPassword,
     linkWithPopup, linkWithCredential, EmailAuthProvider
-} from './core/firebase.js?v=39';
+} from './core/firebase.js?v=40';
 
 import {
     distributeAmount, GetUniqueID, SafeParseInt, SafeParseBool, LimitStringLength,
     downloadJSON, ConfirmWindowPopup, NegativeAlert, LogUpdateToast, CheckIfDiceInput,
     FormatDictionaryToReadable, FormatListToReadable, formatTimestamp,
     generateDistinctColors, isValidInt, isValidDice,
-    convertToPredetermined, sleep
-} from './lib/helpers.js?v=39';
-import { updateSearchList } from './lib/dom-helpers.js?v=39';
-import d20 from './lib/d20.js?v=39';
-import { applicationVersion, IMGUR_CLIENT_ID } from './core/config.js?v=39';
+    convertToPredetermined, sleep, ItemSpellsEnabled
+} from './lib/helpers.js?v=40';
+import { updateSearchList } from './lib/dom-helpers.js?v=40';
+import d20 from './lib/d20.js?v=40';
+import { applicationVersion, IMGUR_CLIENT_ID } from './core/config.js?v=40';
 import {
     intItemStatsDict, stringValueStatsDict, boolItemStatsDict, enemyStatblocks,
     defaultValues, spellModeCapacity, traitModifiers, characterStats, researchEventsAmount,
     carousingEventsAmount, accountingEventsAmount, blunderTableAmount,
     hirelingPossibleBackgrounds, hirelingPossibleQuirks, character_possible_names
-} from './core/constants.js?v=39';
-import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=39';
-import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=39';
-import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox } from './features/dice.js?v=39';
+} from './core/constants.js?v=40';
+import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=40';
+import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=40';
+import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox } from './features/dice.js?v=40';
 import { BuildLog, BuildSessionRecap, BuildRumoursWindow, BuildQuestsWindow,
-         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=39';
-import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder } from './features/images.js?v=39';
+         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=40';
+import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder } from './features/images.js?v=40';
 import {
     InitCharacterGeneratorUI, SetNewCharacterType, GenerateCharacter,
     GetGeneratedCharacterInfo, GetGeneratedCharacterBasicInfo,
     GenerateRandomSpellbook, GetTraitTriggerKey, GetRandomSpell,
     GetDefaultItemClass, GetPresetItemByKey,
     dropdownsCharTypes, dropdownsHirlingProfessions, dropdownsPlayerArchetypes
-} from './features/character-generator.js?v=39';
-import { LoadPresetData } from './core/presets-loader.js?v=39';
+} from './features/character-generator.js?v=40';
+import { LoadPresetData } from './core/presets-loader.js?v=40';
 
 //VARIABLES
 const itemTipInstances = [];
@@ -128,13 +128,14 @@ function SetupApp() {
             button.parentElement.addEventListener("click", function () {
                 EditStat(key, statType);
             });
-            button.parentElement.addEventListener("mouseenter", function () {
-                hoveredItemStat = key;
-                RenderItemInfo();
-            });
-            button.parentElement.addEventListener("mouseleave", function () {
-                hoveredItemStat = null;
-                RenderItemInfo();
+            tippy(button.parentElement, {
+                maxWidth: 300,
+                onShow(instance) {
+                    var content = GetItemStatInfo(key);
+                    if (content == null)
+                        return false;
+                    instance.setContent(content);
+                }
             });
         }
     }
@@ -2030,6 +2031,13 @@ function SetSpellMode(spellMode) {
     RebuildItemSpellList();
 }
 document.getElementById("SpellModeNone").addEventListener("click", () => SetSpellMode(null));
+document.getElementById("SpellsEnabledSwitch").addEventListener("click", function () {
+    var item = inventory.itemList[inventory.itemIDInspecting];
+    if (item == null)
+        return;
+    item['SpellsEnabled'] = !ItemSpellsEnabled(item);
+    RebuildItemSpellList();
+});
 document.getElementById("SpellModeScroll").addEventListener("click", () => SetSpellMode("scroll"));
 document.getElementById("SpellModeSpellbook").addEventListener("click", () => SetSpellMode("spellbook"));
 
@@ -2052,10 +2060,13 @@ function AddSpellToInspectItem(item, spell, spellID, slotNumber) {
     var slot = document.createElement("div");
     slot.className = "SpellItemSlot" + (capacity != null && slotNumber > capacity ? " OverCapacity" : "");
 
+    var slotHeader = document.createElement("div");
+    slotHeader.className = "SpellSlotHeader";
+    slot.appendChild(slotHeader);
+
     var slotLabel = document.createElement("p");
     slotLabel.className = "SpellSlotLabel";
     slotLabel.textContent = i18next.t('spell_slot_label', { number: slotNumber }) + (capacity != null ? " / " + capacity : "");
-    slot.appendChild(slotLabel);
 
     var spellTitle = document.createElement("p");
     spellTitle.className = "BlueFont SpellSlotName";
@@ -2067,7 +2078,8 @@ function AddSpellToInspectItem(item, spell, spellID, slotNumber) {
         levelBadge.textContent = i18next.t('short_words.level_condensed') + " " + spellLevel;
         spellTitle.appendChild(levelBadge);
     }
-    slot.appendChild(spellTitle);
+    slotHeader.appendChild(spellTitle);
+    slotHeader.appendChild(slotLabel);
 
     var spellEffect = document.createElement("p");
     spellEffect.className = "BlueFont SpellSlotEffect";
@@ -3152,7 +3164,6 @@ async function EditStat(statName, type) {
             SetItemStatBlockBool(statName);
         if (type == 'text')
             SetItemStatBlockString(statName);
-        RenderItemInfo();
     }
 }
 
@@ -3314,7 +3325,6 @@ async function InspectItem(itemToInspect) {
         SetItemStatBlockInt('ArcaneStrikes');
         SetItemStatBlockBool('IsBroken');
         SetItemStatBlockBool('IsMagical');
-        hoveredItemStat = null;
         SetItemEquipState(SafeParseBool(inventory.itemList[inventory.itemIDInspecting]['IsEquipped']));
         RebuildItemSpellList();
     }
@@ -3353,29 +3363,17 @@ function SetItemEquipState(isEquipped) {
     inventory.itemList[inventory.itemIDInspecting]['IsEquipped'] = isEquipped;
     document.getElementById("inspectItemCarriedButton").setAttribute('aria-pressed', !isEquipped);
     document.getElementById("inspectItemEquippedButton").setAttribute('aria-pressed', isEquipped);
-    RenderItemInfo();
 }
 
-//Item info banner
-var hoveredItemStat = null;
-function RenderItemInfo() {
+//Item stat tooltip
+function GetItemStatInfo(statName) {
     var item = inventory.itemList[inventory.itemIDInspecting];
     if (item == null)
-        return;
+        return null;
     var isEquipped = SafeParseBool(item['IsEquipped']);
-    var infoBox = document.getElementById("inspectItemEquipInfo");
-    infoBox.classList.toggle('showingStat', hoveredItemStat != null);
-
-    if (hoveredItemStat == null) {
-        document.getElementById("inspectItemInfoStat").textContent = "";
-        document.getElementById("inspectItemInfoMain").textContent = "";
-        document.getElementById("inspectItemInfoDetail").textContent = i18next.t('item_equip_info_hover');
-        return;
-    }
-
-    var key = 'stat_boxes.' + hoveredItemStat;
-    var value = item[hoveredItemStat];
-    if (hoveredItemStat == 'WeaponValue' && SafeParseBool(item['IsBroken']))
+    var key = 'stat_boxes.' + statName;
+    var value = item[statName];
+    if (statName == 'WeaponValue' && SafeParseBool(item['IsBroken']))
         value = 1;
     if (value == null || String(value).trim() == "")
         value = 0;
@@ -3386,9 +3384,7 @@ function RenderItemInfo() {
     else
         text = i18next.t(key + (isEquipped ? '_equipped' : '_carried'), { value: value });
 
-    document.getElementById("inspectItemInfoStat").textContent = i18next.t(key + '_name');
-    document.getElementById("inspectItemInfoMain").textContent = text;
-    document.getElementById("inspectItemInfoDetail").textContent = "";
+    return text;
 }
 document.getElementById("inspectItemCarriedButton").addEventListener("click", () => SetItemEquipState(false));
 document.getElementById("inspectItemEquippedButton").addEventListener("click", () => SetItemEquipState(true));
@@ -3456,13 +3452,18 @@ function RebuildItemSpellList() {
     var item = inventory.itemList[inventory.itemIDInspecting];
     if (item == null)
         return;
+    var spellsEnabled = ItemSpellsEnabled(item);
+    document.getElementById("SpellSection").classList.toggle('SpellsOff', !spellsEnabled);
+    document.getElementById("SpellsEnabledSwitch").setAttribute('aria-checked', spellsEnabled);
+    document.getElementById("SpellsEnabledLabel").textContent = i18next.t(spellsEnabled ? 'spells_switch_on' : 'spells_switch_off');
+
     var spellMode = item['SpellMode'];
     document.getElementById("SpellModeNone").setAttribute('aria-pressed', spellMode != "scroll" && spellMode != "spellbook");
     document.getElementById("SpellModeScroll").setAttribute('aria-pressed', spellMode == "scroll");
     document.getElementById("SpellModeSpellbook").setAttribute('aria-pressed', spellMode == "spellbook");
 
     var banner = document.getElementById("SpellModeBanner");
-    banner.textContent = i18next.t('spell_mode_banner_' + ((spellMode == "scroll" || spellMode == "spellbook") ? spellMode : "none"));
+    banner.innerHTML = i18next.t('spell_mode_banner_' + ((spellMode == "scroll" || spellMode == "spellbook") ? spellMode : "none"));
 
     document.querySelectorAll('#SpellsOnItemList .SpellItemSlot').forEach(slot => slot.remove());
     var slotNumber = 0;
@@ -4957,7 +4958,7 @@ function UpdateItemSlots(itemToFill) {
 
         //Spells
         var spellsToCheck = itemData['Spells'];
-        if (spellsToCheck != null) {
+        if (spellsToCheck != null && ItemSpellsEnabled(itemData)) {
             var spellAmount = Object.keys(itemData['Spells']).length;
             itemEffectText.innerHTML += '<i class="fa-solid fa-wand-magic">&nbsp;' + spellAmount + '</i>';
 
@@ -4969,6 +4970,7 @@ function UpdateItemSlots(itemToFill) {
             clickDiv.addEventListener("click", function (event) {
                 InspectItem(itemID);
             });
+            var spellsAreNotes = itemData['SpellMode'] != "scroll" && itemData['SpellMode'] != "spellbook";
             for (const [key, value] of Object.entries(spellsToCheck)) {
                 var spellName = value['SpellName'];
                 var traitEffect = value['SpellEffect'];
@@ -4981,7 +4983,7 @@ function UpdateItemSlots(itemToFill) {
                         canCastSpell = true;
 
                 const div = document.createElement('div');
-                div.className = "SpellSlot smallMargin" + (canCastSpell ? " cantCastSpell" : "");
+                div.className = "SpellSlot smallMargin" + (canCastSpell ? " cantCastSpell" : "") + (spellsAreNotes ? " NotesSpell" : "");
                 div.id = "SpellSlot" + key;
 
                 div.innerHTML = "<b class='BoldTitle'>" + spellName + "</b>" + spellLevelText + "<br>" + GetSpellEffectWithX(traitEffect, lastKnownVariables['Stats']['WIL']);
@@ -5033,7 +5035,7 @@ function UpdateItemSlots(itemToFill) {
         const { value: url } = await Swal.fire({
             input: "text",
             inputLabel: i18next.t('damage_enemy_damagetype_explain'),
-            inputPlaceholder: "1d6"
+            inputPlaceholder: "1d6+5"
         });
         if (url)
             HandleDamageEnemyAmount(url);

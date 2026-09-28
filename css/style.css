@@ -889,6 +889,20 @@ body {
     cursor: pointer;
 }
 
+.ItemActionButtons {
+    width: 100%;
+    padding-top: 20px;
+    border-top: 2px solid black;
+}
+
+.ModuleButton.DestroyItemButton {
+    background-color: #b52a2a;
+}
+
+.ModuleButton.DestroyItemButton:hover {
+    background-color: #7d1515;
+}
+
 .StatChoiceRow {
     display: flex;
     flex-wrap: wrap;
@@ -944,6 +958,10 @@ div.OverflowScroll {
 
 .cantCastSpell {
     color: #ca494d !important;
+}
+
+.NotesSpell {
+    opacity: .5;
 }
 
 #editSpellModal {
@@ -1236,55 +1254,97 @@ div.OverflowScroll {
     opacity: 1;
 }
 
-.ItemEquipInfo {
-    box-sizing: border-box;
-    justify-content: center;
-    min-height: 44px;
-    margin: 0px 0px 10px;
-    padding: 8px 20px;
-    background-color: #e3e9fb;
-    color: #1156cc;
-    font-family: ButtonFont;
-}
-
-.ItemEquipInfo p {
-    margin: 2px 0px;
-}
-
-.ItemInfoStat {
-    font-family: DURFont;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-right: 12px;
-    color: #0d3f99;
-}
-
-.ItemInfoStat:empty {
-    display: none;
-}
-
-.ItemInfoDetail {
-    font-size: .9em;
-    color: #4a5a8c;
-}
-
-.ItemInfoDetail:empty {
-    display: none;
-}
-
-.ItemEquipInfo.showingStat .ItemInfoDetail {
-    font-size: 1em;
-    color: #1156cc;
-}
-
-.SpellSection {
-    border: none;
+.ItemInspectStats,
+.SpellSection,
+.SpellsOnBody {
+    display: flex;
+    flex-direction: column;
     gap: 14px;
+}
+
+.ItemInspectColumns {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
     margin-bottom: 20px;
 }
 
+.ItemSectionTitle {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px 20px;
+    min-height: 50px;
+}
+
+.ItemSectionHint,
+.SpellModeInfo,
+.SpellsOffText {
+    margin: 0px;
+    font-family: ButtonFont;
+    color: #8a8a8a;
+}
+
+.SpellsSwitch {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0px;
+    border: none;
+    background: none;
+    font-family: ButtonFont;
+    font-size: 1em;
+    color: #6b6b6b;
+    cursor: pointer;
+}
+
+.SpellsSwitchTrack {
+    position: relative;
+    width: 48px;
+    height: 24px;
+    border: 2px solid black;
+    background-color: white;
+}
+
+.SpellsSwitchTrack::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    background-color: black;
+}
+
+.SpellsSwitch[aria-checked="true"] .SpellsSwitchTrack {
+    border-color: #1156cc;
+    background-color: #1156cc;
+}
+
+.SpellsSwitch[aria-checked="true"] .SpellsSwitchTrack::after {
+    left: auto;
+    right: 3px;
+    background-color: white;
+}
+
+.SpellSection .SpellsOffText,
+.SpellSection.SpellsOff .SpellsOnBody {
+    display: none;
+}
+
+.SpellSection.SpellsOff .SpellsOffText {
+    display: block;
+    padding-top: 14px;
+    border-top: 1px solid #d5d5d5;
+}
+
+.SpellSection.SpellsOff h1 {
+    color: #a7a7a7;
+}
+
 .SpellModeToggle {
-    align-self: flex-start;
     margin-bottom: 0px;
 }
 
@@ -1294,10 +1354,6 @@ div.OverflowScroll {
 
 .SpellModeToggle button[aria-pressed="true"] {
     background-color: black;
-}
-
-.SpellModeBanner {
-    margin: 0px;
 }
 
 #SpellsOnItemList {
@@ -1319,11 +1375,23 @@ div.OverflowScroll {
     border-color: #9a1c1c;
 }
 
+.SpellSlotHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+}
+
+.SpellSlotHeader .SpellSlotName {
+    margin: 0px;
+}
+
 .SpellSlotLabel {
     font-family: DURFont;
     text-transform: uppercase;
     font-size: .9em;
     margin: 0px;
+    white-space: nowrap;
 }
 
 .SpellItemSlot .BlueFont {
@@ -1416,6 +1484,7 @@ div.OverflowScroll {
 }
 
 #inspectItemExtraInfo {
+    box-sizing: border-box;
     margin-left: 0px;
     padding: 5px 20px;
     word-break: break-word;
@@ -1426,7 +1495,7 @@ div.OverflowScroll {
     grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
     gap: 20px;
     align-items: start;
-    margin: 10px 0px 40px;
+    margin: 0px;
 }
 
 .ItemStatGroup {
@@ -1680,6 +1749,35 @@ div.OverflowScroll {
 }
 
 /* Media query */
+/* Item inspect: stats and spells side by side */
+@media only screen and (min-width: 1400px) {
+    .ItemInspectColumns {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr);
+        column-gap: 40px;
+        align-items: start;
+    }
+
+    .ItemInspectColumns #SpellsOnItemList {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ItemInspectColumns .SpellSlotButtons {
+        flex-wrap: wrap;
+    }
+
+    .ItemInspectColumns .ItemStatGroups {
+        display: block;
+        columns: 190px;
+        column-gap: 20px;
+    }
+
+    .ItemInspectColumns .ItemStatGroup {
+        break-inside: avoid;
+        margin-bottom: 20px;
+    }
+}
+
 @media only screen and (max-height: 600px) {
     #RollResults img {
         display: none;

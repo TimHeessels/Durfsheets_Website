@@ -1,4 +1,4 @@
-import { SafeParseInt } from '../lib/helpers.js?v=39';
+import { SafeParseInt, ItemSpellsEnabled } from '../lib/helpers.js?v=40';
 
 export const PRINTED_SLOT_COUNT = 20;
 
@@ -161,7 +161,7 @@ function GetSpellEffectWithX(effect, wil) {
 export function CollectSpells(items, wil) {
     var spells = [];
     for (const item of items) {
-        if (!item['Spells']) continue;
+        if (!item['Spells'] || !ItemSpellsEnabled(item)) continue;
         for (const spell of Object.values(item['Spells']))
             spells.push({
                 name: spell['SpellName'],
@@ -191,7 +191,7 @@ export function RenderCharacterSheet(hostElement, characterInfo, characterBasicI
 
     var art = document.createElement('img');
     art.className = 'DurfSheetArt';
-    art.src = 'img/DurfSheetPrint.png?v=39';
+    art.src = 'img/DurfSheetPrint.png?v=40';
     art.alt = '';
     sheet.appendChild(art);
 

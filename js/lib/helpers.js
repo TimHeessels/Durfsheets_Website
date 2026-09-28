@@ -63,6 +63,12 @@ export function SafeParseBool(value, defaultValue = false) {
     return defaultValue;
 }
 
+export function ItemSpellsEnabled(item) {
+    if (item == null) return false;
+    if (item['SpellsEnabled'] != null) return SafeParseBool(item['SpellsEnabled']);
+    return item['Spells'] != null || item['SpellMode'] != null;
+}
+
 export function LimitStringLength(stringText, stringLength = 45) {
     if (stringText.length > stringLength) {
         NegativeAlert(i18next.t('popups.text_too_long_corrected_error'));
@@ -229,8 +235,8 @@ export function isValidInt(input) {
 
 export function isValidDice(input) {
     input = input.trim();
-    // Check: dice expression in form number-d-number (e.g. 1d6, 2d8)
-    return /^\d+d\d+$/.test(input);
+    // Check: dice expression with optional modifiers (e.g. 1d6, 2d8, d6, 1d6-1, 1d6+1)
+    return /^\d*\s*d\s*\d+(\s*[+-]\s*\d+)*$/.test(input);
 }
 
 export function convertToPredetermined(rollStr) {
