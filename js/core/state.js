@@ -46,6 +46,7 @@ export const inventory = {
 export const gm = {
     activeEnemies: [],
     selectedEnemy: -1,
+    savedEnemies: null,
     worldEvents: [],
     selectedEvent: -1,
 };

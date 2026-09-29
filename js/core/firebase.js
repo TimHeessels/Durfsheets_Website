@@ -11,8 +11,8 @@ import {
     EmailAuthProvider
 } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-auth.js";
 
-import { betaType, firebaseConfigBeta, firebaseConfigPrivate } from './config.js?v=40';
-import { fb } from './state.js?v=40';
+import { betaType, firebaseConfigBeta, firebaseConfigPrivate } from './config.js?v=41';
+import { fb } from './state.js?v=41';
 
 export function initFirebase() {
     fb.app = initializeApp(betaType == "internal" ? firebaseConfigPrivate : firebaseConfigBeta);

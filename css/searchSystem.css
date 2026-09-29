@@ -17,6 +17,21 @@
     cursor: pointer;
   }
   
+  .BarSearchList li.SearchRowWithDelete {
+    display: flex;
+    align-items: stretch;
+  }
+
+  .BarSearchList li.SearchRowWithDelete a {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .BarSearchList li.SearchRowWithDelete button {
+    min-height: 0;
+    margin: -1px 0 0 5px;
+  }
+
  .BarSearchList li a:hover:not(.header) {
     background-color: #eee; /* Add a hover effect to all links, except for headers */
   }

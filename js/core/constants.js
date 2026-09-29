@@ -20,6 +20,7 @@ export const enemyStatblocks = [
     "Wounds",
     "HD",
     "Armor",
+    "MaxArmor",
     "DamageReduction",
     "Skill",
     "Morale",

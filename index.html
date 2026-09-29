@@ -12,14 +12,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kalam&family=Roboto:wght@100;400;500&display=swap"
         rel="stylesheet">
-    <link type="text/css" rel="stylesheet" href="css/cssReset.css?v=40">
-    <link type="text/css" rel="stylesheet" href="css/style.css?v=40">
-    <link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=40">
-    <link type="text/css" rel="stylesheet" href="css/toastify.min.css?v=40">
+    <link type="text/css" rel="stylesheet" href="css/cssReset.css?v=41">
+    <link type="text/css" rel="stylesheet" href="css/style.css?v=41">
+    <link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=41">
+    <link type="text/css" rel="stylesheet" href="css/toastify.min.css?v=41">
     <link type="text/css" rel="stylesheet" href="https://www.gstatic.com/firebasejs/ui/6.0.1/firebase-ui-auth.css" />
-    <link type="text/css" rel="stylesheet" href="css/fireworkCSS.css?v=40" />
-    <link type="text/css" rel="stylesheet" href="css/quill.snow.css?v=40" />
-    <link type="text/css" rel="stylesheet" href="css/bubbler.min.css?v=40" />
+    <link type="text/css" rel="stylesheet" href="css/fireworkCSS.css?v=41" />
+    <link type="text/css" rel="stylesheet" href="css/quill.snow.css?v=41" />
+    <link type="text/css" rel="stylesheet" href="css/bubbler.min.css?v=41" />
     <link rel="apple-touch-icon" sizes="76x76" href="./apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png">
@@ -319,13 +319,7 @@
                                     <div class="ItemInspectLeftTitle">
                                         <h3 static-i18n="stats_title">Stats</h3>
                                     </div>
-                                    <div class="StatBlockList">
-                                        <div class="StatBorder HoverEffect">
-                                            <i class="fa-solid fa-droplet"></i>
-                                            <h4 class="StatBorderText" static-i18n="enemy_stat_boxes.Wounds_name">
-                                                Wounds:</h4>
-                                            <p id="inspectEnemyStatWounds">?</p>
-                                        </div>
+                                    <div class="StatBlockList" style="display: grid; grid-template-columns: repeat(3, auto); justify-content: start;">
                                         <div class="StatBorder HoverEffect">
                                             <i class="fa-solid fa-heart"></i>
                                             <h4 class="StatBorderText" static-i18n="enemy_stat_boxes.HD_name"> HD:
@@ -333,8 +327,27 @@
                                             <p id="inspectEnemyStatHD">?</p>
                                         </div>
                                         <div class="StatBorder HoverEffect">
+                                            <i class="fa-solid fa-droplet"></i>
+                                            <h4 class="StatBorderText" static-i18n="enemy_stat_boxes.Wounds_name">
+                                                Wounds:</h4>
+                                            <p id="inspectEnemyStatWounds">?</p>
+                                        </div>
+                                        <div class="StatBorder">
+                                            <img class="StatSVG" src="SVG/coffin.svg" alt="">
+                                            <h4 class="StatBorderText" static-i18n="status_dead">&nbsp;Dead: </h4>
+                                            <input type="checkbox" id="inspectEnemyStatIsKilled"
+                                                name="inspectEnemyStatIsKilled">
+                                        </div>
+                                        <div class="StatBorder HoverEffect">
+                                            <i class="fa-solid fa-shield-halved"></i>
+                                            <h4 class="StatBorderText" static-i18n="enemy_stat_boxes.MaxArmor_name"> Max
+                                                armor:
+                                            </h4>
+                                            <p id="inspectEnemyStatMaxArmor">?</p>
+                                        </div>
+                                        <div class="StatBorder HoverEffect">
                                             <i class="fa-solid fa-shield"></i>
-                                            <h4 class="StatBorderText" static-i18n="enemy_stat_boxes.Armor_name"> Armor:
+                                            <h4 class="StatBorderText" static-i18n="enemy_stat_boxes.Armor_name"> Current armor:
                                             </h4>
                                             <p id="inspectEnemyStatArmor">?</p>
                                         </div>
@@ -357,12 +370,6 @@
                                                 Morale:
                                             </h4>
                                             <p id="inspectEnemyStatMorale">?</p>
-                                        </div>
-                                        <div class="StatBorder">
-                                            <img class="StatSVG" src="SVG/coffin.svg" alt="">
-                                            <h4 class="StatBorderText" static-i18n="status_dead">&nbsp;Dead: </h4>
-                                            <input type="checkbox" id="inspectEnemyStatIsKilled"
-                                                name="inspectEnemyStatIsKilled">
                                         </div>
                                         <div class="StatBorder">
                                             <img class="StatSVG" src="SVG/semi-closed-eye.svg" alt="">
@@ -396,6 +403,10 @@
                                     <img src="SVG/duality.svg" alt="">
                                     <h3 static-i18n="duplicate_enemy_button">Duplicate<br>Enemy</h3>
                                 </button>
+                                <button id="saveEnemyButton" class="ModuleButton">
+                                    <img src="SVG/bookmarklet.svg" alt="">
+                                    <h3 static-i18n="save_enemy_button">Save<br>npc</h3>
+                                </button>
                                 <button id="removeMonsterButton" class="ModuleButton">
                                     <img src="SVG/coffin.svg" alt="">
                                     <h3 static-i18n="remove_enemy_button">Remove<br>Enemy</h3>
@@ -424,10 +435,21 @@
                             enemy</button>
                         <br><br>
                         <input class=BarSearchInput type="text" id="searchEnemyInput"
-                            onkeyup="updateSearchList('searchEnemyInput','searchEnemyList')"
+                            onkeyup="updateSearchList('searchEnemyInput','searchEnemyList');updateSearchList('searchEnemyInput','savedEnemyList')"
                             placeholder="Search for enemies..">
-                        <ul id="searchEnemyList" class=BarSearchList>
-                        </ul>
+                        <div style="display: flex; flex-wrap: wrap; gap: 20px 40px;">
+                            <div style="flex: 1; min-width: min(300px, 100%);">
+                                <h3 static-i18n="manual_enemies_title">From the manual</h3>
+                                <ul id="searchEnemyList" class=BarSearchList>
+                                </ul>
+                            </div>
+                            <div style="flex: 1; min-width: min(300px, 100%);">
+                                <h3 static-i18n="saved_enemies_title">Saved npcs</h3>
+                                <ul id="savedEnemyList" class=BarSearchList>
+                                </ul>
+                                <p id="savedEnemyListEmpty" static-i18n="saved_enemies_empty"></p>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -1676,7 +1698,7 @@
             </div>
         </div>
     </div>
-    <script src="js/main.js?v=40" type="module"></script>
+    <script src="js/main.js?v=41" type="module"></script>
 </body>
 
 </html>

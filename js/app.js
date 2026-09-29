@@ -6,7 +6,7 @@ import {
     GoogleAuthProvider, signOut, deleteUser, fetchSignInMethodsForEmail,
     signInWithEmailAndPassword, createUserWithEmailAndPassword,
     linkWithPopup, linkWithCredential, EmailAuthProvider
-} from './core/firebase.js?v=40';
+} from './core/firebase.js?v=41';
 
 import {
     distributeAmount, GetUniqueID, SafeParseInt, SafeParseBool, LimitStringLength,
@@ -14,30 +14,30 @@ import {
     FormatDictionaryToReadable, FormatListToReadable, formatTimestamp,
     generateDistinctColors, isValidInt, isValidDice,
     convertToPredetermined, sleep, ItemSpellsEnabled
-} from './lib/helpers.js?v=40';
-import { updateSearchList } from './lib/dom-helpers.js?v=40';
-import d20 from './lib/d20.js?v=40';
-import { applicationVersion, IMGUR_CLIENT_ID } from './core/config.js?v=40';
+} from './lib/helpers.js?v=41';
+import { updateSearchList } from './lib/dom-helpers.js?v=41';
+import d20 from './lib/d20.js?v=41';
+import { applicationVersion, IMGUR_CLIENT_ID } from './core/config.js?v=41';
 import {
     intItemStatsDict, stringValueStatsDict, boolItemStatsDict, enemyStatblocks,
     defaultValues, spellModeCapacity, traitModifiers, characterStats, researchEventsAmount,
     carousingEventsAmount, accountingEventsAmount, blunderTableAmount,
     hirelingPossibleBackgrounds, hirelingPossibleQuirks, character_possible_names
-} from './core/constants.js?v=40';
-import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=40';
-import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=40';
-import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox } from './features/dice.js?v=40';
+} from './core/constants.js?v=41';
+import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=41';
+import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=41';
+import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox } from './features/dice.js?v=41';
 import { BuildLog, BuildSessionRecap, BuildRumoursWindow, BuildQuestsWindow,
-         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=40';
-import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder } from './features/images.js?v=40';
+         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=41';
+import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder } from './features/images.js?v=41';
 import {
     InitCharacterGeneratorUI, SetNewCharacterType, GenerateCharacter,
     GetGeneratedCharacterInfo, GetGeneratedCharacterBasicInfo,
     GenerateRandomSpellbook, GetTraitTriggerKey, GetRandomSpell,
     GetDefaultItemClass, GetPresetItemByKey,
     dropdownsCharTypes, dropdownsHirlingProfessions, dropdownsPlayerArchetypes
-} from './features/character-generator.js?v=40';
-import { LoadPresetData } from './core/presets-loader.js?v=40';
+} from './features/character-generator.js?v=41';
+import { LoadPresetData } from './core/presets-loader.js?v=41';
 
 //VARIABLES
 const itemTipInstances = [];
@@ -349,6 +349,12 @@ function SetupActiveParty() {
     onValue(ref(fb.db, 'Parties/' + session.currentPartyID + '/ActiveEnemies'), (snapshot) => {
         gm.activeEnemies = snapshot.val();
         UpdateActiveEnemylist();
+    });
+
+    //Update saved monsters
+    onValue(ref(fb.db, 'Parties/' + session.currentPartyID + '/GameMaster/SavedEnemies'), (snapshot) => {
+        gm.savedEnemies = snapshot.val();
+        UpdateSavedEnemyList();
     });
 
     LoadPresetData().then(() => {
@@ -2862,6 +2868,58 @@ function UpdatePresetEnemyList() {
     updateSearchList("searchEnemyInput", "searchEnemyList", null);
 }
 
+function UpdateSavedEnemyList() {
+    var ul = document.getElementById("savedEnemyList");
+    while (ul.firstChild) {
+        ul.removeChild(ul.firstChild);
+    }
+
+    var savedEnemies = gm.savedEnemies ?? {};
+    document.getElementById("savedEnemyListEmpty").style.display = Object.keys(savedEnemies).length == 0 ? "" : "none";
+
+    for (const [savedEnemyKey, savedEnemy] of Object.entries(savedEnemies)) {
+        var li = document.createElement("li");
+        li.className = "SearchRowWithDelete";
+
+        var a = document.createElement("a");
+        a.setAttribute("nohref", "");
+        var nameDiv = document.createElement("div");
+        nameDiv.className = "SearchRowWide";
+        nameDiv.textContent = savedEnemy['EnemyName'];
+        a.appendChild(nameDiv);
+        for (const [statText, statValue] of [
+            [' HD', savedEnemy['HD']],
+            [' Armor', savedEnemy['MaxArmor']],
+            [' Skill', savedEnemy['Skill']],
+            [' Morale', savedEnemy['Morale']]]) {
+            var statDiv = document.createElement("div");
+            statDiv.className = "SearchRowNarrow";
+            statDiv.textContent = SafeParseInt(statValue) + statText;
+            a.appendChild(statDiv);
+        }
+        li.appendChild(a);
+
+        var deleteButton = document.createElement("button");
+        deleteButton.className = "ModuleButton";
+        deleteButton.textContent = "X";
+        li.appendChild(deleteButton);
+
+        a.addEventListener("click", function () {
+            AddEnemyFromSaved(savedEnemyKey);
+        });
+        deleteButton.addEventListener("click", function (event) {
+            event.stopPropagation();
+            ConfirmWindowPopup(i18next.t('popups.saved_enemy_delete_confirm', { enemyName: savedEnemy['EnemyName'] }), function () {
+                remove(ref(fb.db, "Parties/" + session.currentPartyID + "/GameMaster/SavedEnemies/" + savedEnemyKey));
+            });
+        });
+
+        ul.appendChild(li);
+    }
+
+    updateSearchList("searchEnemyInput", "savedEnemyList", null);
+}
+
 //This rebuilds the list of preset spells
 function UpdatePresetSpellList(addAsScroll) {
     //Add all preset items to the search list
@@ -3399,9 +3457,29 @@ async function EditEnemyStat(statName) {
         inputPlaceholder: i18next.t('popups.enter_new_value')
     });
     if (url) {
-        gm.activeEnemies[gm.selectedEnemy][statName] = parseInt(url);
-        SetEnemyStatBlock(statName, parseInt(url));
-        UpdateEnemy(gm.selectedEnemy, gm.activeEnemies[gm.selectedEnemy]);
+        var enemy = gm.activeEnemies[gm.selectedEnemy];
+        var newValue = parseInt(url);
+        if (statName == "Armor" || statName == "MaxArmor")
+            enemy['MaxArmor'] = GetEnemyMaxArmor(enemy);
+
+        enemy[statName] = newValue;
+        if (statName == "Armor" && newValue > enemy['MaxArmor'])
+            enemy['MaxArmor'] = newValue;
+        if (statName == "MaxArmor" && SafeParseInt(enemy['Armor']) > newValue)
+            enemy['Armor'] = newValue;
+
+        SetEnemyStatBlock(statName, newValue);
+        UpdateEnemy(gm.selectedEnemy, enemy);
+
+        if (statName == "MaxArmor" && SafeParseInt(enemy['Armor']) != newValue) {
+            var enemyID = gm.selectedEnemy;
+            ConfirmWindowPopup(i18next.t('popups.enemy_update_current_armor_confirm', { enemyName: enemy['EnemyName'], value: newValue }), function () {
+                if (gm.activeEnemies == null || gm.activeEnemies[enemyID] == null)
+                    return;
+                gm.activeEnemies[enemyID]['Armor'] = SafeParseInt(gm.activeEnemies[enemyID]['MaxArmor']);
+                UpdateEnemy(enemyID, gm.activeEnemies[enemyID]);
+            });
+        }
         if (statName == "Wounds") {
             ConfirmWindowPopup(i18next.t('popups.want_to_deathroll_enemy'), function () {
 
@@ -3441,6 +3519,12 @@ function ToggledEnemyVisible() {
         else
             AddToLog(i18next.t('popups.enemy_invisible_title', { enemyName: gm.activeEnemies[gm.selectedEnemy]['EnemyName'] }));
     }
+}
+
+function GetEnemyMaxArmor(enemy) {
+    if (enemy['MaxArmor'] == null)
+        return SafeParseInt(enemy['Armor']);
+    return SafeParseInt(enemy['MaxArmor']);
 }
 
 function SetEnemyStatBlock(elementID, currentStat) {
@@ -7408,6 +7492,7 @@ async function HandleDamageEnemyAmount(damageString, weaponName = "") {
     if (gm.activeEnemies[gm.selectedEnemy]['Damage'] == null)
         gm.activeEnemies[gm.selectedEnemy]['Damage'] = 0;
     gm.activeEnemies[gm.selectedEnemy]['Damage'] += playerDamageAmount;
+    gm.activeEnemies[gm.selectedEnemy]['MaxArmor'] = GetEnemyMaxArmor(gm.activeEnemies[gm.selectedEnemy]);
     gm.activeEnemies[gm.selectedEnemy]['Armor'] = enemyCurrentArmor - armorDamage;
     gm.activeEnemies[gm.selectedEnemy]['Wounds'] = SafeParseInt(gm.activeEnemies[gm.selectedEnemy]['Wounds']) + woundDamage;
     var enemyHD = SafeParseInt(gm.activeEnemies[gm.selectedEnemy]['HD']);
@@ -7597,6 +7682,7 @@ function UpdateInspectEnemyPanel() {
                 SetEnemyStatBlock('Wounds', value['Wounds']);
                 SetEnemyStatBlock('HD', value['HD']);
                 SetEnemyStatBlock('Armor', value['Armor']);
+                SetEnemyStatBlock('MaxArmor', GetEnemyMaxArmor(value));
                 SetEnemyStatBlock('DamageReduction', value['DamageReduction']);
                 SetEnemyStatBlock('Skill', value['Skill']);
                 SetEnemyStatBlock('Morale', value['Morale']);
@@ -7763,6 +7849,7 @@ function GetCustomMonster(enemyName) {
     newEnemy['EnemyName'] = enemyName;
     newEnemy['HD'] = 1;
     newEnemy['Armor'] = 0;
+    newEnemy['MaxArmor'] = 0;
     newEnemy['Skill'] = 1;
     newEnemy['Morale'] = 10;
     newEnemy['Wounds'] = 0;
@@ -7777,11 +7864,29 @@ function AddEnemyFromDatabase(presetEnemyKey) {
         var newEnemy = GetCustomMonster(i18next.t('preset_enemies.' + presetEnemyKey + "_name"));
         newEnemy['HD'] = SafeParseInt(presets.databasePresetEnemies[presetEnemyKey]['HD']);
         newEnemy['Armor'] = SafeParseInt(presets.databasePresetEnemies[presetEnemyKey]['Armor']);
+        newEnemy['MaxArmor'] = newEnemy['Armor'];
         newEnemy['Skill'] = SafeParseInt(presets.databasePresetEnemies[presetEnemyKey]['Skill']);
         newEnemy['Morale'] = SafeParseInt(presets.databasePresetEnemies[presetEnemyKey]['Morale']);
         newEnemy['Notes'] = i18next.t('preset_enemies.' + presetEnemyKey + "_md_description");
         UpdateEnemy(GetUniqueID(), newEnemy);
     }
+}
+
+function AddEnemyFromSaved(savedEnemyKey) {
+    if (gm.savedEnemies == null || gm.savedEnemies[savedEnemyKey] == null)
+        return;
+    var savedEnemy = gm.savedEnemies[savedEnemyKey];
+    var newEnemy = GetCustomMonster(savedEnemy['EnemyName']);
+    newEnemy['HD'] = SafeParseInt(savedEnemy['HD']);
+    newEnemy['MaxArmor'] = SafeParseInt(savedEnemy['MaxArmor']);
+    newEnemy['Armor'] = newEnemy['MaxArmor'];
+    if (savedEnemy['DamageReduction'] != null)
+        newEnemy['DamageReduction'] = SafeParseInt(savedEnemy['DamageReduction']);
+    newEnemy['Skill'] = SafeParseInt(savedEnemy['Skill']);
+    newEnemy['Morale'] = SafeParseInt(savedEnemy['Morale']);
+    if (savedEnemy['Notes'] != null)
+        newEnemy['Notes'] = savedEnemy['Notes'];
+    UpdateEnemy(GetUniqueID(), newEnemy);
 }
 
 function UpdateEnemy(id, enemyToAdd) {
@@ -7831,6 +7936,37 @@ document.getElementById("enemyCopy").addEventListener("click", function (event) 
             UpdateEnemy(GetUniqueID(), copiedEnemy);
         }
     }
+});
+
+document.getElementById("saveEnemyButton").addEventListener("click", function (event) {
+    if (gm.selectedEnemy == -1 || gm.activeEnemies == null || gm.activeEnemies[gm.selectedEnemy] == null)
+        return;
+    var enemy = gm.activeEnemies[gm.selectedEnemy];
+    var savedEnemy = {
+        EnemyName: enemy['EnemyName'],
+        HD: SafeParseInt(enemy['HD']),
+        MaxArmor: GetEnemyMaxArmor(enemy),
+        Skill: SafeParseInt(enemy['Skill']),
+        Morale: SafeParseInt(enemy['Morale']),
+        Notes: enemy['Notes'] ?? ""
+    };
+    if (enemy['DamageReduction'] != null)
+        savedEnemy['DamageReduction'] = SafeParseInt(enemy['DamageReduction']);
+
+    var savedEnemiesPath = "Parties/" + session.currentPartyID + "/GameMaster/SavedEnemies";
+    var existingKey = null;
+    if (gm.savedEnemies != null)
+        for (const [key, value] of Object.entries(gm.savedEnemies))
+            if (value['EnemyName'] == savedEnemy['EnemyName'])
+                existingKey = key;
+
+    var onSaved = () => LogUpdateToast(i18next.t('popups.saved_enemy_success', { enemyName: savedEnemy['EnemyName'] }));
+    if (existingKey != null)
+        ConfirmWindowPopup(i18next.t('popups.saved_enemy_overwrite_confirm', { enemyName: savedEnemy['EnemyName'] }), function () {
+            set(ref(fb.db, savedEnemiesPath + "/" + existingKey), savedEnemy).then(onSaved);
+        });
+    else
+        push(ref(fb.db, savedEnemiesPath), savedEnemy).then(onSaved);
 });
 
 document.getElementById("removeMonsterButton").addEventListener("click", function (event) {

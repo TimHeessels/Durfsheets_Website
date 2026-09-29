@@ -3,10 +3,10 @@
 //node tools/bump-cache.mjs --bump     # routine deploy: increment + rewrite
 //node tools/bump-cache.mjs            # sync markers to current cacheVersion
 //node tools/bump-cache.mjs --check    # report only, exit 1 if stale
-export const applicationVersion = 24;
+export const applicationVersion = 25;
 
 //Cache marker only - bump for any file change, independent of the release number
-export const cacheVersion = 40;
+export const cacheVersion = 41;
 
 export const betaType = "internal"; //internal or external
 
