@@ -218,7 +218,7 @@ export async function BuildCharacterSheetPdf(characterInfo, characterBasicInfo, 
     }
 
     AddField(C.slotsValue, capacity, SIZE_VALUE, { name: 'slots', alignment: center });
-    AddField(C.goldValue, SafeParseInt(info['Gold']), SIZE_VALUE, { name: 'gold', alignment: center });
+    AddField(C.goldValue, SafeParseInt(info['Gold'], -9999999, 9999999), SIZE_VALUE, { name: 'gold', alignment: center });
 
     const traits = Object.values(info['Traits'] || {});
     AddField(C.notes, EntryLines(traits.map(function (t) {

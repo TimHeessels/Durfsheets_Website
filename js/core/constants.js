@@ -1,17 +1,15 @@
 
 //Stat dicts
-export const intItemStatsDict = [
-    "BoxSize",
-    "ArmorValue",
-    "DamageReduction",
-    "DepletableLightDice",
-    "PermanentLightDice",
-    "ArcaneBlocks",
-    "ArcaneStrikes",
-];
-export const stringValueStatsDict = [
-    "WeaponValue"
-]
+export const intItemStatLimits = {
+    "BoxSize": { min: 1, max: 99 },
+    "ArmorValue": { min: 0, max: 99 },
+    "DamageReduction": { min: 0, max: 99 },
+    "DepletableLightDice": { min: 0, max: 99 },
+    "PermanentLightDice": { min: 0, max: 99 },
+    "ArcaneBlocks": { min: 0, max: 99 },
+    "ArcaneStrikes": { min: 0, max: 99 },
+};
+export const damageDieOptions = [4, 6, 8, 10, 12, 20];
 export const boolItemStatsDict = [
     "IsMagical",
     "IsBroken"

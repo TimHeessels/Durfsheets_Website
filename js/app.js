@@ -16,10 +16,11 @@ import {
     convertToPredetermined, sleep, ItemSpellsEnabled
 } from './lib/helpers.js?v=41';
 import { updateSearchList } from './lib/dom-helpers.js?v=41';
+import { CreateStepper, CreateToggle, CreateSegmented } from './lib/value-controls.js?v=41';
 import d20 from './lib/d20.js?v=41';
 import { applicationVersion, IMGUR_CLIENT_ID } from './core/config.js?v=41';
 import {
-    intItemStatsDict, stringValueStatsDict, boolItemStatsDict, enemyStatblocks,
+    intItemStatLimits, damageDieOptions, boolItemStatsDict, enemyStatblocks,
     defaultValues, spellModeCapacity, traitModifiers, characterStats, researchEventsAmount,
     carousingEventsAmount, accountingEventsAmount, blunderTableAmount,
     hirelingPossibleBackgrounds, hirelingPossibleQuirks, character_possible_names
@@ -41,6 +42,10 @@ import { LoadPresetData } from './core/presets-loader.js?v=41';
 
 //VARIABLES
 const itemTipInstances = [];
+const itemStatControls = {};
+const damageControls = {};
+const harmControls = {};
+const toolkitControls = {};
 const userTipInstances = [];
 
 //Inventory variables
@@ -119,26 +124,126 @@ function SetupApp() {
     });
 
     //Setup stat boxes
-    const itemStatTypes = [[intItemStatsDict, "int"], [stringValueStatsDict, "text"], [boolItemStatsDict, "bool"]];
-    for (const [statKeys, statType] of itemStatTypes) {
-        for (const key of statKeys) {
-            const button = document.getElementById("inspectItem" + key);
-            if (!button || !button.parentElement)
-                continue;
-            button.parentElement.addEventListener("click", function () {
-                EditStat(key, statType);
-            });
-            tippy(button.parentElement, {
-                maxWidth: 300,
-                onShow(instance) {
-                    var content = GetItemStatInfo(key);
-                    if (content == null)
-                        return false;
-                    instance.setContent(content);
-                }
-            });
-        }
+    function SetupItemStatTooltip(row, statName) {
+        tippy(row, {
+            maxWidth: 300,
+            onShow(instance) {
+                var content = GetItemStatInfo(statName);
+                if (content == null)
+                    return false;
+                instance.setContent(content);
+            }
+        });
     }
+    for (const [key, limits] of Object.entries(intItemStatLimits)) {
+        const container = document.getElementById("inspectItem" + key);
+        if (!container)
+            continue;
+        itemStatControls[key] = CreateStepper(container, {
+            min: limits.min,
+            max: limits.max,
+            onChange: (newValue) => SetInspectedItemStat(key, newValue)
+        });
+        SetupItemStatTooltip(container.parentElement, key);
+    }
+    for (const key of boolItemStatsDict) {
+        const container = document.getElementById("inspectItem" + key);
+        if (!container)
+            continue;
+        itemStatControls[key] = CreateToggle(container, {
+            yesLabel: i18next.t('short_words.yes'),
+            noLabel: i18next.t('short_words.no'),
+            onChange: (newValue) => SetInspectedItemStat(key, newValue)
+        });
+        SetupItemStatTooltip(container.parentElement, key);
+    }
+    const damageChanged = () => UpdateItemDamageFromControls();
+    damageControls.dice = CreateStepper(document.getElementById("inspectItemDamageDice"), { min: 0, max: 99, onChange: damageChanged });
+    damageControls.die = CreateStepper(document.getElementById("inspectItemDamageDie"), {
+        options: damageDieOptions,
+        format: (die) => 'd' + die,
+        isActive: () => damageControls.dice != null && damageControls.dice.getValue() > 0,
+        onChange: damageChanged
+    });
+    damageControls.bonus = CreateStepper(document.getElementById("inspectItemDamageBonus"), {
+        min: -99,
+        max: 99,
+        format: (bonus) => bonus > 0 ? '+' + bonus : String(bonus),
+        isActive: (bonus) => bonus != 0,
+        onChange: damageChanged
+    });
+    for (const id of ["inspectItemDamageDice", "inspectItemDamageDie", "inspectItemDamageBonus"])
+        SetupItemStatTooltip(document.getElementById(id).parentElement, 'WeaponValue');
+
+    //Harm page controls
+    harmControls.incoming = CreateStepper(document.getElementById("toolkitDamageAmount"), { min: 1, max: 99, value: 1, isActive: () => true, onChange: toolkitDamageAmountChanged });
+    harmControls.ignoreArmor = CreateToggle(document.getElementById("ignoreArmorToggle"), { yesLabel: i18next.t('short_words.yes'), noLabel: i18next.t('short_words.no'), onChange: toolkitDamageAmountChanged });
+    harmControls.ignoreShields = CreateToggle(document.getElementById("ignoreShieldsToggle"), { yesLabel: i18next.t('short_words.yes'), noLabel: i18next.t('short_words.no'), onChange: toolkitDamageAmountChanged });
+    harmControls.drain = {};
+    for (const stat of ["STR", "DEX", "WIL", "HD"])
+        harmControls.drain[stat] = CreateStepper(document.getElementById("drain" + stat + "Stepper"), { min: 0, max: 0, onChange: UpdateHarmLimits });
+    harmControls.stress = CreateStepper(document.getElementById("stressStepper"), { min: 0, max: 0, onChange: UpdateHarmLimits });
+    harmControls.hardStress = CreateStepper(document.getElementById("hardStressStepper"), { min: 0, max: 0, onChange: UpdateHarmLimits });
+    UpdateHarmLimits();
+
+    //Downtime controls
+    toolkitControls.relax = CreateToggle(document.getElementById("relaxToggle"), {
+        yesLabel: i18next.t('short_words.yes'),
+        noLabel: i18next.t('short_words.no'),
+        onChange: (isRelaxed) => UpdateCharacterElement("IsRelaxed", isRelaxed)
+    });
+    toolkitControls.nightRestAwake = CreateToggle(document.getElementById("nightRestAwakeToggle"), {
+        yesLabel: i18next.t('short_words.yes'),
+        noLabel: i18next.t('short_words.no'),
+        onChange: (value) => NightRestToggled("awake", value)
+    });
+    toolkitControls.nightRestWound = CreateToggle(document.getElementById("nightRestWoundToggle"), {
+        yesLabel: i18next.t('short_words.yes'),
+        noLabel: i18next.t('short_words.no'),
+        onChange: (value) => NightRestToggled("wound", value)
+    });
+    toolkitControls.nightRestStress = CreateToggle(document.getElementById("nightRestStressToggle"), {
+        yesLabel: i18next.t('short_words.yes'),
+        noLabel: i18next.t('short_words.no'),
+        onChange: (value) => NightRestToggled("stress", value)
+    });
+    toolkitControls.bookKeeper = CreateToggle(document.getElementById("bookKeeperToggle"), {
+        yesLabel: i18next.t('short_words.yes'),
+        noLabel: i18next.t('short_words.no'),
+        onChange: BookKeeperToggled
+    });
+    toolkitControls.researchLevel = CreateStepper(document.getElementById("toolkitSpellResearchLevel"), { min: 1, max: 5, value: 1, isActive: () => true, onChange: toolkitSpellResearchLevelChanged });
+
+    //XP controls
+    toolkitControls.xpMode = CreateSegmented(document.getElementById("xpModeToggle"), {
+        options: [{ value: 'gain', label: i18next.t('mode_gain') }, { value: 'lose', label: i18next.t('mode_lose') }],
+        onChange: toolkitXPAmountChanged
+    });
+    toolkitControls.xpAmount = CreateStepper(document.getElementById("toolkitXPAmount"), { min: 0, max: 9999999, bigSteps: [10, 100], wide: true, onChange: toolkitXPAmountChanged });
+
+    //Gold controls
+    toolkitControls.goldMode = CreateSegmented(document.getElementById("goldModeToggle"), {
+        options: [{ value: 'gain', label: i18next.t('mode_gain') }, { value: 'spend', label: i18next.t('mode_spend') }],
+        onChange: toolkitGoldAmountChanged
+    });
+    toolkitControls.goldAmount = CreateStepper(document.getElementById("toolkitGoldAmount"), { min: 0, max: 9999999, bigSteps: [10, 100], wide: true, onChange: toolkitGoldAmountChanged });
+    toolkitControls.goldAsXP = CreateToggle(document.getElementById("goldGainAlsoGainXPToggle"), {
+        yesLabel: i18next.t('short_words.yes'),
+        noLabel: i18next.t('short_words.no'),
+        onChange: toolkitGoldAmountChanged
+    });
+
+    //Camp controls
+    toolkitControls.useSupply = CreateToggle(document.getElementById("useSupplyForRepairToggle"), {
+        value: true,
+        yesLabel: i18next.t('short_words.yes'),
+        noLabel: i18next.t('short_words.no'),
+        onChange: UpdateRepairArmorSupplyLock
+    });
+    toolkitControls.repairAmount = CreateStepper(document.getElementById("toolkitRepairArmorAmount"), { min: 1, max: 99, value: SafeParseInt(defaultValues['armorRestoredPerSupply']), isActive: () => true, onChange: UpdateRepairArmorInfo });
+    UpdateRepairArmorSupplyLock();
+
+    document.getElementById('searchItemInput').placeholder = i18next.t('search_items_placeholder');
 
     var enemyStatTippies = [];
     for (const key of enemyStatblocks) {
@@ -471,14 +576,7 @@ function SetupActiveParty() {
         }
         else
             session.hasBookKeeper = false;
-        if (session.hasBookKeeper)
-            document.getElementById("bookKeeperState").textContent = i18next.t('book_keeper_active');
-        else
-            document.getElementById("bookKeeperState").textContent = "";
-
-        document.getElementById("hireBookKeeper").textContent = session.hasBookKeeper
-            ? i18next.t('fire_bookkeeper_button')
-            : i18next.t('hire_bookkeeper_button', { goldAmount: defaultValues['bookKeeperCost'] });
+        toolkitControls.bookKeeper.setValue(session.hasBookKeeper);
         UpdateTaxCost();
     });
 
@@ -1946,8 +2044,7 @@ document.getElementById("ConfirmPlayerButton").addEventListener("click", async f
 
         //Gold transfer
         if (playerSelectOption == 'transferGold') {
-            var goldSpendText = document.getElementById('toolkitGoldSpend').value;
-            var goldSpendAmount = SafeParseInt(goldSpendText, 0, 999999);
+            var goldSpendAmount = toolkitControls.goldAmount.getValue();
             if (goldSpendAmount > 0) {
                 ConfirmWindowPopup(i18next.t('popups.give_gold_confirm_message', { goldSpendAmount: goldSpendAmount, newOwnerCharacterName: newOwnerCharacterName }), function () {
                     var newGoldAmount = lastKnownVariables['Gold'] - goldSpendAmount;
@@ -1956,6 +2053,7 @@ document.getElementById("ConfirmPlayerButton").addEventListener("click", async f
                     set(ref(fb.db, "Parties/" + session.currentPartyID + "/Characters/" + ui.currentSelectedRadioPlayer + "/Gold"), increment(goldSpendAmount));
                     AddToLog(i18next.t('popups.give_gold_success', { oldOwnerCharacterName: oldOwnerCharacterName, goldSpendAmount: goldSpendAmount, newOwnerCharacterName: newOwnerCharacterName }));
                     CloseConfirmPlayerMenu();
+                    ResetGoldPage();
                 });
             }
         }
@@ -1982,8 +2080,7 @@ function CloseConfirmPlayerMenu() {
 }
 
 document.getElementById("transferGoldButton").addEventListener("click", function (event) {
-    var goldSpendText = document.getElementById('toolkitGoldSpend').value;
-    var goldSpendAmount = SafeParseInt(goldSpendText, 0, 999999);
+    var goldSpendAmount = toolkitControls.goldAmount.getValue();
     if (goldSpendAmount < 1)
         return;
     if ((lastKnownVariables['Gold'] - goldSpendAmount < 0)) {
@@ -2508,12 +2605,11 @@ document.getElementById("createNewItemButton").addEventListener("click", functio
 
 function AddCategoryButton(categoryName) {
     allItemPresetCategories.push(categoryName);
-    var newButton = document.createElement("Button");
+    var newButton = document.createElement("button");
+    newButton.type = "button";
     newButton.id = "SelectPresetItemCategory_" + categoryName;
-    newButton.classList.add("ModuleButton");
-    newButton.classList.add("type-button");
     newButton.textContent = i18next.t('item_category_' + categoryName);
-    newButton.addEventListener("click", async function (event) {
+    newButton.addEventListener("click", function (event) {
         SelectPresetItemCategory(categoryName);
     });
     document.getElementById('ItemSearchCategoryButtons').appendChild(newButton);
@@ -2540,60 +2636,70 @@ function SelectPresetItemCategory(categoryName) {
         presetItemCategoriesActive = ["all"];
 
     allItemPresetCategories.forEach(element => {
-
-        document.getElementById('SelectPresetItemCategory_' + element).className = "ModuleButton type-button "
-        if (presetItemCategoriesActive.includes(element))
-            document.getElementById('SelectPresetItemCategory_' + element).className += "selectedButton"
+        document.getElementById('SelectPresetItemCategory_' + element).setAttribute('aria-pressed', presetItemCategoriesActive.includes(element));
     });
 
     UpdateSearchListItems();
 }
 
+//Filter the preset item table on search text and categories
 function UpdateSearchListItems() {
-    updateSearchList("searchItemInput", "searchItemList", presetItemCategoriesActive);
+    var filter = document.getElementById('searchItemInput').value.toUpperCase();
+    var showAll = presetItemCategoriesActive.includes("all");
+    var shownCount = 0;
+    document.querySelectorAll('#searchItemList .ItemTableRow').forEach(row => {
+        var visible = row.dataset.name.toUpperCase().includes(filter)
+            && (showAll || presetItemCategoriesActive.includes(row.dataset.presetcategory));
+        row.style.display = visible ? "" : "none";
+        if (visible)
+            shownCount++;
+    });
+    document.getElementById('presetItemCount').textContent = i18next.t('item_count', { count: shownCount });
 }
 
 //This rebuilds the list of preset items
 function UpdatePresetItemList() {
 
-    //Add all preset items to the search list
-    var ul = document.getElementById("searchItemList");
-    while (ul.firstChild) {
-        ul.removeChild(ul.firstChild);
-    }
+    //Add all preset items to the table
+    var list = document.getElementById("searchItemList");
+    list.innerHTML = "";
 
-    var presetitemsToFillIntoList = [];
+    var presetRows = {};
 
     for (const [presetItemKey, presetItemData] of Object.entries(presets.databasePresetItems)) {
 
         if (presetItemData.table != "shop")
             continue;
 
-        var li = document.createElement("li");
-        li.appendChild(document.createTextNode(''));
-        var completeItemName = "";
         let presetItem = GetPresetItemByKey(presetItemKey);
 
-        //Item name
-        completeItemName = '<a nohref><div class = "SearchRowWide"> <b class="BoldTitle">' + presetItem.ItemName + '</b></div>';
+        var row = document.createElement("div");
+        row.className = "ItemTableRow";
+        row.dataset.name = presetItem.ItemName;
+        row.dataset.presetcategory = presetItemData.category;
 
-        //Extra info
-        completeItemName += '<div class= "SearchRowWide">' + presetItem['ExtraInfo'] + '</div>';
+        var nameCell = document.createElement("b");
+        nameCell.textContent = presetItem.ItemName;
 
-        //Item size
+        var effectCell = document.createElement("span");
+        effectCell.className = "ItemTableEffect";
+        effectCell.innerHTML = presetItem['ExtraInfo'] ? presetItem['ExtraInfo'] : "—";
+
         var itemSize = SafeParseInt(presetItem.BoxSize);
         if (itemSize <= 0) itemSize = 1;
-        completeItemName += '<div class= "SearchRowNarrow">' + itemSize + '</div>';
+        var sizeCell = document.createElement("b");
+        sizeCell.className = "ItemTableNumber";
+        sizeCell.textContent = itemSize;
 
-        //Item cost
-        var itemPrice = SafeParseInt(presetItem.ItemValue);
-        completeItemName += '<div class= "SearchRowNarrow">' + itemPrice + ' gold</div></a>';
+        var priceCell = document.createElement("b");
+        priceCell.className = "ItemTableNumber";
+        priceCell.textContent = i18next.t('price_gp', { price: SafeParseInt(presetItem.ItemValue) });
 
-        li.innerHTML = completeItemName;
-        li.dataset.presetcategory = presetItemData.category;
-
-        li.addEventListener("click", async function (event) {
-            console.log("presetItemKey: " + presetItemKey);
+        var addButton = document.createElement("button");
+        addButton.type = "button";
+        addButton.className = "BlockButton isSmall";
+        addButton.textContent = i18next.t('short_words.add');
+        addButton.addEventListener("click", function (event) {
             if (presetItemKey == "spellbook") {
                 ConfirmWindowPopup(i18next.t('popups.generate_spellbook_confirm'), function () {
                     AddItemPopup(GenerateRandomSpellbook(), false);
@@ -2605,23 +2711,15 @@ function UpdatePresetItemList() {
                 AddItemPopup(presetItem, false);
         });
 
-        presetitemsToFillIntoList[presetItem.ItemName] = li;
+        row.append(nameCell, effectCell, sizeCell, priceCell, addButton);
+        presetRows[presetItem.ItemName] = row;
     }
 
-    const itemNames = Object.keys(presetitemsToFillIntoList);
-
-    // Sort them alphabetically
-    itemNames.sort((a, b) => a.localeCompare(b));
-
-    // Loop through in order
-    for (const name of itemNames) {
-        ul.appendChild(presetitemsToFillIntoList[name]);
-    }
-
-    //Update the list for the first time
-    UpdateSearchListItems();
+    // Add them alphabetically
+    Object.keys(presetRows).sort((a, b) => a.localeCompare(b)).forEach(name => list.appendChild(presetRows[name]));
 
     //Setup preset item categories
+    allItemPresetCategories = [];
     document.getElementById('ItemSearchCategoryButtons').innerHTML = "";
     AddCategoryButton("all");
     AddCategoryButton("tool");
@@ -2631,14 +2729,11 @@ function UpdatePresetItemList() {
     AddCategoryButton("magic");
     AddCategoryButton("oddity");
     SelectPresetItemCategory("all");
-
-    //Link onkey events
-
-    document.getElementById('searchItemInput').addEventListener("keyup", function (event) {
-        UpdateSearchListItems();
-    });
-
 }
+
+document.getElementById('searchItemInput').addEventListener("input", function (event) {
+    UpdateSearchListItems();
+});
 
 async function AddItemPopup(presetItem, showItemEditName) {
     const { isConfirmed, value } = await Swal.fire({
@@ -3021,7 +3116,7 @@ async function SellCurrentItem() {
         sellValue = SafeParseInt(url);
         if (sellValue > 0) {
             SetStatistic("OtherGainedGold", sellValue);
-            UpdateCharacterElement("Gold", SafeParseInt(lastKnownVariables['Gold'] + sellValue, 0, 9999999));
+            UpdateCharacterElement("Gold", SafeParseInt(lastKnownVariables['Gold'] + sellValue, -9999999, 9999999));
             inspectItemModal.style.display = "none";
             RemoveItem(inventory.itemIDInspecting);
             AddToLog(i18next.t('popups.sold_item_success', { characterName: lastKnownVariables['CharacterName'], itemName: itemName, sellValue: sellValue }));
@@ -3180,51 +3275,6 @@ function RemoveItem(itemToRemove) {
         inventory.itemIDInspecting = -1;
 }
 
-async function EditStat(statName, type) {
-    var typeResult = null;
-    if (type == 'int') {
-        const { value: url } = await Swal.fire({
-            input: "number",
-            inputLabel: i18next.t('stat_boxes.' + statName + "_name"),
-            inputPlaceholder: "Enter new value"
-        });
-        if (url)
-            typeResult = SafeParseInt(url);
-    }
-    if (type == 'text') {
-        const { value: url } = await Swal.fire({
-            input: "text",
-            inputLabel: i18next.t('stat_boxes.' + statName + "_name"),
-            inputPlaceholder: "Enter new value"
-        });
-        if (url)
-            typeResult = url;
-    }
-    if (type == 'bool') {
-        console.log("Bool");
-        await Swal.fire({
-            title: i18next.t('stat_boxes.' + statName + "_name"),
-            showCancelButton: true,
-            cancelButtonText: "No",
-            confirmButtonText: "Yes"
-        }).then((allResult) => {
-            typeResult = allResult.isConfirmed;
-            console.log("typeResult: " + typeResult);
-        });
-    }
-
-    if (typeResult != null) {
-
-        inventory.itemList[inventory.itemIDInspecting][statName] = typeResult;
-        if (type == 'int')
-            SetItemStatBlockInt(statName);
-        if (type == 'bool')
-            SetItemStatBlockBool(statName);
-        if (type == 'text')
-            SetItemStatBlockString(statName);
-    }
-}
-
 //Save the information on the modal to the item and push to database
 function SaveItem() {
 
@@ -3375,7 +3425,7 @@ async function InspectItem(itemToInspect) {
 
         SetItemStatBlockInt('ArmorValue');
         SetItemStatBlockInt('DamageReduction');
-        SetItemStatBlockString('WeaponValue');
+        SetItemDamageBlock();
         SetItemStatBlockInt('BoxSize');
         SetItemStatBlockInt('DepletableLightDice');
         SetItemStatBlockInt('PermanentLightDice');
@@ -3387,31 +3437,71 @@ async function InspectItem(itemToInspect) {
         RebuildItemSpellList();
     }
 }
-function SetItemStatBlockString(elementID) {
-    var stringValue = inventory.itemList[inventory.itemIDInspecting][elementID];
-    var element = document.getElementById("inspectItem" + elementID);
-    element.textContent = stringValue;
-    element.classList.toggle('isActive', stringValue != null && String(stringValue).trim() != "" && String(stringValue).trim() != "0");
+function SetInspectedItemStat(statName, value) {
+    if (inventory.itemList[inventory.itemIDInspecting] == null)
+        return;
+    inventory.itemList[inventory.itemIDInspecting][statName] = value;
 }
 
 function SetItemStatBlockBool(elementID) {
 
     var boolValue = SafeParseBool(inventory.itemList[inventory.itemIDInspecting][elementID]);
     inventory.itemList[inventory.itemIDInspecting][elementID] = boolValue;
-    var element = document.getElementById("inspectItem" + elementID);
-    element.textContent = boolValue ? i18next.t('short_words.yes') : i18next.t('short_words.no');
-    element.classList.toggle('isActive', boolValue);
+    itemStatControls[elementID].setValue(boolValue);
 }
 
-function SetItemStatBlockInt(elementID, minAmount = 0) {
+function SetItemStatBlockInt(elementID) {
 
-    var intValue = SafeParseInt(inventory.itemList[inventory.itemIDInspecting][elementID]);
-    if (intValue < minAmount)
-        intValue = minAmount;
+    var limits = intItemStatLimits[elementID];
+    var intValue = SafeParseInt(inventory.itemList[inventory.itemIDInspecting][elementID], limits.min, limits.max);
     inventory.itemList[inventory.itemIDInspecting][elementID] = intValue;
-    var element = document.getElementById("inspectItem" + elementID);
-    element.textContent = intValue;
-    element.classList.toggle('isActive', intValue > 0);
+    itemStatControls[elementID].setValue(intValue);
+}
+
+//Damage is stored as a dice string ("2", "1d6", "2d8+2") and edited as dice/die/bonus
+function ParseDamageString(damageString) {
+    var damage = { dice: 0, die: 6, bonus: 0 };
+    var text = String(damageString ?? "").trim();
+    var match = text.match(/^(\d*)\s*d\s*(\d+)\s*(?:([+-])\s*(\d+))?$/i);
+    if (match) {
+        damage.dice = match[1] == "" ? 1 : SafeParseInt(match[1], 0, 99);
+        var dieSize = SafeParseInt(match[2]);
+        damage.die = damageDieOptions.reduce((closest, option) => Math.abs(option - dieSize) < Math.abs(closest - dieSize) ? option : closest);
+        damage.bonus = SafeParseInt(match[4], 0, 99) * (match[3] == '-' ? -1 : 1);
+    }
+    else
+        damage.bonus = SafeParseInt(text, -99, 99);
+    return damage;
+}
+
+function ComposeDamageString(damage) {
+    if (damage.dice <= 0)
+        return String(damage.bonus);
+    return damage.dice + 'd' + damage.die + (damage.bonus > 0 ? '+' + damage.bonus : damage.bonus < 0 ? String(damage.bonus) : '');
+}
+
+function SetItemDamageBlock() {
+    var damage = ParseDamageString(inventory.itemList[inventory.itemIDInspecting]['WeaponValue']);
+    damageControls.dice.setValue(damage.dice);
+    damageControls.die.setValue(damage.die);
+    damageControls.bonus.setValue(damage.bonus);
+    //Only show the stored value, values the controls can't represent (e.g. "2d6+1d4") stay untouched until edited
+    RefreshItemDamageSummary(String(inventory.itemList[inventory.itemIDInspecting]['WeaponValue'] ?? "").trim());
+}
+
+function UpdateItemDamageFromControls() {
+    var damageString = ComposeDamageString({
+        dice: damageControls.dice.getValue(),
+        die: damageControls.die.getValue(),
+        bonus: damageControls.bonus.getValue()
+    });
+    SetInspectedItemStat('WeaponValue', damageString);
+    RefreshItemDamageSummary(damageString);
+}
+
+function RefreshItemDamageSummary(damageString) {
+    damageControls.die.setValue(damageControls.die.getValue()); //Refresh highlight, depends on dice
+    document.getElementById("inspectItemWeaponValueSummary").textContent = (damageString == "0" || damageString == "") ? "" : damageString;
 }
 
 //Equip toggle
@@ -3881,8 +3971,6 @@ function SelectCharacter(idToSelect) {
     levelupModal.style.display = "none";
     editTraitModal.style.display = "none";
 
-    CollapseAllToolTabs();
-    activeTab = -1;
     TogglePartyOverview(character.selectedCharacter == -1);
     UpdateCharacterButtons();
 
@@ -3931,6 +4019,7 @@ async function setCharacterFirebaseData() {
     await FirebaseRelaxStatus();
     await FirebaseUpdateStatistics();
 
+    OpenLastToolkitTab();
     document.getElementById('Character').style.opacity = 1;
     switchingCharacter = false;
 }
@@ -4002,8 +4091,46 @@ function OffAllCharacterListeners() {
 // Initialize character note Quill
 const characterNoteQuill = new Quill('#characterNote-editor-container', {
     theme: 'snow',
-    formats: quilFormats
+    formats: quilFormats,
+    modules: {
+        toolbar: {
+            container: '#characterNoteToolbar',
+            handlers: {
+                textmode: function () {
+                    this.quill.format('header', false, 'user');
+                    UpdateNotesModeButtons();
+                },
+                headingmode: function () {
+                    this.quill.format('header', 2, 'user');
+                    UpdateNotesModeButtons();
+                },
+                clearformat: function () {
+                    var range = this.quill.getSelection();
+                    if (range == null)
+                        return;
+                    if (range.length > 0)
+                        this.quill.removeFormat(range.index, range.length, 'user');
+                    else {
+                        ['bold', 'italic', 'underline', 'link'].forEach(format => this.quill.format(format, false, 'user'));
+                        this.quill.formatLine(range.index, 1, { header: false, list: false }, 'user');
+                    }
+                    UpdateNotesModeButtons();
+                }
+            }
+        }
+    }
 });
+
+//Text / heading toggle follows the line the cursor is on
+function UpdateNotesModeButtons() {
+    var range = characterNoteQuill.getSelection();
+    var isHeading = range != null && characterNoteQuill.getFormat(range)['header'] != null;
+    document.getElementById('notesTextModeButton').setAttribute('aria-pressed', !isHeading);
+    document.getElementById('notesHeadingModeButton').setAttribute('aria-pressed', isHeading);
+}
+characterNoteQuill.on('editor-change', UpdateNotesModeButtons);
+UpdateNotesModeButtons();
+
 function FirebaseUpdatePlayerNotes() {
     return new Promise((resolve, reject) => {
 
@@ -4044,6 +4171,7 @@ function FirebaseUpdateCharacterName() {
         onValue(characterNameChangesRef, (snapshot) => {
             lastKnownVariables['CharacterName'] = snapshot?.val() || "Name";
             document.getElementById('CharacterNameString').textContent = lastKnownVariables['CharacterName'];
+            UpdateCharacterSettingsPage();
             resolve();
         });
     });
@@ -4080,10 +4208,14 @@ function FirebaseUpdateCharacterType() {
                 document.getElementById("XPToNextLevel").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
 
                 //Toolbar            
-                document.getElementById("toolkitTabButtonHD").style.display = isStaticCharacter ? "none" : "block";
-                document.getElementById("toolkitTabButtonXP").style.display = lastKnownVariables['CharacterType'] == "Player" ? "block" : "none";
-                document.getElementById("toolkitTabButtonRestore").style.display = isStaticCharacter ? "none" : "block";
-                document.getElementById("toolkitTabButtonDownTime").style.display = isStaticCharacter ? "none" : "block";
+                document.getElementById("toolkitTabButtonHD").style.display = isStaticCharacter ? "none" : "";
+                document.getElementById("toolkitTabButtonXP").style.display = lastKnownVariables['CharacterType'] == "Player" ? "" : "none";
+                document.getElementById("toolkitTabButtonRestore").style.display = isStaticCharacter ? "none" : "";
+                document.getElementById("toolkitTabButtonDownTime").style.display = isStaticCharacter ? "none" : "";
+
+                //A live type change can hide the open tab, the initial load opens it in setCharacterFirebaseData
+                if (!switchingCharacter && document.getElementById('toolkitTabButton' + activeToolkitTab).style.display == "none")
+                    OpenLastToolkitTab();
             }
             resolve();
         });
@@ -4202,6 +4334,8 @@ function FirebaseUpdateStats() {
                 document.getElementById('SKILLString').innerHTML = "<div " + (strDrained ? 'class="cantCastSpell"' : '') + ">" + lastKnownVariables['Stats']['STR'] + (strDrained ? "/" + (lastKnownVariables['Stats']['STR'] + lastKnownVariables['Stats']['STRDrain']) : "") + "</div>";
 
                 UpdateBackpackCarryingCapacity();
+                UpdateHarmLimits();
+                RefreshToolkitInfo();
             }
 
             resolve();
@@ -4220,6 +4354,7 @@ function FirebaseUpdateHDDrain() {
             }
             else
                 lastKnownVariables['HDDrain'] = 0;
+            RefreshToolkitInfo();
             resolve();
         });
     });
@@ -4237,23 +4372,58 @@ function FirebaseUpdateHD() {
             else
                 lastKnownVariables['HD'] = 0;
             UpdateHDText();
+            UpdateHarmLimits();
             resolve();
         });
     });
 }
 
+//Keeps every toolkit info list in sync with the latest character data
+function RefreshToolkitInfo() {
+    if (lastKnownVariables['Stats'] == null || inventory.itemList == null)
+        return;
+    UpdateRestoreText();
+    UpdateRepairArmorSupplyLock();
+    UpdateTaxCost();
+    toolkitSpellResearchLevelChanged();
+}
+
 function UpdateTaxCost() {
     var taxTrait = GetTraitModifier('tax_deduction_mod');
     var taxChange = taxTrait['Result'];
-    var taxPay = SafeParseInt((lastKnownVariables['HD'] * 30) + taxChange);
-    if (taxChange == 0)
-        document.getElementById("TaxCostText").textContent = i18next.t('tax_pay_explain', { cost: taxPay });
-    else
-        document.getElementById("TaxCostText").textContent = i18next.t('tax_pay_explain_changed', { oldCost: (taxPay - taxChange), cost: taxPay, traitName: taxTrait['TraitName'] });
+    var baseCost = SafeParseInt(lastKnownVariables['HD'] * 30);
+    var taxPay = SafeParseInt(baseCost + taxChange);
+    var finalCost = session.hasBookKeeper ? Math.round(taxPay * .5) : taxPay;
 
-    if (session.hasBookKeeper)
-        document.getElementById("TaxCostText").innerHTML += "<br>" + i18next.t('tax_pay_halved', { cost: Math.round(taxPay * .5) });
+    var taxText = "<p>" + i18next.t('tax_pay_explain') + "</p><div class=\"InfoList\">";
+    taxText += "<div class=\"InfoRow isBase\"><span>" + i18next.t('tax_row_base', { hd: SafeParseInt(lastKnownVariables['HD']) }) + "</span><b>" + baseCost + "</b></div>";
+    var traitLabel = taxTrait['TraitName'] != "" ? taxTrait['TraitName'] : i18next.t('tax_row_trait');
+    taxText += "<div class=\"InfoRow" + (taxChange != 0 ? " isApplied" : "") + "\"><span>" + traitLabel + "</span><b>" + FormatSignedValue(taxChange) + "</b></div>";
+    taxText += "<div class=\"InfoRow" + (session.hasBookKeeper ? " isApplied" : "") + "\"><span>" + i18next.t('tax_row_bookkeeper') + "</span><b>" + FormatSignedValue(finalCost - taxPay) + "</b></div>";
+    taxText += "<div class=\"InfoRow isTotal\"><span>" + i18next.t('tax_row_total') + "</span><b>" + i18next.t('tax_row_total_value', { cost: finalCost }) + "</b></div>";
+    //Whatever can't be paid with gold is taken from XP (debt counts as 0 gold)
+    var xpDeducted = Math.max(0, finalCost - SafeParseInt(lastKnownVariables['Gold']));
+    taxText += "<div class=\"InfoRow" + (xpDeducted > 0 ? " isWarning" : "") + "\"><span>" + i18next.t('tax_row_xp') + "</span><b>" + (xpDeducted > 0 ? i18next.t('tax_row_xp_value', { xp: xpDeducted }) : 0) + "</b></div>";
+    document.getElementById("TaxCostText").innerHTML = taxText + "</div>";
+    UpdateCarousingInfo();
+}
 
+function UpdateCarousingInfo() {
+    var hd = SafeParseInt(lastKnownVariables['HD']);
+    var gold = SafeParseInt(lastKnownVariables['Gold']);
+    var minCost = (1 + hd) * 100;
+    var maxCost = (6 + hd) * 100;
+    var maxDebt = maxCost - lastKnownVariables['Gold'];
+
+    var infoText = "<div class=\"InfoRow isBase\"><span>" + i18next.t('carousing_row_cost', { hd: hd }) + "</span><b>" + minCost + " - " + maxCost + "</b></div>";
+    infoText += "<div class=\"InfoRow isApplied\"><span>" + i18next.t('carousing_row_xp') + "</span><b>" + Math.floor(Math.min(minCost, gold) * .5) + " - " + Math.floor(Math.min(maxCost, gold) * .5) + "</b></div>";
+    infoText += "<div class=\"InfoRow" + (maxDebt > 0 ? " isWarning" : "") + "\"><span>" + i18next.t('carousing_row_debt') + "</span><b>" + (maxDebt > 0 ? i18next.t('carousing_row_debt_value', { debt: maxDebt }) : 0) + "</b></div>";
+    infoText += "<div class=\"InfoRow isBase\"><span>" + i18next.t('carousing_row_event') + "</span><b>" + i18next.t('carousing_row_event_value') + "</b></div>";
+    document.getElementById("carousingInfo").innerHTML = infoText;
+}
+
+function FormatSignedValue(value) {
+    return (value > 0 ? "+" : "") + value;
 }
 
 function UpdateHDText() {
@@ -4277,6 +4447,8 @@ function FirebaseUpdateWounds() {
                 var wounds = SafeParseInt(lastKnownVariables['Wounds'], 0, 999);;
                 document.getElementById('WoundsString').textContent = wounds;
             }
+            UpdateHarmLimits();
+            RefreshToolkitInfo();
             resolve();
         });
     });
@@ -4289,6 +4461,8 @@ function FirebaseUpdateXP() {
         onValue(XPChangesRef, (snapshot) => {
             lastKnownVariables['XP'] = SafeParseInt(snapshot?.val() || 0);
             document.getElementById('XPString').textContent = lastKnownVariables['XP'];
+            toolkitXPAmountChanged();
+            toolkitGoldAmountChanged();
             var NextLevelXPReq = GetNextLevelXP(lastKnownVariables['HD']);
             var XPLeft = NextLevelXPReq - lastKnownVariables['XP'];
             var canLevelUp = XPLeft <= 0;
@@ -4361,6 +4535,7 @@ function FirebaseUpdateTraits() {
                     }
                 }
             }
+            RefreshToolkitInfo();
             resolve();
         });
     });
@@ -4395,6 +4570,8 @@ function FirebaseUpdateItems() {
                     UpdateArcaneBoxes();
                     UpdateLightDiceInfo();
                     UpdateArmorInfo();
+                    UpdateHarmLimits();
+                    RefreshToolkitInfo();
                 }
                 resolve();
             });
@@ -4411,6 +4588,8 @@ function FirebaseUpdateArmor() {
         onValue(ArmorChangesRef, (snapshot) => {
             lastKnownVariables['Armor']['Current'] = SafeParseInt(snapshot?.val() || 0);
             UpdateArmorInfo();
+            UpdateHarmLimits();
+            RefreshToolkitInfo();
             resolve();
         });
     });
@@ -4447,10 +4626,15 @@ function FirebaseUpdateGold() {
 
         GoldChangesRef = ref(fb.db, 'Parties/' + session.currentPartyID + '/Characters/' + character.selectedCharacter + "/Gold");
         onValue(GoldChangesRef, (snapshot) => {
-            lastKnownVariables['Gold'] = SafeParseInt(snapshot?.val() || 0);
+            //Negative gold = debt
+            lastKnownVariables['Gold'] = SafeParseInt(snapshot?.val() || 0, -9999999, 9999999);
             var goldDiv = document.getElementById("StoredGoldString");
-            if (goldDiv != null)
+            if (goldDiv != null) {
                 goldDiv.textContent = lastKnownVariables['Gold'];
+                goldDiv.classList.toggle('isDebt', lastKnownVariables['Gold'] < 0);
+            }
+            toolkitGoldAmountChanged();
+            UpdateTaxCost();
             resolve();
         });
     });
@@ -4502,19 +4686,53 @@ function SetStatistic(key, increase, specificCharacter = -1) {
 
 function DisplayStatistics(statisticsList) {
     var statisticsElement = document.getElementById('statisticsList');
-    if (statisticsList == null) {
-        statisticsElement.innerHTML = i18next.t('short_words.none');
-        return;
-    }
-    if (Object.entries(statisticsList).length < 1) {
-        statisticsElement.innerHTML = i18next.t('short_words.none');
+    statisticsElement.innerHTML = "";
+    if (statisticsList == null || Object.entries(statisticsList).length < 1) {
+        var emptyRow = document.createElement("div");
+        emptyRow.className = "ItemStatText isMuted";
+        emptyRow.textContent = i18next.t('no_statistics');
+        statisticsElement.appendChild(emptyRow);
         return;
     }
 
-    statisticsElement.innerHTML = "";
+    //Statistic texts read "Label: value", show them as label/value rows
     for (const [key, value] of Object.entries(statisticsList)) {
-        statisticsElement.innerHTML += "<br>" + i18next.t('statistics.' + key, { value: value });
+        var text = i18next.t('statistics.' + key, { value: value });
+        var splitIndex = text.lastIndexOf(':');
+        var row = document.createElement("div");
+        row.className = "ItemStatRow StatisticRow";
+        var label = document.createElement("span");
+        var amount = document.createElement("b");
+        label.textContent = splitIndex > -1 ? text.substring(0, splitIndex) : text;
+        amount.textContent = splitIndex > -1 ? text.substring(splitIndex + 1).trim() : "";
+        row.append(label, amount);
+        statisticsElement.appendChild(row);
     }
+}
+
+//Portrait preview, falls back to the first letter of the name
+function SetPortraitPreview(imageUrl) {
+    var preview = document.getElementById('characterPortraitPreview');
+    if (imageUrl) {
+        preview.style.backgroundImage = "url('" + imageUrl + "')";
+        preview.textContent = "";
+    }
+    else {
+        preview.style.backgroundImage = "";
+        preview.textContent = String(lastKnownVariables['CharacterName'] ?? "").charAt(0).toUpperCase();
+    }
+}
+
+function UpdateCharacterSettingsPage() {
+    if (character.selectedCharacter == -1)
+        return;
+    var characterName = lastKnownVariables['CharacterName'] ?? "";
+    document.getElementById('removeCharacterExplain').textContent = i18next.t('remove_character_explain', { characterName: characterName });
+    document.getElementById('RemoveCharacterButton').textContent = i18next.t('remove_character_button', { characterName: characterName });
+
+    var background = character.characterButtons?.[character.selectedCharacter]?.style.backgroundImage ?? "";
+    var imageUrl = background.match(/url\(["']?(.*?)["']?\)/)?.[1];
+    SetPortraitPreview(imageUrl);
 }
 
 function UpdateArmorInfo() {
@@ -5013,7 +5231,8 @@ function UpdateItemSlots(itemToFill) {
         }
 
         //Weapon value
-        if (thisItemWeaponValue != "" || thisItemWeaponValue != "0") {
+        var weaponValueText = String(thisItemWeaponValue ?? "").trim();
+        if (weaponValueText != "" && weaponValueText != "0") {
 
             var weaponDamage = thisItemBroken ? 1 : thisItemWeaponValue;
 
@@ -5240,7 +5459,7 @@ function UpdateItemSlots(itemToFill) {
     //Set to open the 'add item' tab on empty item clicks
     const boxes = document.querySelectorAll('.addItemSlot');
     boxes.forEach(box => {
-        box.addEventListener('click', function () { ToggleTab("Items", true) });
+        box.addEventListener('click', function () { OpenToolkitTab("Items", true) });
     });
     if (inventory.currentOpenInventory == "")
         inventory.currentOpenInventory = "backpack";
@@ -5360,11 +5579,11 @@ function RemoveCharacterElement(keyToChange, isBasicElement = false) {
 
 //Click events
 //TOOLKIT BUTTONS
-var activeTab = -1;
+var activeToolkitTab = "HD";
 var toolkitTabButtons = ["HD", "XP", "Gold", "DownTime", "Restore", "Items", "CharacterSettings", "Notes"];
 toolkitTabButtons.forEach(element => {
     document.getElementById("toolkitTabButton" + element).addEventListener("click", function (event) {
-        ToggleTab(element);
+        OpenToolkitTab(element);
     });
 });
 
@@ -5375,35 +5594,40 @@ document.getElementById("traitsTitle").addEventListener("click", function (event
     AddTrait(newTrait, true);
 });
 
-function ToggleTab(tabToActivate, forceOpenAndScroll = false) {
-    CollapseAllToolTabs();
-    if (activeTab != tabToActivate || forceOpenAndScroll) {
-        document.getElementById('toolkitTabButton' + tabToActivate).className = "ModuleButton selectedButton";
-        activeTab = tabToActivate;
-        document.getElementById('toolkitTab' + tabToActivate).style = "display:block";
-    }
-    else
-        activeTab = -1;
+//Keep the last opened tab open, unless this character can't use it
+function OpenLastToolkitTab() {
+    if (document.getElementById('toolkitTabButton' + activeToolkitTab).style.display == "none")
+        activeToolkitTab = toolkitTabButtons.find(tab => document.getElementById('toolkitTabButton' + tab).style.display != "none");
+    OpenToolkitTab(activeToolkitTab);
+}
 
-    if (forceOpenAndScroll)
-        document.getElementById('toolkitTabButton' + tabToActivate).scrollIntoView({ top: 0, behavior: 'smooth' });
+//One toolkit tab is always open, opening a tab resets its content
+function OpenToolkitTab(tabToActivate, scrollIntoView = false) {
+    CollapseAllToolTabs();
+    activeToolkitTab = tabToActivate;
+    var tabButton = document.getElementById('toolkitTabButton' + tabToActivate);
+    tabButton.classList.add("isSelected");
+    tabButton.setAttribute('aria-selected', true);
+    document.getElementById('toolkitTab' + tabToActivate).style.display = "block";
+
+    if (scrollIntoView)
+        tabButton.scrollIntoView({ top: 0, behavior: 'smooth' });
 
     if (tabToActivate == "DownTime" || tabToActivate == "Restore")
         UpdateRestoreText();
 
     //Reset all content to stock
     //Wounds, xp and gold
-    document.getElementById('toolkitDamageAmount').value = 0;
-    document.getElementById('toolkitSpellResearchLevel').value = 1;
+    ResetHarmPage();
+    if (toolkitControls.researchLevel != null) {
+        toolkitControls.researchLevel.setValue(1);
+        toolkitControls.useSupply.setValue(true);
+    }
     toolkitSpellResearchLevelChanged();
     UpdateRepairArmorSupplyLock();
-    toolkitDamageAmountChanged();
-    document.getElementById('toolkitXPGainAmount').value = 0;
-    document.getElementById('toolkitXPLoseAmount').value = 0;
-    toolkitXPAmountChanged();
-    document.getElementById('toolkitGoldGain').value = 0;
-    document.getElementById('toolkitGoldSpend').value = 0;
-    toolkitGoldAmountChanged();
+    ResetXPPage();
+    ResetGoldPage();
+    UpdateCharacterSettingsPage();
 }
 
 function ResetDiceRollInfo(hideResults) {
@@ -5424,7 +5648,8 @@ function ResetDiceRollInfo(hideResults) {
 
 function CollapseAllToolTabs() {
     toolkitTabButtons.forEach(element => {
-        document.getElementById('toolkitTabButton' + element).className = "ModuleButton";
+        document.getElementById('toolkitTabButton' + element).classList.remove("isSelected");
+        document.getElementById('toolkitTabButton' + element).setAttribute('aria-selected', false);
         document.getElementById('toolkitTab' + element).style.display = "none";
     });
 }
@@ -5505,74 +5730,69 @@ document.getElementById("SKILLString").addEventListener("click", inputEvt => {
     }
 });
 
-document.getElementById("strDrainButton").addEventListener("click", inputEvt => {
-    var isFatal = SafeParseInt(lastKnownVariables['Stats']['STR']) - 1 < 1;
-    if (!isFatal && inventory.InventorySystem['backpack'].OpenInventorySlots < 1) {
-        NegativeAlert(i18next.t('popups.cannot_drain_str_error'));
-        return;
-    }
-    DrainStat('STR');
-});
-
-document.getElementById("dexDrainButton").addEventListener("click", inputEvt => {
-    DrainStat('DEX');
-});
-
-document.getElementById("wilDrainButton").addEventListener("click", inputEvt => {
-    DrainStat('WIL');
-});
-
-function DrainStat(statToDrain) {
-    var newStats = []; newStats['Stats'] = [];
-    var translatedStatString = i18next.t(statToDrain.toLowerCase() + '_title');
-    newStats['Stats'][statToDrain] = (lastKnownVariables['Stats'][statToDrain] - 1);
-    newStats['Stats'][statToDrain + 'Drain'] = SafeParseInt(lastKnownVariables['Stats'][statToDrain + 'Drain']);
-
-    var died = newStats['Stats'][statToDrain] < 1;
-    if (died) {
-        newStats['Stats'][statToDrain] = 0;
-        AddToLog(i18next.t('stat_drain_fatal', { characterName: lastKnownVariables['CharacterName'], drainedStat: translatedStatString, }));
-    }
-    else {
-        SetStatistic(statToDrain + "Drained", 1);
-        newStats['Stats'][statToDrain + 'Drain']++;
-        AddToLog(i18next.t('stat_drain_success', { characterName: lastKnownVariables['CharacterName'], drainedStat: translatedStatString, newStatLevel: newStats['Stats'][statToDrain] }));
-    }
-
+//Drain all pending stat/HD amounts from the harm page at once
+function ApplyDrain(amounts) {
+    var characterName = lastKnownVariables['CharacterName'];
     var isPlayer = lastKnownVariables['CharacterType'] == "Player";
-    characterStats.forEach(element => {
-        if (element != statToDrain) {
-            newStats['Stats'][element] = isPlayer ? lastKnownVariables['Stats'][element] : newStats['Stats'][statToDrain];
-            newStats['Stats'][element + 'Drain'] = isPlayer ? lastKnownVariables['Stats'][element + 'Drain'] : newStats['Stats'][statToDrain + 'Drain'];
+    var died = false;
+    var updates = [];
+
+    var drainedStats = characterStats.filter(stat => amounts[stat] > 0);
+    if (drainedStats.length > 0) {
+        var newStats = {};
+        characterStats.forEach(stat => {
+            newStats[stat] = SafeParseInt(lastKnownVariables['Stats'][stat]);
+            newStats[stat + 'Drain'] = SafeParseInt(lastKnownVariables['Stats'][stat + 'Drain']);
+        });
+        drainedStats.forEach(stat => {
+            var translatedStatString = i18next.t(stat.toLowerCase() + '_title');
+            var newValue = newStats[stat] - amounts[stat];
+            if (newValue < 1) {
+                died = true;
+                newStats[stat] = 0;
+                AddToLog(i18next.t('stat_drain_fatal', { characterName: characterName, drainedStat: translatedStatString }));
+            }
+            else {
+                newStats[stat] = newValue;
+                newStats[stat + 'Drain'] += amounts[stat];
+                SetStatistic(stat + "Drained", amounts[stat]);
+                AddToLog(i18next.t('stat_drain_success', { characterName: characterName, drainedStat: translatedStatString, newStatLevel: newValue }));
+            }
+        });
+        //Stats of non-players are synced, they all follow STR
+        if (!isPlayer) {
+            characterStats.forEach(stat => {
+                newStats[stat] = newStats['STR'];
+                newStats[stat + 'Drain'] = newStats['STRDrain'];
+            });
         }
-    });
-
-    UpdateCharacterElement("Stats", newStats['Stats']);
-    if (died)
-        UpdateCharacterElement("characterState", "Dead", true);
-}
-
-document.getElementById("hdDrainButton").addEventListener("click", inputEvt => {
-    lastKnownVariables['HD']--;
-
-    var died = lastKnownVariables['HD'] < 1;
-    if (died) {
-        lastKnownVariables['HD'] = 0;
-        AddToLog(i18next.t('hd_drain_fatal', { characterName: lastKnownVariables['CharacterName'] }));
+        UpdateCharacterElement("Stats", newStats);
     }
-    else {
-        lastKnownVariables['HDDrain']++;
-        AddToLog(i18next.t('hd_drain_success', { characterName: lastKnownVariables['CharacterName'], newHD: lastKnownVariables['HD'] }));
+
+    if (amounts['HD'] > 0) {
+        var newHD = SafeParseInt(lastKnownVariables['HD']) - amounts['HD'];
+        var newHDDrain = SafeParseInt(lastKnownVariables['HDDrain']);
+        if (newHD < 1) {
+            died = true;
+            newHD = 0;
+            AddToLog(i18next.t('hd_drain_fatal', { characterName: characterName }));
+        }
+        else {
+            newHDDrain += amounts['HD'];
+            AddToLog(i18next.t('hd_drain_success', { characterName: characterName, newHD: newHD }));
+        }
+        SetStatistic("HDDrained", amounts['HD']);
+        lastKnownVariables['HD'] = newHD;
+        lastKnownVariables['HDDrain'] = newHDDrain;
+        updates.push({ key: "HDDrain", value: newHDDrain, isBasic: true });
+        updates.push({ key: "HD", value: newHD, isBasic: true });
     }
-    SetStatistic("HDDrained", 1);
-    const updates = [
-        { key: "HDDrain", value: lastKnownVariables['HDDrain'], isBasic: true },
-        { key: "HD", value: lastKnownVariables['HD'], isBasic: true }
-    ];
+
     if (died)
         updates.push({ key: "characterState", value: "Dead", isBasic: true });
-    UpdateCharacterElements(updates);
-});
+    if (updates.length > 0)
+        UpdateCharacterElements(updates);
+}
 
 document.getElementById("STRString").addEventListener("click", inputEvt => {
     let text;
@@ -5656,19 +5876,19 @@ document.getElementById("WoundsString").addEventListener("click", inputEvt => {
 });
 
 document.getElementById("CurrentArmorString").addEventListener("click", inputEvt => {
-    ToggleTab("Restore", true);
+    OpenToolkitTab("Restore", true);
 });
 
 document.getElementById("StoredGoldBox").addEventListener("click", inputEvt => {
-    ToggleTab("Gold", true);
+    OpenToolkitTab("Gold", true);
 });
 
 document.getElementById("XPBox").addEventListener("click", inputEvt => {
-    ToggleTab("XP", true);
+    OpenToolkitTab("XP", true);
 });
 
 document.getElementById("openNegativeEffects").addEventListener("click", inputEvt => {
-    ToggleTab("HD", true);
+    OpenToolkitTab("HD", true);
 });
 
 document.getElementById('ChangeImageButton').addEventListener('click', function () {
@@ -5681,6 +5901,7 @@ document.getElementById('imageInput').addEventListener('change', function (event
         if (returnInfo != null) {
             console.log("returnInfo.url: " + returnInfo.url);
             UpdateCharacterElement("CharacterImageLink", returnInfo, true);
+            SetPortraitPreview(returnInfo?.square?.url);
             InformationAlert(i18next.t('popups.upload_image_success'), "New image", false);
         }
         else
@@ -5693,6 +5914,7 @@ document.getElementById('DeleteImageButton').addEventListener('click', function 
     ConfirmWindowPopup(i18next.t('popups.upload_image_revert_default'), function () {
         DeleteCurrentCharacterImage();
         RemoveCharacterElement("CharacterImageLink", true);
+        SetPortraitPreview(null);
     });
 });
 
@@ -5702,36 +5924,24 @@ document.getElementById('DeleteImageButton').addEventListener('click', function 
 
 //TAKE DAMAGE
 //===================================================================================================
-document.getElementById('toolkitDamageAmount').addEventListener('input', toolkitDamageAmountChanged);
-document.getElementById('ignoreArmorCheckbox').addEventListener('change', toolkitDamageAmountChanged);
-document.getElementById('ignoreShieldsCheckbox').addEventListener('change', toolkitDamageAmountChanged);
-
 var currentWoundDamage = 0;
 var currentArmorDamage = 0;
 
 function toolkitDamageAmountChanged() {
 
-    if (character.selectedCharacter == -1)
+    if (character.selectedCharacter == -1 || harmControls.incoming == null)
         return;
 
-    var damageString = document.getElementById('toolkitDamageAmount').value;
+    var useArmor = !harmControls.ignoreArmor.getValue();
+    var useShields = !harmControls.ignoreShields.getValue();
 
-    if (isNaN(damageString) || damageString == "" || damageString < 1) {
-        document.getElementById('toolkitDamageAmount').value = 1;
-        document.getElementById('toolkitDamageAmount').textContent = 1;
-        document.getElementById('toolkitDamageAmount').dispatchEvent(new Event('input', { bubbles: true }))
-        return;
-    }
-    var useArmor = !document.getElementById('ignoreArmorCheckbox').checked;
-    var useShields = !document.getElementById('ignoreShieldsCheckbox').checked;
-
-    var damageAmount = SafeParseInt(document.getElementById('toolkitDamageAmount').value, 1, 999);
+    var damageAmount = harmControls.incoming.getValue();
     var damageReduced = useShields ? SafeParseInt(lastKnownVariables['DamageReduction']) : 0;
     damageAmount = Math.max(1, damageAmount - damageReduced);
-    var currentArmor = SafeParseInt(lastKnownVariables['Armor']['Current']);
+    var currentArmor = SafeParseInt(lastKnownVariables['Armor']?.['Current']);
 
-    document.getElementById('ignoreArmorCheckboxDiv').style.display = currentArmor > 0 ? "block" : "none";
-    document.getElementById('ignoreShieldsCheckboxDiv').style.display = SafeParseInt(lastKnownVariables['DamageReduction']) > 0 ? "block" : "none";
+    document.getElementById('ignoreArmorRow').style.display = currentArmor > 0 ? "" : "none";
+    document.getElementById('ignoreShieldsRow').style.display = SafeParseInt(lastKnownVariables['DamageReduction']) > 0 ? "" : "none";
 
     //Calculate damage
     currentWoundDamage = damageAmount - (useArmor ? currentArmor : 0);
@@ -5745,38 +5955,121 @@ function toolkitDamageAmountChanged() {
     if (currentArmorDamage < 0 || !useArmor)
         currentArmorDamage = 0;
 
-    if (damageAmount > 0)
-        document.getElementById('takeDamageButton').style = "display:block";
+    //Set the button text
+    var takeDamageButton = document.getElementById('takeDamageButton');
+    if (currentArmorDamage < 1)
+        takeDamageButton.textContent = i18next.t('take_wounds_button', { count: currentWoundDamage });
+    else if (currentWoundDamage < 1)
+        takeDamageButton.textContent = i18next.t('damage_armor_button', { armorDamage: currentArmorDamage });
     else
-        document.getElementById('takeDamageButton').style = "display:none";
-
-    //Set the info string
-    if (currentArmor == 0 && damageAmount > 0)
-        document.getElementById('takeDamageButton').value = i18next.t('take_wounds_button', { count: currentWoundDamage });
-    if (currentArmor > 0 && currentWoundDamage < 1)
-        document.getElementById('takeDamageButton').value = i18next.t('damage_armor_button', { armorDamage: currentArmorDamage });
-    if (currentArmor > 0 && currentWoundDamage > 0)
-        document.getElementById('takeDamageButton').value = i18next.t('take_wounds_and_damage_armor_button', { count: currentWoundDamage, armorDamage: currentArmorDamage });
+        takeDamageButton.textContent = i18next.t('take_wounds_and_damage_armor_button', { count: currentWoundDamage, armorDamage: currentArmorDamage });
 
     if (gm.selectedEnemy != -1 && Object.keys(gm.activeEnemies).length > 0)
-        document.getElementById('takeDamageButton').value += " " + i18next.t('negative_effect_button_enemy_add', { enemyName: gm.activeEnemies[gm.selectedEnemy]['EnemyName'] });
+        takeDamageButton.textContent += " " + i18next.t('negative_effect_button_enemy_add', { enemyName: gm.activeEnemies[gm.selectedEnemy]['EnemyName'] });
 
     //Calculate chance of death
-    var deathString = damageReduced > 0 ? i18next.t('damage_reduced_title', { damageReduced: damageReduced }) : "";
+    var infoLines = [];
+    if (damageReduced > 0)
+        infoLines.push(i18next.t('damage_reduced_title', { damageReduced: damageReduced }));
     var totalDamage = lastKnownVariables['Wounds'] + currentWoundDamage;
     var percentChanceOfDying = DeathChancePercent(totalDamage, SafeParseInt(lastKnownVariables['HD']), GetTraitModifier('death_die_mod')['Result']);
     if (currentWoundDamage < 1)
         percentChanceOfDying = 0;
     if (percentChanceOfDying <= 0)
-        deathString += "<br>" + i18next.t('take_damage_no_danger_title');
+        infoLines.push(i18next.t('take_damage_no_danger_title'));
     else if (percentChanceOfDying < 100)
-        deathString += "<br>" + i18next.t('take_damage_percent_danger_title', { percentChanceOfDying: percentChanceOfDying })
+        infoLines.push(i18next.t('take_damage_percent_danger_title', { percentChanceOfDying: percentChanceOfDying }));
     else
-        deathString += "<p style = 'color:red' >" + i18next.t('take_damage_dead_title') + "</p>";
+        infoLines.push("<strong>" + i18next.t('take_damage_dead_title') + "</strong>");
 
     //Output info to html
-    document.getElementById('ToolkitTakeDamageInfo').innerHTML = deathString;
+    var infoElement = document.getElementById('ToolkitTakeDamageInfo');
+    infoElement.innerHTML = infoLines.join("<br>");
+    infoElement.classList.toggle('isDanger', percentChanceOfDying > 0);
 }
+
+function ResetHarmPage() {
+    if (harmControls.incoming == null)
+        return;
+    harmControls.incoming.setValue(1);
+    harmControls.ignoreArmor.setValue(false);
+    harmControls.ignoreShields.setValue(false);
+    for (const stepper of Object.values(harmControls.drain))
+        stepper.setValue(0);
+    harmControls.stress.setValue(0);
+    harmControls.hardStress.setValue(0);
+    UpdateHarmLimits();
+    toolkitDamageAmountChanged();
+}
+
+//Clamp drain and stress steppers to what the character can take
+function UpdateHarmLimits() {
+    if (harmControls.incoming == null || character.selectedCharacter == -1 || lastKnownVariables['Stats'] == null)
+        return;
+
+    var isPlayer = lastKnownVariables['CharacterType'] == "Player";
+    var openSlots = SafeParseInt(inventory.InventorySystem['backpack']?.OpenInventorySlots);
+
+    //Non-players have one synced skill, shown on the STR row
+    document.getElementById('drainDEXRow').style.display = isPlayer ? "" : "none";
+    document.getElementById('drainWILRow').style.display = isPlayer ? "" : "none";
+    var strLabel = document.getElementById('drainSTRLabel');
+    strLabel.setAttribute('static-i18n', isPlayer ? 'strength_title' : 'skill_title');
+    strLabel.textContent = i18next.t(isPlayer ? 'strength_title' : 'skill_title');
+
+    //Draining STR shrinks the backpack, a non-fatal drain needs a free slot per point
+    var currentSTR = SafeParseInt(lastKnownVariables['Stats']['STR']);
+    var maxSTR = (!isPlayer || openSlots >= currentSTR - 1) ? currentSTR : openSlots;
+    harmControls.drain['STR'].setLimits(0, maxSTR);
+    harmControls.drain['DEX'].setLimits(0, isPlayer ? SafeParseInt(lastKnownVariables['Stats']['DEX']) : 0);
+    harmControls.drain['WIL'].setLimits(0, isPlayer ? SafeParseInt(lastKnownVariables['Stats']['WIL']) : 0);
+    harmControls.drain['HD'].setLimits(0, SafeParseInt(lastKnownVariables['HD']));
+
+    var pendingDrain = GetPendingDrain();
+    var isFatal = characterStats.some(stat => pendingDrain[stat] > 0 && pendingDrain[stat] >= SafeParseInt(lastKnownVariables['Stats'][stat]))
+        || (pendingDrain['HD'] > 0 && pendingDrain['HD'] >= SafeParseInt(lastKnownVariables['HD']));
+    var drainNotice = document.getElementById('drainNotice');
+    drainNotice.textContent = isFatal ? i18next.t('drain_fatal_warning', { characterName: lastKnownVariables['CharacterName'] }) : "";
+    drainNotice.style.display = isFatal ? "" : "none";
+    document.getElementById('applyDrainButton').disabled = !Object.values(pendingDrain).some(amount => amount > 0);
+
+    //Stress shares the free backpack slots
+    harmControls.stress.setLimits(0, openSlots - harmControls.hardStress.getValue());
+    harmControls.hardStress.setLimits(0, openSlots - harmControls.stress.getValue());
+    var stressNotice = document.getElementById('stressNotice');
+    stressNotice.textContent = openSlots < 1 ? i18next.t('stress_slots_none') : i18next.t('stress_slots_free', { count: openSlots });
+    stressNotice.classList.toggle('isDanger', openSlots < 1);
+    document.getElementById('applyStressButton').disabled = harmControls.stress.getValue() + harmControls.hardStress.getValue() < 1;
+
+    toolkitDamageAmountChanged();
+}
+
+function GetPendingDrain() {
+    var amounts = {};
+    for (const [stat, stepper] of Object.entries(harmControls.drain))
+        amounts[stat] = stepper.getValue();
+    return amounts;
+}
+
+document.getElementById('applyDrainButton').addEventListener('click', () => {
+    ApplyDrain(GetPendingDrain());
+    for (const stepper of Object.values(harmControls.drain))
+        stepper.setValue(0);
+    UpdateHarmLimits();
+});
+
+document.getElementById('applyStressButton').addEventListener('click', () => {
+    var stressAmount = harmControls.stress.getValue();
+    var hardStressAmount = harmControls.hardStress.getValue();
+    var characterName = lastKnownVariables['CharacterName'];
+    if (stressAmount > 0 && AddStress(stressAmount))
+        InformationAlert(i18next.t('popups.character_got_stressed', { characterName: characterName }));
+    if (hardStressAmount > 0 && AddHardStress(hardStressAmount))
+        InformationAlert(i18next.t('popups.character_got_hard_stressed', { characterName: characterName }));
+    harmControls.stress.setValue(0);
+    harmControls.hardStress.setValue(0);
+    UpdateHarmLimits();
+});
 
 //Chance that HD d6 plus the death modifier total at or below the wounds
 function DeathChancePercent(wounds, hitDice, deathMod) {
@@ -5936,7 +6229,7 @@ function PlayerDamageResult(checkIfDead, deathRoll) {
         resultstring += " " + i18next.t('trait_modifier.modified_explain', { traitName: deathMod['TraitName'], defaultValue: 0 })
 
     AddToLog(resultstring);
-    document.getElementById('toolkitDamageAmount').value = 0;
+    harmControls.incoming.setValue(1);
     toolkitDamageAmountChanged();
 }
 //===================================================================================================
@@ -5944,31 +6237,22 @@ function PlayerDamageResult(checkIfDead, deathRoll) {
 //DOWNTIME
 //===================================================================================================
 
-document.getElementById('toolkitSpellResearchLevel').addEventListener('input', toolkitSpellResearchLevelChanged);
 function toolkitSpellResearchLevelChanged() {
-    var spellLevelToResearch = SafeParseInt(document.getElementById('toolkitSpellResearchLevel').value);
-    if (spellLevelToResearch < 1)
-        spellLevelToResearch = 1;
-    if (spellLevelToResearch > 5)
-        spellLevelToResearch = 5;
+    if (toolkitControls.researchLevel == null || lastKnownVariables['Stats'] == null)
+        return;
 
+    //Research is capped by the spell power of your WIL
     var spellPower = GetSpellPower(lastKnownVariables['Stats']['WIL']);
-    var cappedBySpellPower = spellPower >= 1 && spellLevelToResearch > spellPower;
-    if (cappedBySpellPower)
-        spellLevelToResearch = spellPower;
+    var maxLevel = spellPower >= 1 ? Math.min(5, spellPower) : 5;
+    toolkitControls.researchLevel.setLimits(1, maxLevel);
 
-    document.getElementById('toolkitSpellResearchLevel').value = spellLevelToResearch;
-    document.getElementById('researchSpellButton').value = i18next.t('research_spell_button', { spellLevelToResearch: spellLevelToResearch, researchCost: (spellLevelToResearch * 600) });
-
-    var spellPowerNote = document.getElementById('spellResearchSpellPowerNote');
-    if (spellPowerNote) {
-        spellPowerNote.style.display = cappedBySpellPower ? "block" : "none";
-        spellPowerNote.textContent = cappedBySpellPower ? i18next.t('research_spell_capped', { spellPower: spellPower }) : "";
-    }
+    var spellLevelToResearch = toolkitControls.researchLevel.getValue();
+    document.getElementById('researchSpellButton').textContent = i18next.t('research_spell_button', { spellLevelToResearch: spellLevelToResearch, researchCost: (spellLevelToResearch * 600) });
+    document.getElementById('spellResearchSpellPowerNote').innerHTML = "<div class=\"InfoRow isBase\"><span>" + i18next.t('research_spell_max_level') + "</span><b>" + maxLevel + "</b></div>";
 }
 
 document.getElementById('researchSpellButton').addEventListener('click', (event) => {
-    var spellLevelToResearch = SafeParseInt(document.getElementById('toolkitSpellResearchLevel').value);
+    var spellLevelToResearch = toolkitControls.researchLevel.getValue();
     var spellResearchCost = (spellLevelToResearch * 600);
 
     var spellPower = GetSpellPower(lastKnownVariables['Stats']['WIL']);
@@ -6015,195 +6299,182 @@ document.getElementById('researchSpellButton').addEventListener('click', (event)
 
 //ADD XP
 //===================================================================================================
-document.getElementById('toolkitXPGainAmount').addEventListener('input', toolkitXPAmountChanged);
-document.getElementById('toolkitXPLoseAmount').addEventListener('input', toolkitXPAmountChanged);
-var XPToAdd = 0;
-
-function toolkitXPAmountChanged() {
-    var xpGainText = document.getElementById('toolkitXPGainAmount').value;
-    var xpGainAmount = SafeParseInt(xpGainText);
-    if (xpGainText < 0 || isNaN(xpGainText) || xpGainText == "") {
-        document.getElementById('toolkitXPGainAmount').value = 0;
-    }
-    var xpLoseText = document.getElementById('toolkitXPLoseAmount').value;
-    var xpLoseAmount = SafeParseInt(xpLoseText);
-    if (xpLoseAmount < 0 || isNaN(xpLoseAmount) || xpLoseAmount == "") {
-        document.getElementById('toolkitXPLoseAmount').value = 0;
-    }
-
-    if (xpGainAmount > 0)
-        document.getElementById('gainXPButton').style = "display:block";
-    else
-        document.getElementById('gainXPButton').style = "display:none";
-
-    if (lastKnownVariables['XP'] >= GetNextLevelXP(lastKnownVariables['HD']))
-        document.getElementById('ToolkitXPGainInfo').innerHTML = i18next.t('xp_gain_info_levelup');
-    else if (xpGainAmount + lastKnownVariables['XP'] >= GetNextLevelXP(lastKnownVariables['HD']))
-        document.getElementById('ToolkitXPGainInfo').innerHTML = i18next.t('xp_gain_info_levelup_reached');
-    else
-        document.getElementById('ToolkitXPGainInfo').innerHTML = "";
-
-    if (xpLoseAmount > 0)
-        document.getElementById('loseXPButton').style = "display:block";
-    else
-        document.getElementById('loseXPButton').style = "display:none";
+function ResetXPPage() {
+    if (toolkitControls.xpAmount == null)
+        return;
+    toolkitControls.xpMode.setValue('gain');
+    toolkitControls.xpAmount.setValue(0);
+    toolkitXPAmountChanged();
 }
 
-document.getElementById('gainXPButton').addEventListener('click', (event) => {
-    event.preventDefault();
-    var xpAmount = SafeParseInt(document.getElementById('toolkitXPGainAmount').value);
+function toolkitXPAmountChanged() {
+    if (toolkitControls.xpAmount == null || character.selectedCharacter == -1)
+        return;
 
-    SetStatistic("XpGained", xpAmount + lastKnownVariables['XP']);
-    UpdateCharacterElement("XP", SafeParseInt(xpAmount + lastKnownVariables['XP']));
+    var isGain = toolkitControls.xpMode.getValue() == 'gain';
+    var xpAmount = toolkitControls.xpAmount.getValue();
+    var currentXP = SafeParseInt(lastKnownVariables['XP']);
+    var nextLevelXP = GetNextLevelXP(lastKnownVariables['HD']);
 
-    if (xpAmount + lastKnownVariables['XP'] > GetNextLevelXP(lastKnownVariables['HD'])) {
-        if ((lastKnownVariables['HD'] + 1) >= 11)
-            InformationAlert(i18next.t('popups.xp_gained_retire', { characterName: lastKnownVariables['CharacterName'], xpAmount: xpAmount }));
+    document.getElementById('xpCurrentSummary').textContent = i18next.t('xp_current_summary', { xp: currentXP, nextLevelXP: nextLevelXP });
+
+    var info = "";
+    if (isGain) {
+        if (currentXP >= nextLevelXP)
+            info = i18next.t('xp_gain_info_levelup');
+        else if (xpAmount > 0 && xpAmount + currentXP >= nextLevelXP)
+            info = i18next.t('xp_gain_info_levelup_reached');
+    }
+    document.getElementById('ToolkitXPInfo').textContent = info;
+
+    var applyButton = document.getElementById('applyXPButton');
+    applyButton.textContent = i18next.t(isGain ? 'gain_xp_amount_button' : 'lose_xp_amount_button', { amount: xpAmount });
+    applyButton.disabled = xpAmount < 1;
+}
+
+document.getElementById('applyXPButton').addEventListener('click', (event) => {
+    var xpAmount = toolkitControls.xpAmount.getValue();
+    if (xpAmount < 1)
+        return;
+
+    if (toolkitControls.xpMode.getValue() == 'gain') {
+        SetStatistic("XpGained", xpAmount);
+        UpdateCharacterElement("XP", SafeParseInt(xpAmount + lastKnownVariables['XP']));
+
+        if (xpAmount + lastKnownVariables['XP'] > GetNextLevelXP(lastKnownVariables['HD'])) {
+            if ((lastKnownVariables['HD'] + 1) >= 11)
+                InformationAlert(i18next.t('popups.xp_gained_retire', { characterName: lastKnownVariables['CharacterName'], xpAmount: xpAmount }));
+            else
+                InformationAlert(i18next.t('popups.xp_gained_level_up', { characterName: lastKnownVariables['CharacterName'], xpAmount: xpAmount }));
+        }
         else
-            InformationAlert(i18next.t('popups.xp_gained_level_up', { characterName: lastKnownVariables['CharacterName'], xpAmount: xpAmount }));
+            InformationAlert(i18next.t('popups.xp_gained_regular', { characterName: lastKnownVariables['CharacterName'], xpAmount: xpAmount }));
     }
     else {
-        InformationAlert(i18next.t('popups.xp_gained_regular', { characterName: lastKnownVariables['CharacterName'], xpAmount: xpAmount }));
+        SetStatistic("XpLost", Math.min(xpAmount, SafeParseInt(lastKnownVariables['XP'])));
+        UpdateCharacterElement("XP", SafeParseInt(lastKnownVariables['XP'] - xpAmount));
+        InformationAlert(i18next.t('popups.xp_lost_title', { characterName: lastKnownVariables['CharacterName'], xpAmount: xpAmount }));
     }
 
-    document.getElementById('toolkitXPGainAmount').value = 0;
-    toolkitXPAmountChanged();
-});
-
-document.getElementById('loseXPButton').addEventListener('click', (event) => {
-    var xpAmount = SafeParseInt(document.getElementById('toolkitXPLoseAmount').value);
-
-    SetStatistic("XpLost", lastKnownVariables['XP'] - xpAmount);
-    UpdateCharacterElement("XP", SafeParseInt(lastKnownVariables['XP'] - xpAmount));
-
-    InformationAlert(i18next.t('popups.xp_lost_title', { characterName: lastKnownVariables['CharacterName'], xpAmount: xpAmount }));
-
-    document.getElementById('toolkitXPLoseAmount').value = 0;
+    toolkitControls.xpAmount.setValue(0);
     toolkitXPAmountChanged();
 });
 //===================================================================================================
 
 //ADD GOLD
 //===================================================================================================
-document.getElementById('toolkitGoldGain').addEventListener('input', toolkitGoldAmountChanged);
-document.getElementById('toolkitGoldSpend').addEventListener('input', toolkitGoldAmountChanged);
-document.getElementById('goldGainAlsoGainXP').addEventListener('input', toolkitGoldAmountChanged);
-
-function toolkitGoldAmountChanged() {
-    var goldGainedText = document.getElementById('toolkitGoldGain').value;
-    var goldGainedAmount = SafeParseInt(goldGainedText, 0, 999999);
-    if (goldGainedText < 0 || isNaN(goldGainedText) || goldGainedText == "") {
-        document.getElementById('toolkitGoldGain').value = 0;
-        document.getElementById('toolkitGoldGain').dispatchEvent(new Event('input', { bubbles: true }))
+function ResetGoldPage() {
+    if (toolkitControls.goldAmount == null)
         return;
-    }
-
-    var goldSpendText = document.getElementById('toolkitGoldSpend').value;
-    var goldSpendAmount = SafeParseInt(goldSpendText, 0, 999999);
-    if (goldSpendText < 0 || isNaN(goldSpendText) || goldSpendText == "") {
-        document.getElementById('toolkitGoldSpend').value = 0;
-        document.getElementById('toolkitGoldSpend').dispatchEvent(new Event('input', { bubbles: true }))
-        return;
-    }
-
-    document.getElementById('ToolkitTakeGoldGainInfo').innerHTML = "";
-    document.getElementById('ToolkitSpendInfo').innerHTML = "";
-
-    if (goldGainedAmount > 0) {
-        if (character.selectedCharacter == -1)
-            document.getElementById('goldGainAlsoGainXP').checked = false;
-
-        if (document.getElementById('goldGainAlsoGainXP').checked) {
-            if (lastKnownVariables['XP'] > GetNextLevelXP(lastKnownVariables['HD']))
-                document.getElementById('ToolkitTakeGoldGainInfo').innerHTML = i18next.t('gold_as_xp_gained_excess', { goldGainedAmount: goldGainedAmount });
-            else if (goldGainedAmount + lastKnownVariables['XP'] > GetNextLevelXP(lastKnownVariables['HD'])) {
-                if ((lastKnownVariables['HD'] + 1) >= 11)
-                    document.getElementById('ToolkitTakeGoldGainInfo').innerHTML = i18next.t('gold_as_xp_gained_retire', { goldGainedAmount: goldGainedAmount });
-                else
-                    document.getElementById('ToolkitTakeGoldGainInfo').innerHTML = i18next.t('gold_as_xp_gained_level_up', { goldGainedAmount: goldGainedAmount });
-            }
-            else {
-                document.getElementById('ToolkitTakeGoldGainInfo').innerHTML = i18next.t('gold_as_xp_gained_regular', { goldGainedAmount: goldGainedAmount });
-            }
-        }
-        else {
-            document.getElementById('ToolkitTakeGoldGainInfo').innerHTML = "";
-        }
-    }
-    if (goldSpendAmount > 0) {
-        if (lastKnownVariables['Gold'] - goldSpendAmount < 0) {
-            document.getElementById('ToolkitSpendInfo').innerHTML = i18next.t('spend_gold_failed');
-        }
-    }
+    toolkitControls.goldMode.setValue('gain');
+    toolkitControls.goldAmount.setValue(0);
+    toolkitControls.goldAsXP.setValue(false);
+    toolkitGoldAmountChanged();
 }
 
-document.getElementById('gainGoldButton').addEventListener('click', (event) => {
-    var goldIncreaseAmount = SafeParseInt(document.getElementById('toolkitGoldGain').value);
-    if (goldIncreaseAmount == 0)
+function toolkitGoldAmountChanged() {
+    if (toolkitControls.goldAmount == null || character.selectedCharacter == -1)
         return;
-    const updates = [];
-    updates.push({
-        key: "Gold",
-        value: SafeParseInt(goldIncreaseAmount + lastKnownVariables['Gold']),
-        isBasic: false
-    });
 
-    SetStatistic("OtherGainedGold", goldIncreaseAmount);
-    if (document.getElementById('goldGainAlsoGainXP').checked) {
-        SetStatistic("XpGained", goldIncreaseAmount);
-        updates.push({
-            key: "XP",
-            value: SafeParseInt(goldIncreaseAmount + lastKnownVariables['XP']),
-            isBasic: false
-        });
-        if (goldIncreaseAmount + lastKnownVariables['XP'] > GetNextLevelXP(lastKnownVariables['HD'])) {
+    var isGain = toolkitControls.goldMode.getValue() == 'gain';
+    var goldAmount = toolkitControls.goldAmount.getValue();
+    var currentGold = lastKnownVariables['Gold'];
+    var notEnoughGold = !isGain && goldAmount > currentGold;
+
+    document.getElementById('goldCurrentSummary').textContent = i18next.t('gold_current_summary', { gold: currentGold });
+    document.getElementById('goldGainAlsoGainXPRow').style.display = isGain ? "" : "none";
+
+    //Info about the result
+    var info = "";
+    if (isGain && goldAmount > 0 && toolkitControls.goldAsXP.getValue()) {
+        if (lastKnownVariables['XP'] > GetNextLevelXP(lastKnownVariables['HD']))
+            info = i18next.t('gold_as_xp_gained_excess', { goldGainedAmount: goldAmount });
+        else if (goldAmount + lastKnownVariables['XP'] > GetNextLevelXP(lastKnownVariables['HD'])) {
             if ((lastKnownVariables['HD'] + 1) >= 11)
-                InformationAlert(i18next.t('popups.gained_gold_and_xp_retire', { characterName: lastKnownVariables['CharacterName'], goldGained: goldIncreaseAmount }));
+                info = i18next.t('gold_as_xp_gained_retire', { goldGainedAmount: goldAmount });
             else
-                InformationAlert(i18next.t('popups.gained_gold_and_xp_level_up', { characterName: lastKnownVariables['CharacterName'], goldGained: goldIncreaseAmount }));
+                info = i18next.t('gold_as_xp_gained_level_up', { goldGainedAmount: goldAmount });
         }
         else
-            InformationAlert(i18next.t('popups.gained_gold_and_xp_regular', { characterName: lastKnownVariables['CharacterName'], goldGained: goldIncreaseAmount }));
+            info = i18next.t('gold_as_xp_gained_regular', { goldGainedAmount: goldAmount });
     }
-    else
-        InformationAlert(i18next.t('popups.gained_gold', { characterName: lastKnownVariables['CharacterName'], goldGained: goldIncreaseAmount }));
-    document.getElementById('toolkitGoldGain').value = 0;
+    if (notEnoughGold)
+        info = i18next.t('spend_gold_failed');
+    var infoElement = document.getElementById('ToolkitGoldInfo');
+    infoElement.innerHTML = info;
+    infoElement.classList.toggle('isDanger', notEnoughGold);
 
-    UpdateCharacterElements(updates);
+    var applyButton = document.getElementById('applyGoldButton');
+    applyButton.textContent = i18next.t(isGain ? 'gain_gold_amount_button' : 'spend_gold_amount_button', { amount: goldAmount });
+    applyButton.disabled = goldAmount < 1 || notEnoughGold;
+    var transferButton = document.getElementById('transferGoldButton');
+    transferButton.style.display = isGain ? "none" : "";
+    transferButton.disabled = goldAmount < 1 || notEnoughGold;
+}
+
+document.getElementById('applyGoldButton').addEventListener('click', (event) => {
+    var goldAmount = toolkitControls.goldAmount.getValue();
+    if (goldAmount < 1)
+        return;
+
+    if (toolkitControls.goldMode.getValue() == 'gain') {
+        const updates = [];
+        updates.push({
+            key: "Gold",
+            value: SafeParseInt(goldAmount + lastKnownVariables['Gold'], -9999999, 9999999),
+            isBasic: false
+        });
+
+        SetStatistic("OtherGainedGold", goldAmount);
+        if (toolkitControls.goldAsXP.getValue()) {
+            SetStatistic("XpGained", goldAmount);
+            updates.push({
+                key: "XP",
+                value: SafeParseInt(goldAmount + lastKnownVariables['XP']),
+                isBasic: false
+            });
+            if (goldAmount + lastKnownVariables['XP'] > GetNextLevelXP(lastKnownVariables['HD'])) {
+                if ((lastKnownVariables['HD'] + 1) >= 11)
+                    InformationAlert(i18next.t('popups.gained_gold_and_xp_retire', { characterName: lastKnownVariables['CharacterName'], goldGained: goldAmount }));
+                else
+                    InformationAlert(i18next.t('popups.gained_gold_and_xp_level_up', { characterName: lastKnownVariables['CharacterName'], goldGained: goldAmount }));
+            }
+            else
+                InformationAlert(i18next.t('popups.gained_gold_and_xp_regular', { characterName: lastKnownVariables['CharacterName'], goldGained: goldAmount }));
+        }
+        else
+            InformationAlert(i18next.t('popups.gained_gold', { characterName: lastKnownVariables['CharacterName'], goldGained: goldAmount }));
+        UpdateCharacterElements(updates);
+    }
+    else {
+        var newGoldAmount = lastKnownVariables['Gold'] - goldAmount;
+        if (newGoldAmount < 0) {
+            NegativeAlert(i18next.t('spend_gold_failed'));
+            return;
+        }
+        SetStatistic("OtherSpendGold", goldAmount);
+        UpdateCharacterElement("Gold", SafeParseInt(newGoldAmount, 0, 9999999));
+        InformationAlert(i18next.t('popups.spend_gold', { characterName: lastKnownVariables['CharacterName'], goldAmount: goldAmount, count: newGoldAmount }));
+    }
+
+    toolkitControls.goldAmount.setValue(0);
     toolkitGoldAmountChanged();
 });
 
-document.getElementById('spendGoldButton').addEventListener('click', (event) => {
-    var goldAmount = SafeParseInt(document.getElementById('toolkitGoldSpend').value, -9999999, 9999999);
-    goldAmount = Math.abs(goldAmount);
-    var newGoldAmount = lastKnownVariables['Gold'] - goldAmount;
-    if (goldAmount == 0)
-        return;
-    if (newGoldAmount < 0) {
-        NegativeAlert(i18next.t('spend_gold_failed'));
-        return;
-    }
-    SetStatistic("OtherSpendGold", goldAmount);
-    UpdateCharacterElement("Gold", SafeParseInt(newGoldAmount, 0, 9999999));
-
-    InformationAlert(i18next.t('popups.spend_gold', { characterName: lastKnownVariables['CharacterName'], goldAmount: goldAmount, count: newGoldAmount }));
-    document.getElementById('toolkitGoldSpend').value = 0;
-    document.getElementById('toolkitGoldGain').value = 0;
-    toolkitGoldAmountChanged();
-});
-
-document.getElementById('hireBookKeeper').addEventListener('click', (event) => {
-    if (session.hasBookKeeper) {
+function BookKeeperToggled(wantsBookKeeper) {
+    var revertToggle = () => toolkitControls.bookKeeper.setValue(session.hasBookKeeper);
+    if (!wantsBookKeeper) {
         ConfirmWindowPopup(i18next.t('popups.fire_bookkeeper_confirm'), function () {
             set(ref(fb.db, 'Parties/' + session.currentPartyID + '/HasBookKeeper'), false);
             AddToLog(i18next.t('popups.fire_bookkeeper_success', { characterName: lastKnownVariables['CharacterName'] }));
-        });
+        }, revertToggle);
         return;
     }
 
     var bookKeeperCost = SafeParseInt(defaultValues['bookKeeperCost']);
     if (lastKnownVariables['Gold'] < bookKeeperCost) {
         NegativeAlert(i18next.t('popups.hire_bookkeeper_not_enough_gold', { goldAmount: bookKeeperCost }));
+        revertToggle();
         return;
     }
 
@@ -6231,8 +6502,8 @@ document.getElementById('hireBookKeeper').addEventListener('click', (event) => {
                 AddToLog(resultText);
             });
         });
-    });
-});
+    }, revertToggle);
+}
 
 document.getElementById('payTaxesButton').addEventListener('click', (event) => {
     var taxAmount = 30 * lastKnownVariables['HD'];
@@ -6241,21 +6512,20 @@ document.getElementById('payTaxesButton').addEventListener('click', (event) => {
         taxAmount = Math.round(taxAmount * .5);
 
     ConfirmWindowPopup(i18next.t('popups.pay_taxes_confirm', { goldAmount: taxAmount }), function () {
-        var newGoldAmount = lastKnownVariables['Gold'] - taxAmount;
-        var xpSpend = 0;
+        //Shortfall is paid in XP, existing debt is left untouched
+        var xpSpend = Math.max(0, taxAmount - SafeParseInt(lastKnownVariables['Gold']));
+        var newGoldAmount = lastKnownVariables['Gold'] - (taxAmount - xpSpend);
         const updates = [];
-        if (newGoldAmount < 0) {
-            xpSpend = Math.abs(newGoldAmount);
+        if (xpSpend > 0) {
             updates.push({
                 key: "XP",
                 value: SafeParseInt(lastKnownVariables['XP'] - xpSpend, 0, 9999999),
                 isBasic: false
             });
-            newGoldAmount = 0;
         }
         updates.push({
             key: "Gold",
-            value: SafeParseInt(newGoldAmount, 0, 9999999),
+            value: SafeParseInt(newGoldAmount, -9999999, 9999999),
             isBasic: false
         });
         UpdateCharacterElements(updates);
@@ -6269,9 +6539,7 @@ document.getElementById('payTaxesButton').addEventListener('click', (event) => {
             taxMessage += i18next.t('popups.tax_spend_xp', { xpSpend: xpSpend });
         }
         AddToLog(taxMessage);
-        document.getElementById('toolkitGoldSpend').value = 0;
-        document.getElementById('toolkitGoldGain').value = 0;
-        toolkitGoldAmountChanged();
+        ResetGoldPage();
     });
 });
 
@@ -6295,24 +6563,19 @@ document.getElementById('carouseButton').addEventListener('click', (event) => {
 
 function ResolveCarousing(costDieResult, eventDieResult) {
     var actualCarousingCost = (costDieResult + lastKnownVariables['HD']) * 100;
-    var debt = actualCarousingCost - lastKnownVariables['Gold'];
-    if (debt < 0) debt = 0;
-    var xpGained = Math.floor((actualCarousingCost - debt) * 0.5);
+    //Only gold actually paid counts for XP, the rest becomes debt (negative gold)
+    var goldPaid = Math.min(actualCarousingCost, SafeParseInt(lastKnownVariables['Gold']));
+    var newGoldAmount = lastKnownVariables['Gold'] - actualCarousingCost;
+    var debt = Math.max(0, -newGoldAmount);
+    var xpGained = Math.floor(goldPaid * 0.5);
     const updates = [];
-    if (debt > 0) {
-        SetStatistic("Debt", debt);
-        updates.push({
-            key: "Gold",
-            value: 0,
-            isBasic: false
-        });
-    }
-    else
-        updates.push({
-            key: "Gold",
-            value: SafeParseInt(lastKnownVariables['Gold'] - actualCarousingCost, 0, 9999999),
-            isBasic: false
-        });
+    if (actualCarousingCost > goldPaid)
+        SetStatistic("Debt", actualCarousingCost - goldPaid);
+    updates.push({
+        key: "Gold",
+        value: SafeParseInt(newGoldAmount, -9999999, 9999999),
+        isBasic: false
+    });
 
     //XP
     updates.push({
@@ -6354,15 +6617,11 @@ function ResolveCarousing(costDieResult, eventDieResult) {
     });
 }
 
-document.getElementById('relaxButton').addEventListener('click', (event) => {
-    UpdateCharacterElement("IsRelaxed", !lastKnownVariables['IsRelaxed']);
-});
-
 function CheckRelaxStatus() {
     var isRelaxed = SafeParseBool(lastKnownVariables['IsRelaxed']);
-    document.getElementById("relaxButton").value = isRelaxed ? i18next.t('relax_status_active') : i18next.t('relax_status_inactive');
+    toolkitControls.relax?.setValue(isRelaxed);
     document.getElementById("RelaxStatus").textContent = isRelaxed ? i18next.t('relax_status_explain') : "";
-    document.getElementById("RelaxSavingInfo").innerHTML = isRelaxed ? ("<br><br>" + i18next.t('relax_status_explain')) : "";
+    document.getElementById("RelaxSavingInfo").textContent = isRelaxed ? i18next.t('relax_status_explain') : "";
 }
 
 //===================================================================================================
@@ -6378,12 +6637,25 @@ document.getElementById('nightRestButton').addEventListener('click', (event) => 
     RestoreStuff('nights', 0, 0, amounts.wounds, 0, amounts.stress, 0);
 });
 
-document.querySelectorAll('input[name="nightRestMode"]').forEach(radio => {
-    radio.addEventListener('change', () => { UpdateRestoreText(); });
-});
+function NightRestToggled(changed, value) {
+    //Removing a wound and releasing stress are exclusive choices while keeping vigil
+    if (value && changed == "wound")
+        toolkitControls.nightRestStress.setValue(false);
+    if (value && changed == "stress")
+        toolkitControls.nightRestWound.setValue(false);
+    if (value && changed == "awake" && !toolkitControls.nightRestStress.getValue())
+        toolkitControls.nightRestWound.setValue(true);
+    UpdateRestoreText();
+}
 
 function GetNightRestMode() {
-    return document.querySelector('input[name="nightRestMode"]:checked')?.value ?? "sleep";
+    if (toolkitControls.nightRestAwake == null || !toolkitControls.nightRestAwake.getValue())
+        return "sleep";
+    if (toolkitControls.nightRestWound.getValue())
+        return "vigilWound";
+    if (toolkitControls.nightRestStress.getValue())
+        return "vigilStress";
+    return "vigilAlone";
 }
 
 //Night rest amounts per mode
@@ -6413,15 +6685,14 @@ function GetNightRestAmounts(rolled) {
 //Lone wolf vigil
 function UpdateNightRestModes() {
     var loneWolfKey = GetTraitTriggerKey('lone_wolf_trigger');
-    var aloneRadio = document.getElementById('nightRestVigilAlone');
-    document.getElementById('nightRestVigilAloneOption').style.display = loneWolfKey != null ? "none" : "block";
-    if (loneWolfKey != null && aloneRadio.checked)
-        document.getElementById('nightRestSleep').checked = true;
+    var isAwake = toolkitControls.nightRestAwake != null && toolkitControls.nightRestAwake.getValue();
+    document.getElementById('nightRestWoundRow').style.display = isAwake ? "" : "none";
+    document.getElementById('nightRestStressRow').style.display = isAwake ? "" : "none";
 
     var loneWolfText = document.getElementById('nightRestLoneWolfText');
-    loneWolfText.style.display = loneWolfKey != null ? "block" : "none";
+    loneWolfText.style.display = loneWolfKey != null ? "" : "none";
     if (loneWolfKey != null)
-        loneWolfText.textContent = i18next.t('night_rest_lone_wolf_explain', { traitName: character.selecterCharTraitList[loneWolfKey]['TraitName'] });
+        loneWolfText.innerHTML = i18next.t('night_rest_lone_wolf_explain', { traitName: character.selecterCharTraitList[loneWolfKey]['TraitName'] });
 }
 
 document.getElementById('shortRestButton').addEventListener('click', (event) => {
@@ -6430,29 +6701,55 @@ document.getElementById('shortRestButton').addEventListener('click', (event) => 
 
     var stressHealMod = GetTraitModifier('stress_short_rest_mod');
     var stressRelease = stressHealMod['Result'];
-    RestoreStuff('short', 0, 0, woundsToHeal, 0, stressRelease, 0);
+
+    //A short rest always spends a supply, which repairs all broken/worn items
+    var supplyKey = GetSupplyItemKey();
+    if (supplyKey == null) {
+        NegativeAlert(i18next.t('popups.short_rest_no_supply'));
+        return;
+    }
+    RemoveItems([supplyKey]);
+    RestoreStuff('short', 0, 0, woundsToHeal, 0, stressRelease, 999, " " + i18next.t('popups.rested_used_supply'));
 });
+
+function GetSupplyItemKey() {
+    for (const [key, value] of Object.entries(inventory.itemList)) {
+        if (value['SpecialItemTag'] == "supply")
+            return key;
+    }
+    return null;
+}
 
 function UpdateRestoreText() {
 
     //FULL
-    document.getElementById("fullRestExplainText").innerHTML = GetRestoreText('full', 1, 1, 999, 999, 999, 999);
+    //Rest buttons are only enabled when at least one effect would change something
+    var fullRestText = GetRestoreText('full', 1, 1, 999, 999, 999, 999);
+    document.getElementById("fullRestExplainText").innerHTML = fullRestText;
+    document.getElementById("restButton").disabled = !fullRestText.includes("isApplied");
 
     //NIGHT
     UpdateNightRestModes();
     var nightAmounts = GetNightRestAmounts(false);
-    document.getElementById("nightsRestExplain").innerHTML = GetRestoreText('nights', 0, 0, nightAmounts.wounds, 0, nightAmounts.stress, 0);
+    var nightRestText = GetRestoreText('nights', 0, 0, nightAmounts.wounds, 0, nightAmounts.stress, 0, false,
+        { wounds: defaultValues['healingNightRestVigil'], stress: defaultValues['stressReleaseNightRestVigil'] });
+    document.getElementById("nightsRestExplain").innerHTML = nightRestText;
+    document.getElementById("nightRestButton").disabled = !nightRestText.includes("isApplied");
 
     //SHORT
     var woundsHealMod = GetTraitModifier('healing_short_rest_mod');
     var woundsToHeal = woundsHealMod['Result'];
     var stressHealMod = GetTraitModifier('stress_short_rest_mod');
     var stressRelease = stressHealMod['Result'];
+    var noSupply = GetSupplyItemKey() == null;
+    //Item repair is already part of the short rest explanation
     document.getElementById("shortRestExplainText").innerHTML = GetRestoreText('short', 0, 0, woundsToHeal, 0, stressRelease, 0);
+    document.getElementById("shortRestSupplyNotice").textContent = noSupply ? i18next.t('popups.short_rest_no_supply') : "";
+    document.getElementById("shortRestButton").disabled = noSupply;
 }
 
-function GetRestoreText(type, restoreStats, restoreHD, restoreWounds, restoreArmor, restoreStress, restoreBrokenItems) {
-    var restedResult = i18next.t('restore_explain_' + type + '_rest') + "<br>";
+function GetRestoreText(type, restoreStats, restoreHD, restoreWounds, restoreArmor, restoreStress, restoreBrokenItems, showIntro = true, alwaysShow = null) {
+    var restedResult = (showIntro ? "<p>" + i18next.t('restore_explain_' + type + '_rest') + "</p>" : "") + "<div class=\"InfoList\">";
 
     //Stat drain
     var restoreText = "";
@@ -6460,23 +6757,27 @@ function GetRestoreText(type, restoreStats, restoreHD, restoreWounds, restoreArm
         characterStats.forEach(stat => {
             const drainKey = stat + 'Drain';
             restoreText = GetRestoreResultText(lastKnownVariables['Stats'][drainKey], SafeParseInt(lastKnownVariables['Stats'][drainKey] - restoreStats));
-            restedResult += "<span style='color: " + (restoreText == "" ? 'gray' : 'green') + ";'>+ " + i18next.t('popups.rested_regain_stat_explain', { statName: i18next.t(`${stat.toLowerCase()}_title`), count: restoreStats, resultValue: restoreText }) + "</span><br>";
+            restedResult += GetRestoreEffectRow(i18next.t('popups.rested_regain_stat_explain', { statName: i18next.t(`${stat.toLowerCase()}_title`), count: restoreStats, resultValue: "" }), restoreText);
         });
     }
 
     //HD drain        
     if (restoreHD > 0) {
         restoreText = GetRestoreResultText(lastKnownVariables['HDDrain'], SafeParseInt(lastKnownVariables['HDDrain'] - restoreStats));
-        restedResult += "<span style='color: " + (restoreText == "" ? 'gray' : 'green') + ";'>+ " + i18next.t('popups.rested_regain_stat_explain', { statName: i18next.t(`hd_title`), count: restoreStats, resultValue: restoreText }) + "</span><br>";
+        restedResult += GetRestoreEffectRow(i18next.t('popups.rested_regain_stat_explain', { statName: i18next.t(`hd_title`), count: restoreStats, resultValue: "" }), restoreText);
     }
 
-    //Healing
+    //Healing (alwaysShow keeps the row visible with a fallback amount for the label)
+    if (restoreWounds == 0 && alwaysShow != null) {
+        restoreText = GetRestoreResultText(lastKnownVariables['Wounds'], lastKnownVariables['Wounds']);
+        restedResult += GetRestoreEffectRow(i18next.t('popups.rested_healing_explain', { count: alwaysShow.wounds, resultValue: "" }), restoreText);
+    }
     if (restoreWounds > 0) {
         restoreText = GetRestoreResultText(lastKnownVariables['Wounds'], SafeParseInt(lastKnownVariables['Wounds'] - restoreWounds));
         if (restoreWounds >= 999)
-            restedResult += "<span style='color: " + (restoreText == "" ? 'gray' : 'green') + ";'>+ " + i18next.t('popups.rested_healing_explain_all', { resultValue: restoreText }) + "</span><br>";
+            restedResult += GetRestoreEffectRow(i18next.t('popups.rested_healing_explain_all', { resultValue: "" }), restoreText);
         else
-            restedResult += "<span style='color: " + (restoreText == "" ? 'gray' : 'green') + ";'>+ " + i18next.t('popups.rested_healing_explain', { count: restoreWounds, resultValue: restoreText }) + "</span><br>";
+            restedResult += GetRestoreEffectRow(i18next.t('popups.rested_healing_explain', { count: restoreWounds, resultValue: "" }), restoreText);
 
     }
 
@@ -6491,13 +6792,13 @@ function GetRestoreText(type, restoreStats, restoreHD, restoreWounds, restoreArm
         if (newMaxAmor > lastKnownVariables['Armor']['Max']) newMaxAmor = lastKnownVariables['Armor']['Max'];
         restoreText = GetRestoreResultText(lastKnownVariables['Armor']['Current'], newMaxAmor);
         if (restoreArmor >= 999)
-            restedResult += "<span style='color: " + (restoreText == "" ? 'gray' : 'green') + ";'>+ " + i18next.t('popups.rested_restore_armor_explain_all', { resultValue: restoreText }) + "</span><br>";
+            restedResult += GetRestoreEffectRow(i18next.t('popups.rested_restore_armor_explain_all', { resultValue: "" }), restoreText);
         else
-            restedResult += "<span style='color: " + (restoreText == "" ? 'gray' : 'green') + ";'>+ " + i18next.t('popups.rested_restore_armor_explain', { armorRestored: restoreArmor, resultValue: restoreText }) + "</span><br>";
+            restedResult += GetRestoreEffectRow(i18next.t('popups.rested_restore_armor_explain', { armorRestored: restoreArmor, resultValue: "" }), restoreText);
     }
 
     //Item restore (stress and broken items)
-    if (restoreStress > 0 || (typeof restoreStress === 'string') || restoreBrokenItems > 0) {
+    if (restoreStress > 0 || (typeof restoreStress === 'string') || restoreBrokenItems > 0 || alwaysShow != null) {
         var stressInInventory = 0;
         var brokenItemsInInventory = 0;
         for (const [key, value] of Object.entries(inventory.itemList)) {
@@ -6509,38 +6810,46 @@ function GetRestoreText(type, restoreStats, restoreHD, restoreWounds, restoreArm
             }
         }
 
+        if (restoreStress == 0 && alwaysShow != null) {
+            restoreText = GetRestoreResultText(stressInInventory, stressInInventory);
+            restedResult += GetRestoreEffectRow(i18next.t('popups.rested_released_explain', { stressAmount: alwaysShow.stress, resultValue: "" }), restoreText);
+        }
+
         if (restoreStress > 0) {
             restoreText = GetRestoreResultText(stressInInventory, SafeParseInt(stressInInventory - restoreStress));
             if (restoreStress >= 999)
-                restedResult += "<span style='color: " + (restoreText == "" ? 'gray' : 'green') + ";'>+ " + i18next.t('popups.rested_released_explain_all', { resultValue: restoreText }) + "</span><br>";
+                restedResult += GetRestoreEffectRow(i18next.t('popups.rested_released_explain_all', { resultValue: "" }), restoreText);
             else
-                restedResult += "<span style='color: " + (restoreText == "" ? 'gray' : 'green') + ";'>+ " + i18next.t('popups.rested_released_explain', { stressAmount: restoreStress, resultValue: restoreText }) + "</span><br>";
+                restedResult += GetRestoreEffectRow(i18next.t('popups.rested_released_explain', { stressAmount: restoreStress, resultValue: "" }), restoreText);
         }
 
         if (typeof restoreStress === 'string') {
-            if (stressInInventory > 0)
-                restoreText = GetRestoreResultText(stressInInventory, "?");
-            else
-                restoreText = "";
-            restedResult += "<span style='color: " + (restoreText == "" ? 'gray' : 'green') + ";'>+ " + i18next.t('popups.rested_released_explain', { stressAmount: restoreStress, resultValue: restoreText }) + "</span><br>";
+            restoreText = GetRestoreResultText(stressInInventory, stressInInventory > 0 ? "?" : stressInInventory);
+            restedResult += GetRestoreEffectRow(i18next.t('popups.rested_released_explain', { stressAmount: restoreStress, resultValue: "" }), restoreText);
         }
 
         if (restoreBrokenItems > 0) {
             restoreText = GetRestoreResultText(brokenItemsInInventory, SafeParseInt(brokenItemsInInventory - restoreBrokenItems));
             if (restoreBrokenItems >= 999)
-                restedResult += "<span style='color: " + (restoreText == "" ? 'gray' : 'green') + ";'>+ " + i18next.t('popups.rested_fixing_item_explain_all', { resultValue: restoreText }) + "</span><br>";
+                restedResult += GetRestoreEffectRow(i18next.t('popups.rested_fixing_item_explain_all', { resultValue: "" }), restoreText);
             else
-                restedResult += "<span style='color: " + (restoreText == "" ? 'gray' : 'green') + ";'>+ " + i18next.t('popups.rested_fixing_item_explain', { count: restoreBrokenItems, resultValue: restoreText }) + "</span><br>";
+                restedResult += GetRestoreEffectRow(i18next.t('popups.rested_fixing_item_explain', { count: restoreBrokenItems, resultValue: "" }), restoreText);
         }
     }
-    return restedResult;
+    return restedResult + "</div>";
 }
 
+function GetRestoreEffectRow(text, restoreResult) {
+    var label = text.trim().replace(/\.$/, "");
+    label = label.charAt(0).toUpperCase() + label.slice(1);
+    return "<div class=\"InfoRow" + (restoreResult.isApplied ? " isApplied" : "") + "\"><span>" + label + "</span><b>" + restoreResult.text + "</b></div>";
+}
+
+//Unchanged values still show their current value, just not highlighted
 function GetRestoreResultText(currentValue, newValue) {
     if (currentValue == newValue)
-        return "";
-    else
-        return "(" + currentValue + " > " + newValue + ")";
+        return { isApplied: false, text: SafeParseInt(currentValue) };
+    return { isApplied: true, text: i18next.t('restore_value_change', { from: currentValue, to: newValue }) };
 }
 
 document.getElementById("FullRestEntirepartyButton").addEventListener("click", async function () {
@@ -6637,8 +6946,8 @@ document.getElementById("FullRestEntirepartyButton").addEventListener("click", a
     update(rootRef, restDBUpdates);
 });
 
-function RestoreStuff(restoreType, restoreStats, restoreHD, restoreWounds, restoreArmor, restoreStress, restoreBrokenItems) {
-    var restedResult = "";
+function RestoreStuff(restoreType, restoreStats, restoreHD, restoreWounds, restoreArmor, restoreStress, restoreBrokenItems, extraResult = "") {
+    var restedResult = extraResult;
 
     //Stat drain
     if (restoreStats > 0) {
@@ -6747,39 +7056,50 @@ function RemoveStressFromInventory(stressToHeal) {
     return actualStressRemoved;
 }
 
-document.getElementById('toolkitRepairArmorAmount').addEventListener('input', repairArmourAmountChanged);
-document.getElementById('useSupplyForRepair').addEventListener('change', UpdateRepairArmorSupplyLock);
-
+//Using a supply always restores a fixed amount, otherwise the amount is free to pick
+//Both are capped to the armor that is actually missing
 function UpdateRepairArmorSupplyLock() {
-    var useSupply = document.getElementById('useSupplyForRepair').checked;
-    var amountField = document.getElementById('toolkitRepairArmorAmount');
-
-    amountField.readOnly = useSupply;
-    amountField.classList.toggle('DisabledInput', useSupply);
-
-    if (useSupply)
-        amountField.value = defaultValues['armorRestoredPerSupply'];
+    if (toolkitControls.repairAmount == null)
+        return;
+    var armor = lastKnownVariables['Armor'];
+    var missingArmor = armor == null ? 99 : Math.max(1, SafeParseInt(armor['Max']) - SafeParseInt(armor['Current']));
+    var supplyAmount = Math.min(missingArmor, SafeParseInt(defaultValues['armorRestoredPerSupply']));
+    if (toolkitControls.useSupply.getValue()) {
+        toolkitControls.repairAmount.setValue(supplyAmount);
+        toolkitControls.repairAmount.setLimits(supplyAmount, supplyAmount);
+    }
+    else
+        toolkitControls.repairAmount.setLimits(1, missingArmor);
+    UpdateRepairArmorInfo();
 }
 
-function repairArmourAmountChanged() {
-    if (document.getElementById('useSupplyForRepair').checked) {
-        document.getElementById('toolkitRepairArmorAmount').value = defaultValues['armorRestoredPerSupply'];
+function UpdateRepairArmorInfo() {
+    var armor = lastKnownVariables['Armor'];
+    if (armor == null || armor['Max'] == null || toolkitControls.repairAmount == null) {
+        document.getElementById('repairArmorInfo').innerHTML = "";
         return;
     }
+    var current = SafeParseInt(armor['Current']);
+    var max = SafeParseInt(armor['Max']);
 
-    var repairString = document.getElementById('toolkitRepairArmorAmount').value;
+    //Same checks as RepairArmor, shown up front so the button can be disabled
+    var blockReason = "";
+    if (max == 0)
+        blockReason = i18next.t('popups.repair_armor_nothing_equiped_error');
+    else if (current >= max)
+        blockReason = i18next.t('popups.repair_armor_maxed_error');
+    else if (toolkitControls.useSupply.getValue() && GetSupplyItemKey() == null)
+        blockReason = i18next.t('popups.short_rest_no_supply');
+    document.getElementById('repairArmorNotice').textContent = blockReason;
+    document.getElementById('repairArmorButton').disabled = blockReason != "";
 
-    if (isNaN(repairString) || repairString == "" || repairString < 1) {
-        document.getElementById('toolkitRepairArmorAmount').value = 1;
-        document.getElementById('toolkitRepairArmorAmount').textContent = 1;
-        document.getElementById('toolkitRepairArmorAmount').dispatchEvent(new Event('input', { bubbles: true }))
-        return;
-    }
+    var restoreText = GetRestoreResultText(current, Math.min(max, current + toolkitControls.repairAmount.getValue()));
+    document.getElementById('repairArmorInfo').innerHTML = GetRestoreEffectRow(i18next.t('repair_armor_after'), restoreText);
 }
 
 document.getElementById('repairArmorButton').addEventListener('click', (event) => {
 
-    var repairAmount = SafeParseInt(document.getElementById('toolkitRepairArmorAmount').value);
+    var repairAmount = toolkitControls.repairAmount.getValue();
     if (repairAmount > 0)
         RepairArmor(repairAmount);
     else
@@ -6797,7 +7117,7 @@ function RepairArmor(amountToRepair) {
         return;
     }
 
-    var useSupply = document.getElementById('useSupplyForRepair').checked;
+    var useSupply = toolkitControls.useSupply.getValue();
 
     if (useSupply)
         amountToRepair = defaultValues['armorRestoredPerSupply'];
@@ -6841,25 +7161,17 @@ function RepairArmor(amountToRepair) {
 //STRESS
 //===================================================================================================
 
-document.getElementById('hardStressButton').addEventListener('click', (event) => {
-    if (AddHardStress())
-        InformationAlert(i18next.t('popups.character_got_hard_stressed', { characterName: lastKnownVariables['CharacterName'] }));
-});
-document.getElementById('stressButton').addEventListener('click', (event) => {
-    if (AddStress())
-        InformationAlert(i18next.t('popups.character_got_stressed', { characterName: lastKnownVariables['CharacterName'] }));
-});
-function AddStress() {
-    var gotStressed = AddItem(GetDefaultItemClass(i18next.t('stress_title'), i18next.t('explain_stress_item_title'), "stress"), 1, 0, false, false);
+function AddStress(amount = 1) {
+    var gotStressed = AddItem(GetDefaultItemClass(i18next.t('stress_title'), i18next.t('explain_stress_item_title'), "stress"), amount, 0, false, false);
     if (gotStressed)
-        SetStatistic("StressTaken", 1);
+        SetStatistic("StressTaken", amount);
     return gotStressed;
 }
 
-function AddHardStress() {
-    var gotStressed = AddItem(GetDefaultItemClass(i18next.t('hard_stress_title'), i18next.t('explain_hard_stress_item_title'), "hard_stress"), 1, 0, false, false);
+function AddHardStress(amount = 1) {
+    var gotStressed = AddItem(GetDefaultItemClass(i18next.t('hard_stress_title'), i18next.t('explain_hard_stress_item_title'), "hard_stress"), amount, 0, false, false);
     if (gotStressed) {
-        SetStatistic("HardStressTaken", 1);
+        SetStatistic("HardStressTaken", amount);
     }
     return gotStressed;
 }

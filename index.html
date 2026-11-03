@@ -913,55 +913,63 @@
                             <h4 static-i18n="item_stat_group_defense">Defense</h4>
                             <div class="ItemStatRow">
                                 <span static-i18n="armor_title">Armor</span>
-                                <p id="inspectItemArmorValue" class="ItemStatValue">?</p>
+                                <div id="inspectItemArmorValue" class="ItemStatControl"></div>
                             </div>
                             <div class="ItemStatRow">
                                 <span static-i18n="damage_reduction_title">Damage reduction</span>
-                                <p id="inspectItemDamageReduction" class="ItemStatValue">?</p>
+                                <div id="inspectItemDamageReduction" class="ItemStatControl"></div>
                             </div>
                         </div>
                         <div class="ItemStatGroup">
-                            <h4 static-i18n="item_stat_group_offense">Offense</h4>
+                            <h4><span static-i18n="item_stat_group_offense">Offense</span><span id="inspectItemWeaponValueSummary"></span></h4>
                             <div class="ItemStatRow">
-                                <span static-i18n="damage_title">Damage</span>
-                                <p id="inspectItemWeaponValue" class="ItemStatValue">?</p>
+                                <span static-i18n="damage_dice_title">Dice</span>
+                                <div id="inspectItemDamageDice" class="ItemStatControl"></div>
+                            </div>
+                            <div class="ItemStatRow">
+                                <span static-i18n="damage_die_title">Die</span>
+                                <div id="inspectItemDamageDie" class="ItemStatControl"></div>
+                            </div>
+                            <div class="ItemStatRow">
+                                <span static-i18n="damage_bonus_title">Damage</span>
+                                <div id="inspectItemDamageBonus" class="ItemStatControl"></div>
                             </div>
                         </div>
                         <div class="ItemStatGroup">
                             <h4 static-i18n="item_stat_group_light">Light</h4>
                             <div class="ItemStatRow">
                                 <span static-i18n="light_dice_title">Light dice</span>
-                                <p id="inspectItemDepletableLightDice" class="ItemStatValue">?</p>
+                                <div id="inspectItemDepletableLightDice" class="ItemStatControl"></div>
                             </div>
                             <div class="ItemStatRow">
                                 <span static-i18n="permanent_light_dice_title">Permanent light</span>
-                                <p id="inspectItemPermanentLightDice" class="ItemStatValue">?</p>
+                                <div id="inspectItemPermanentLightDice" class="ItemStatControl"></div>
                             </div>
                         </div>
                         <div class="ItemStatGroup">
                             <h4 static-i18n="item_stat_group_arcane">Arcane</h4>
                             <div class="ItemStatRow">
                                 <span static-i18n="arcane_blocks_title">Arcane blocks</span>
-                                <p id="inspectItemArcaneBlocks" class="ItemStatValue">?</p>
+                                <div id="inspectItemArcaneBlocks" class="ItemStatControl"></div>
                             </div>
                             <div class="ItemStatRow">
                                 <span static-i18n="arcane_strikes_title">Arcane strikes</span>
-                                <p id="inspectItemArcaneStrikes" class="ItemStatValue">?</p>
+                                <div id="inspectItemArcaneStrikes" class="ItemStatControl"></div>
                             </div>
                         </div>
                         <div class="ItemStatGroup">
                             <h4 static-i18n="item_stat_group_item">Item</h4>
                             <div class="ItemStatRow">
                                 <span static-i18n="item_size_title">Item size</span>
-                                <p id="inspectItemBoxSize" class="ItemStatValue">?</p>
+                                <div id="inspectItemBoxSize" class="ItemStatControl"></div>
                             </div>
                             <div class="ItemStatRow">
                                 <span static-i18n="item_magical_title">Magical</span>
-                                <p id="inspectItemIsMagical" class="ItemStatValue">?</p>
+                                <div id="inspectItemIsMagical" class="ItemStatControl"></div>
                             </div>
                             <div class="ItemStatRow">
                                 <span static-i18n="item_broken_title">Broken/worn</span>
-                                <p id="inspectItemIsBroken" class="ItemStatValue">?</p>
+                                <div id="inspectItemIsBroken" class="ItemStatControl"></div>
                             </div>
                         </div>
                     </div>
@@ -1427,274 +1435,332 @@
             </div>
         </div>
         <div class="WhitePage">
-            <div class="ToolkitButtonRow">
-                <button class="ModuleButton" id="toolkitTabButtonHD"> <img src="SVG/heart-stake.svg" alt="">
-                    <p static-i18n="negative_effects_button">Negative<br>effects</p>
+                <div class="ToolkitTabRow" role="tablist">
+                <button class="ToolkitTab" id="toolkitTabButtonHD" type="button" role="tab" aria-selected="false">
+                    <img src="SVG/heart-stake.svg" alt="">
+                    <span static-i18n="tab_harm">Harm</span>
                 </button>
-                <button class="ModuleButton" id="toolkitTabButtonRestore"><img src="SVG/campfire.svg" alt="">
-                    <p static-i18n="camp_rest_button">Camp<br>Rest</p>
+                <button class="ToolkitTab" id="toolkitTabButtonRestore" type="button" role="tab" aria-selected="false">
+                    <img src="SVG/campfire.svg" alt="">
+                    <span static-i18n="tab_camp">Camp</span>
                 </button>
-                <button class="ModuleButton" id="toolkitTabButtonDownTime"><img src="SVG/village.svg" alt="">
-                    <p static-i18n="down_time_button">Down<br>Time</p>
+                <button class="ToolkitTab" id="toolkitTabButtonDownTime" type="button" role="tab" aria-selected="false">
+                    <img src="SVG/village.svg" alt="">
+                    <span static-i18n="tab_downtime">Downtime</span>
                 </button>
-                <button class="ModuleButton" id="toolkitTabButtonXP"> <img src="SVG/upgrade.svg" alt="">
-                    <p static-i18n="change_xp_button">Change<br>xp</p>
+                <button class="ToolkitTab" id="toolkitTabButtonXP" type="button" role="tab" aria-selected="false">
+                    <img src="SVG/upgrade.svg" alt="">
+                    <span static-i18n="tab_xp">XP</span>
                 </button>
-                <button class="ModuleButton" id="toolkitTabButtonGold"> <img src="SVG/receive-money.svg" alt="">
-                    <p static-i18n="change_gold_button">Change<br>Gold</p>
+                <button class="ToolkitTab" id="toolkitTabButtonGold" type="button" role="tab" aria-selected="false">
+                    <img src="SVG/receive-money.svg" alt="">
+                    <span static-i18n="tab_gold">Gold</span>
                 </button>
-                <button class="ModuleButton" id="toolkitTabButtonItems"><img src="SVG/battle-gear.svg" alt="">
-                    <p static-i18n="add_items_button">Add<br>items</p>
+                <button class="ToolkitTab" id="toolkitTabButtonItems" type="button" role="tab" aria-selected="false">
+                    <img src="SVG/battle-gear.svg" alt="">
+                    <span static-i18n="tab_items">Items</span>
                 </button>
-                <button class="ModuleButton" id="toolkitTabButtonCharacterSettings"><img src="SVG/character.svg" alt="">
-                    <p static-i18n="character_settings_button">Character<br>Settings</p>
+                <button class="ToolkitTab" id="toolkitTabButtonCharacterSettings" type="button" role="tab" aria-selected="false">
+                    <img src="SVG/character.svg" alt="">
+                    <span static-i18n="tab_character">Character</span>
                 </button>
-                <button class="ModuleButton" id="toolkitTabButtonNotes"><img src="SVG/notebook.svg" alt="">
-                    <p static-i18n="take_notes_button">Take<br>Notes</p>
+                <button class="ToolkitTab" id="toolkitTabButtonNotes" type="button" role="tab" aria-selected="false">
+                    <img src="SVG/notebook.svg" alt="">
+                    <span static-i18n="tab_notes">Notes</span>
                 </button>
-
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabHD">
-                <h2 static-i18n="take_damage_title">Take damage</h2>
-                <button class="ModuleButton" onclick="dec('toolkitDamageAmount', event)">-</button>
-                <input value=0 id="toolkitDamageAmount" name="toolkitDamageAmount"
-                    class="NumberBox BlueFont single-line">
-                <button class="ModuleButton" onclick="inc('toolkitDamageAmount', event)">+</button>
-                <p id="RelaxSavingInfo" style="color:green"></p>
-                <br>
-
-                <div id="ignoreArmorCheckboxDiv">
-                    <input type="checkbox" id="ignoreArmorCheckbox">
-                    <label for="ignoreArmorCheckbox" static-i18n="ignore_armor_label">Ignore armor</label>
+                <div class="ItemStatGroups">
+                    <div class="ItemStatGroup">
+                        <h4 static-i18n="harm_damage_group">Damage</h4>
+                        <div class="ItemStatRow">
+                            <span static-i18n="incoming_damage_title">Incoming</span>
+                            <div id="toolkitDamageAmount" class="ItemStatControl"></div>
+                        </div>
+                        <div class="ItemStatRow" id="ignoreArmorRow">
+                            <span static-i18n="ignore_armor_label">Ignore armor</span>
+                            <div id="ignoreArmorToggle" class="ItemStatControl"></div>
+                        </div>
+                        <div class="ItemStatRow" id="ignoreShieldsRow">
+                            <span static-i18n="ignore_shields_label">Ignore shields</span>
+                            <div id="ignoreShieldsToggle" class="ItemStatControl"></div>
+                        </div>
+                        <div class="ItemStatNotice">
+                            <p id="ToolkitTakeDamageInfo"></p>
+                            <p id="RelaxSavingInfo"></p>
+                        </div>
+                        <div class="ItemStatAction">
+                            <button class="BlockButton" id="takeDamageButton" type="button">Take damage</button>
+                        </div>
+                    </div>
+                    <div class="ItemStatGroup">
+                        <h4 static-i18n="harm_drain_group">Drain</h4>
+                        <div class="ItemStatRow">
+                            <span id="drainSTRLabel" static-i18n="strength_title">Strength</span>
+                            <div id="drainSTRStepper" class="ItemStatControl"></div>
+                        </div>
+                        <div class="ItemStatRow" id="drainDEXRow">
+                            <span static-i18n="dexterity_title">Dexterity</span>
+                            <div id="drainDEXStepper" class="ItemStatControl"></div>
+                        </div>
+                        <div class="ItemStatRow" id="drainWILRow">
+                            <span static-i18n="willpower_title">Willpower</span>
+                            <div id="drainWILStepper" class="ItemStatControl"></div>
+                        </div>
+                        <div class="ItemStatRow">
+                            <span static-i18n="hit_dice_title">Hit dice</span>
+                            <div id="drainHDStepper" class="ItemStatControl"></div>
+                        </div>
+                        <div class="ItemStatNotice" id="drainNotice"></div>
+                        <div class="ItemStatAction">
+                            <button class="BlockButton" id="applyDrainButton" type="button" static-i18n="apply_drain_button">Drain</button>
+                        </div>
+                    </div>
+                    <div class="ItemStatGroup">
+                        <h4 static-i18n="harm_stress_group">Stress</h4>
+                        <div class="ItemStatRow">
+                            <span static-i18n="stress_title">Stress</span>
+                            <div id="stressStepper" class="ItemStatControl"></div>
+                        </div>
+                        <div class="ItemStatRow">
+                            <span static-i18n="hard_stress_title">Hard stress</span>
+                            <div id="hardStressStepper" class="ItemStatControl"></div>
+                        </div>
+                        <div class="ItemStatNotice" id="stressNotice"></div>
+                        <div class="ItemStatAction">
+                            <button class="BlockButton" id="applyStressButton" type="button" static-i18n="take_stress_button">Take stress</button>
+                        </div>
+                    </div>
                 </div>
-                <div id="ignoreShieldsCheckboxDiv">
-                    <input type="checkbox" id="ignoreShieldsCheckbox">
-                    <label for="ignoreShieldsCheckbox" static-i18n="ignore_shields_label">Ignore shield(s)</label>
-                </div>
-
-                <br>
-                <p id="ToolkitTakeDamageInfo"></p>
-                <input class="ModuleButton" style="display:none" id="takeDamageButton" type="button"
-                    value="Take damage">
-                <br><br>
-                <h2 static-i18n="drain_stats_title">Drain stats</h2>
-                <p static-i18n="drain_stats_explain">Some monsters or events can drain your stats. You can regain
-                    one statpoint per rest.</p>
-                <br>
-                <button class="ModuleButton" id="strDrainButton" static-i18n="drain_str_button">Drain 1 STR</button>
-                <button class="ModuleButton" id="dexDrainButton" static-i18n="drain_dex_button">Drain 1 DEX</button>
-                <button class="ModuleButton" id="wilDrainButton" static-i18n="drain_wil_button">Drain 1 WIL</button>
-                <button class="ModuleButton" id="hdDrainButton" static-i18n="drain_hd_button">Drain 1 HD</button>
-                <br><br>
-                <h2 static-i18n="take_stress_button">Take stress</h2>
-                <p static-i18n="take_stress_explain">Press the stress button to add a single stress to your
-                    inventory if there is space for it.</p>
-                <br>
-                <button class="ModuleButton" id="stressButton" static-i18n="take_stress_button">Take stress</button>
-                <br><br>
-                <h2 static-i18n="take_hard_stress_button">Take hard stress</h2>
-                <p static-i18n="take_hard_stress_explain">Press the stress button to add a single hard stress to your
-                    inventory if there is space for it.</p>
-                <br>
-                <button class="ModuleButton" id="hardStressButton" static-i18n="take_hard_stress_button">Take
-                    stress</button>
-
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabDownTime">
-                <h2 static-i18n="full_rest_button">Full rest</h2>
-                <p id="fullRestExplainText">XXX</p>
-                <button class="ModuleButton" id="restButton" static-i18n="full_rest_button">Full rest</button>
-
-                <br>
-                <br>
-                <h2 static-i18n="taxes_title">Pay for taxes and lifestyle expenses</h2>
-                <p id="TaxCostText">The GM may ask you to pay for taxes and lifestyle expenses, which is 30 GP X
-                    your HD.</p>
-                <button class="ModuleButton" id="payTaxesButton" static-i18n="pay_taxes_button">Pay taxes</button>
-                <br><br>
-                <h2 static-i18n="bookkeeper_title">-</h2>
-                <p static-i18n="bookkeeper_explain">-</p>
-                <p id="bookKeeperState"></p>
-                <button class="ModuleButton" id="hireBookKeeper">-</button>
-                <br><br>
-                <h2 static-i18n="carousing_title">Carousing</h2>
-                <p static-i18n="carousing_explain">You can spend a week carousing, this costs d6 + your HD X 100 GP,
-                    for which you get 1xp for every
-                    2gp you spend!</p>
-                </p>
-                <button class="ModuleButton" id="carouseButton" static-i18n="pay_carousing_button">Pay for
-                    carousing</button>
-                <br>
-                <br>
-                <h2 static-i18n="relaxing_title">Relaxing</h2>
-                <p static-i18n="relaxing_explaing">Spending a whole week relaxing, you may re-roll the first Hit
-                    Dice roll that would kill you.</p>
-                <p id="RelaxStatus"></p>
-                <button class="ModuleButton" id="relaxButton" static-i18n="relax_button">Relax</button>
-                <br>
-                <br>
-                <h2 static-i18n="research_spell_title">Research a spell</h2>
-                <p static-i18n="research_spell_explain">You may choose to spend gold and a week of time to research
-                    new spells. To do so, you must pay
-                    600 gold for each level of the spell you would like to research.</p>
-                <br>
-                <button class="ModuleButton" onclick="dec('toolkitSpellResearchLevel', event)">-</button>
-                <input value=0 id="toolkitSpellResearchLevel" name="toolkitSpellResearchLevel"
-                    class="NumberBox BlueFont single-line">
-                <button class="ModuleButton" onclick="inc('toolkitSpellResearchLevel', event)">+</button>
-                <p id="spellResearchSpellPowerNote" class="smallMargin" style="display:none;"></p>
-                <br><br>
-                <input class="ModuleButton" id="researchSpellButton" type="button"
-                    value="Research level X spell for Y gold">
+                <div class="ItemStatGroups">
+                    <div class="ItemStatGroup">
+                        <h4 static-i18n="full_rest_button">Full rest</h4>
+                        <div class="ItemStatText" id="fullRestExplainText"></div>
+                        <div class="ItemStatAction">
+                            <button class="BlockButton" id="restButton" type="button" static-i18n="full_rest_button">Full rest</button>
+                        </div>
+                    </div>
+                    <div class="ItemStatGroup">
+                        <h4 static-i18n="taxes_group">Taxes</h4>
+                        <div class="ItemStatText" id="TaxCostText"></div>
+                        <div class="ItemStatAction">
+                            <button class="BlockButton" id="payTaxesButton" type="button" static-i18n="pay_taxes_button">Pay taxes</button>
+                        </div>
+                    </div>
+                    <div class="ItemStatGroup">
+                        <h4 static-i18n="bookkeeper_group">Bookkeeper</h4>
+                        <div class="ItemStatText" static-i18n="bookkeeper_explain"></div>
+                        <div class="ItemStatRow">
+                            <span static-i18n="bookkeeper_hired_title">Bookkeeper hired</span>
+                            <div id="bookKeeperToggle" class="ItemStatControl"></div>
+                        </div>
+                    </div>
+                    <div class="ItemStatGroup">
+                        <h4 static-i18n="carousing_title">Carousing</h4>
+                        <div class="ItemStatText" static-i18n="carousing_explain"></div>
+                        <div class="InfoList" id="carousingInfo"></div>
+                        <div class="ItemStatAction">
+                            <button class="BlockButton" id="carouseButton" type="button" static-i18n="pay_carousing_button">Pay for carousing</button>
+                        </div>
+                    </div>
+                    <div class="ItemStatGroup">
+                        <h4 static-i18n="relaxing_title">Relaxing</h4>
+                        <div class="ItemStatText" static-i18n="relaxing_explaing"></div>
+                        <div class="ItemStatRow">
+                            <span static-i18n="relaxed_title">Relaxed</span>
+                            <div id="relaxToggle" class="ItemStatControl"></div>
+                        </div>
+                        <div class="ItemStatNotice" id="RelaxStatus"></div>
+                    </div>
+                    <div class="ItemStatGroup">
+                        <h4 static-i18n="research_spell_title">Research spell</h4>
+                        <div class="ItemStatText" static-i18n="research_spell_explain"></div>
+                        <div class="ItemStatRow">
+                            <span static-i18n="spell_level_title">Spell level</span>
+                            <div id="toolkitSpellResearchLevel" class="ItemStatControl"></div>
+                        </div>
+                        <div class="InfoList" id="spellResearchSpellPowerNote"></div>
+                        <div class="ItemStatAction">
+                            <button class="BlockButton" id="researchSpellButton" type="button">Research</button>
+                        </div>
+                    </div>
+                </div>
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabXP">
-                <h2 static-i18n="gain_xp_button">Gain XP</h2>
-                <label for="toolkitXPGainAmount" static-i18n="gain_xp_explain">How much XP did you gain?</label>
-                <br>
-                <button class="ModuleButton" onclick="dec('toolkitXPGainAmount', event)">-</button>
-                <input value=0 type="text" id="toolkitXPGainAmount" name="toolkitXPGainAmount"
-                    class="NumberBox BlueFont single-line">
-                <button class="ModuleButton" onclick="inc('toolkitXPGainAmount', event)">+</button> <br>
-                <p id="ToolkitXPGainInfo"></p>
-                <button class="ModuleButton" style="display:none" id="gainXPButton" static-i18n="gain_xp_button">Gain
-                    XP</button>
-                <br><br>
-                <h2>Lose XP</h2>
-                <label for="toolkitXPLoseAmount" static-i18n="lose_xp_explain">How much XP did you lose?</label><br>
-                <button class="ModuleButton" onclick="dec('toolkitXPLoseAmount', event)">-</button>
-                <input value=0 type="text" id="toolkitXPLoseAmount" name="toolkitXPLoseAmount"
-                    class="NumberBox BlueFont single-line">
-                <button class="ModuleButton" onclick="inc('toolkitXPLoseAmount', event)">+</button> <br>
-                <p id="ToolkitXPLoseInfo"></p>
-                <button class="ModuleButton" style="display:none" id="loseXPButton" static-i18n="lose_xp_button">Lose
-                    XP</button>
-
+                <div class="ItemStatGroups">
+                    <div class="ItemStatGroup isWide">
+                        <h4><span static-i18n="xp_group">XP</span><span id="xpCurrentSummary"></span></h4>
+                        <div class="ItemStatRow">
+                            <span static-i18n="mode_title">Mode</span>
+                            <div id="xpModeToggle" class="ItemStatControl"></div>
+                        </div>
+                        <div class="ItemStatRow">
+                            <span static-i18n="short_words.amount">Amount</span>
+                            <div id="toolkitXPAmount" class="ItemStatControl"></div>
+                        </div>
+                        <div class="ItemStatNotice" id="ToolkitXPInfo"></div>
+                        <div class="ItemStatAction">
+                            <button class="BlockButton" id="applyXPButton" type="button">Gain XP</button>
+                        </div>
+                    </div>
+                </div>
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabGold">
-                <h2 static-i18n="gain_gold_button">Gain gold</h2>
-                <label for="toolkitGoldGain" static-i18n="gain_gold_explain">How much gold did you wish to
-                    gain?</label><br>
-                <button class="ModuleButton" onclick="dec('toolkitGoldGain', event)">-</button>
-                <input value=0 type="text" id="toolkitGoldGain" name="toolkitGoldGain"
-                    class="NumberBox BlueFont single-line">
-                <button class="ModuleButton" onclick="inc('toolkitGoldGain', event)">+</button> <br>
-                <div id='goldGainAlsoGainXPBox'>
-                    <input type="checkbox" id="goldGainAlsoGainXP" name="goldGainAlsoGainXP">
-                    <label for="goldGainAlsoGainXP" static-i18n="gold_as_xp_label">Also gain this amount as XP</label>
+                <div class="ItemStatGroups">
+                    <div class="ItemStatGroup isWide">
+                        <h4><span static-i18n="gold_group">Gold</span><span id="goldCurrentSummary"></span></h4>
+                        <div class="ItemStatRow">
+                            <span static-i18n="mode_title">Mode</span>
+                            <div id="goldModeToggle" class="ItemStatControl"></div>
+                        </div>
+                        <div class="ItemStatRow">
+                            <span static-i18n="short_words.amount">Amount</span>
+                            <div id="toolkitGoldAmount" class="ItemStatControl"></div>
+                        </div>
+                        <div class="ItemStatRow" id="goldGainAlsoGainXPRow">
+                            <span static-i18n="gold_as_xp_label">Also gain this amount as XP</span>
+                            <div id="goldGainAlsoGainXPToggle" class="ItemStatControl"></div>
+                        </div>
+                        <div class="ItemStatNotice" id="ToolkitGoldInfo"></div>
+                        <div class="ItemStatAction">
+                            <button class="BlockButton" id="applyGoldButton" type="button">Gain gold</button>
+                            <button class="BlockButton" id="transferGoldButton" type="button" static-i18n="give_to_character_gold_button">Give to other character</button>
+                        </div>
+                    </div>
                 </div>
-                <p id="ToolkitTakeGoldGainInfo"></p>
-                <button class="ModuleButton" id="gainGoldButton" static-i18n="gain_gold_button">Gain
-                    gold</button>
-
-                <br><br>
-                <h2 static-i18n="spend_gold_button">Spend gold</h2>
-                <label for="toolkitGoldSpend" static-i18n="spend_gold_explain">How much gold did you wish to spend or
-                    give to someone?</label><br>
-                <button class="ModuleButton" onclick="dec('toolkitGoldSpend', event)">-</button>
-                <input value=0 type="text" id="toolkitGoldSpend" name="toolkitGoldSpend"
-                    class="NumberBox BlueFont single-line">
-                <button class="ModuleButton" onclick="inc('toolkitGoldSpend', event)">+</button>
-                <p id="ToolkitSpendInfo"></p><br>
-
-                <button class="ModuleButton" id="spendGoldButton" static-i18n="spend_gold_button">Gain
-                    gold</button>
-                <br><br>
-                <button class="ModuleButton" id="transferGoldButton" static-i18n="give_to_character_gold_button">Give to
-                    other character</button>
-
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabRestore">
-
-                <h2 static-i18n="short_rest_button">Short rest</h2>
-                <p id="shortRestExplainText">XXX</p>
-                <button class="ModuleButton" id="shortRestButton" static-i18n="short_rest_button">Nights rest</button>
-                <br>
-                <br>
-                <h2 static-i18n="night_rest_button">Nights rest</h2>
-                <div>
-                    <input type="radio" id="nightRestSleep" name="nightRestMode" value="sleep" checked>
-                    <label for="nightRestSleep" static-i18n="night_rest_mode_sleep">Slept</label>
+                <div class="ItemStatGroups">
+                    <div class="ItemStatGroup">
+                        <h4 static-i18n="short_rest_button">Short rest</h4>
+                        <div class="ItemStatText" id="shortRestExplainText"></div>
+                        <div class="ItemStatNotice isDanger" id="shortRestSupplyNotice"></div>
+                        <div class="ItemStatAction">
+                            <button class="BlockButton" id="shortRestButton" type="button" static-i18n="short_rest_button">Short rest</button>
+                        </div>
+                    </div>
+                    <div class="ItemStatGroup">
+                        <h4 static-i18n="night_rest_button">Nights rest</h4>
+                        <div class="ItemStatText" static-i18n="restore_explain_nights_rest"></div>
+                        <div class="ItemStatRow">
+                            <span static-i18n="night_rest_stayed_awake">Stayed awake</span>
+                            <div id="nightRestAwakeToggle" class="ItemStatControl"></div>
+                        </div>
+                        <div class="ItemStatRow" id="nightRestWoundRow">
+                            <span static-i18n="night_rest_remove_wound">Remove 1 wound</span>
+                            <div id="nightRestWoundToggle" class="ItemStatControl"></div>
+                        </div>
+                        <div class="ItemStatRow" id="nightRestStressRow">
+                            <span static-i18n="night_rest_remove_stress">Remove d3 stress</span>
+                            <div id="nightRestStressToggle" class="ItemStatControl"></div>
+                        </div>
+                        <div class="ItemStatText" id="nightsRestExplain"></div>
+                        <div class="ItemStatNotice" id="nightRestLoneWolfText" style="display:none;"></div>
+                        <div class="ItemStatAction">
+                            <button class="BlockButton" id="nightRestButton" type="button" static-i18n="night_rest_button">Nights rest</button>
+                        </div>
+                    </div>
+                    <div class="ItemStatGroup">
+                        <h4 static-i18n="restore_armor_button">Restore armor</h4>
+                        <div class="ItemStatRow">
+                            <span static-i18n="use_supply_title">Use supply</span>
+                            <div id="useSupplyForRepairToggle" class="ItemStatControl"></div>
+                        </div>
+                        <div class="ItemStatRow">
+                            <span static-i18n="armor_title">Armor</span>
+                            <div id="toolkitRepairArmorAmount" class="ItemStatControl"></div>
+                        </div>
+                        <div class="InfoList" id="repairArmorInfo"></div>
+                        <div class="ItemStatNotice isDanger" id="repairArmorNotice"></div>
+                        <div class="ItemStatAction">
+                            <button class="BlockButton" id="repairArmorButton" type="button" static-i18n="restore_armor_button">Restore armor</button>
+                        </div>
+                    </div>
                 </div>
-                <div>
-                    <input type="radio" id="nightRestVigilWound" name="nightRestMode" value="vigilWound">
-                    <label for="nightRestVigilWound" static-i18n="night_rest_mode_vigil_wound">Kept vigil</label>
-                </div>
-                <div>
-                    <input type="radio" id="nightRestVigilStress" name="nightRestMode" value="vigilStress">
-                    <label for="nightRestVigilStress" static-i18n="night_rest_mode_vigil_stress">Kept vigil</label>
-                </div>
-                <div id="nightRestVigilAloneOption">
-                    <input type="radio" id="nightRestVigilAlone" name="nightRestMode" value="vigilAlone">
-                    <label for="nightRestVigilAlone" static-i18n="night_rest_mode_vigil_alone">Kept vigil alone</label>
-                </div>
-                <p id="nightRestLoneWolfText" style="display:none;"></p>
-                <br>
-                <p id="nightsRestExplain"></p>
-                <button class="ModuleButton" id="nightRestButton" static-i18n="night_rest_button">Nights rest</button>
-                <br>
-                <br>
-                <h2 static-i18n="restore_armor_button">Restore armor</h2>
-                <br>
-                <div>
-                    <input type="checkbox" id="useSupplyForRepair" name="useSupplyForRepair" checked="">
-                    <label for="useSupplyForRepair" static-i18n="use_supply_to_repair_label">Use supply to
-                        repair</label>
-                </div>
-                <br>
-                <button class="ModuleButton" onclick="dec('toolkitRepairArmorAmount', event)">-</button>
-                <input value=3 type="text" id="toolkitRepairArmorAmount" name="toolkitRepairArmorAmount"
-                    class="NumberBox BlueFont single-line">
-                <button class="ModuleButton" onclick="inc('toolkitRepairArmorAmount', event)">+</button>
-                <br>
-                <br>
-                <button class="ModuleButton" id="repairArmorButton" static-i18n="restore_armor_button">Repair
-                    armor</button>
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabItems">
-                <h2 static-i18n="create_new_item_button">Create a new item</h2>
-                <br>
-                <button class="ModuleButton" id="createNewItemButton">
-                    <img src="SVG/pencil-brush.svg" alt="">
-                    <p static-i18n="create_new_item_button">Create a new
-                        item</p>
-                </button>
-                <br>
-                <br>
-                <h2 static-i18n="add_item_from_durf_manual_explain">Add an item from the durf manual</h2>
-                <input class=BarSearchInput type="text" id="searchItemInput" placeholder="Search for items..">
-                <div id="ItemSearchCategoryButtons">
+                <div class="ItemsPageLayout">
+                    <div class="ItemStatGroup">
+                        <h4 static-i18n="new_item_group">New item</h4>
+                        <div class="ItemStatText" static-i18n="new_item_explain">Make your own item and set its stats in the item panel.</div>
+                        <div class="ItemStatAction">
+                            <button class="BlockButton" id="createNewItemButton" type="button" static-i18n="create_item_button">Create item</button>
+                        </div>
+                    </div>
+                    <div class="ItemStatGroup">
+                        <h4><span static-i18n="durf_manual_group">From the Durf manual</span><span id="presetItemCount"></span></h4>
+                        <div class="ItemTableFilters">
+                            <input class="ItemTableSearch" type="text" id="searchItemInput" placeholder="Search items..." static-i18n-placeholder="search_items_placeholder">
+                            <div id="ItemSearchCategoryButtons" class="ValueSegmented ItemCategoryButtons"></div>
+                        </div>
+                        <div class="ItemTable">
+                            <div class="ItemTableRow ItemTableHead">
+                                <span static-i18n="short_words.name">Name</span>
+                                <span static-i18n="short_words.effect">Effect</span>
+                                <span class="ItemTableNumber" static-i18n="short_words.slots">Slots</span>
+                                <span class="ItemTableNumber" static-i18n="short_words.price">Price</span>
+                                <span></span>
+                            </div>
+                            <div id="searchItemList"></div>
+                        </div>
+                    </div>
                 </div>
-                <div class="BarSearchList">
-                    <div class="SearchRowWide BoldTitle" static-i18n="short_words.name">Name</div>
-                    <div class="SearchRowWide BoldTitle" static-i18n="short_words.effect">Effect</div>
-                    <div class="SearchRowNarrow BoldTitle" static-i18n="short_words.slots">Slots</div>
-                    <div class="SearchRowNarrow BoldTitle" static-i18n="short_words.price">Price</div>
-                </div>
-                <ul class=BarSearchList id="searchItemList">
-                </ul>
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabCharacterSettings">
-
-                <h2 static-i18n="remove_character_title">Remove character</h2>
-                <input class="ModuleButton" id="RemoveCharacterButton" type="button"
-                    value="Remove character (forever!)">
-                <br><br>
-                <h2 static-i18n="change_image_title">Change image</h2>
-                <p static-i18n="upload_image_explain">Upload image to Imgur using this button. (Keep Imgur's TOS in mind
-                    or images might get deleted)</p>
-                <button class="ModuleButton" id="ChangeImageButton" static-i18n="upload_image_button">Take
-                    STRESS</button>
-                <input style="display: none;" type="file" id="imageInput" accept="image/*" required>
-                <br><br>
-                <h2 static-i18n="revert_character_image_title">Revert image</h2>
-                <button class="ModuleButton" id="DeleteImageButton" static-i18n="revert_character_image_button">Revert
-                    character image to default</button>
-                <br><br>
-                <h2 static-i18n="statistics_title">Statistics</h2>
-                <div id="statisticsList"></div>
+                <div class="ItemStatGroups">
+                    <div class="ItemStatGroup">
+                        <h4 static-i18n="portrait_group">Portrait</h4>
+                        <div class="PortraitRow">
+                            <div class="PortraitPreview" id="characterPortraitPreview"></div>
+                            <p static-i18n="upload_image_explain_short">Images are uploaded to Imgur. Keep Imgur's terms in mind or the image may be deleted.</p>
+                        </div>
+                        <div class="ItemStatAction">
+                            <button class="BlockButton" id="ChangeImageButton" type="button" static-i18n="upload_button">Upload</button>
+                            <button class="BlockButton" id="DeleteImageButton" type="button" static-i18n="reset_button">Reset</button>
+                        </div>
+                        <input style="display: none;" type="file" id="imageInput" accept="image/*" required>
+                    </div>
+                    <div class="ItemStatGroup">
+                        <h4 static-i18n="statistics_title">Statistics</h4>
+                        <div id="statisticsList"></div>
+                    </div>
+                    <div class="ItemStatGroup isDanger">
+                        <h4 static-i18n="remove_character_title">Remove character</h4>
+                        <div class="ItemStatText" id="removeCharacterExplain"></div>
+                        <div class="ItemStatAction">
+                            <button class="BlockButton" id="RemoveCharacterButton" type="button">Remove</button>
+                        </div>
+                    </div>
+                </div>
             </div>
             <div style="display:none;" class="ToolkitPage" id="toolkitTabNotes">
-                <div id="characterNote-editor-container"></div>
+                <div class="ItemStatGroup">
+                    <h4><span static-i18n="notes_group">Notes</span><span static-i18n="saved_automatically">Saved automatically</span></h4>
+                    <div id="characterNoteToolbar" class="NotesToolbar">
+                        <span class="ValueSegmented">
+                            <button type="button" class="ql-textmode" id="notesTextModeButton" static-i18n="notes_text_button">Text</button>
+                            <button type="button" class="ql-headingmode" id="notesHeadingModeButton" static-i18n="notes_heading_button">Heading</button>
+                        </span>
+                        <span class="NotesToolGroup">
+                            <button type="button" class="ql-bold"></button>
+                            <button type="button" class="ql-italic"></button>
+                            <button type="button" class="ql-underline"></button>
+                            <button type="button" class="ql-link"></button>
+                        </span>
+                        <span class="NotesToolGroup">
+                            <button type="button" class="ql-list" value="ordered"></button>
+                            <button type="button" class="ql-list" value="bullet"></button>
+                        </span>
+                        <span class="NotesToolGroup">
+                            <button type="button" class="ql-clearformat" static-i18n="notes_clear_button">Clear</button>
+                        </span>
+                    </div>
+                    <div class="NotesEditorWrap">
+                        <div id="characterNote-editor-container"></div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

@@ -263,7 +263,7 @@ export function RenderCharacterSheet(hostElement, characterInfo, characterBasicI
     }
 
     sheet.appendChild(Field(C.slotsValue, 'DurfSheetValue', capacity));
-    sheet.appendChild(Field(C.goldValue, 'DurfSheetValue', SafeParseInt(info['Gold'])));
+    sheet.appendChild(Field(C.goldValue, 'DurfSheetValue', SafeParseInt(info['Gold'], -9999999, 9999999)));
 
     var traits = Object.values(info['Traits'] || {});
     var notesField = Field(C.notes, 'DurfSheetTextBox');
