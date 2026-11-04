@@ -1,6 +1,6 @@
-import { formatTimestamp, FormatListToReadable, LogUpdateToast, NegativeAlert } from '../lib/helpers.js?v=41';
-import { ref, push, set, remove, get, serverTimestamp } from '../core/firebase.js?v=41';
-import { fb, session, log, gm } from '../core/state.js?v=41';
+import { formatTimestamp, FormatListToReadable, LogUpdateToast, NegativeAlert } from '../lib/helpers.js?v=46';
+import { ref, push, set, remove, get, serverTimestamp } from '../core/firebase.js?v=46';
+import { fb, session, log, gm } from '../core/state.js?v=46';
 
 const FullLogWindow = document.getElementById("FullLogWindow");
 export function BuildLog() {

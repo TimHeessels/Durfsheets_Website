@@ -1,4 +1,4 @@
-import { SafeParseInt } from './helpers.js?v=41';
+import { SafeParseInt } from './helpers.js?v=46';
 
 //Standard value entry controls
 
@@ -114,8 +114,9 @@ export function CreateToggle(container, { value = false, onChange = null, yesLab
 }
 
 //Single choice segmented control: [A] [B] [C]
-//options: [{ value, label }]
-export function CreateSegmented(container, { options = [], value = options[0]?.value, onChange = null } = {}) {
+//options: [{ value, label, detail }], 'detail' is an optional second line under the label
+//'deselectable' lets a click on the selected option clear it, reporting null
+export function CreateSegmented(container, { options = [], value = options[0]?.value, onChange = null, deselectable = false } = {}) {
     container.classList.add('ValueSegmented');
     container.innerHTML = '';
 
@@ -123,7 +124,12 @@ export function CreateSegmented(container, { options = [], value = options[0]?.v
         const button = document.createElement('button');
         button.type = 'button';
         button.textContent = option.label;
-        button.addEventListener('click', () => SetValue(option.value, true));
+        if (option.detail != null) {
+            const detail = document.createElement('span');
+            detail.textContent = option.detail;
+            button.append(detail);
+        }
+        button.addEventListener('click', () => SetValue(deselectable && option.value === currentValue ? null : option.value, true));
         container.append(button);
         return { value: option.value, button: button };
     });

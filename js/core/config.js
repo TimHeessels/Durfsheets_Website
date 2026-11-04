@@ -6,7 +6,7 @@
 export const applicationVersion = 25;
 
 //Cache marker only - bump for any file change, independent of the release number
-export const cacheVersion = 41;
+export const cacheVersion = 46;
 
 export const betaType = "internal"; //internal or external
 

@@ -155,6 +155,31 @@ export function CheckIfDiceInput(input) {
     return matches && totalLength === input.replace(/\s+/g, '');
 }
 
+//Lowest and highest total of a number or dice notation, null if it is neither
+export function GetDamageRange(input) {
+    const text = String(input ?? "").replace(/\s+/g, '').toLowerCase();
+    const tokens = text.match(/[+-]?(\d+d\d+|\d+)/g);
+    if (tokens == null || tokens.join('') !== text)
+        return null;
+
+    const range = { min: 0, max: 0, isDice: false };
+    for (const token of tokens) {
+        const isNegative = token.startsWith('-');
+        const [amount, sides] = token.replace(/^[+-]/, '').split('d').map(Number);
+        var low = amount;
+        var high = amount;
+        if (sides !== undefined) {
+            if (amount < 1 || sides < 1)
+                return null;
+            high = amount * sides;
+            range.isDice = true;
+        }
+        range.min += isNegative ? -high : low;
+        range.max += isNegative ? -low : high;
+    }
+    return range;
+}
+
 export function FormatDictionaryToReadable(listToFormat) {
     const items = [];
     for (const [key, value] of Object.entries(listToFormat)) {

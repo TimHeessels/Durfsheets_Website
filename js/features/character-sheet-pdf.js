@@ -1,13 +1,13 @@
-import { SafeParseInt } from '../lib/helpers.js?v=41';
+import { SafeParseInt } from '../lib/helpers.js?v=46';
 import {
     SHEET_COORDS, PRINTED_SLOT_COUNT, DITTO_MARK,
     GetSlotCapacity, PackItemsIntoSlots, SlotItemText, CollectSpells
-} from './character-sheet.js?v=41';
+} from './character-sheet.js?v=46';
 
-const ART_URL = 'img/DurfSheetPrint.png?v=41';
+const ART_URL = 'img/DurfSheetPrint.png?v=46';
 
 //The sheet's own handwriting face, so the PDF matches the screen.
-const FONT_URL = 'fonts/Kalam-Regular.ttf?v=41';
+const FONT_URL = 'fonts/Kalam-Regular.ttf?v=46';
 
 //Both are large and only needed once Save as PDF is pressed, so they load on demand.
 const PDFLIB_URL = 'js/vendor/pdf-lib.min.js';

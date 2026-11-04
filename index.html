@@ -12,14 +12,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kalam&family=Roboto:wght@100;400;500&display=swap"
         rel="stylesheet">
-    <link type="text/css" rel="stylesheet" href="css/cssReset.css?v=41">
-    <link type="text/css" rel="stylesheet" href="css/style.css?v=41">
-    <link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=41">
-    <link type="text/css" rel="stylesheet" href="css/toastify.min.css?v=41">
+    <link type="text/css" rel="stylesheet" href="css/cssReset.css?v=46">
+    <link type="text/css" rel="stylesheet" href="css/style.css?v=46">
+    <link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=46">
+    <link type="text/css" rel="stylesheet" href="css/toastify.min.css?v=46">
     <link type="text/css" rel="stylesheet" href="https://www.gstatic.com/firebasejs/ui/6.0.1/firebase-ui-auth.css" />
-    <link type="text/css" rel="stylesheet" href="css/fireworkCSS.css?v=41" />
-    <link type="text/css" rel="stylesheet" href="css/quill.snow.css?v=41" />
-    <link type="text/css" rel="stylesheet" href="css/bubbler.min.css?v=41" />
+    <link type="text/css" rel="stylesheet" href="css/fireworkCSS.css?v=46" />
+    <link type="text/css" rel="stylesheet" href="css/quill.snow.css?v=46" />
+    <link type="text/css" rel="stylesheet" href="css/bubbler.min.css?v=46" />
     <link rel="apple-touch-icon" sizes="76x76" href="./apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png">
@@ -207,84 +207,84 @@
         <!-- Modal content -->
         <div class="modal-content" style="background: none; border:none;">
             <div class="gmToolkit">
-                <div class="ToolkitButtonRow">
-                    <button class="ModuleButton" id="gmKitButtonGiveRewards"> <img src="SVG/cash.svg" alt="">
-                        <p static-i18n="current_session_title">Current<br>session</p>
+                <div class="ToolkitTabRow" role="tablist">
+                    <button class="ToolkitTab" id="gmKitButtonGiveRewards" type="button" role="tab" aria-selected="false">
+                        <img src="SVG/swap-bag.svg" alt="">
+                        <span static-i18n="tab_session">Session</span>
                     </button>
-                    <button class="ModuleButton" id="gmKitButtonEnemies"> <img src="SVG/goblin-head.svg" alt="">
-                        <p static-i18n="current_encounter_button">Manage<br>enemies</p>
+                    <button class="ToolkitTab" id="gmKitButtonEnemies" type="button" role="tab" aria-selected="false">
+                        <img src="SVG/goblin-head.svg" alt="">
+                        <span static-i18n="tab_npcs">NPCs</span>
                     </button>
-                    <button class="ModuleButton" id="gmKitButtonDowntime"> <img src="SVG/village.svg" alt="">
-                        <p static-i18n="down_time_button">Down<br>time</p>
+                    <button class="ToolkitTab" id="gmKitButtonDowntime" type="button" role="tab" aria-selected="false">
+                        <img src="SVG/village.svg" alt="">
+                        <span static-i18n="tab_downtime">Downtime</span>
                     </button>
-                    <button class="ModuleButton" id="gmKitButtonWorldEvents"> <img src="SVG/newspaper.svg" alt="">
-                        <p static-i18n="world_events_button">World<br>events</p>
+                    <button class="ToolkitTab" id="gmKitButtonWorldEvents" type="button" role="tab" aria-selected="false">
+                        <img src="SVG/newspaper.svg" alt="">
+                        <span static-i18n="tab_world">World</span>
                     </button>
-                    <button class="ModuleButton" id="gmKitButtonNotes"> <img src="SVG/notebook.svg" alt="">
-                        <p static-i18n="take_notes_button">Take<br>notes</p>
+                    <button class="ToolkitTab" id="gmKitButtonNotes" type="button" role="tab" aria-selected="false">
+                        <img src="SVG/notebook.svg" alt="">
+                        <span static-i18n="tab_notes">Notes</span>
                     </button>
                 </div>
                 <div style="display:none;" class="ToolkitPage" id="gmKitGiveRewards">
-                    <br>
-                    <div>
-                        <div style="display: flex; gap: 40px;">
-                            <div style="margin-bottom: 30px; max-width: 280px">
-                                <h3 id="SessionTreasureCollectedTitle" static-i18n="treasure_collected_title">Treasure
-                                    collected</h3>
-                                <div id="TreasureCollectedList"></div>
-                                <input style="min-height: 30px;" class="ModuleButton" id="addCustomSessionTreasure"
-                                    type="button" value="Add custom item">
-                            </div>
-                            <div style="margin-bottom: 30px; max-width: 280px">
-                                <h3 id="SessionEnemiesDefeatedTitle" static-i18n="enemies_defeated_title">Enemies
-                                    defeated</h3>
-                                <div id="SessionEnemiesDefeatedList"></div>
-                                <input style="min-height: 30px;" class="ModuleButton" id="addCustomSessionEnemy"
-                                    type="button" value="Add custom enemy">
-                            </div>
-
-                            <div style="margin-bottom: 30px; max-width: 280px;">
-                                <h3 id="SessionTotalTitle" static-i18n="total_session_reward_title">Total session
-                                    rewards</h3>
-                                <p id="SessionTotalRewards">?</p>
+                    <div class="ItemStatGroups isThreeColumn">
+                        <div class="ItemStatGroup">
+                            <h4 id="SessionTreasureCollectedTitle">
+                                <span static-i18n="treasure_collected_title">Treasure</span>
+                                <span id="SessionTreasureTotal"></span>
+                            </h4>
+                            <div class="SessionList" id="TreasureCollectedList"></div>
+                            <div class="ItemStatAction">
+                                <button class="BlockButton" id="addCustomSessionTreasure" type="button" static-i18n="add_treasure_button">Add treasure</button>
                             </div>
                         </div>
-
-                        <h3 static-i18n="session_recap_title">Session recap</h3>
-                        <div contenteditable="true" spellcheck="false"
-                            class="editable ItemInspectRightText BlueFont multi-line" id="sessionRecap"
-                            style="display: block; margin-left: 0px;">Session recap text</div>
-                        <br><br>
+                        <div class="ItemStatGroup">
+                            <h4 id="SessionEnemiesDefeatedTitle">
+                                <span static-i18n="enemies_defeated_title">Enemies defeated</span>
+                                <span id="SessionEnemiesTotal"></span>
+                            </h4>
+                            <div class="SessionList" id="SessionEnemiesDefeatedList"></div>
+                            <div class="ItemStatAction">
+                                <button class="BlockButton" id="addCustomSessionEnemy" type="button" static-i18n="add_enemy_button">Add enemy</button>
+                            </div>
+                        </div>
+                        <div class="ItemStatGroup">
+                            <h4 id="SessionTotalTitle" static-i18n="total_session_reward_title">Session rewards</h4>
+                            <div class="ItemStatRow">
+                                <span static-i18n="enter_manually_label">Enter manually</span>
+                                <div id="manualRewardToggle" class="ItemStatControl"></div>
+                            </div>
+                            <div class="ItemStatRow">
+                                <span static-i18n="tab_xp">XP</span>
+                                <b class="SessionRewardValue" id="SessionRewardXP"></b>
+                                <div id="gmToolXPRewardAmount" class="ItemStatControl" style="display: none;"></div>
+                            </div>
+                            <div class="ItemStatRow">
+                                <span static-i18n="tab_gold">Gold</span>
+                                <b class="SessionRewardValue" id="SessionRewardGold"></b>
+                                <div id="gmToolGoldRewardAmount" class="ItemStatControl" style="display: none;"></div>
+                            </div>
+                        </div>
+                        <div class="ItemStatGroup isFullWidth">
+                            <h4 static-i18n="session_recap_group">Session recap</h4>
+                            <div class="ItemStatText">
+                                <textarea class="SessionRecapInput" id="sessionRecap" spellcheck="false"></textarea>
+                            </div>
+                        </div>
+                        <div class="ItemStatGroup isFullWidth">
+                            <h4>
+                                <span static-i18n="split_rewards_title">Split rewards</span>
+                                <span id="SplitRewardsTotal"></span>
+                            </h4>
+                            <div class="SplitRewardColumns" id="SelectCharacterList"></div>
+                            <div class="ItemStatAction">
+                                <button class="BlockButton" id="gmGiveRewardButton" type="button" static-i18n="end_session_button">End session</button>
+                            </div>
+                        </div>
                     </div>
-                    <h1 static-i18n="reward_players_title">Reward players and end session</h1>
-                    <br>
-                    <div>
-                        <input type="checkbox" id="manualRewardEnter" name="manualRewardEnter">
-                        <label for="manualRewardEnter" id="manualRewardEnterLabel"
-                            static-i18n="reward_manually_toggle_text">Toggle to enter rewards
-                            manually</label>
-                    </div>
-                    <div id="ManualSessionRewards" style="display: none;">
-                        <br>
-                        <h3 static-i18n="gold_reward_title">Gold reward</h3>
-                        <button class="ModuleButton" onclick="dec('gmToolGoldRewardAmount', event)">-</button>
-                        <input value=0 type="text" id="gmToolGoldRewardAmount" name="gmToolGoldRewardAmount"
-                            class="NumberBox BlueFont single-line">
-                        <button class="ModuleButton" onclick="inc('gmToolGoldRewardAmount', event)">+</button> <br><br><br>
-                        <h3 static-i18n="xp_reward_title">XP reward</h3>
-                        <button class="ModuleButton" onclick="dec('gmToolXPRewardAmount', event)">-</button>
-                        <input value=0 type="text" id="gmToolXPRewardAmount" name="gmToolXPRewardAmount"
-                            class="NumberBox BlueFont single-line">
-                        <button class="ModuleButton" onclick="inc('gmToolXPRewardAmount', event)">+</button> <br>
-                    </div>
-                    <br><br>
-                    <p static-i18n="split_rewards_between_text">Split rewards between:</p>
-
-                    <form id="SelectCharacterList">
-
-                    </form>
-                    <br><br>
-                    <button class="ModuleButton" id="gmGiveRewardButton">End session</button>
                 </div>
                 <div style="display:none;" class="ToolkitPage" id="gmKitEnemies">
                     <div style="display: flex;  gap: 40px;">
@@ -1241,37 +1241,61 @@
                 overview</div>
         </button>
         <div class="WhitePage" id="CurrentEncounterPanel">
-            <div id="currentEncounterList">
-                <h2 static-i18n="current_encounter_title">Current encounter</h2>
-                <p static-i18n="encounter_explain_text">Select an opponent to deal damage to it.</p><br>
-                <div id="PlayerEnemyList" style="display: flex; gap: 10px; margin-bottom: 30px; flex-wrap: wrap;">
-                    <!--Enemies get spawned here-->
-                </div>
-                <button class="rollCombatOrder ModuleButton">
-                    <img src="SVG/fast-arrow.svg" alt="">
-                    <p static-i18n="combat_order_button">Combat<br>Order</p>
-                </button>
-                <button id="OpenEnemyMenu" class="ModuleButton">
-                    <img src="SVG/goblin-head.svg" alt="">
-                    <p static-i18n="edit_enemies_button">Edit<br>Enemies</p>
-                </button>
+            <div id="EncounterTabRow" class="ToolkitTabRow EncounterTabRow">
+                <!--Enemy tabs get spawned here-->
             </div>
-            <div>
-                <div id="PlayerDamageEnemyPanel" class="BoxFullWidth" style="border:none; display: none;">
-                    <div style="display:flex; gap: 30px; flex-wrap: wrap;">
-                        <div>
-                            <h3 id="SelectedEnemyTitle">Deal damage with items</h3>
-                            <p static-i18n="damage_enemy_explain">You can roll for attack using the<br>skill check tool
-                                to see if you hit!</p>
-                            <br>
-
-                            <h4 static-i18n="PlayerDamageEnemyTitle"></h4>
-                            <div id="DamageEnemyItemButtons" style="margin-bottom: 20px; display: flex; flex-wrap: wrap; gap:10px">
-                                <!--Filled in by code-->
+            <div id="EncounterPage" class="ToolkitPage" style="display: none;">
+                <div id="EncounterEnemyRow" class="EncounterEnemyRow">
+                    <h4 id="EncounterGroupName"></h4>
+                    <div id="EncounterEnemySelect"></div>
+                </div>
+                <div class="EncounterCards">
+                    <div class="ItemStatGroup">
+                        <h4 static-i18n="encounter_stats_title">Stats</h4>
+                        <div class="ItemStatRow">
+                            <span static-i18n="encounter_enemy_label">Enemy</span>
+                            <b id="EncounterEnemyName"></b>
+                        </div>
+                        <div class="ItemStatRow">
+                            <span static-i18n="encounter_status_label">Status</span>
+                            <b id="EncounterEnemyStatus"></b>
+                        </div>
+                        <div class="ItemStatRow">
+                            <span static-i18n="encounter_damage_dealt_label">Damage dealt</span>
+                            <b id="EncounterEnemyDamage"></b>
+                        </div>
+                    </div>
+                    <div class="ItemStatGroup">
+                        <h4 static-i18n="roll_for_attack_title">Opposed roll</h4>
+                        <div class="EncounterCardBody EncounterOpposedButtons">
+                            <button type="button" class="EncounterActionButton EncounterOpposedButton" data-stat="STR">STR</button>
+                            <button type="button" class="EncounterActionButton EncounterOpposedButton" data-stat="DEX">DEX</button>
+                            <button type="button" class="EncounterActionButton EncounterOpposedButton" data-stat="WIL">WIL</button>
+                        </div>
+                    </div>
+                    <div class="ItemStatGroup EncounterDamageCard">
+                        <h4 static-i18n="encounter_deal_damage_title">Deal damage</h4>
+                        <div class="EncounterCardBody">
+                            <div id="EncounterWeaponSelect"></div>
+                        </div>
+                        <div id="EncounterDamageOptions" style="display: none;">
+                            <div class="EncounterCardBody">
+                                <input type="text" id="EncounterManualDamage" placeholder="1d6+5" autocomplete="off">
+                                <div id="EncounterHitType"></div>
                             </div>
-                            <h4 static-i18n="EnemyDamagePlayerTitle" style="margin-top: 40px;"></h4>
-                            <button class="ModuleButton" id="openNegativeEffects"
-                                static-i18n="enemy_damage_player_button"></button>
+                            <div class="EncounterToggles">
+                                <div class="ItemStatRow">
+                                    <span static-i18n="encounter_dual_wield_label">Dual wield</span>
+                                    <div id="EncounterDualWield"></div>
+                                </div>
+                                <div class="ItemStatRow">
+                                    <span static-i18n="encounter_ignore_armor_label">Ignore armor</span>
+                                    <div id="EncounterIgnoreArmor"></div>
+                                </div>
+                            </div>
+                            <div class="EncounterCardBody">
+                                <button type="button" class="EncounterActionButton" id="EncounterDealDamage"></button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1764,7 +1788,7 @@
             </div>
         </div>
     </div>
-    <script src="js/main.js?v=41" type="module"></script>
+    <script src="js/main.js?v=46" type="module"></script>
 </body>
 
 </html>

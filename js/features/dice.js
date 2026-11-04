@@ -1,8 +1,8 @@
-import DiceBox from '../vendor/dice-box-threejs.es.js?v=41';
-import { NegativeAlert, convertToPredetermined, sleep } from '../lib/helpers.js?v=41';
-import { ref, set, remove } from '../core/firebase.js?v=41';
-import { fb, session } from '../core/state.js?v=41';
-import { getDiceTheme, DEFAULT_DICE_THEME } from '../core/dice-themes.js?v=41';
+import DiceBox from '../vendor/dice-box-threejs.es.js?v=46';
+import { NegativeAlert, convertToPredetermined, sleep } from '../lib/helpers.js?v=46';
+import { ref, set, remove } from '../core/firebase.js?v=46';
+import { fb, session } from '../core/state.js?v=46';
+import { getDiceTheme, DEFAULT_DICE_THEME } from '../core/dice-themes.js?v=46';
 
 //Link: https://deepwiki.com/3d-dice/dice-box-threejs/7-advanced-usage
 var diceBox = null;
