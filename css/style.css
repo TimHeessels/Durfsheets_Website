@@ -1791,6 +1791,10 @@ div.OverflowScroll {
     border-bottom: 2px solid black;
 }
 
+#EncounterCollapsedActions {
+    padding: 12px 14px 0px;
+}
+
 .EncounterTabNumber {
     font-size: 1.8em;
     letter-spacing: 0px;
@@ -1836,14 +1840,14 @@ div.OverflowScroll {
     text-transform: uppercase;
 }
 
-#EncounterEnemySelect {
+.EncounterEnemySelect.ValueSegmented {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
     border: none;
 }
 
-#EncounterEnemySelect button {
+.EncounterEnemySelect.ValueSegmented button {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1856,17 +1860,17 @@ div.OverflowScroll {
     font-size: 1.15em;
 }
 
-#EncounterEnemySelect button:hover {
+.EncounterEnemySelect.ValueSegmented button:hover {
     background-color: rgba(1, 1, 1, 0.8);
 }
 
-#EncounterEnemySelect button[aria-pressed="true"] {
+.EncounterEnemySelect.ValueSegmented button[aria-pressed="true"] {
     background-color: #e5e5e5ba;
     color: black;
     box-shadow: 0px 0px 0px 3px #313131 inset;
 }
 
-#EncounterEnemySelect button span {
+.EncounterEnemySelect.ValueSegmented button span {
     font-size: 0.7em;
     letter-spacing: 0px;
 }
@@ -1993,6 +1997,195 @@ div.OverflowScroll {
     }
 }
 
+.GMEnemyPanels {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+#GMEncounterTabRow {
+    padding-top: 14px;
+    border-bottom: 2px solid black;
+}
+
+#GMEncounterTabRow:empty {
+    display: none;
+}
+
+#GMEncounterTabRow.isCollapsed .EncounterTab {
+    border-bottom: none;
+}
+
+#GMEnemyRow {
+    margin: 0px;
+    padding: 12px;
+}
+
+#GMEnemyRow h4 {
+    padding: 0px;
+    background-color: transparent;
+    color: black;
+}
+
+.GMEnemyBody {
+    display: flex;
+    flex-wrap: wrap;
+    overflow: hidden;
+    border-bottom: 1px solid #d5d5d5;
+}
+
+.GMEnemyMain {
+    flex: 1 1 410px;
+    min-width: 0px;
+}
+
+.GMEnemyName {
+    padding: 12px;
+    border-bottom: 1px solid #d5d5d5;
+}
+
+.GMEnemyName h4 {
+    padding: 0px;
+    background-color: transparent;
+    color: black;
+}
+
+.GMEnemyName .BlueFont {
+    border-bottom: 1px solid #6b6b6b;
+}
+
+.GMEnemyStats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(205px, 49.9%)), 1fr));
+    overflow: hidden;
+}
+
+.GMEnemyStats .ItemStatRow {
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin: 0px -1px -1px 0px;
+    padding: 6px 8px;
+    background-color: transparent;
+    border-top: none;
+    border-right: 1px solid #d5d5d5;
+    border-bottom: 1px solid #d5d5d5;
+}
+
+.GMEnemyStats .ItemStatRow.isFullWidth {
+    grid-column: 1 / -1;
+}
+
+.GMEnemyNotes {
+    display: flex;
+    flex: 1.5 1 210px;
+    flex-direction: column;
+    min-width: 0px;
+    margin: -1px 0px 0px -1px;
+    border-top: 1px solid #d5d5d5;
+    border-left: 1px solid #d5d5d5;
+}
+
+#enemyNoteToolbar {
+    flex: none;
+    gap: 6px;
+}
+
+.GMEnemyNotes .ql-container.ql-snow {
+    flex: 1;
+    height: auto;
+    min-height: 160px;
+    border: none;
+    color: #1156cc;
+    font-family: 'Kalam', cursive;
+    font-size: 1.2em;
+}
+
+.GMActionRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px;
+}
+
+.GMActionRow .EncounterActionButton {
+    flex: 0 1 auto;
+    max-width: 100%;
+    padding: 0px 20px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ItemTableFilters.GMAddEnemyFilters {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: stretch;
+}
+
+.GMAddEnemyFilters .ItemTableSearch {
+    flex: 1 1 240px;
+    width: auto;
+}
+
+#EnemySourceFilter button {
+    height: auto;
+}
+
+.GMAddEnemyFilters .EncounterActionButton {
+    flex: 0 0 auto;
+    padding: 0px 20px;
+}
+
+.GMEnemyTable .ItemTableRow {
+    grid-template-columns: minmax(0px, 1fr) repeat(4, 64px) 80px 112px;
+}
+
+.GMEnemyTable .ItemTableRow b {
+    font-family: ButtonFont;
+}
+
+.GMEnemyTableActions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.GMEnemyTable .ItemTableRow .BlockButton.isSmall {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 34px;
+    min-height: 34px;
+}
+
+.GMEnemyTableActions .BlockButton.isSmall:last-child {
+    width: 64px;
+}
+
+@media only screen and (max-width: 900px) {
+    .GMEnemyTable .ItemTableRow {
+        grid-template-columns: minmax(0px, 1fr) repeat(4, 48px) 112px;
+    }
+
+    .GMEnemyTable .ItemTableRow > :nth-child(2),
+    .GMEnemyTable .ItemTableRow > :nth-child(3) {
+        display: block;
+    }
+
+    .GMEnemyTable .ItemTableRow > :nth-child(6) {
+        display: none;
+    }
+}
+
+@media only screen and (max-width: 700px) {
+    .GMEnemyTable .ItemTableRow {
+        grid-template-columns: repeat(4, minmax(0px, 1fr)) 112px;
+    }
+
+    .GMEnemyTable .ItemTableRow > :first-child {
+        grid-column: 1 / -1;
+    }
+}
+
 .ToolkitPage {
     border: 2px solid black;
     background-color: white;
@@ -2074,7 +2267,8 @@ div.OverflowScroll {
 .ItemStatGroup h4 + .OptionList,
 .ItemStatGroup h4 + .PortraitRow,
 .ItemStatGroup h4 + .ItemTableFilters,
-.ItemStatGroup h4 + .NotesToolbar {
+.ItemStatGroup h4 + .NotesToolbar,
+.ItemStatGroup h4 + .ItemStatAction {
     border-top: none;
 }
 
@@ -2197,6 +2391,13 @@ div.OverflowScroll {
     background-color: #a11c1c;
 }
 
+.ItemStatHeaderNote {
+    align-self: center;
+    font-size: 0.8em;
+    text-align: right;
+    text-transform: uppercase;
+}
+
 .StatisticRow {
     cursor: default;
 }
@@ -2278,6 +2479,69 @@ div.OverflowScroll {
     letter-spacing: 1px;
     text-transform: uppercase;
     color: #6b6b6b;
+}
+
+/* GM world page */
+.GMWorldPanels {
+    display: grid;
+    grid-template-columns: minmax(0px, 2fr) minmax(0px, 3fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.ItemStatRow.GMEventRow {
+    flex-wrap: nowrap;
+}
+
+.ItemStatRow.GMEventRow.isSelected {
+    background-color: #f2efe3;
+    box-shadow: inset 4px 0px 0px black;
+}
+
+.GMEventRowText {
+    flex: 1 1 0px;
+    min-width: 0px;
+}
+
+.GMEventRowText b,
+.GMEventRowText small {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.GMEventRowText small {
+    font-family: Roboto, sans-serif;
+    font-size: 0.8em;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #6b6b6b;
+}
+
+.GMEventFields {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 12px;
+    border-bottom: 1px solid #d5d5d5;
+}
+
+.GMEventFields h4 {
+    padding: 0px;
+    background-color: transparent;
+    color: black;
+    font-size: 0.85em;
+    text-transform: uppercase;
+}
+
+.GMEventFields .BlueFont {
+    border-bottom: 1px solid #6b6b6b;
+}
+
+.GMEventFields .SessionRecapInput {
+    min-height: 130px;
+    margin-top: 6px;
 }
 
 /* Single choice option list */
@@ -2422,14 +2686,14 @@ div.OverflowScroll {
     border-bottom: 1px solid #d5d5d5;
 }
 
-#characterNoteToolbar.ql-toolbar.ql-snow {
+:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar).ql-toolbar.ql-snow {
     border: none;
     border-bottom: 1px solid #d5d5d5;
     padding: 12px;
     font-family: ButtonFont;
 }
 
-#characterNoteToolbar.ql-toolbar.ql-snow .ql-formats {
+:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar).ql-toolbar.ql-snow .ql-formats {
     margin: 0px;
 }
 
@@ -2438,7 +2702,7 @@ div.OverflowScroll {
     border: 2px solid black;
 }
 
-#characterNoteToolbar button {
+:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar) button {
     float: none;
     width: 40px;
     height: 36px;
@@ -2449,17 +2713,17 @@ div.OverflowScroll {
     cursor: pointer;
 }
 
-#characterNoteToolbar button + button {
+:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar) button + button {
     border-left: 1px solid #d5d5d5;
 }
 
-#characterNoteToolbar button svg {
+:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar) button svg {
     float: none;
     height: 18px;
 }
 
-#characterNoteToolbar .ValueSegmented button,
-#characterNoteToolbar .ql-clearformat {
+:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar) .ValueSegmented button,
+:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar) .ql-clearformat {
     width: auto;
     padding: 0px 14px;
     font-family: ButtonFont;
@@ -2467,26 +2731,26 @@ div.OverflowScroll {
     text-transform: uppercase;
 }
 
-#characterNoteToolbar .ValueSegmented button + button {
+:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar) .ValueSegmented button + button {
     border-left: 2px solid black;
 }
 
-#characterNoteToolbar button:hover {
+:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar) button:hover {
     background-color: #f3f3f0;
     color: black;
 }
 
-#characterNoteToolbar button.ql-active,
-#characterNoteToolbar .ValueSegmented button[aria-pressed="true"] {
+:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar) button.ql-active,
+:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar) .ValueSegmented button[aria-pressed="true"] {
     background-color: #6b6b6b;
     color: white;
 }
 
-#characterNoteToolbar button.ql-active .ql-stroke {
+:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar) button.ql-active .ql-stroke {
     stroke: white;
 }
 
-#characterNoteToolbar button.ql-active .ql-fill {
+:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar) button.ql-active .ql-fill {
     fill: white;
 }
 
@@ -2499,6 +2763,18 @@ div.OverflowScroll {
     border: 2px solid black;
     resize: vertical;
     overflow: auto;
+}
+
+#GMnote-editor-container.ql-container.ql-snow {
+    color: #1156cc;
+    font-family: 'Kalam', cursive;
+    font-size: 1.3em;
+}
+
+#GMnote-editor-container .ql-editor.ql-blank::before {
+    color: #1156cc;
+    font-style: normal;
+    opacity: 0.5;
 }
 
 
@@ -2837,6 +3113,11 @@ div.OverflowScroll {
     .ItemStatGroups,
     .ItemStatGroups.isThreeColumn {
         grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+        gap: 12px;
+    }
+
+    .GMWorldPanels {
+        grid-template-columns: minmax(0px, 1fr);
         gap: 12px;
     }
 

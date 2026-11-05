@@ -1,4 +1,4 @@
-import { SafeParseInt } from './helpers.js?v=46';
+import { SafeParseInt } from './helpers.js?v=47';
 
 //Standard value entry controls
 

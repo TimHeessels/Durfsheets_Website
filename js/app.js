@@ -6,7 +6,7 @@ import {
     GoogleAuthProvider, signOut, deleteUser, fetchSignInMethodsForEmail,
     signInWithEmailAndPassword, createUserWithEmailAndPassword,
     linkWithPopup, linkWithCredential, EmailAuthProvider
-} from './core/firebase.js?v=46';
+} from './core/firebase.js?v=47';
 
 import {
     distributeAmount, GetUniqueID, SafeParseInt, SafeParseBool, LimitStringLength,
@@ -14,31 +14,31 @@ import {
     FormatDictionaryToReadable, FormatListToReadable, formatTimestamp,
     generateDistinctColors, isValidInt, isValidDice,
     convertToPredetermined, sleep, ItemSpellsEnabled, GetDamageRange
-} from './lib/helpers.js?v=46';
-import { updateSearchList } from './lib/dom-helpers.js?v=46';
-import { CreateStepper, CreateToggle, CreateSegmented } from './lib/value-controls.js?v=46';
-import d20 from './lib/d20.js?v=46';
-import { applicationVersion, IMGUR_CLIENT_ID } from './core/config.js?v=46';
+} from './lib/helpers.js?v=47';
+import { updateSearchList } from './lib/dom-helpers.js?v=47';
+import { CreateStepper, CreateToggle, CreateSegmented } from './lib/value-controls.js?v=47';
+import d20 from './lib/d20.js?v=47';
+import { applicationVersion, IMGUR_CLIENT_ID } from './core/config.js?v=47';
 import {
     intItemStatLimits, damageDieOptions, boolItemStatsDict, enemyStatblocks,
     defaultValues, spellModeCapacity, traitModifiers, characterStats, researchEventsAmount,
     carousingEventsAmount, accountingEventsAmount, blunderTableAmount,
     hirelingPossibleBackgrounds, hirelingPossibleQuirks, character_possible_names
-} from './core/constants.js?v=46';
-import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=46';
-import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=46';
-import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox } from './features/dice.js?v=46';
+} from './core/constants.js?v=47';
+import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=47';
+import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=47';
+import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox } from './features/dice.js?v=47';
 import { BuildLog, BuildSessionRecap, BuildRumoursWindow, BuildQuestsWindow,
-         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=46';
-import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder } from './features/images.js?v=46';
+         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=47';
+import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder } from './features/images.js?v=47';
 import {
     InitCharacterGeneratorUI, SetNewCharacterType, GenerateCharacter,
     GetGeneratedCharacterInfo, GetGeneratedCharacterBasicInfo,
     GenerateRandomSpellbook, GetTraitTriggerKey, GetRandomSpell,
     GetDefaultItemClass, GetPresetItemByKey,
     dropdownsCharTypes, dropdownsHirlingProfessions, dropdownsPlayerArchetypes
-} from './features/character-generator.js?v=46';
-import { LoadPresetData } from './core/presets-loader.js?v=46';
+} from './features/character-generator.js?v=47';
+import { LoadPresetData } from './core/presets-loader.js?v=47';
 
 //VARIABLES
 const itemTipInstances = [];
@@ -267,16 +267,43 @@ function SetupApp() {
 
     document.getElementById('searchItemInput').placeholder = i18next.t('search_items_placeholder');
 
-    var enemyStatTippies = [];
+    //GM encounter controls
+    gmControls.enemyStats = {};
     for (const key of enemyStatblocks) {
-        const button = document.getElementById("inspectEnemyStat" + key);
-        if (button && button.parentElement) {
-            button.parentElement.addEventListener("click", function () {
-                EditEnemyStat(key);
-            });
-            enemyStatTippies[key] = tippy(button.parentElement, { content: i18next.t('enemy_stat_boxes.' + key + "_description"), })[0];
-        }
-    };
+        const container = document.getElementById("inspectEnemyStat" + key);
+        gmControls.enemyStats[key] = CreateStepper(container, {
+            min: 0,
+            max: 999,
+            isActive: key == "Wounds" ? null : () => false,
+            onChange: (value) => EnemyStatChanged(key, value)
+        });
+        tippy(container.parentElement, { content: i18next.t('enemy_stat_boxes.' + key + "_description") });
+    }
+    gmControls.enemyDead = CreateToggle(document.getElementById("inspectEnemyStatIsKilled"), { yesLabel: i18next.t('short_words.yes'), noLabel: i18next.t('short_words.no'), onChange: ToggledEnemyDead });
+    gmControls.enemyVisible = CreateToggle(document.getElementById("inspectEnemyStatVisible"), { yesLabel: i18next.t('short_words.yes'), noLabel: i18next.t('short_words.no'), onChange: ToggledEnemyVisible });
+
+    //GM downtime controls
+    gmControls.doubleHirelingRoll = CreateToggle(document.getElementById("doubleHirelingRoll"), { yesLabel: i18next.t('short_words.yes'), noLabel: i18next.t('short_words.no') });
+
+    //GM world event controls
+    gmControls.eventType = CreateSegmented(document.getElementById("eventType"), {
+        options: [{ value: "Rumour", label: i18next.t('rumours_title') }, { value: "Quest", label: i18next.t('quest_title') }],
+        onChange: (eventType) => EventTextChanged("EventType", eventType)
+    });
+    gmControls.eventVisible = CreateToggle(document.getElementById("eventIsVisible"), {
+        yesLabel: i18next.t('short_words.yes'),
+        noLabel: i18next.t('short_words.no'),
+        onChange: (isVisible) => EventTextChanged("VisibleToPlayer", isVisible)
+    });
+    gmControls.enemySource = CreateSegmented(document.getElementById("EnemySourceFilter"), {
+        options: [
+            { value: "all", label: i18next.t('enemy_source_all') },
+            { value: "bestiary", label: i18next.t('enemy_source_bestiary') },
+            { value: "saved", label: i18next.t('enemy_source_saved') }
+        ],
+        onChange: UpdateEnemySearchList
+    });
+    document.getElementById('searchEnemyInput').placeholder = i18next.t('search_enemies_placeholder');
 
     //Set static tooltips
     tippy('#CharacterNameButton', { content: i18next.t('tooltips.editCharacterName') });
@@ -305,6 +332,11 @@ function SetupApp() {
     tippy('#SessionTreasureCollectedTitle', { content: i18next.t('tooltips.sessionTreasure') });
     tippy('#SessionEnemiesDefeatedTitle', { content: i18next.t('tooltips.sessionEnemies') });
     tippy('#SessionTotalTitle', { content: i18next.t('tooltips.sessionTotal') });
+    tippy('#DowntimeFullRestTitle', { content: i18next.t('tooltips.downtimeFullRest') });
+    tippy('#DowntimeSuppliesTitle', { content: i18next.t('tooltips.downtimeSupplies') });
+    tippy('#DowntimeHirelingsTitle', { content: i18next.t('tooltips.downtimeHirelings') });
+    tippy('#HirelingAdvertisedRow', { content: i18next.t('tooltips.downtimeAdvertised') });
+    tippy('#WorldEventsTitle', { content: i18next.t('tooltips.worldEvents') });
     tippy('#StoredGoldBox', { content: i18next.t('tooltips.storedGold') });
     tippy('#toolkitTabButtonHD', { content: i18next.t('tooltips.toolkitTabButtonHD') });
     tippy('#toolkitTabButtonRestore', { content: i18next.t('tooltips.toolkitTabButtonRestore') });
@@ -453,6 +485,7 @@ function SetupActiveParty() {
             return;
         session.activeGMIDID = snapshot.val();
         UpdateActiveUserList();
+        RenderEncounterPanel();
     });
 
     //Update active users
@@ -481,14 +514,14 @@ function SetupActiveParty() {
     //Update saved monsters
     onValue(ref(fb.db, 'Parties/' + session.currentPartyID + '/GameMaster/SavedEnemies'), (snapshot) => {
         gm.savedEnemies = snapshot.val();
-        UpdateSavedEnemyList();
+        UpdateAddEnemyList();
     });
 
     LoadPresetData().then(() => {
         if (presets.databasePresetItems != null)
             UpdatePresetItemList();
         if (presets.databasePresetEnemies != null)
-            UpdatePresetEnemyList();
+            UpdateAddEnemyList();
         if (presets.databasePresetSpells != null)
             UpdatePresetSpellList();
         if (presets.databaseCharacterGenerator != null)
@@ -497,7 +530,8 @@ function SetupActiveParty() {
 
     //Update the game master notes
     gmNoteQuill.setSelection(null);
-    gmNoteQuill.setText(i18next.t('enter_notes_here_explain'));
+    gmNoteQuill.root.dataset.placeholder = i18next.t('enter_notes_here_explain');
+    gmNoteQuill.setText('');
 
     if (session.gmNotesChangesRef)
         off(session.gmNotesChangesRef);
@@ -1162,11 +1196,55 @@ var quilFormats = [
     // 'image'
     // 'video'
 ];
-// Initialize character note Quill
-const gmNoteQuill = new Quill('#GMnote-editor-container', {
-    theme: 'snow',
-    formats: quilFormats
-});
+//Notes editor with the text / heading toggle and clear button in its toolbar
+function CreateNotesQuill(editorSelector, toolbarSelector, textModeButtonId, headingModeButtonId) {
+    const quill = new Quill(editorSelector, {
+        theme: 'snow',
+        formats: quilFormats,
+        modules: {
+            toolbar: {
+                container: toolbarSelector,
+                handlers: {
+                    textmode: function () {
+                        this.quill.format('header', false, 'user');
+                        UpdateModeButtons();
+                    },
+                    headingmode: function () {
+                        this.quill.format('header', 2, 'user');
+                        UpdateModeButtons();
+                    },
+                    clearformat: function () {
+                        var range = this.quill.getSelection();
+                        if (range == null)
+                            return;
+                        if (range.length > 0)
+                            this.quill.removeFormat(range.index, range.length, 'user');
+                        else {
+                            ['bold', 'italic', 'underline', 'link'].forEach(format => this.quill.format(format, false, 'user'));
+                            this.quill.formatLine(range.index, 1, { header: false, list: false }, 'user');
+                        }
+                        UpdateModeButtons();
+                    }
+                }
+            }
+        }
+    });
+
+    //Text / heading toggle follows the line the cursor is on
+    function UpdateModeButtons() {
+        var range = quill.getSelection();
+        var isHeading = range != null && quill.getFormat(range)['header'] != null;
+        document.getElementById(textModeButtonId).setAttribute('aria-pressed', !isHeading);
+        document.getElementById(headingModeButtonId).setAttribute('aria-pressed', isHeading);
+    }
+    quill.on('editor-change', UpdateModeButtons);
+    UpdateModeButtons();
+
+    return quill;
+}
+
+// Initialize GM note Quill
+const gmNoteQuill = CreateNotesQuill('#GMnote-editor-container', '#gmNoteToolbar', 'gmNotesTextModeButton', 'gmNotesHeadingModeButton');
 
 let gmNameSaveTimeout;
 gmNoteQuill.on('text-change', function (delta, oldDelta, source) {
@@ -2994,96 +3072,90 @@ function CountSpecialItems(specialItemTag) {
     return count;
 }
 
-//This rebuilds the list of preset spells
-function UpdatePresetEnemyList() {
-    //Add all preset items to the search list
+function CreateAddEnemyRow(source, name, stats, onAdd, onDelete = null) {
+    var row = document.createElement("div");
+    row.className = "ItemTableRow";
+    row.dataset.name = name;
+    row.dataset.source = source;
 
-    var ul = document.getElementById("searchEnemyList");
-    while (ul.firstChild) {
-        ul.removeChild(ul.firstChild);
+    var nameCell = document.createElement("b");
+    nameCell.textContent = name;
+    row.appendChild(nameCell);
+
+    for (const statValue of stats) {
+        var statCell = document.createElement("b");
+        statCell.className = "ItemTableNumber";
+        statCell.textContent = SafeParseInt(statValue);
+        row.appendChild(statCell);
     }
 
-    for (const [presetItemKey, presetItemData] of Object.entries(presets.databasePresetEnemies)) {
-        var li = document.createElement("li");
-        li.appendChild(document.createTextNode(''));
-        var completeEnemyName = "";
-        var enemyName = i18next.t('preset_enemies.' + presetItemKey + "_name");
+    var sourceCell = document.createElement("span");
+    sourceCell.className = "ItemTableEffect";
+    sourceCell.textContent = i18next.t('enemy_source_' + source);
+    row.appendChild(sourceCell);
 
-        var hd = SafeParseInt(presets.databasePresetEnemies[presetItemKey]['HD']);
-        var armor = SafeParseInt(presets.databasePresetEnemies[presetItemKey]['Armor']);
-        var skillLevel = SafeParseInt(presets.databasePresetEnemies[presetItemKey]['Skill']);
-        var morale = SafeParseInt(presets.databasePresetEnemies[presetItemKey]['Morale']);
-
-        completeEnemyName = '<a nohref><div class = "SearchRowWide">' + enemyName + '</div>';
-        completeEnemyName += '<div class= "SearchRowNarrow">' + hd + ' HD</div>';
-        completeEnemyName += '<div class= "SearchRowNarrow">' + armor + ' Armor</div>';
-        completeEnemyName += '<div class= "SearchRowNarrow">' + skillLevel + ' Skill</div>';
-        completeEnemyName += '<div class= "SearchRowNarrow">' + morale + ' Morale</div>';
-
-        li.innerHTML = completeEnemyName;
-
-        li.addEventListener("click", function () {
-            AddEnemyFromDatabase(presetItemKey);
-        });
-
-        ul.appendChild(li);
-    }
-
-    //Update the list for the first time
-    updateSearchList("searchEnemyInput", "searchEnemyList", null);
-}
-
-function UpdateSavedEnemyList() {
-    var ul = document.getElementById("savedEnemyList");
-    while (ul.firstChild) {
-        ul.removeChild(ul.firstChild);
-    }
-
-    var savedEnemies = gm.savedEnemies ?? {};
-    document.getElementById("savedEnemyListEmpty").style.display = Object.keys(savedEnemies).length == 0 ? "" : "none";
-
-    for (const [savedEnemyKey, savedEnemy] of Object.entries(savedEnemies)) {
-        var li = document.createElement("li");
-        li.className = "SearchRowWithDelete";
-
-        var a = document.createElement("a");
-        a.setAttribute("nohref", "");
-        var nameDiv = document.createElement("div");
-        nameDiv.className = "SearchRowWide";
-        nameDiv.textContent = savedEnemy['EnemyName'];
-        a.appendChild(nameDiv);
-        for (const [statText, statValue] of [
-            [' HD', savedEnemy['HD']],
-            [' Armor', savedEnemy['MaxArmor']],
-            [' Skill', savedEnemy['Skill']],
-            [' Morale', savedEnemy['Morale']]]) {
-            var statDiv = document.createElement("div");
-            statDiv.className = "SearchRowNarrow";
-            statDiv.textContent = SafeParseInt(statValue) + statText;
-            a.appendChild(statDiv);
-        }
-        li.appendChild(a);
-
+    var actions = document.createElement("div");
+    actions.className = "GMEnemyTableActions";
+    if (onDelete != null) {
         var deleteButton = document.createElement("button");
-        deleteButton.className = "ModuleButton";
-        deleteButton.textContent = "X";
-        li.appendChild(deleteButton);
+        deleteButton.type = "button";
+        deleteButton.className = "BlockButton isSmall";
+        deleteButton.textContent = "×";
+        deleteButton.addEventListener("click", onDelete);
+        actions.appendChild(deleteButton);
+    }
+    var addButton = document.createElement("button");
+    addButton.type = "button";
+    addButton.className = "BlockButton isSmall";
+    addButton.textContent = i18next.t('short_words.add');
+    addButton.addEventListener("click", onAdd);
+    actions.appendChild(addButton);
+    row.appendChild(actions);
 
-        a.addEventListener("click", function () {
-            AddEnemyFromSaved(savedEnemyKey);
-        });
-        deleteButton.addEventListener("click", function (event) {
-            event.stopPropagation();
-            ConfirmWindowPopup(i18next.t('popups.saved_enemy_delete_confirm', { enemyName: savedEnemy['EnemyName'] }), function () {
-                remove(ref(fb.db, "Parties/" + session.currentPartyID + "/GameMaster/SavedEnemies/" + savedEnemyKey));
-            });
-        });
+    return row;
+}
 
-        ul.appendChild(li);
+//This rebuilds the merged list of bestiary and saved npcs
+function UpdateAddEnemyList() {
+    var rows = [];
+
+    for (const [presetEnemyKey, presetEnemy] of Object.entries(presets.databasePresetEnemies ?? {})) {
+        rows.push(CreateAddEnemyRow("bestiary", i18next.t('preset_enemies.' + presetEnemyKey + "_name"),
+            [presetEnemy['HD'], presetEnemy['Armor'], presetEnemy['Skill'], presetEnemy['Morale']],
+            () => AddEnemyFromDatabase(presetEnemyKey)));
     }
 
-    updateSearchList("searchEnemyInput", "savedEnemyList", null);
+    for (const [savedEnemyKey, savedEnemy] of Object.entries(gm.savedEnemies ?? {})) {
+        rows.push(CreateAddEnemyRow("saved", savedEnemy['EnemyName'],
+            [savedEnemy['HD'], savedEnemy['MaxArmor'], savedEnemy['Skill'], savedEnemy['Morale']],
+            () => AddEnemyFromSaved(savedEnemyKey),
+            () => ConfirmWindowPopup(i18next.t('popups.saved_enemy_delete_confirm', { enemyName: savedEnemy['EnemyName'] }), function () {
+                remove(ref(fb.db, "Parties/" + session.currentPartyID + "/GameMaster/SavedEnemies/" + savedEnemyKey));
+            })));
+    }
+
+    rows.sort((a, b) => a.dataset.name.localeCompare(b.dataset.name));
+    document.getElementById("searchEnemyList").replaceChildren(...rows);
+    UpdateEnemySearchList();
 }
+
+//Filter the add npc table on search text and source
+function UpdateEnemySearchList() {
+    var filter = document.getElementById('searchEnemyInput').value.toUpperCase();
+    var source = gmControls.enemySource.getValue();
+    var shownCount = 0;
+    document.querySelectorAll('#searchEnemyList .ItemTableRow').forEach(row => {
+        var visible = row.dataset.name.toUpperCase().includes(filter) && (source == "all" || row.dataset.source == source);
+        row.style.display = visible ? "" : "none";
+        if (visible)
+            shownCount++;
+    });
+
+    var emptyText = document.getElementById('enemyListEmpty');
+    emptyText.style.display = shownCount == 0 ? "" : "none";
+    emptyText.textContent = i18next.t(source == "saved" && filter == "" ? 'saved_enemies_empty' : 'enemy_search_empty');
+}
+document.getElementById('searchEnemyInput').addEventListener("input", UpdateEnemySearchList);
 
 //This rebuilds the list of preset spells
 function UpdatePresetSpellList(addAsScroll) {
@@ -3607,57 +3679,21 @@ function GetItemStatInfo(statName) {
 document.getElementById("inspectItemCarriedButton").addEventListener("click", () => SetItemEquipState(false));
 document.getElementById("inspectItemEquippedButton").addEventListener("click", () => SetItemEquipState(true));
 
-async function EditEnemyStat(statName) {
-    if (!statName)
+function EnemyStatChanged(statName, newValue) {
+    var enemy = gm.activeEnemies?.[gm.selectedEnemy];
+    if (enemy == null)
         return;
 
-    const { value: url } = await Swal.fire({
-        input: "number",
-        inputLabel: i18next.t('enemy_stat_boxes.' + statName + "_name"),
-        inputPlaceholder: i18next.t('popups.enter_new_value')
-    });
-    if (url) {
-        var enemy = gm.activeEnemies[gm.selectedEnemy];
-        var newValue = parseInt(url);
-        if (statName == "Armor" || statName == "MaxArmor")
-            enemy['MaxArmor'] = GetEnemyMaxArmor(enemy);
+    if (statName == "MaxArmor" || statName == "Armor")
+        enemy['MaxArmor'] = GetEnemyMaxArmor(enemy);
+    enemy[statName] = newValue;
+    if (statName == "MaxArmor" && SafeParseInt(enemy['Armor']) > newValue)
+        enemy['Armor'] = newValue;
 
-        enemy[statName] = newValue;
-        if (statName == "Armor" && newValue > enemy['MaxArmor'])
-            enemy['MaxArmor'] = newValue;
-        if (statName == "MaxArmor" && SafeParseInt(enemy['Armor']) > newValue)
-            enemy['Armor'] = newValue;
-
-        SetEnemyStatBlock(statName, newValue);
-        UpdateEnemy(gm.selectedEnemy, enemy);
-
-        if (statName == "MaxArmor" && SafeParseInt(enemy['Armor']) != newValue) {
-            var enemyID = gm.selectedEnemy;
-            ConfirmWindowPopup(i18next.t('popups.enemy_update_current_armor_confirm', { enemyName: enemy['EnemyName'], value: newValue }), function () {
-                if (gm.activeEnemies == null || gm.activeEnemies[enemyID] == null)
-                    return;
-                gm.activeEnemies[enemyID]['Armor'] = SafeParseInt(gm.activeEnemies[enemyID]['MaxArmor']);
-                UpdateEnemy(enemyID, gm.activeEnemies[enemyID]);
-            });
-        }
-        if (statName == "Wounds") {
-            ConfirmWindowPopup(i18next.t('popups.want_to_deathroll_enemy'), function () {
-
-                var diceResult = d20.roll(SafeParseInt(gm.activeEnemies[gm.selectedEnemy]['HD']) + "d6");
-                var enemyIsDead = diceResult <= SafeParseInt(gm.activeEnemies[gm.selectedEnemy]['Wounds']);
-                InformationAlert(enemyIsDead ? i18next.t('popups.enemy_death_roll_died', { enemyName: gm.activeEnemies[gm.selectedEnemy]['EnemyName'] }) : i18next.t('popups.enemy_death_roll_survived', { enemyName: gm.activeEnemies[gm.selectedEnemy]['EnemyName'] }), i18next.t('popups.enemy_death_roll_title'), true);
-                if (enemyIsDead) {
-                    gm.activeEnemies[gm.selectedEnemy]['IsDead'] = true;
-                    UpdateEnemy(gm.selectedEnemy, gm.activeEnemies[gm.selectedEnemy]);
-                }
-            });
-        }
-    }
+    UpdateEnemy(gm.selectedEnemy, enemy);
 }
 
-document.getElementById("inspectEnemyStatIsKilled").onchange = ToggledEnemyDead;
-function ToggledEnemyDead() {
-    var newEnemyDeadState = SafeParseBool(document.getElementById("inspectEnemyStatIsKilled").checked);
+function ToggledEnemyDead(newEnemyDeadState) {
     if (SafeParseBool(gm.activeEnemies[gm.selectedEnemy]['IsDead']) != newEnemyDeadState) {
         gm.activeEnemies[gm.selectedEnemy]['IsDead'] = newEnemyDeadState;
         UpdateEnemy(gm.selectedEnemy, gm.activeEnemies[gm.selectedEnemy]);
@@ -3668,9 +3704,7 @@ function ToggledEnemyDead() {
     }
 }
 
-document.getElementById("inspectEnemyStatVisible").onchange = ToggledEnemyVisible;
-function ToggledEnemyVisible() {
-    var newEnemyVisibleState = SafeParseBool(document.getElementById("inspectEnemyStatVisible").checked);
+function ToggledEnemyVisible(newEnemyVisibleState) {
     if (SafeParseBool(gm.activeEnemies[gm.selectedEnemy]['VisibleToPlayer']) != newEnemyVisibleState) {
         gm.activeEnemies[gm.selectedEnemy]['VisibleToPlayer'] = newEnemyVisibleState;
         UpdateEnemy(gm.selectedEnemy, gm.activeEnemies[gm.selectedEnemy]);
@@ -3685,11 +3719,6 @@ function GetEnemyMaxArmor(enemy) {
     if (enemy['MaxArmor'] == null)
         return SafeParseInt(enemy['Armor']);
     return SafeParseInt(enemy['MaxArmor']);
-}
-
-function SetEnemyStatBlock(elementID, currentStat) {
-    document.getElementById("inspectEnemyStat" + elementID).textContent = currentStat;
-    document.getElementById("inspectEnemyStat" + elementID).parentElement.style = "opacity: " + (currentStat > 0 ? "1" : ".4");
 }
 
 function RebuildItemSpellList() {
@@ -4161,47 +4190,7 @@ function OffAllCharacterListeners() {
 //-------------------------------------------------------------------------------------
 
 // Initialize character note Quill
-const characterNoteQuill = new Quill('#characterNote-editor-container', {
-    theme: 'snow',
-    formats: quilFormats,
-    modules: {
-        toolbar: {
-            container: '#characterNoteToolbar',
-            handlers: {
-                textmode: function () {
-                    this.quill.format('header', false, 'user');
-                    UpdateNotesModeButtons();
-                },
-                headingmode: function () {
-                    this.quill.format('header', 2, 'user');
-                    UpdateNotesModeButtons();
-                },
-                clearformat: function () {
-                    var range = this.quill.getSelection();
-                    if (range == null)
-                        return;
-                    if (range.length > 0)
-                        this.quill.removeFormat(range.index, range.length, 'user');
-                    else {
-                        ['bold', 'italic', 'underline', 'link'].forEach(format => this.quill.format(format, false, 'user'));
-                        this.quill.formatLine(range.index, 1, { header: false, list: false }, 'user');
-                    }
-                    UpdateNotesModeButtons();
-                }
-            }
-        }
-    }
-});
-
-//Text / heading toggle follows the line the cursor is on
-function UpdateNotesModeButtons() {
-    var range = characterNoteQuill.getSelection();
-    var isHeading = range != null && characterNoteQuill.getFormat(range)['header'] != null;
-    document.getElementById('notesTextModeButton').setAttribute('aria-pressed', !isHeading);
-    document.getElementById('notesHeadingModeButton').setAttribute('aria-pressed', isHeading);
-}
-characterNoteQuill.on('editor-change', UpdateNotesModeButtons);
-UpdateNotesModeButtons();
+const characterNoteQuill = CreateNotesQuill('#characterNote-editor-container', '#characterNoteToolbar', 'notesTextModeButton', 'notesHeadingModeButton');
 
 function FirebaseUpdatePlayerNotes() {
     return new Promise((resolve, reject) => {
@@ -7767,13 +7756,13 @@ document.querySelectorAll('.EncounterOpposedButton').forEach(button => {
 });
 
 //Encounter panel
-function GetEncounterGroups() {
+function GetEncounterGroups(includeHidden = false) {
     var groups = [];
     if (gm.activeEnemies == null)
         return groups;
 
     for (const [key, value] of Object.entries(gm.activeEnemies)) {
-        if (!SafeParseBool(value['VisibleToPlayer']))
+        if (!includeHidden && !SafeParseBool(value['VisibleToPlayer']))
             continue;
         var group = groups.find(entry => entry.name == value['EnemyName']);
         if (group == null) {
@@ -7827,7 +7816,10 @@ function CreateEncounterTab(group, isOpen, canOpen) {
     textDiv.appendChild(name);
 
     var detail = document.createElement("small");
+    var hiddenCount = group.enemies.filter(enemy => !SafeParseBool(enemy.value['VisibleToPlayer'])).length;
     detail.textContent = isSingle ? status.text : i18next.t('encounter_enemy_count', { count: group.enemies.length });
+    if (hiddenCount > 0)
+        detail.textContent += " · " + (isSingle ? i18next.t('encounter_hidden') : i18next.t('encounter_hidden_count', { count: hiddenCount }));
     detail.classList.toggle("EncounterHurtText", isSingle && status.isHurt);
     textDiv.appendChild(detail);
 
@@ -7853,6 +7845,9 @@ function RenderEncounterPanel() {
     tabRow.innerHTML = "";
     tabRow.classList.toggle("isCollapsed", openGroup == null);
     groups.forEach(group => tabRow.appendChild(CreateEncounterTab(group, group == openGroup, canOpen)));
+
+    document.getElementById('EncounterCollapsedActions').style.display = openGroup == null ? "flex" : "none";
+    document.getElementById('OpenEnemyMenu').style.display = session.user?.uid == session.activeGMIDID ? "" : "none";
 
     document.getElementById('EncounterPage').style.display = openGroup != null ? "block" : "none";
     if (openGroup == null)
@@ -7890,6 +7885,55 @@ function RenderEncounterPanel() {
     document.querySelectorAll('.EncounterOpposedButton').forEach(button => { button.disabled = !canTarget; });
 
     RenderEncounterDamage();
+}
+
+function RenderGMEncounterPanel() {
+    var groups = GetEncounterGroups(true);
+    var totalCount = Object.keys(gm.activeEnemies ?? {}).length;
+    var visibleCount = GetEncounterGroups().reduce((count, group) => count + group.enemies.length, 0);
+    var openGroup = groups.find(group => group.enemies.some(enemy => enemy.key == gm.selectedEnemy));
+
+    document.getElementById('GMEncounterVisibleCount').textContent = i18next.t('gm_encounter_visible_count', { visible: visibleCount, total: totalCount });
+    document.getElementById('GMEncounterEmpty').style.display = totalCount == 0 ? "" : "none";
+    document.getElementById('removeAllEnemies').disabled = totalCount == 0;
+
+    var tabRow = document.getElementById('GMEncounterTabRow');
+    tabRow.innerHTML = "";
+    tabRow.classList.toggle("isCollapsed", openGroup == null);
+    groups.forEach(group => tabRow.appendChild(CreateEncounterTab(group, group == openGroup, true)));
+
+    document.getElementById('InspectingEnemyPanel').style.display = openGroup != null ? "block" : "none";
+    document.getElementById('ActiveEnemiesButtons').style.display = openGroup != null ? "none" : "block";
+    if (openGroup == null)
+        return;
+
+    var isGroup = openGroup.enemies.length > 1;
+    document.getElementById('GMEnemyRow').style.display = isGroup ? "flex" : "none";
+    if (isGroup) {
+        document.getElementById('GMGroupName').textContent = openGroup.name;
+        CreateSegmented(document.getElementById('GMEnemySelect'), {
+            options: openGroup.enemies.map(entry => ({
+                value: entry.key,
+                label: String(entry.value['EnemyNumber'] ?? "?"),
+                detail: GetEnemyStatus(entry.value).text
+            })),
+            value: gm.selectedEnemy,
+            onChange: (key) => InspectEnemy(key)
+        });
+    }
+
+    var enemy = gm.activeEnemies[gm.selectedEnemy];
+    if (enemy['EnemyName'] != document.getElementById('spawnEnemyName').textContent)
+        document.getElementById('spawnEnemyName').textContent = enemy['EnemyName'];
+
+    var maxArmor = GetEnemyMaxArmor(enemy);
+    gmControls.enemyStats['Armor'].setLimits(0, maxArmor);
+    enemyStatblocks.forEach(key => gmControls.enemyStats[key].setValue(key == "MaxArmor" ? maxArmor : enemy[key]));
+    gmControls.enemyDead.setValue(SafeParseBool(enemy['IsDead']));
+    gmControls.enemyVisible.setValue(SafeParseBool(enemy['VisibleToPlayer']));
+
+    document.getElementById('removeMonsterButton').textContent = i18next.t('remove_enemy_button', { enemyName: enemy['EnemyName'] });
+    document.getElementById('enemyDeathRollButton').disabled = SafeParseBool(enemy['IsDead']) || SafeParseInt(enemy['Wounds']) <= 0;
 }
 
 function RenderEncounterDamage() {
@@ -7946,7 +7990,10 @@ function RenderEncounterDamage() {
 // Initialize enemy extra info note Quill
 const enemyExtraInfoNoteQuill = new Quill('#EnemyInfo-editor-container', {
     theme: 'snow',
-    formats: quilFormats
+    formats: quilFormats,
+    modules: {
+        toolbar: '#enemyNoteToolbar'
+    }
 });
 
 let enemyExtraInfoNoteQuillNameSaveTimeout;
@@ -7991,26 +8038,7 @@ function setMarkdownAsHtml(markdown, quillInstance) {
 }
 
 function UpdateActiveEnemylist() {
-    document.getElementById('VisibleGMEnemyList').innerHTML = "";
-    document.getElementById('InvisibleGMEnemyList').innerHTML = "";
-    var enemyExists = false;
-    if (gm.activeEnemies != null)
-        for (const [key, value] of Object.entries(gm.activeEnemies)) {
-            var buttonElClickable = CreateEnemyButton(value);
-            buttonElClickable.id = "gmEnemyInspect" + key;
-            if (gm.selectedEnemy == key) {
-                buttonElClickable.className = "ModuleButton selectedButton";
-                enemyExists = true;
-            }
-            buttonElClickable.onclick = function () { InspectEnemy(key); }
-
-            if (SafeParseBool(value['VisibleToPlayer']))
-                document.getElementById('VisibleGMEnemyList').appendChild(buttonElClickable);
-            else
-                document.getElementById('InvisibleGMEnemyList').appendChild(buttonElClickable);
-
-        }
-    if (!enemyExists)
+    if (gm.activeEnemies?.[gm.selectedEnemy] == null)
         gm.selectedEnemy = -1;
 
     UpdateInspectEnemyPanel();
@@ -8044,32 +8072,7 @@ function InspectEnemy(enemyID) {
 }
 
 function UpdateInspectEnemyPanel() {
-    document.getElementById("InspectingEnemyPanel").style.display = (gm.selectedEnemy != -1 ? "inline" : "none");
-
-    if (gm.activeEnemies != null)
-        for (const [key, value] of Object.entries(gm.activeEnemies)) {
-            var isSelected = gm.selectedEnemy == key;
-            var enemyButtonGM = document.getElementById("gmEnemyInspect" + key);
-            if (enemyButtonGM != null)
-                enemyButtonGM.className = "ModuleButton" + (isSelected ? " selectedButton" : "");
-
-            if (isSelected) {
-                if (value['EnemyName'] != document.getElementById('spawnEnemyName').textContent)
-                    document.getElementById('spawnEnemyName').textContent = value['EnemyName'];
-
-                SetEnemyStatBlock('Wounds', value['Wounds']);
-                SetEnemyStatBlock('HD', value['HD']);
-                SetEnemyStatBlock('Armor', value['Armor']);
-                SetEnemyStatBlock('MaxArmor', GetEnemyMaxArmor(value));
-                SetEnemyStatBlock('DamageReduction', value['DamageReduction']);
-                SetEnemyStatBlock('Skill', value['Skill']);
-                SetEnemyStatBlock('Morale', value['Morale']);
-                document.getElementById("inspectEnemyStatIsKilled").checked = SafeParseBool(value['IsDead']);
-                document.getElementById("inspectEnemyStatVisible").checked = SafeParseBool(value['VisibleToPlayer']);
-
-            }
-        }
-
+    RenderGMEncounterPanel();
     RenderEncounterPanel();
 }
 
@@ -8087,49 +8090,6 @@ function inspectEnemyChanged() {
     newEnemyState['EnemyName'] = LimitStringLength(document.getElementById('spawnEnemyName').textContent);
 
     UpdateEnemy(gm.selectedEnemy, newEnemyState);
-}
-
-function CreateEnemyButton(value) {
-    var returnButton = document.createElement("button");
-    returnButton.style = "display: flex; ";
-    returnButton.className = "ModuleButton";
-
-    var numberDiv = document.createElement("div");
-    numberDiv.style = "align-content: center; width: 30px; margin: auto 0px;";
-    returnButton.appendChild(numberDiv);
-
-    var numberH1 = document.createElement("H1");
-    numberH1.textContent = value['EnemyNumber'];
-    if (numberH1.textContent == "") numberH1.textContent = "?";
-    numberDiv.appendChild(numberH1);
-
-    var namePanelDiv = document.createElement("div");
-    namePanelDiv.className = "NamePanel";
-    returnButton.appendChild(namePanelDiv);
-
-    var enemyNameP = document.createElement("p");
-    enemyNameP.textContent = value['EnemyName'];
-    namePanelDiv.appendChild(enemyNameP);
-
-    var enemyStateP = document.createElement("p");
-    enemyStateP.className = "ShortStats";
-    enemyStateP.style = "margin-right:10%;width:100%; color:" + GetWellnessColor(SafeParseInt(value['Armor']), SafeParseInt(value['HD']), SafeParseInt(value['Wounds'])) + ";";
-    if (SafeParseBool(value['IsDead'])) {
-        enemyStateP.innerHTML = i18next.t('status_dead');
-        returnButton.style = "display: flex; background-color: black; color: white;";
-    }
-    else {
-        var hdText = '<i class="fa-solid fa-heart"></i> ' + SafeParseInt(value['HD']);
-        var armorCurAmount = SafeParseInt(value['Armor']);
-        var armorText = armorCurAmount > 0 ? '&emsp;<i class="fa-solid fa-shield"></i> ' + armorCurAmount : "";
-
-        var woundCurAmount = SafeParseInt(value['Wounds']);
-        var woundsText = woundCurAmount > 0 ? '&emsp;<i class="fa-solid fa-droplet"></i> ' + woundCurAmount : "";
-
-        enemyStateP.innerHTML = hdText + woundsText + armorText;
-    }
-    namePanelDiv.appendChild(enemyStateP);
-    return returnButton;
 }
 
 function GetWellnessColor(armor, hd, wounds) {
@@ -8296,6 +8256,21 @@ document.getElementById("moraleRollButton").addEventListener("click", function (
     }
 });
 
+document.getElementById("enemyDeathRollButton").addEventListener("click", function (event) {
+    var enemyID = gm.selectedEnemy;
+    var enemy = gm.activeEnemies?.[enemyID];
+    if (enemy == null)
+        return;
+
+    var diceResult = d20.roll(SafeParseInt(enemy['HD']) + "d6");
+    var enemyIsDead = diceResult <= SafeParseInt(enemy['Wounds']);
+    InformationAlert(i18next.t(enemyIsDead ? 'popups.enemy_death_roll_died' : 'popups.enemy_death_roll_survived', { enemyName: enemy['EnemyName'] }), i18next.t('popups.enemy_death_roll_title'), true);
+    if (enemyIsDead) {
+        enemy['IsDead'] = true;
+        UpdateEnemy(enemyID, enemy);
+    }
+});
+
 document.getElementById("enemyCopy").addEventListener("click", function (event) {
     if (gm.selectedEnemy != -1) {
         if (gm.activeEnemies[gm.selectedEnemy] != null) {
@@ -8367,10 +8342,12 @@ function RemoveEnemy(id) {
 
 document.getElementById("removeEventButton").addEventListener("click", function (event) {
     if (gm.selectedEvent == -1)
-        return;    
-    set(ref(fb.db, "Parties/" + session.currentPartyID + "/WorldEvents/" + gm.selectedEvent), null);
-    gm.selectedEvent = -1;
-    UpdateGMActiveEventList();
+        return;
+    ConfirmWindowPopup(i18next.t('popups.remove_event_confirm', { eventName: gm.worldEvents[gm.selectedEvent]['EventName'] }), function () {
+        set(ref(fb.db, "Parties/" + session.currentPartyID + "/WorldEvents/" + gm.selectedEvent), null);
+        gm.selectedEvent = -1;
+        UpdateGMActiveEventList();
+    });
 });
 
 document.getElementById("AddWorldEventButton").addEventListener("click", function (event) {
@@ -8385,81 +8362,72 @@ function UpdateEvent(id, eventToUpdate) {
 }
 
 function UpdateGMActiveEventList() {
-    document.getElementById("AddWorldEventPanel").style.display = (gm.selectedEvent == -1 ? "inline" : "none");
-    document.getElementById("editEventPanel").style.display = (gm.selectedEvent != -1 ? "inline" : "none");
-
-    document.getElementById('VisibleGMWorldEvents').innerHTML = "";
-    document.getElementById('InvisibleGMWorldEvents').innerHTML = "";
-
-    var eventExists = false;
-    if (gm.worldEvents != null)
-        for (const [key, value] of Object.entries(gm.worldEvents)) {
-            var buttonElClickable = CreateGMEventButton(value, true);
-            buttonElClickable.id = "gmEventInspect" + key;
-            if (gm.selectedEvent == key) {
-                buttonElClickable.className = "ModuleButton selectedButton";
-                eventExists = true;
-
-                if (value['EventName'] != document.getElementById('eventName').textContent)
-                    document.getElementById('eventName').textContent = value['EventName'];
-
-                if (value['EventSource'] != document.getElementById('eventGiver').textContent)
-                    document.getElementById('eventGiver').textContent = value['EventSource'];
-
-                if (value['EventContent'] != document.getElementById('eventContent').textContent)
-                    document.getElementById('eventContent').textContent = value['EventContent'];
-
-                if (value['EventType'] != document.getElementById('DropdownEventTypeString').textContent)
-                    document.getElementById('DropdownEventTypeString').textContent = value['EventType'];
-
-                document.getElementById('eventIsVisible').checked = value['VisibleToPlayer'];
-            }
-            buttonElClickable.onclick = function () { InspectEvent(key); }
-
-            if (SafeParseBool(value['VisibleToPlayer'])) {
-                document.getElementById('VisibleGMWorldEvents').appendChild(buttonElClickable);
-            }
-            else
-                document.getElementById('InvisibleGMWorldEvents').appendChild(buttonElClickable);
-        }
-
-    if (!eventExists)
+    if (gm.worldEvents?.[gm.selectedEvent] == null)
         gm.selectedEvent = -1;
+
+    var events = Object.entries(gm.worldEvents ?? {});
+    var visibleCount = events.filter(([key, value]) => SafeParseBool(value['VisibleToPlayer'])).length;
+    document.getElementById('GMWorldEventsVisibleCount').textContent = i18next.t('gm_encounter_visible_count', { visible: visibleCount, total: events.length });
+    document.getElementById('GMWorldEventsEmpty').style.display = events.length == 0 ? "block" : "none";
+
+    var eventList = document.getElementById('GMWorldEventList');
+    eventList.innerHTML = "";
+    events.forEach(([key, value]) => eventList.appendChild(CreateGMEventRow(key, value)));
+
+    document.getElementById("editEventPanel").style.display = gm.selectedEvent != -1 ? "block" : "none";
+    if (gm.selectedEvent == -1)
+        return;
+
+    var selectedEvent = gm.worldEvents[gm.selectedEvent];
+    if (selectedEvent['EventName'] != document.getElementById('eventName').textContent)
+        document.getElementById('eventName').textContent = selectedEvent['EventName'];
+
+    if (selectedEvent['EventSource'] != document.getElementById('eventGiver').textContent)
+        document.getElementById('eventGiver').textContent = selectedEvent['EventSource'];
+
+    if (selectedEvent['EventContent'] != document.getElementById('eventContent').value)
+        document.getElementById('eventContent').value = selectedEvent['EventContent'];
+
+    gmControls.eventType.setValue(selectedEvent['EventType']);
+    gmControls.eventVisible.setValue(SafeParseBool(selectedEvent['VisibleToPlayer']));
 }
 
-function CreateGMEventButton(value) {
-    var returnButton = document.createElement("button");
-    returnButton.style = "display: flex; ";
-    returnButton.className = "ModuleButton";
+function CreateGMEventRow(eventID, value) {
+    var isVisible = SafeParseBool(value['VisibleToPlayer']);
 
-    var namePanelDiv = document.createElement("div");
-    namePanelDiv.className = "NamePanel";
-    returnButton.appendChild(namePanelDiv);
+    var row = document.createElement("div");
+    row.className = "ItemStatRow isClickable GMEventRow";
+    row.classList.toggle("isSelected", gm.selectedEvent == eventID);
+    row.onclick = function () { InspectEvent(eventID); };
 
-    var eventName = document.createElement("p");
+    var textPanel = document.createElement("div");
+    textPanel.className = "GMEventRowText";
+    row.appendChild(textPanel);
+
+    var eventName = document.createElement("b");
     eventName.textContent = value['EventName'];
-    namePanelDiv.appendChild(eventName);
+    textPanel.appendChild(eventName);
 
-    var eventTypeP = document.createElement("p");
-    eventTypeP.className = "ShortStats";
-    eventTypeP.innerHTML = value['EventType'];
-    returnButton.style = "display: flex; background-color: black; color: white;";
+    var eventDetails = document.createElement("small");
+    eventDetails.textContent = i18next.t(value['EventType'] == "Quest" ? 'quest_title' : 'rumours_title') + " · " + i18next.t(isVisible ? 'gm_visible_label' : 'gm_hidden_label');
+    textPanel.appendChild(eventDetails);
 
-    namePanelDiv.appendChild(eventTypeP);
-    return returnButton;
+    var visibleToggle = document.createElement("div");
+    visibleToggle.onclick = function (event) { event.stopPropagation(); };
+    CreateToggle(visibleToggle, {
+        value: isVisible,
+        yesLabel: i18next.t('short_words.yes'),
+        noLabel: i18next.t('short_words.no'),
+        onChange: (newVisible) => EventTextChanged("VisibleToPlayer", newVisible, eventID)
+    });
+    row.appendChild(visibleToggle);
+
+    return row;
 }
 
 document.getElementById('eventName').addEventListener('input', EventNameChanged);
 document.getElementById('eventGiver').addEventListener('input', EventSourceChanged);
 document.getElementById('eventContent').addEventListener('input', EventContentChanged);
-document.getElementById('eventIsVisible').addEventListener('input', ToggleEventVisible);
-
-document.getElementById('DropdownEventTypeRumour').addEventListener("click", function () {
-    EventTextChanged("EventType", "Rumour");
-});
-document.getElementById('DropdownEventTypeQuest').addEventListener("click", function () {
-    EventTextChanged("EventType", "Quest");
-});
 
 function EventNameChanged() {
     EventTextChanged("EventName", LimitStringLength(document.getElementById("eventName").textContent));
@@ -8468,23 +8436,20 @@ function EventSourceChanged() {
     EventTextChanged("EventSource", LimitStringLength(document.getElementById("eventGiver").textContent));
 }
 function EventContentChanged() {
-    EventTextChanged("EventContent", LimitStringLength(document.getElementById("eventContent").textContent));
-}
-function ToggleEventVisible() {
-    EventTextChanged("VisibleToPlayer", document.getElementById('eventIsVisible').checked);
+    EventTextChanged("EventContent", LimitStringLength(document.getElementById("eventContent").value, 2000));
 }
 
-function EventTextChanged(eventParameter, newValue) {
-    if (gm.selectedEvent == -1)
+function EventTextChanged(eventParameter, newValue, eventID = gm.selectedEvent) {
+    if (eventID == -1)
         return;
 
-    if (gm.worldEvents[gm.selectedEvent] == null)
+    if (gm.worldEvents[eventID] == null)
         return;
 
-    var eventName = gm.worldEvents[gm.selectedEvent];
+    var eventName = gm.worldEvents[eventID];
     eventName[eventParameter] = newValue;
 
-    UpdateEvent(gm.selectedEvent, eventName);
+    UpdateEvent(eventID, eventName);
 }
 
 function InspectEvent(eventID) {
@@ -8508,6 +8473,11 @@ function GetEmptyEvent(eventName) {
 var GMToolsModal = document.getElementById("GMToolsModal");
 //Add new character
 document.getElementById("GMToolsButton").addEventListener("click", function (event) {
+    TryOpenGMTools();
+});
+
+document.getElementById("OpenEnemyMenu").addEventListener("click", function (event) {
+    activeGMTab = "Enemies";
     TryOpenGMTools();
 });
 
@@ -8815,7 +8785,7 @@ document.getElementById("HirelingsCityButton").addEventListener("click", functio
 });
 
 function RollForHirelings(settlementKey, normalRoll, doubleRoll, amountOfDice = 1, resultMultiplier = 1) {
-    const isDouble = document.getElementById('doubleHirelingRoll').checked;
+    const isDouble = gmControls.doubleHirelingRoll.getValue();
     const diceAmount = isDouble ? doubleRoll : normalRoll;
 
     const message = i18next.t(`popups.hirelings.${settlementKey}.message`);

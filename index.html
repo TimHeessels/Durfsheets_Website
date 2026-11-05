@@ -12,14 +12,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kalam&family=Roboto:wght@100;400;500&display=swap"
         rel="stylesheet">
-    <link type="text/css" rel="stylesheet" href="css/cssReset.css?v=46">
-    <link type="text/css" rel="stylesheet" href="css/style.css?v=46">
-    <link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=46">
-    <link type="text/css" rel="stylesheet" href="css/toastify.min.css?v=46">
+    <link type="text/css" rel="stylesheet" href="css/cssReset.css?v=47">
+    <link type="text/css" rel="stylesheet" href="css/style.css?v=47">
+    <link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=47">
+    <link type="text/css" rel="stylesheet" href="css/toastify.min.css?v=47">
     <link type="text/css" rel="stylesheet" href="https://www.gstatic.com/firebasejs/ui/6.0.1/firebase-ui-auth.css" />
-    <link type="text/css" rel="stylesheet" href="css/fireworkCSS.css?v=46" />
-    <link type="text/css" rel="stylesheet" href="css/quill.snow.css?v=46" />
-    <link type="text/css" rel="stylesheet" href="css/bubbler.min.css?v=46" />
+    <link type="text/css" rel="stylesheet" href="css/fireworkCSS.css?v=47" />
+    <link type="text/css" rel="stylesheet" href="css/quill.snow.css?v=47" />
+    <link type="text/css" rel="stylesheet" href="css/bubbler.min.css?v=47" />
     <link rel="apple-touch-icon" sizes="76x76" href="./apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png">
@@ -287,320 +287,221 @@
                     </div>
                 </div>
                 <div style="display:none;" class="ToolkitPage" id="gmKitEnemies">
-                    <div style="display: flex;  gap: 40px;">
-                        <div style="min-width: 200px;">
-                            <h2 static-i18n="visible_enemies_title">Visible enemies</h2>
-                            <p style="margin-bottom: 10px;" static-i18n="visible_enemies_explain"></p>
-                            <div id="VisibleGMEnemyList"
-                                style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
-                                <!--Enemies get spawned here-->
+                    <div class="GMEnemyPanels">
+                        <div class="ItemStatGroup">
+                            <h4><span static-i18n="gm_encounter_title">Encounter</span><span id="GMEncounterVisibleCount"></span></h4>
+                            <div id="GMEncounterTabRow" class="ToolkitTabRow EncounterTabRow">
+                                <!--Enemy tabs get spawned here-->
                             </div>
-                        </div>
-                        <div>
-                            <h2 static-i18n="invisible_enemies_title">Visible enemies</h2>
-                            <p style="margin-bottom: 10px;" static-i18n="invisible_enemies_explain"></p>
-                            <div id="InvisibleGMEnemyList"
-                                style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
-                                <!--Enemies get spawned here-->
-                            </div>
-                        </div>
-                    </div>
-                    <div id="InspectingEnemyPanel" style="display: none;">
-                        <div id="AddCustomEnemy" style="display: flex; flex-wrap: wrap; gap: 0px 10px;">
-                            <div class="BoxFullWidth" style="border:none">
-                                <div class="ItemInspectLeftTitle">
-                                    <h3 static-i18n="enemy_name_title">Enemy name</h3>
+                            <div id="InspectingEnemyPanel" style="display: none;">
+                                <div id="GMEnemyRow" class="EncounterEnemyRow">
+                                    <h4 id="GMGroupName"></h4>
+                                    <div id="GMEnemySelect" class="EncounterEnemySelect"></div>
                                 </div>
-                                <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
-                                    id="spawnEnemyName">Giant rat</div>
-                            </div>
-                            <div style="display: flex; gap: 30px; width: 100%;">
-                                <div style="border:none">
-                                    <div class="ItemInspectLeftTitle">
-                                        <h3 static-i18n="stats_title">Stats</h3>
-                                    </div>
-                                    <div class="StatBlockList" style="display: grid; grid-template-columns: repeat(3, auto); justify-content: start;">
-                                        <div class="StatBorder HoverEffect">
-                                            <i class="fa-solid fa-heart"></i>
-                                            <h4 class="StatBorderText" static-i18n="enemy_stat_boxes.HD_name"> HD:
-                                            </h4>
-                                            <p id="inspectEnemyStatHD">?</p>
+                                <div class="GMEnemyBody">
+                                    <div class="GMEnemyMain">
+                                        <div class="GMEnemyName">
+                                            <h4 static-i18n="enemy_name_title">NPC name</h4>
+                                            <div contenteditable="true" class="editable BlueFont single-line"
+                                                id="spawnEnemyName">Giant rat</div>
                                         </div>
-                                        <div class="StatBorder HoverEffect">
-                                            <i class="fa-solid fa-droplet"></i>
-                                            <h4 class="StatBorderText" static-i18n="enemy_stat_boxes.Wounds_name">
-                                                Wounds:</h4>
-                                            <p id="inspectEnemyStatWounds">?</p>
-                                        </div>
-                                        <div class="StatBorder">
-                                            <img class="StatSVG" src="SVG/coffin.svg" alt="">
-                                            <h4 class="StatBorderText" static-i18n="status_dead">&nbsp;Dead: </h4>
-                                            <input type="checkbox" id="inspectEnemyStatIsKilled"
-                                                name="inspectEnemyStatIsKilled">
-                                        </div>
-                                        <div class="StatBorder HoverEffect">
-                                            <i class="fa-solid fa-shield-halved"></i>
-                                            <h4 class="StatBorderText" static-i18n="enemy_stat_boxes.MaxArmor_name"> Max
-                                                armor:
-                                            </h4>
-                                            <p id="inspectEnemyStatMaxArmor">?</p>
-                                        </div>
-                                        <div class="StatBorder HoverEffect">
-                                            <i class="fa-solid fa-shield"></i>
-                                            <h4 class="StatBorderText" static-i18n="enemy_stat_boxes.Armor_name"> Current armor:
-                                            </h4>
-                                            <p id="inspectEnemyStatArmor">?</p>
-                                        </div>
-                                        <div class="StatBorder HoverEffect">
-                                            <i class="fa-solid fa-circle-minus"></i>
-                                            <h4 class="StatBorderText"
-                                                static-i18n="enemy_stat_boxes.DamageReduction_name"> Damage
-                                                reduction: </h4>
-                                            <p id="inspectEnemyStatDamageReduction">?</p>
-                                        </div>
-                                        <div class="StatBorder HoverEffect">
-                                            <i class="fa-solid fa-chart-simple"></i>
-                                            <h4 class="StatBorderText" static-i18n="enemy_stat_boxes.Skill_name"> Skill:
-                                            </h4>
-                                            <p id="inspectEnemyStatSkill">?</p>
-                                        </div>
-                                        <div class="StatBorder HoverEffect">
-                                            <i class="fa-solid fa-face-smile"></i>
-                                            <h4 class="StatBorderText" static-i18n="enemy_stat_boxes.Morale_name">
-                                                Morale:
-                                            </h4>
-                                            <p id="inspectEnemyStatMorale">?</p>
-                                        </div>
-                                        <div class="StatBorder">
-                                            <img class="StatSVG" src="SVG/semi-closed-eye.svg" alt="">
-                                            <h4 class="StatBorderText" static-i18n="status_visible">&nbsp;Invisible:
-                                            </h4>
-                                            <input type="checkbox" id="inspectEnemyStatVisible"
-                                                name="inspectEnemyStatVisible">
+                                        <div class="GMEnemyStats">
+                                            <div class="ItemStatRow">
+                                                <span static-i18n="enemy_stat_boxes.HD_name">HD</span>
+                                                <div id="inspectEnemyStatHD"></div>
+                                            </div>
+                                            <div class="ItemStatRow">
+                                                <span static-i18n="enemy_stat_boxes.Wounds_name">Wounds</span>
+                                                <div id="inspectEnemyStatWounds"></div>
+                                            </div>
+                                            <div class="ItemStatRow">
+                                                <span static-i18n="enemy_stat_boxes.MaxArmor_name">Max armor</span>
+                                                <div id="inspectEnemyStatMaxArmor"></div>
+                                            </div>
+                                            <div class="ItemStatRow">
+                                                <span static-i18n="enemy_stat_boxes.Armor_name">Current armor</span>
+                                                <div id="inspectEnemyStatArmor"></div>
+                                            </div>
+                                            <div class="ItemStatRow">
+                                                <span static-i18n="enemy_stat_boxes.Skill_name">Skill</span>
+                                                <div id="inspectEnemyStatSkill"></div>
+                                            </div>
+                                            <div class="ItemStatRow">
+                                                <span static-i18n="enemy_stat_boxes.Morale_name">Morale</span>
+                                                <div id="inspectEnemyStatMorale"></div>
+                                            </div>
+                                            <div class="ItemStatRow isFullWidth">
+                                                <span static-i18n="enemy_stat_boxes.DamageReduction_name">Dmg reduction</span>
+                                                <div id="inspectEnemyStatDamageReduction"></div>
+                                            </div>
+                                            <div class="ItemStatRow">
+                                                <span static-i18n="status_dead">Dead</span>
+                                                <div id="inspectEnemyStatIsKilled"></div>
+                                            </div>
+                                            <div class="ItemStatRow">
+                                                <span static-i18n="gm_visible_label">Visible</span>
+                                                <div id="inspectEnemyStatVisible"></div>
+                                            </div>
                                         </div>
                                     </div>
+                                    <div class="GMEnemyNotes">
+                                        <div id="enemyNoteToolbar" class="NotesToolbar">
+                                            <span class="NotesToolGroup">
+                                                <button type="button" class="ql-bold"></button>
+                                                <button type="button" class="ql-italic"></button>
+                                                <button type="button" class="ql-underline"></button>
+                                            </span>
+                                            <span class="NotesToolGroup">
+                                                <button type="button" class="ql-list" value="bullet"></button>
+                                            </span>
+                                        </div>
+                                        <div id="EnemyInfo-editor-container"></div>
+                                    </div>
                                 </div>
-
-                                <div id="EnemyExtraInfoContainer" style="width: 100%; height: 60%;">
-                                    <div id="EnemyInfo-editor-container"></div>
+                                <div class="GMActionRow">
+                                    <button id="rollNPCCheck" type="button" class="EncounterActionButton" static-i18n="npc_skillcheck_button">Skill check</button>
+                                    <button id="moraleRollButton" type="button" class="EncounterActionButton" static-i18n="morale_check_button">Morale check</button>
+                                    <button id="enemyDeathRollButton" type="button" class="EncounterActionButton" static-i18n="death_roll_button">Death roll</button>
+                                    <button id="enemyCopy" type="button" class="EncounterActionButton" static-i18n="duplicate_enemy_button">Duplicate</button>
+                                    <button id="saveEnemyButton" type="button" class="EncounterActionButton" static-i18n="save_enemy_button">Save npc</button>
+                                    <button id="removeMonsterButton" type="button" class="EncounterActionButton"></button>
                                 </div>
                             </div>
-                            <h3 static-i18n="settings_for_this_enemy">Settings for this npc</h3>
-                            <div style="width: 100%;" class="extraBottomMargin">
-                                <button class="rollCombatOrder ModuleButton">
-                                    <img src="SVG/fast-arrow.svg" alt="">
-                                    <h3 static-i18n="combat_order_button">Combat<br>Order</h3>
-                                </button>
-                                <button id="rollNPCCheck" class="ModuleButton">
-                                    <img src="SVG/die.svg" alt="">
-                                    <h3 static-i18n="npc_skillcheck_button">Skill<br>Check</h3>
-                                </button>
-                                <button id="moraleRollButton" class="ModuleButton">
-                                    <img src="SVG/worried-eyes.svg" alt="">
-                                    <h3 static-i18n="morale_check_button">Morale<br>Check</h3>
-                                </button>
-                                <button id="enemyCopy" class="ModuleButton">
-                                    <img src="SVG/duality.svg" alt="">
-                                    <h3 static-i18n="duplicate_enemy_button">Duplicate<br>Enemy</h3>
-                                </button>
-                                <button id="saveEnemyButton" class="ModuleButton">
-                                    <img src="SVG/bookmarklet.svg" alt="">
-                                    <h3 static-i18n="save_enemy_button">Save<br>npc</h3>
-                                </button>
-                                <button id="removeMonsterButton" class="ModuleButton">
-                                    <img src="SVG/coffin.svg" alt="">
-                                    <h3 static-i18n="remove_enemy_button">Remove<br>Enemy</h3>
-                                </button>
+                            <div id="ActiveEnemiesButtons">
+                                <p id="GMEncounterEmpty" class="ItemStatText" static-i18n="gm_encounter_empty"></p>
+                                <div class="GMActionRow">
+                                    <button type="button" class="rollCombatOrder EncounterActionButton" static-i18n="combat_order_button">Combat order</button>
+                                    <button id="removeAllEnemies" type="button" class="EncounterActionButton" static-i18n="purge_enemies_button">Remove all...</button>
+                                </div>
                             </div>
                         </div>
-                    </div>
 
-                    <div id="ActiveEnemiesButtons" style="margin-bottom: 40px; margin-top: 40px;">
-                        <h3 static-i18n="settings_for_all_enemies">Settings for all enemies</h3>
-                        <button class="rollCombatOrder ModuleButton">
-                            <img src="SVG/fast-arrow.svg" alt="">
-                            <p static-i18n="combat_order_button">Combat<br>Order</p>
-                        </button>
-                        <button id="removeAllEnemies" class="ModuleButton">
-                            <img src="SVG/icarus.svg" alt="">
-                            <p static-i18n="purge_enemies_button">Purge<br>Enemies</p>
-                        </button>
-                    </div>
-
-                    <div id="AddEnemyPanel">
-                        <h2 static-i18n="add_enemies_title">Add enemies</h2>
-                        <p style="margin-bottom: 10px;" static-i18n="explain_add_enemy"></p>
-                        <button id="addCustomMonster" class="ModuleButton" style="width: 200px;"
-                            static-i18n="add_custom_enemy_title">Add custom
-                            enemy</button>
-                        <br><br>
-                        <input class=BarSearchInput type="text" id="searchEnemyInput"
-                            onkeyup="updateSearchList('searchEnemyInput','searchEnemyList');updateSearchList('searchEnemyInput','savedEnemyList')"
-                            placeholder="Search for enemies..">
-                        <div style="display: flex; flex-wrap: wrap; gap: 20px 40px;">
-                            <div style="flex: 1; min-width: min(300px, 100%);">
-                                <h3 static-i18n="manual_enemies_title">From the manual</h3>
-                                <ul id="searchEnemyList" class=BarSearchList>
-                                </ul>
+                        <div id="AddEnemyPanel" class="ItemStatGroup">
+                            <h4><span static-i18n="add_enemies_title">Add npcs</span><span static-i18n="added_as_hidden_label">Added as hidden</span></h4>
+                            <div class="ItemTableFilters GMAddEnemyFilters">
+                                <input class="ItemTableSearch" type="text" id="searchEnemyInput" autocomplete="off">
+                                <div id="EnemySourceFilter"></div>
+                                <button id="addCustomMonster" type="button" class="EncounterActionButton" static-i18n="add_custom_enemy_title">Create npc</button>
                             </div>
-                            <div style="flex: 1; min-width: min(300px, 100%);">
-                                <h3 static-i18n="saved_enemies_title">Saved npcs</h3>
-                                <ul id="savedEnemyList" class=BarSearchList>
-                                </ul>
-                                <p id="savedEnemyListEmpty" static-i18n="saved_enemies_empty"></p>
+                            <div class="ItemTable GMEnemyTable">
+                                <div class="ItemTableRow ItemTableHead">
+                                    <span static-i18n="short_words.name">Name</span>
+                                    <span class="ItemTableNumber" static-i18n="enemy_stat_boxes.HD_name">HD</span>
+                                    <span class="ItemTableNumber" static-i18n="enemy_table_armor">Armor</span>
+                                    <span class="ItemTableNumber" static-i18n="enemy_stat_boxes.Skill_name">Skill</span>
+                                    <span class="ItemTableNumber" static-i18n="enemy_stat_boxes.Morale_name">Morale</span>
+                                    <span static-i18n="enemy_source_label">Source</span>
+                                    <span></span>
+                                </div>
+                                <div id="searchEnemyList"></div>
+                                <p id="enemyListEmpty" class="ItemStatText"></p>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <div style="display:none;" class="ToolkitPage" id="gmKitDowntime">
-                    <div style="margin-bottom: 50px;">
-                        <h2 static-i18n="full_rest_entire_party">x</h2>
-                        <p static-i18n="full_rest_entire_party_explain"></p>
-                        <button id="FullRestEntirepartyButton" class="ModuleButton">
-                            <img src="SVG/bed.svg" alt="">
-                            <p static-i18n="full_rest_entire_party">Village<br>1d6</p>
-                        </button>
-                    </div>
-
-                    <div style="margin-bottom: 50px;">
-                        <h2 static-i18n="supply_roll_title">Generate supplies for settlements</h2>
-                        <p static-i18n="supply_roll_explain">A settlement’s size determines how many Supplies are
-                            available. These Supplies are
-                            replenished
-                            each time the PCs return from their expeditions.<br><br>Press a button to announce to the
-                            players.</p><br>
-                        <button id="SuppliesVillageButton" class="ModuleButton">
-                            <img src="SVG/huts-village.svg" alt="">
-                            <p static-i18n="supply_roll_village_title">Village<br>1d6</p>
-                        </button>
-                        <button id="SuppliesTownButton" class="ModuleButton">
-                            <img src="SVG/medieval-village-01.svg" alt="">
-                            <p static-i18n="supply_roll_town_title">Town<br>2d6</p>
-                        </button>
-                        <button id="SuppliesCityButton" class="ModuleButton">
-                            <img src="SVG/elven-castle.svg" alt="">
-                            <p static-i18n="supply_roll_city_title">City<br>4d6</p>
-                        </button>
-                    </div>
-                    <div>
-                        <h2 static-i18n="hireling_roll_title">Generate hirelings for settlements</h2>
-                        <p static-i18n="hireling_roll_explain">A settlement’s size determines how many hirelings are
-                            available. Re-roll each time the PCs
-                            return from their expeditions.<br><br>Press a button to announce to the players. (This
-                            doesn't create characters)</p><br>
-                        <div>
-                            <input type="checkbox" id="doubleHirelingRoll" name="doubleHirelingRoll">
-                            <label for="doubleHirelingRoll" static-i18n="hireling_roll_advertise_title">Players have
-                                spend 25gp advertising (double roll)</label>
+                    <div class="ItemStatGroups isThreeColumn">
+                        <div class="ItemStatGroup">
+                            <h4 id="DowntimeFullRestTitle" static-i18n="full_rest_entire_party">Party full rest</h4>
+                            <div class="ItemStatAction">
+                                <button class="BlockButton" id="FullRestEntirepartyButton" type="button" static-i18n="full_rest_all_button">Full rest for all</button>
+                            </div>
                         </div>
-                        <br><br>
-                        <button id="HirelingsVillageButton" class="ModuleButton">
-                            <img src="SVG/huts-village.svg" alt="">
-                            <p static-i18n="hireling_roll_village_title">Village<br>1d3</p>
-                        </button>
-                        <button id="HirelingsTownButton" class="ModuleButton">
-                            <img src="SVG/medieval-village-01.svg" alt="">
-                            <p static-i18n="hireling_roll_town_title">Town<br>1d6</p>
-                        </button>
-                        <button id="HirelingsCityButton" class="ModuleButton">
-                            <img src="SVG/elven-castle.svg" alt="">
-                            <p static-i18n="hireling_roll_city_title">City<br>2d6</p>
-                        </button>
+                        <div class="ItemStatGroup">
+                            <h4 id="DowntimeSuppliesTitle" static-i18n="supply_roll_title">Supplies</h4>
+                            <div class="ItemStatAction">
+                                <button class="BlockButton" id="SuppliesVillageButton" type="button" static-i18n="supply_roll_village_title">Village<br>1d6</button>
+                                <button class="BlockButton" id="SuppliesTownButton" type="button" static-i18n="supply_roll_town_title">Town<br>2d6</button>
+                                <button class="BlockButton" id="SuppliesCityButton" type="button" static-i18n="supply_roll_city_title">City<br>4d6</button>
+                            </div>
+                        </div>
+                        <div class="ItemStatGroup">
+                            <h4 id="DowntimeHirelingsTitle" static-i18n="hireling_roll_title">Hirelings</h4>
+                            <div class="ItemStatRow" id="HirelingAdvertisedRow">
+                                <span static-i18n="hireling_roll_advertise_title">Advertised</span>
+                                <div id="doubleHirelingRoll" class="ItemStatControl"></div>
+                            </div>
+                            <div class="ItemStatAction">
+                                <button class="BlockButton" id="HirelingsVillageButton" type="button" static-i18n="hireling_roll_village_title">Village<br>1d3</button>
+                                <button class="BlockButton" id="HirelingsTownButton" type="button" static-i18n="hireling_roll_town_title">Town<br>1d6</button>
+                                <button class="BlockButton" id="HirelingsCityButton" type="button" static-i18n="hireling_roll_city_title">City<br>2d6</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
                 <div style="display:none;" class="ToolkitPage" id="gmKitWorldEvents">
-                    <div style="display: flex;  gap: 40px;">
-                        <div style="min-width: 200px;">
-                            <h2 static-i18n="visible_worldevents_title">Visible world events</h2>
-                            <p style="margin-bottom: 10px;" static-i18n="visible_enemies_explain"></p>
-                            <div id="VisibleGMWorldEvents"
-                                style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
+                    <div class="GMWorldPanels">
+                        <div class="ItemStatGroup">
+                            <h4 id="WorldEventsTitle"><span static-i18n="world_events_title">World events</span><span id="GMWorldEventsVisibleCount"></span></h4>
+                            <div id="GMWorldEventList">
                                 <!--Events get spawned here-->
                             </div>
-                        </div>
-                        <div>
-                            <h2 static-i18n="invisible_worldevents_title">Invisible world events</h2>
-                            <p style="margin-bottom: 10px;" static-i18n="invisible_enemies_explain"></p>
-                            <div id="InvisibleGMWorldEvents"
-                                style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
-                                <!--Events get spawned here-->
+                            <p id="GMWorldEventsEmpty" class="ItemStatText" static-i18n="gm_world_events_empty"></p>
+                            <div class="ItemStatAction">
+                                <button id="AddWorldEventButton" class="BlockButton" type="button" static-i18n="add_worldevent_title">Add event</button>
                             </div>
                         </div>
-                    </div>
 
-                    <div id="AddWorldEventPanel">
-                        <h2 static-i18n="add_worldevent_title">Add world event</h2>
-                        <p style="margin-bottom: 10px;" static-i18n="add_worldevents_explain"></p>
-                        <button id="AddWorldEventButton" class="ModuleButton" style="width: 200px;"
-                            static-i18n="add_worldevent_title">Add world event</button>
-                    </div>
-
-                    <div id="editEventPanel" style="display: none;">
-                        <h2 static-i18n="edit_world_events_title">Edit world event</h2>
-
-
-                        <div class="BoxFullWidth" style="border:none">
-                            <div class="ItemInspectLeftTitle">
-                                <h3 static-i18n="event_name_title">Event name</h3>
-                            </div>
-                            <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
-                                id="eventName">Rune Gateway</div>
-                        </div>
-                        <div class="BoxFullWidth" style="border:none">
-                            <div class="ItemInspectLeftTitle">
-                                <h3 static-i18n="event_source_title">Event source</h3>
-                            </div>
-                            <div contenteditable="true" class="editable ItemInspectRightText BlueFont single-line"
-                                id="eventGiver">The collector</div>
-                        </div>
-
-                        <div class="BoxFullWidth" style="border:none">
-                            <div class="ItemInspectLeftTitle">
-                                <h3 static-i18n="event_title">Event</h3>
-                            </div>
-                            <div style="font-size:1.3em !important;" contenteditable="true"
-                                class="editable ItemInspectRightText BlueFont multi-line" id="eventContent">You need to
-                                make a
-                                keystone.</div>
-                        </div>
-
-                        <div style="display: flex; gap: 30px">
-                            <div>
-                                <h3 class="EventTypeText" static-i18n="type_title">Type</h3>
-                                <div class="StatBorder">
-                                    <img class="StatSVG" src="SVG/semi-closed-eye.svg" alt="">
-                                    <h4 class="StatBorderText" static-i18n="status_visible">&nbsp;Invisible:
-                                    </h4>
-                                    <input type="checkbox" id="eventIsVisible" name="eventIsVisible">
+                        <div id="editEventPanel" class="ItemStatGroup" style="display: none;">
+                            <h4 static-i18n="edit_world_events_title">Edit event</h4>
+                            <div class="GMEventFields">
+                                <div>
+                                    <h4 static-i18n="event_name_title">Event name</h4>
+                                    <div contenteditable="true" class="editable BlueFont single-line" id="eventName">Rune Gateway</div>
+                                </div>
+                                <div>
+                                    <h4 static-i18n="event_source_title">Source</h4>
+                                    <div contenteditable="true" class="editable BlueFont single-line" id="eventGiver">The collector</div>
+                                </div>
+                                <div>
+                                    <h4 static-i18n="event_title">Event</h4>
+                                    <textarea class="SessionRecapInput" id="eventContent" spellcheck="false"></textarea>
                                 </div>
                             </div>
-                            <div class="dropdown" style="border:none; display: block;">
-                                <h3 class="EventTypeText" static-i18n="type_title">Type</h3>
-                                <p class="EventTypeText BlueFont" id="DropdownEventTypeString">???</p>
-                                <div class="dropdown-content">
-                                    <button class="ModuleButton" id="DropdownEventTypeRumour"
-                                        static-i18n="rumours_title">Rumour</button>
-                                    <button class="ModuleButton" id="DropdownEventTypeQuest"
-                                        static-i18n="quest_title">Quest</button>
-                                </div>
+                            <div class="ItemStatRow">
+                                <span static-i18n="type_title">Type</span>
+                                <div id="eventType" class="ItemStatControl"></div>
                             </div>
-
+                            <div class="ItemStatRow">
+                                <span static-i18n="status_visible">Visible to players</span>
+                                <div id="eventIsVisible" class="ItemStatControl"></div>
+                            </div>
+                            <div class="ItemStatAction">
+                                <button id="removeEventButton" class="BlockButton" type="button" static-i18n="remove_event_button">Remove event...</button>
+                            </div>
                         </div>
-
-                        <button id="removeEventButton" class="ModuleButton">
-                            <img src="SVG/trash-can.svg" alt="">
-                            <p static-i18n="remove_event_button">Remove<br>Event</p>
-                        </button>
                     </div>
                 </div>
 
 
                 <div style="display:none;" class="ToolkitPage" id="gmKitNotes">
-                    <p static-i18n="gm_notes_explain">Only the active GM can see these notes</p>
-                    <br><br>
-                    <div id="GMnote-editor-container"></div>
+                    <div class="ItemStatGroup">
+                        <h4><span static-i18n="gm_notes_title">GM notes</span><span class="ItemStatHeaderNote" static-i18n="gm_notes_explain"></span></h4>
+                        <div id="gmNoteToolbar" class="NotesToolbar">
+                            <span class="ValueSegmented">
+                                <button type="button" class="ql-textmode" id="gmNotesTextModeButton" static-i18n="notes_text_button">Text</button>
+                                <button type="button" class="ql-headingmode" id="gmNotesHeadingModeButton" static-i18n="notes_heading_button">Heading</button>
+                            </span>
+                            <span class="NotesToolGroup">
+                                <button type="button" class="ql-bold"></button>
+                                <button type="button" class="ql-italic"></button>
+                                <button type="button" class="ql-underline"></button>
+                                <button type="button" class="ql-link"></button>
+                            </span>
+                            <span class="NotesToolGroup">
+                                <button type="button" class="ql-list" value="ordered"></button>
+                                <button type="button" class="ql-list" value="bullet"></button>
+                            </span>
+                            <span class="NotesToolGroup">
+                                <button type="button" class="ql-clearformat" static-i18n="notes_clear_button">Clear</button>
+                            </span>
+                        </div>
+                        <div class="NotesEditorWrap">
+                            <div id="GMnote-editor-container"></div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1244,10 +1145,14 @@
             <div id="EncounterTabRow" class="ToolkitTabRow EncounterTabRow">
                 <!--Enemy tabs get spawned here-->
             </div>
+            <div id="EncounterCollapsedActions" class="GMActionRow">
+                <button type="button" class="rollCombatOrder EncounterActionButton" static-i18n="combat_order_button">Combat order</button>
+                <button id="OpenEnemyMenu" type="button" class="EncounterActionButton" static-i18n="edit_enemies_button">Edit NPCs</button>
+            </div>
             <div id="EncounterPage" class="ToolkitPage" style="display: none;">
                 <div id="EncounterEnemyRow" class="EncounterEnemyRow">
                     <h4 id="EncounterGroupName"></h4>
-                    <div id="EncounterEnemySelect"></div>
+                    <div id="EncounterEnemySelect" class="EncounterEnemySelect"></div>
                 </div>
                 <div class="EncounterCards">
                     <div class="ItemStatGroup">
@@ -1788,7 +1693,7 @@
             </div>
         </div>
     </div>
-    <script src="js/main.js?v=46" type="module"></script>
+    <script src="js/main.js?v=47" type="module"></script>
 </body>
 
 </html>

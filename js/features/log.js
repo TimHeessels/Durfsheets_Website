@@ -1,6 +1,6 @@
-import { formatTimestamp, FormatListToReadable, LogUpdateToast, NegativeAlert } from '../lib/helpers.js?v=46';
-import { ref, push, set, remove, get, serverTimestamp } from '../core/firebase.js?v=46';
-import { fb, session, log, gm } from '../core/state.js?v=46';
+import { formatTimestamp, FormatListToReadable, LogUpdateToast, NegativeAlert } from '../lib/helpers.js?v=47';
+import { ref, push, set, remove, get, serverTimestamp } from '../core/firebase.js?v=47';
+import { fb, session, log, gm } from '../core/state.js?v=47';
 
 const FullLogWindow = document.getElementById("FullLogWindow");
 export function BuildLog() {
@@ -96,7 +96,7 @@ export function BuildRumoursWindow() {
 
                 var changeP = document.createElement('p');
                 changeP.className = "logEntryDate";
-                changeP.innerHTML = value['EventContent'];
+                changeP.innerHTML = value['EventContent'].replace(/\n/g, '<br>');
                 changeP.style = "font-style: italic;  font-size: .8em;";
                 logEntreeDiv.appendChild(changeP);
                 FullRumourWindow.appendChild(logEntreeDiv);
@@ -133,7 +133,7 @@ export function BuildQuestsWindow() {
                 logEntreeDiv.appendChild(logP);
 
                 var changeP = document.createElement('p');
-                changeP.innerHTML = value['EventContent'];
+                changeP.innerHTML = value['EventContent'].replace(/\n/g, '<br>');
                 changeP.style = "font-style: italic;  font-size: .8em;";
                 logEntreeDiv.appendChild(changeP);
                 document.getElementById('ActiveQuests').appendChild(logEntreeDiv);

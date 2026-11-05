@@ -1,5 +1,5 @@
-import { cacheVersion } from './config.js?v=46';
-import { presets } from './state.js?v=46';
+import { cacheVersion } from './config.js?v=47';
+import { presets } from './state.js?v=47';
 
 const PRESET_FILES = [
     { file: 'PresetItems.json', target: 'databasePresetItems' },
