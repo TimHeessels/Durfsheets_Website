@@ -1,4 +1,4 @@
-import { SafeParseInt } from './helpers.js?v=47';
+import { SafeParseInt } from './helpers.js?v=48';
 
 //Standard value entry controls
 
@@ -129,6 +129,7 @@ export function CreateSegmented(container, { options = [], value = options[0]?.v
             detail.textContent = option.detail;
             button.append(detail);
         }
+        button.disabled = !!option.disabled;
         button.addEventListener('click', () => SetValue(deselectable && option.value === currentValue ? null : option.value, true));
         container.append(button);
         return { value: option.value, button: button };

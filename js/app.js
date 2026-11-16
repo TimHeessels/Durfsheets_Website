@@ -6,7 +6,7 @@ import {
     GoogleAuthProvider, signOut, deleteUser, fetchSignInMethodsForEmail,
     signInWithEmailAndPassword, createUserWithEmailAndPassword,
     linkWithPopup, linkWithCredential, EmailAuthProvider
-} from './core/firebase.js?v=47';
+} from './core/firebase.js?v=48';
 
 import {
     distributeAmount, GetUniqueID, SafeParseInt, SafeParseBool, LimitStringLength,
@@ -14,31 +14,31 @@ import {
     FormatDictionaryToReadable, FormatListToReadable, formatTimestamp,
     generateDistinctColors, isValidInt, isValidDice,
     convertToPredetermined, sleep, ItemSpellsEnabled, GetDamageRange
-} from './lib/helpers.js?v=47';
-import { updateSearchList } from './lib/dom-helpers.js?v=47';
-import { CreateStepper, CreateToggle, CreateSegmented } from './lib/value-controls.js?v=47';
-import d20 from './lib/d20.js?v=47';
-import { applicationVersion, IMGUR_CLIENT_ID } from './core/config.js?v=47';
+} from './lib/helpers.js?v=48';
+import { updateSearchList } from './lib/dom-helpers.js?v=48';
+import { CreateStepper, CreateToggle, CreateSegmented } from './lib/value-controls.js?v=48';
+import d20 from './lib/d20.js?v=48';
+import { applicationVersion, IMGUR_CLIENT_ID } from './core/config.js?v=48';
 import {
     intItemStatLimits, damageDieOptions, boolItemStatsDict, enemyStatblocks,
     defaultValues, spellModeCapacity, traitModifiers, characterStats, researchEventsAmount,
     carousingEventsAmount, accountingEventsAmount, blunderTableAmount,
     hirelingPossibleBackgrounds, hirelingPossibleQuirks, character_possible_names
-} from './core/constants.js?v=47';
-import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=47';
-import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=47';
-import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox } from './features/dice.js?v=47';
+} from './core/constants.js?v=48';
+import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=48';
+import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=48';
+import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox } from './features/dice.js?v=48';
 import { BuildLog, BuildSessionRecap, BuildRumoursWindow, BuildQuestsWindow,
-         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=47';
-import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder } from './features/images.js?v=47';
+         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=48';
+import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder } from './features/images.js?v=48';
 import {
     InitCharacterGeneratorUI, SetNewCharacterType, GenerateCharacter,
     GetGeneratedCharacterInfo, GetGeneratedCharacterBasicInfo,
     GenerateRandomSpellbook, GetTraitTriggerKey, GetRandomSpell,
     GetDefaultItemClass, GetPresetItemByKey,
     dropdownsCharTypes, dropdownsHirlingProfessions, dropdownsPlayerArchetypes
-} from './features/character-generator.js?v=47';
-import { LoadPresetData } from './core/presets-loader.js?v=47';
+} from './features/character-generator.js?v=48';
+import { LoadPresetData } from './core/presets-loader.js?v=48';
 
 //VARIABLES
 const itemTipInstances = [];
@@ -3747,6 +3747,8 @@ function RebuildItemSpellList() {
 
 //Level up modal
 var levelupModal = document.getElementById("levelUpModal");
+var levelUpStatSelect = null;
+var levelUpGainHD = null;
 document.getElementById("LevelupButton").addEventListener("click", function (event) {
 
     if (lastKnownVariables['HD'] >= 10) {
@@ -3773,47 +3775,59 @@ document.getElementById("LevelupButton").addEventListener("click", function (eve
 
     levelupModal.style.display = "block";
 
-    document.getElementById("IncreaseSTRButtonLabel").textContent = (lastKnownVariables['Stats']['STR'] >= 8) ? i18next.t('str_max_title') : i18next.t('str_title') + " " + lastKnownVariables['Stats']['STR'] + " > " + (lastKnownVariables['Stats']['STR'] + 1);
-    document.getElementById("IncreaseDEXButtonLabel").textContent = (lastKnownVariables['Stats']['DEX'] >= 8) ? i18next.t('dex_max_title') : i18next.t('dex_title') + " " + lastKnownVariables['Stats']['DEX'] + " > " + (lastKnownVariables['Stats']['DEX'] + 1);
-    document.getElementById("IncreaseWILButtonLabel").textContent = (lastKnownVariables['Stats']['WIL'] >= 8) ? i18next.t('wil_max_title') : i18next.t('wil_title') + " " + lastKnownVariables['Stats']['WIL'] + " > " + (lastKnownVariables['Stats']['WIL'] + 1);
+    var statOptions = ["STR", "DEX", "WIL"].map(stat => {
+        var current = lastKnownVariables['Stats'][stat];
+        var isMax = current >= 8;
+        return {
+            value: stat,
+            label: i18next.t(stat.toLowerCase() + '_title'),
+            detail: isMax ? i18next.t('max_title') : current + " > " + (current + 1),
+            disabled: isMax
+        };
+    });
+    var firstOpen = statOptions.find(option => !option.disabled);
+    levelUpStatSelect = CreateSegmented(document.getElementById("LevelUpStatSelect"), {
+        options: statOptions,
+        value: firstOpen ? firstOpen.value : null
+    });
 
-    var xpToSpend = GetNextLevelXP(lastKnownVariables['HD']);
-    document.getElementById("XPToSpendText").textContent = i18next.t('xp_to_spend_level_up', { xpToSpend: xpToSpend, currentHD: lastKnownVariables['HD'], newHD: (lastKnownVariables['HD'] + 1) })
+    levelUpGainHD = CreateToggle(document.getElementById("LevelUpGainHD"), {
+        value: true,
+        yesLabel: i18next.t('short_words.yes'),
+        noLabel: i18next.t('short_words.no'),
+        onChange: UpdateLevelUpXPText
+    });
+    UpdateLevelUpXPText(true);
 });
+
+//Level up cost text
+function UpdateLevelUpXPText(gainHD) {
+    var currentHD = lastKnownVariables['HD'];
+    var xpToSpend = GetNextLevelXP(currentHD);
+    document.getElementById("XPToSpendText").textContent = gainHD
+        ? i18next.t('xp_to_spend_level_up', { xpToSpend: xpToSpend, currentHD: currentHD, newHD: currentHD + 1 })
+        : i18next.t('xp_to_spend_level_up_no_hd', { xpToSpend: xpToSpend, currentHD: currentHD });
+}
 
 //Confirm levelup    
 document.getElementById("ConfirmLevelupButton").addEventListener("click", function (event) {
     var newXP = lastKnownVariables['XP'] - GetNextLevelXP(lastKnownVariables['HD']);
-    var newHD = lastKnownVariables['HD'] + 1;
-    var leveledUpValue = 0;
-    var leveledUpStat = "STR";
-    if (document.getElementById('IncreaseSTRButton').checked) {
-        if (lastKnownVariables['Stats']['STR'] >= 8) {
-            NegativeAlert(i18next.t('popups.increase_str_failed'));
-            return;
-        }
-        leveledUpValue = lastKnownVariables['Stats']['STR'] + 1;
-        leveledUpStat = "STR";
+    var gainHD = levelUpGainHD ? levelUpGainHD.getValue() : true;
+    var newHD = lastKnownVariables['HD'] + (gainHD ? 1 : 0);
+    var leveledUpStat = levelUpStatSelect ? levelUpStatSelect.getValue() : null;
+    if (!leveledUpStat || lastKnownVariables['Stats'][leveledUpStat] >= 8) {
+        NegativeAlert(i18next.t('popups.increase_' + (leveledUpStat || "str").toLowerCase() + '_failed'));
+        return;
+    }
+    var leveledUpValue = lastKnownVariables['Stats'][leveledUpStat] + 1;
+    if (!gainHD)
+        AddToLog(i18next.t('popups.character_levelup_no_hd', { characterName: lastKnownVariables['CharacterName'], stat: i18next.t(leveledUpStat.toLowerCase() + '_title'), newValue: leveledUpValue }));
+    else if (leveledUpStat === "STR")
         AddToLog(i18next.t('popups.character_levelup_str', { characterName: lastKnownVariables['CharacterName'], newStr: leveledUpValue, newHD: newHD }));
-    }
-    if (document.getElementById('IncreaseDEXButton').checked) {
-        if (lastKnownVariables['Stats']['DEX'] >= 8) {
-            NegativeAlert(i18next.t('popups.increase_dex_failed'));
-            return;
-        }
-        leveledUpValue = lastKnownVariables['Stats']['DEX'] + 1;
-        leveledUpStat = "DEX";
+    else if (leveledUpStat === "DEX")
         AddToLog(i18next.t('popups.character_levelup_dex', { characterName: lastKnownVariables['CharacterName'], newDex: leveledUpValue, newHD: newHD }));
-    }
-    if (document.getElementById('IncreaseWILButton').checked) {
-        if (lastKnownVariables['Stats']['WIL'] >= 8) {
-            NegativeAlert(i18next.t('popups.increase_wil_failed'));
-            return;
-        }
-        leveledUpValue = lastKnownVariables['Stats']['WIL'] + 1;
-        leveledUpStat = "WIL";
+    else
         AddToLog(i18next.t('popups.character_levelup_wil', { characterName: lastKnownVariables['CharacterName'], newWil: leveledUpValue, newHD: newHD }));
-    }
 
     levelupModal.style.display = "none";
 

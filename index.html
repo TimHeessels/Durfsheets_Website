@@ -12,14 +12,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kalam&family=Roboto:wght@100;400;500&display=swap"
         rel="stylesheet">
-    <link type="text/css" rel="stylesheet" href="css/cssReset.css?v=47">
-    <link type="text/css" rel="stylesheet" href="css/style.css?v=47">
-    <link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=47">
-    <link type="text/css" rel="stylesheet" href="css/toastify.min.css?v=47">
+    <link type="text/css" rel="stylesheet" href="css/cssReset.css?v=48">
+    <link type="text/css" rel="stylesheet" href="css/style.css?v=48">
+    <link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=48">
+    <link type="text/css" rel="stylesheet" href="css/toastify.min.css?v=48">
     <link type="text/css" rel="stylesheet" href="https://www.gstatic.com/firebasejs/ui/6.0.1/firebase-ui-auth.css" />
-    <link type="text/css" rel="stylesheet" href="css/fireworkCSS.css?v=47" />
-    <link type="text/css" rel="stylesheet" href="css/quill.snow.css?v=47" />
-    <link type="text/css" rel="stylesheet" href="css/bubbler.min.css?v=47" />
+    <link type="text/css" rel="stylesheet" href="css/fireworkCSS.css?v=48" />
+    <link type="text/css" rel="stylesheet" href="css/quill.snow.css?v=48" />
+    <link type="text/css" rel="stylesheet" href="css/bubbler.min.css?v=48" />
     <link rel="apple-touch-icon" sizes="76x76" href="./apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png">
@@ -737,26 +737,16 @@
         </div>
 
         <!-- Modal content -->
-        <div class="modal-content">
-            <fieldset class="BoxFullWidth">
-                <legend static-i18n="level_up_explain">Choose a stat to increase.</legend>
-                <div>
-                    <input type="radio" id="IncreaseSTRButton" name="drone" value="huey" checked />
-                    <label id="IncreaseSTRButtonLabel" for="IncreaseSTRButton">STR 6 > 7</label>
-                </div>
-
-                <div>
-                    <input type="radio" id="IncreaseDEXButton" name="drone" value="dewey" />
-                    <label id="IncreaseDEXButtonLabel" for="IncreaseDEXButton">DEX 6 > 7</label>
-                </div>
-
-                <div>
-                    <input type="radio" id="IncreaseWILButton" name="drone" value="louie" />
-                    <label id="IncreaseWILButtonLabel" for="IncreaseWILButton">WIL MAX</label>
-                </div>
-            </fieldset>
-            <p class="BoxFullWidth" id="XPToSpendText">Spend X xp to go from 6 HD to 7!</p>
-            <div style="width:100%">
+        <div class="modal-content LevelUpContent">
+            <h1 static-i18n="level_up_button">Level up!</h1>
+            <p static-i18n="level_up_explain">Choose a stat to increase.</p>
+            <div id="LevelUpStatSelect" class="LevelUpStatSelect"></div>
+            <div class="ItemStatRow">
+                <span static-i18n="level_up_gain_hd">Gain a hit die</span>
+                <div id="LevelUpGainHD" class="ItemStatControl"></div>
+            </div>
+            <div class="LevelUpFooter">
+                <p id="XPToSpendText">Spend X xp to go from 6 HD to 7!</p>
                 <button id="ConfirmLevelupButton" class="ModuleButton" static-i18n="confirm_button">Confirm</button>
             </div>
         </div>
@@ -1693,7 +1683,7 @@
             </div>
         </div>
     </div>
-    <script src="js/main.js?v=47" type="module"></script>
+    <script src="js/main.js?v=48" type="module"></script>
 </body>
 
 </html>

@@ -1614,6 +1614,48 @@ div.OverflowScroll {
     cursor: default;
 }
 
+.ValueSegmented button:disabled {
+    color: #c4c4c4;
+    cursor: not-allowed;
+}
+
+.LevelUpContent {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.LevelUpContent h1 {
+    margin: 0px;
+}
+
+.LevelUpStatSelect button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1 1 0px;
+    height: 64px;
+    font-size: 1.2em;
+}
+
+.LevelUpStatSelect button span {
+    font-size: 0.7em;
+    letter-spacing: 0px;
+}
+
+.LevelUpFooter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.LevelUpFooter p {
+    margin: 0px;
+}
+
 .BoxRightText {
     text-align: center;
     margin: 20px;
