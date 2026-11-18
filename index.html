@@ -12,14 +12,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kalam&family=Roboto:wght@100;400;500&display=swap"
         rel="stylesheet">
-    <link type="text/css" rel="stylesheet" href="css/cssReset.css?v=48">
-    <link type="text/css" rel="stylesheet" href="css/style.css?v=48">
-    <link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=48">
-    <link type="text/css" rel="stylesheet" href="css/toastify.min.css?v=48">
+    <link type="text/css" rel="stylesheet" href="css/cssReset.css?v=54">
+    <link type="text/css" rel="stylesheet" href="css/style.css?v=54">
+    <link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=54">
+    <link type="text/css" rel="stylesheet" href="css/toastify.min.css?v=54">
     <link type="text/css" rel="stylesheet" href="https://www.gstatic.com/firebasejs/ui/6.0.1/firebase-ui-auth.css" />
-    <link type="text/css" rel="stylesheet" href="css/fireworkCSS.css?v=48" />
-    <link type="text/css" rel="stylesheet" href="css/quill.snow.css?v=48" />
-    <link type="text/css" rel="stylesheet" href="css/bubbler.min.css?v=48" />
+    <link type="text/css" rel="stylesheet" href="css/fireworkCSS.css?v=54" />
+    <link type="text/css" rel="stylesheet" href="css/quill.snow.css?v=54" />
+    <link type="text/css" rel="stylesheet" href="css/bubbler.min.css?v=54" />
     <link rel="apple-touch-icon" sizes="76x76" href="./apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png">
@@ -341,6 +341,10 @@
                                             <div class="ItemStatRow">
                                                 <span static-i18n="gm_visible_label">Visible</span>
                                                 <div id="inspectEnemyStatVisible"></div>
+                                            </div>
+                                            <div class="ItemStatRow isFullWidth">
+                                                <span static-i18n="encounter_conditions_label">Conditions</span>
+                                                <div id="GMEnemyConditions" class="EnemyConditions"></div>
                                             </div>
                                         </div>
                                     </div>
@@ -1159,6 +1163,10 @@
                             <span static-i18n="encounter_damage_dealt_label">Damage dealt</span>
                             <b id="EncounterEnemyDamage"></b>
                         </div>
+                        <div class="ItemStatRow">
+                            <span static-i18n="encounter_conditions_label">Conditions</span>
+                            <div id="EncounterEnemyConditions" class="EnemyConditions"></div>
+                        </div>
                     </div>
                     <div class="ItemStatGroup">
                         <h4 static-i18n="roll_for_attack_title">Opposed roll</h4>
@@ -1683,7 +1691,7 @@
             </div>
         </div>
     </div>
-    <script src="js/main.js?v=48" type="module"></script>
+    <script src="js/main.js?v=54" type="module"></script>
 </body>
 
 </html>

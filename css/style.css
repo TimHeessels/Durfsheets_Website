@@ -1917,6 +1917,132 @@ div.OverflowScroll {
     letter-spacing: 0px;
 }
 
+/* Enemy conditions */
+.EnemyConditions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 4px;
+    min-width: 0px;
+    color: #8f8f8f;
+}
+
+.EnemyConditionIcon {
+    width: 1.1em;
+    height: 1.1em;
+    flex-shrink: 0;
+    filter: brightness(0) opacity(0.7);
+}
+
+.EnemyCondition {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px;
+    border: 1px solid #c4c4c4;
+    border-radius: 3px;
+    color: black;
+    font-size: 0.85em;
+    white-space: nowrap;
+}
+
+.EnemyConditionRemove,
+.EnemyConditionAdd {
+    padding: 0px 2px;
+    border: none;
+    background: none;
+    color: #8f8f8f;
+    font-family: ButtonFont;
+    font-size: 0.85em;
+    cursor: pointer;
+}
+
+.EnemyConditionRemove:hover,
+.EnemyConditionAdd:hover {
+    color: black;
+}
+
+.EnemyConditionAdd {
+    padding: 2px 6px;
+    border: 1px dashed #c4c4c4;
+    border-radius: 3px;
+    white-space: nowrap;
+}
+
+.EnemyConditionMenu {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0px, 1fr));
+    gap: 2px;
+    padding: 2px;
+}
+
+.EnemyConditionMenu button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px;
+    border: none;
+    border-radius: 3px;
+    background: none;
+    color: #bdbdbd;
+    font-family: ButtonFont;
+    text-align: left;
+    cursor: pointer;
+}
+
+.EnemyConditionMenu button:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: white;
+}
+
+.EnemyConditionMenu button[aria-pressed="true"] {
+    background-color: rgba(255, 255, 255, 0.2);
+    color: white;
+}
+
+.EnemyConditionMenu .EnemyConditionIcon {
+    filter: opacity(0.6);
+}
+
+.EnemyConditionMenu button[aria-pressed="true"] .EnemyConditionIcon,
+.EnemyConditionMenu button:hover .EnemyConditionIcon {
+    filter: none;
+}
+
+.EncounterEnemySelect.ValueSegmented:has(.EnemyConditionLine) button {
+    justify-content: flex-start;
+    height: auto;
+    min-height: 56px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+}
+
+.EnemyConditionLine {
+    font-size: 0.6em;
+    letter-spacing: 0px;
+    text-transform: none;
+}
+
+.EncounterTabRow:has(.EnemyConditionLine) {
+    align-items: stretch;
+}
+
+.EncounterTabRow:has(.EnemyConditionLine) .ToolkitTab.EncounterTab {
+    height: auto;
+    min-height: 62px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+}
+
+.EncounterTabRow:has(.EnemyConditionLine) .ToolkitTab.EncounterTab:not(.isSelected) {
+    margin-top: 6px;
+}
+
+.EncounterTabText small.EnemyConditionLine {
+    font-size: 0.85em;
+}
+
 .EncounterCards {
     display: grid;
     grid-template-columns: minmax(0px, 1fr) minmax(0px, 1fr) minmax(0px, 1.7fr);

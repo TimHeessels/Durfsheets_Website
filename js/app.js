@@ -6,7 +6,7 @@ import {
     GoogleAuthProvider, signOut, deleteUser, fetchSignInMethodsForEmail,
     signInWithEmailAndPassword, createUserWithEmailAndPassword,
     linkWithPopup, linkWithCredential, EmailAuthProvider
-} from './core/firebase.js?v=48';
+} from './core/firebase.js?v=54';
 
 import {
     distributeAmount, GetUniqueID, SafeParseInt, SafeParseBool, LimitStringLength,
@@ -14,31 +14,31 @@ import {
     FormatDictionaryToReadable, FormatListToReadable, formatTimestamp,
     generateDistinctColors, isValidInt, isValidDice,
     convertToPredetermined, sleep, ItemSpellsEnabled, GetDamageRange
-} from './lib/helpers.js?v=48';
-import { updateSearchList } from './lib/dom-helpers.js?v=48';
-import { CreateStepper, CreateToggle, CreateSegmented } from './lib/value-controls.js?v=48';
-import d20 from './lib/d20.js?v=48';
-import { applicationVersion, IMGUR_CLIENT_ID } from './core/config.js?v=48';
+} from './lib/helpers.js?v=54';
+import { updateSearchList } from './lib/dom-helpers.js?v=54';
+import { CreateStepper, CreateToggle, CreateSegmented } from './lib/value-controls.js?v=54';
+import d20 from './lib/d20.js?v=54';
+import { applicationVersion, IMGUR_CLIENT_ID } from './core/config.js?v=54';
 import {
-    intItemStatLimits, damageDieOptions, boolItemStatsDict, enemyStatblocks,
+    intItemStatLimits, damageDieOptions, boolItemStatsDict, enemyStatblocks, enemyConditions,
     defaultValues, spellModeCapacity, traitModifiers, characterStats, researchEventsAmount,
     carousingEventsAmount, accountingEventsAmount, blunderTableAmount,
     hirelingPossibleBackgrounds, hirelingPossibleQuirks, character_possible_names
-} from './core/constants.js?v=48';
-import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=48';
-import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=48';
-import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox } from './features/dice.js?v=48';
+} from './core/constants.js?v=54';
+import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=54';
+import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=54';
+import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox } from './features/dice.js?v=54';
 import { BuildLog, BuildSessionRecap, BuildRumoursWindow, BuildQuestsWindow,
-         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=48';
-import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder } from './features/images.js?v=48';
+         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=54';
+import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder } from './features/images.js?v=54';
 import {
     InitCharacterGeneratorUI, SetNewCharacterType, GenerateCharacter,
     GetGeneratedCharacterInfo, GetGeneratedCharacterBasicInfo,
     GenerateRandomSpellbook, GetTraitTriggerKey, GetRandomSpell,
     GetDefaultItemClass, GetPresetItemByKey,
     dropdownsCharTypes, dropdownsHirlingProfessions, dropdownsPlayerArchetypes
-} from './features/character-generator.js?v=48';
-import { LoadPresetData } from './core/presets-loader.js?v=48';
+} from './features/character-generator.js?v=54';
+import { LoadPresetData } from './core/presets-loader.js?v=54';
 
 //VARIABLES
 const itemTipInstances = [];
@@ -7806,6 +7806,124 @@ function GetEnemyStatus(enemy) {
     };
 }
 
+//Enemy conditions
+const conditionMenus = {};
+
+function GetEnemyConditions(enemy) {
+    var active = enemy?.['Conditions'] ?? {};
+    return enemyConditions.filter(condition => SafeParseBool(active[condition.key]));
+}
+
+function CreateConditionIcon(condition) {
+    var icon = document.createElement("img");
+    icon.className = "EnemyConditionIcon";
+    icon.src = "./SVG/" + condition.svg;
+    icon.alt = i18next.t('conditions.' + condition.key + '_name');
+    return icon;
+}
+
+function GetEnemyConditionNames(enemy) {
+    return GetEnemyConditions(enemy).map(condition => i18next.t('conditions.' + condition.key + '_name'));
+}
+
+function AppendSelectConditionNames(container, enemies) {
+    Array.from(container.children).forEach((button, index) => {
+        if (enemies[index] == null)
+            return;
+        GetEnemyConditionNames(enemies[index].value).forEach(name => {
+            var line = document.createElement("small");
+            line.className = "EnemyConditionLine";
+            line.textContent = name;
+            button.appendChild(line);
+        });
+    });
+}
+
+function SetEnemyCondition(enemyKey, conditionKey, isActive) {
+    var enemy = gm.activeEnemies?.[enemyKey];
+    if (enemy == null || SafeParseBool(enemy['IsDead']))
+        return;
+    if (SafeParseBool(enemy['Conditions']?.[conditionKey]) == isActive)
+        return;
+
+    var logText = i18next.t(isActive ? 'popups.enemy_condition_added' : 'popups.enemy_condition_removed', {
+        characterName: character.selectedCharacter != -1 ? lastKnownVariables['CharacterName'] : session.user?.displayName,
+        enemyName: GetEncounterEnemyName(enemy),
+        conditionName: i18next.t('conditions.' + conditionKey + '_name')
+    });
+    var conditionRef = ref(fb.db, "Parties/" + session.currentPartyID + "/ActiveEnemies/" + enemyKey + "/Conditions/" + conditionKey);
+    if (isActive)
+        set(conditionRef, true);
+    else
+        remove(conditionRef);
+    AddToLog(logText);
+}
+
+function RenderEnemyConditions(container, enemyKey, canEdit) {
+    conditionMenus[container.id]?.destroy();
+    delete conditionMenus[container.id];
+    container.querySelectorAll('.EnemyCondition').forEach(chip => chip._tippy?.destroy());
+    container.innerHTML = "";
+
+    var active = GetEnemyConditions(gm.activeEnemies?.[enemyKey]);
+    active.forEach(condition => {
+        var chip = document.createElement("span");
+        chip.className = "EnemyCondition";
+        chip.appendChild(CreateConditionIcon(condition));
+        var name = document.createElement("span");
+        name.textContent = i18next.t('conditions.' + condition.key + '_name');
+        chip.appendChild(name);
+        if (canEdit) {
+            var removeButton = document.createElement("button");
+            removeButton.type = "button";
+            removeButton.className = "EnemyConditionRemove";
+            removeButton.innerHTML = "<i class='fa-solid fa-xmark'></i>";
+            removeButton.onclick = () => SetEnemyCondition(enemyKey, condition.key, false);
+            chip.appendChild(removeButton);
+        }
+        tippy(chip, { content: i18next.t('conditions.' + condition.key + '_description'), maxWidth: 300 });
+        container.appendChild(chip);
+    });
+
+    if (!canEdit) {
+        if (active.length == 0)
+            container.textContent = i18next.t('encounter_conditions_none');
+        return;
+    }
+
+    var addButton = document.createElement("button");
+    addButton.type = "button";
+    addButton.className = "EnemyConditionAdd";
+    addButton.innerHTML = "<i class='fa-solid fa-plus'></i>";
+    if (active.length == 0)
+        addButton.append(" " + i18next.t('encounter_conditions_add'));
+    container.appendChild(addButton);
+
+    var menu = document.createElement("div");
+    menu.className = "EnemyConditionMenu";
+    enemyConditions.forEach(condition => {
+        var isActive = active.includes(condition);
+        var option = document.createElement("button");
+        option.type = "button";
+        option.setAttribute('aria-pressed', isActive);
+        option.appendChild(CreateConditionIcon(condition));
+        option.append(i18next.t('conditions.' + condition.key + '_name'));
+        option.onclick = () => {
+            conditionMenus[container.id]?.hide();
+            SetEnemyCondition(enemyKey, condition.key, !isActive);
+        };
+        menu.appendChild(option);
+    });
+    conditionMenus[container.id] = tippy(addButton, {
+        content: menu,
+        interactive: true,
+        trigger: 'click',
+        placement: 'bottom-end',
+        appendTo: () => document.body,
+        maxWidth: 380
+    });
+}
+
 function CreateEncounterTab(group, isOpen, canOpen) {
     var tab = document.createElement("button");
     tab.type = "button";
@@ -7836,6 +7954,14 @@ function CreateEncounterTab(group, isOpen, canOpen) {
         detail.textContent += " · " + (isSingle ? i18next.t('encounter_hidden') : i18next.t('encounter_hidden_count', { count: hiddenCount }));
     detail.classList.toggle("EncounterHurtText", isSingle && status.isHurt);
     textDiv.appendChild(detail);
+
+    var conditionNames = isSingle ? GetEnemyConditionNames(group.enemies[0].value) : [];
+    if (conditionNames.length > 0) {
+        var conditionLine = document.createElement("small");
+        conditionLine.className = "EnemyConditionLine";
+        conditionLine.textContent = conditionNames.join(", ");
+        textDiv.appendChild(conditionLine);
+    }
 
     tab.onclick = function () {
         if (!canOpen)
@@ -7882,6 +8008,7 @@ function RenderEncounterPanel() {
             value: gm.selectedEnemy,
             onChange: (key) => InspectEnemy(key)
         });
+        AppendSelectConditionNames(document.getElementById('EncounterEnemySelect'), openGroup.enemies);
     }
 
     var status = GetEnemyStatus(enemy);
@@ -7897,6 +8024,7 @@ function RenderEncounterPanel() {
 
     var canTarget = IsEnemyTargetable(enemy);
     document.querySelectorAll('.EncounterOpposedButton').forEach(button => { button.disabled = !canTarget; });
+    RenderEnemyConditions(document.getElementById('EncounterEnemyConditions'), gm.selectedEnemy, canTarget);
 
     RenderEncounterDamage();
 }
@@ -7934,6 +8062,7 @@ function RenderGMEncounterPanel() {
             value: gm.selectedEnemy,
             onChange: (key) => InspectEnemy(key)
         });
+        AppendSelectConditionNames(document.getElementById('GMEnemySelect'), openGroup.enemies);
     }
 
     var enemy = gm.activeEnemies[gm.selectedEnemy];
@@ -7945,6 +8074,7 @@ function RenderGMEncounterPanel() {
     enemyStatblocks.forEach(key => gmControls.enemyStats[key].setValue(key == "MaxArmor" ? maxArmor : enemy[key]));
     gmControls.enemyDead.setValue(SafeParseBool(enemy['IsDead']));
     gmControls.enemyVisible.setValue(SafeParseBool(enemy['VisibleToPlayer']));
+    RenderEnemyConditions(document.getElementById('GMEnemyConditions'), gm.selectedEnemy, !SafeParseBool(enemy['IsDead']));
 
     document.getElementById('removeMonsterButton').textContent = i18next.t('remove_enemy_button', { enemyName: enemy['EnemyName'] });
     document.getElementById('enemyDeathRollButton').disabled = SafeParseBool(enemy['IsDead']) || SafeParseInt(enemy['Wounds']) <= 0;

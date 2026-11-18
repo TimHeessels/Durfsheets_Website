@@ -23,6 +23,20 @@ export const enemyStatblocks = [
     "Skill",
     "Morale",
 ];
+export const enemyConditions = [
+    { key: "poisoned", svg: "poison-bottle.svg", emoji: "🤢" },
+    { key: "on_fire", svg: "fire-silhouette.svg", emoji: "🔥" },
+    { key: "drowning", svg: "drowning.svg", emoji: "🫧" },
+    { key: "blinded", svg: "blindfold.svg", emoji: "🙈" },
+    { key: "paralyzed", svg: "frozen-body.svg", emoji: "⚡" },
+    { key: "prone", svg: "half-body-crawling.svg", emoji: "🛌" },
+    { key: "confused", svg: "uncertainty.svg", emoji: "💫" },
+    { key: "asleep", svg: "night-sleep.svg", emoji: "💤" },
+    { key: "invisible", svg: "invisible.svg", emoji: "👻" },
+    { key: "restrained", svg: "manacles.svg", emoji: "⛓️" },
+    { key: "slowed", svg: "snail.svg", emoji: "🐌" },
+    { key: "infected", svg: "virus.svg", emoji: "🦠" },
+];
 
 //Default values
 export const defaultValues = { //Can use dice connotation, but check if code supports it
