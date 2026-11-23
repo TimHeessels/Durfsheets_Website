@@ -1,3 +1,5 @@
+import { PanelConfirm, PanelAlert } from './panel-popup.js?v=54';
+
 
 export function distributeAmount(totalAmount, shares) {
     const totalShares = shares.reduce((sum, share) => sum + share, 0);
@@ -89,16 +91,8 @@ export function downloadJSON(data, filename) {
 }
 
 export function ConfirmWindowPopup(textToDisplay, confirmedFunction, deniedAction = null) {
-    Swal.fire({
-        text: textToDisplay,
-        icon: "warning",
-        showCancelButton: true,
-        confirmButtonColor: "#3085d6",
-        cancelButtonColor: "#d33",
-        confirmButtonText: i18next.t('short_words.yes')
-    }).then((result) => {
-
-        if (result.isConfirmed)
+    PanelConfirm(textToDisplay).then((isConfirmed) => {
+        if (isConfirmed)
             confirmedFunction();
         else
             if (deniedAction != null)
@@ -107,12 +101,7 @@ export function ConfirmWindowPopup(textToDisplay, confirmedFunction, deniedActio
 }
 
 export function NegativeAlert(alertText, title) {
-    Swal.fire({
-        title: title,
-        text: alertText,
-        icon: 'error',
-        confirmButtonText: 'Got it'
-    })
+    PanelAlert(alertText, { title: title || i18next.t('popups.error_title') });
 }
 
 export function LogUpdateToast(toastText) {

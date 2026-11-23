@@ -876,26 +876,6 @@ body {
     background-color: #7d1515;
 }
 
-.StatChoiceRow {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 10px;
-    margin-top: 10px;
-}
-
-.ModuleButton.StatChoiceButton {
-    min-width: 90px;
-    justify-content: center;
-}
-
-.ModuleButton.DisabledStatButton,
-.ModuleButton.DisabledStatButton:hover {
-    background-color: rgba(1, 1, 1, 0.15);
-    color: #a7a7a7;
-    cursor: default;
-}
-
 .BlueFont {
     color: #1156cc;
     font-family: 'Kalam', cursive;
@@ -1617,6 +1597,151 @@ div.OverflowScroll {
 .ValueSegmented button:disabled {
     color: #c4c4c4;
     cursor: not-allowed;
+}
+
+/* Panel popup */
+.PanelPopup {
+    width: min(480px, 100%);
+    padding: 0px;
+    border: 2px solid black;
+    border-radius: 0px;
+}
+
+.PanelPopupTitle {
+    margin: 0px;
+    padding: 8px 16px;
+    background-color: black;
+    color: white;
+    font-size: 1.5em;
+    letter-spacing: 1px;
+    text-align: left;
+    word-break: break-word;
+}
+
+.PanelPopupContent {
+    margin: 0px;
+    padding: 0px 16px;
+    text-align: left;
+}
+
+.PanelPopupRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding: 12px 0px;
+    font-family: ButtonFont;
+    color: black;
+}
+
+.PanelPopupRows > * + .PanelPopupRow {
+    border-top: 1px solid #d5d5d5;
+}
+
+.PanelPopupLabel small {
+    display: block;
+    margin-top: 2px;
+    font-family: "Roboto", sans-serif;
+    font-size: 0.75em;
+    color: #8a8a8a;
+}
+
+.PanelPopupControl {
+    display: flex;
+    flex: 0 0 auto;
+    justify-content: flex-end;
+    max-width: 100%;
+}
+
+.PanelPopupControl.isWrapping {
+    flex-wrap: wrap;
+    flex-shrink: 1;
+}
+
+.PanelPopupInput {
+    box-sizing: border-box;
+    width: 260px;
+    max-width: 100%;
+    height: 36px;
+    padding: 0px 10px;
+    border: 2px solid black;
+    border-radius: 0px;
+    font-family: "Roboto", sans-serif;
+    font-size: 1em;
+}
+
+.PanelPopupText {
+    margin: 0px;
+    padding: 12px 0px;
+    font-size: 0.95em;
+}
+
+.PanelPopupText.isMessage {
+    padding: 16px 0px;
+    font-size: 1.05em;
+    color: black;
+}
+
+.PanelPopupText.isEffect {
+    font-style: italic;
+    color: #333333;
+}
+
+.PanelPopupText.isError {
+    padding-top: 0px;
+    color: #b3261e;
+}
+
+.PanelPopupText:empty {
+    display: none;
+}
+
+.PanelPopupActions {
+    justify-content: flex-end;
+    gap: 10px;
+    width: 100%;
+    margin: 0px;
+    padding: 4px 16px 16px;
+    box-sizing: border-box;
+}
+
+.PanelPopupConfirm,
+.PanelPopupCancel {
+    min-height: 44px;
+    margin: 0px;
+    padding: 8px 18px;
+    border: 2px solid black;
+    font-family: ButtonFont;
+    font-size: 1em;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.PanelPopupConfirm {
+    background-color: black;
+    color: white;
+}
+
+.PanelPopupConfirm:hover {
+    background-color: #333333;
+}
+
+.PanelPopupConfirm:disabled {
+    border-color: #e4e4e0;
+    background-color: #e4e4e0;
+    color: #a7a7a7;
+    cursor: default;
+}
+
+.PanelPopupCancel {
+    background-color: white;
+    color: black;
+}
+
+.PanelPopupCancel:hover {
+    background-color: #e4e4e0;
 }
 
 .LevelUpContent {
@@ -2710,6 +2835,226 @@ div.OverflowScroll {
 .GMEventFields .SessionRecapInput {
     min-height: 130px;
     margin-top: 6px;
+}
+
+/* Choice list */
+.ChoiceList {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1px;
+    background-color: #d5d5d5;
+}
+
+.ChoiceList.isTwoColumns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ChoiceList button {
+    min-height: 44px;
+    padding: 6px 12px;
+    border: none;
+    background-color: white;
+    color: black;
+    font-family: ButtonFont;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.ChoiceList button:hover {
+    background-color: #f3f3f0;
+}
+
+.ChoiceList button[aria-pressed="true"] {
+    background-color: #6b6b6b;
+    color: white;
+    cursor: default;
+}
+
+.ItemStatText + .ChoiceList {
+    border-top: 1px solid #d5d5d5;
+}
+
+/* New character */
+.modal-content.NewCharacterPanel {
+    display: block;
+    width: min(1200px, calc(100% - 32px));
+    margin: 60px auto;
+    padding: 30px;
+    border: 2px solid black;
+    box-sizing: border-box;
+}
+
+.NewCharacterGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+        "character type choice"
+        "stats trait equipment";
+}
+
+.NewCharacterCharacterCard { grid-area: character; }
+.NewCharacterTypeCard { grid-area: type; }
+.NewCharacterChoiceCard { grid-area: choice; }
+.NewCharacterStatsCard { grid-area: stats; }
+.NewCharacterTraitCard { grid-area: trait; }
+.NewCharacterEquipmentCard { grid-area: equipment; }
+
+.NewCharacterFieldRow > span {
+    flex: 0 0 auto;
+    min-width: 60px;
+}
+
+.NewCharacterPenWrap {
+    display: flex;
+    flex: 1 1 160px;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.NewCharacterPenField {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 1.4em;
+    padding: 0px 4px;
+    overflow: hidden;
+    border-bottom: 2px solid black;
+    color: #1156cc;
+    font-family: 'Kalam', cursive;
+    font-size: 1.4em;
+    line-height: 1.4;
+    cursor: text;
+}
+
+.NewCharacterIconButton {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0px;
+    border: 2px solid black;
+    background-color: white;
+    cursor: pointer;
+}
+
+.NewCharacterIconButton:hover {
+    background-color: #e4e4e0;
+}
+
+.NewCharacterIconButton img {
+    width: 20px;
+    height: 20px;
+    filter: brightness(0);
+}
+
+.CardRerollButton {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin: -4px -6px -4px 0px;
+    padding: 0px;
+    border: none;
+    background: none;
+    cursor: pointer;
+}
+
+.CardRerollButton:hover {
+    background-color: #444444;
+}
+
+.CardRerollButton img {
+    width: 20px;
+    height: 20px;
+}
+
+.CardRerollButton[hidden],
+.NewCharacterIconButton[hidden] {
+    display: none;
+}
+
+#NewPlayerGenerationOptions {
+    border-top: 1px solid #d5d5d5;
+}
+
+.NewCharacterPreview > * + * {
+    border-top: 1px solid #d5d5d5;
+}
+
+.NewCharacterPreview:not(:empty) + .NewCharacterPreview:not(:empty) {
+    border-top: 1px solid #d5d5d5;
+}
+
+.NewCharacterPreview > .NewCharacterRow + .ItemStatText:not(.NewCharacterNote) {
+    padding-top: 0px;
+    border-top: none;
+}
+
+.ItemStatRow.isHighlighted {
+    background-color: #f3eedc;
+}
+
+.ItemStatRow > .NewCharacterRowName {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.NewCharacterRowName small {
+    font-family: "Roboto";
+    font-size: 0.8em;
+    color: #6b6b6b;
+}
+
+.ItemStatRow > .NewCharacterRowTag {
+    flex: 0 0 auto;
+    font-family: "Roboto";
+    font-size: 0.75em;
+    color: #9a9a9a;
+    white-space: nowrap;
+}
+
+.NewCharacterRowValue {
+    min-width: 28px;
+    font-size: 1.3em;
+    text-align: right;
+}
+
+.ItemStatText.NewCharacterNote {
+    font-size: 0.85em;
+    color: #6b6b6b;
+}
+
+.NewCharacterActions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+@media only screen and (max-width: 1000px) {
+    .NewCharacterGrid {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "character" "type" "choice" "stats" "trait" "equipment";
+    }
+
+    .modal-content.NewCharacterPanel {
+        margin: 16px auto;
+        padding: 16px;
+    }
+}
+
+@media only screen and (max-width: 520px) {
+    .NewCharacterActions > button {
+        flex: 1 1 100%;
+    }
 }
 
 /* Single choice option list */

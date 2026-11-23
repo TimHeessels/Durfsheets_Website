@@ -513,110 +513,101 @@
 
     <!-- Create characters modal -->
     <div id="createCharacterModal" class="modal">
-        <!-- Modal content -->
-        <div class="modal-content">
-            <div class="BoxMaxSize" style="border:none">
-                <div class="ItemInspectLeftTitle">
-                    <h1 static-i18n="character_name_title">Character name</h1>
+        <div class="modal-content NewCharacterPanel">
+            <div class="ItemStatGroups NewCharacterGrid">
+                <div class="ItemStatGroup NewCharacterCharacterCard">
+                    <h4 static-i18n="new_character.character_title">Character</h4>
+                    <div class="ItemStatRow NewCharacterFieldRow">
+                        <span static-i18n="new_character.name_title">Name</span>
+                        <div class="NewCharacterPenWrap">
+                            <div contenteditable="true" class="editable single-line NewCharacterPenField"
+                                id="modalCharacterName"></div>
+                            <button type="button" class="NewCharacterIconButton" id="RandomCharacterName">
+                                <img src="SVG/rolling-dices.svg" alt="">
+                            </button>
+                        </div>
+                    </div>
+                    <div class="ItemStatRow NewCharacterFieldRow">
+                        <span static-i18n="player_title">Player</span>
+                        <div class="NewCharacterPenWrap">
+                            <div contenteditable="true" class="editable single-line NewCharacterPenField"
+                                id="modalPlayerName">Party</div>
+                        </div>
+                    </div>
+                    <div id="NewPlayerGenerationOptions">
+                        <div class="ItemStatRow">
+                            <span static-i18n="generate_starting_trait">Generate starting trait</span>
+                            <div id="GenerateStartingTrait"></div>
+                        </div>
+                        <div class="ItemStatRow">
+                            <span static-i18n="generate_starting_items">Generate starting items</span>
+                            <div id="GenerateStartingItems"></div>
+                        </div>
+                    </div>
                 </div>
-                <div style="font-size: 1.5em" contenteditable="true"
-                    class="editable ItemInspectRightText BlueFont single-line" id="modalCharacterName">Character name
-                </div>
-            </div>
-            <div class="BoxMaxSize" style="border:none">
-                <div class="ItemInspectLeftTitle">
-                    <h1 static-i18n="player_title">Player</h1>
-                </div>
-                <div style="font-size: 1.5em" contenteditable="true"
-                    class="editable ItemInspectRightText BlueFont single-line" id="modalPlayerName">Party</div>
-            </div>
-            <div class="dropdown BoxMaxSize" style="border:none; display: block;">
-                <h1 class="CharacterNameText" static-i18n="type_title">Type</h1>
-                <p class="CharacterNameText BlueFont" id="DropdownTypeNewCharacterString">???</p>
-                <div class="dropdown-content">
-                    <button class="ModuleButton" id="DropdownTypeNewCharacterPlayer"
-                        static-i18n="type_player_title_one">Player</button>
-                    <button class="ModuleButton" id="DropdownTypeNewCharacterHireling"
-                        static-i18n="type_hireling_title_one">Hireling</button>
-                    <button class="ModuleButton" id="DropdownTypeNewCharacterPet"
-                        static-i18n="type_pet_title_one">Pet</button>
-                    <button class="ModuleButton" id="DropdownTypeNewCharacterVehicle"
-                        static-i18n="type_vehicle_title_one">Vehicle</button>
-                    <button class="ModuleButton" id="DropdownTypeNewCharacterStorage"
-                        static-i18n="type_storage_title_one">Storage</button>
-                </div>
-            </div>
-            <div id="NewHirelingProfession" class="dropdown BoxMaxSize" style="border:none;">
-                <h1 class="CharacterNameText" static-i18n="profesion_title">Profession</h1>
-                <p class="CharacterNameText BlueFont" id="DropdownNewHirelingTypeString">???</p>
-                <div class="dropdown-content">
-                    <button class="ModuleButton" id="DropdownNewHirelingTypeTorch_bearer"
-                        static-i18n="profession_torch_bearer_title">Torch_bearer</button>
-                    <button class="ModuleButton" id="DropdownNewHirelingTypeWarrior"
-                        static-i18n="profession_warrior_title">Warrior</button>
-                    <button class="ModuleButton" id="DropdownNewHirelingTypeMagic_user"
-                        static-i18n="profession_magic_user_title">Magic-user</button>
-                </div>
-            </div>
-            <div id="NewPlayerArchetype" class="dropdown BoxMaxSize" style="border:none;">
-                <h1 class="CharacterNameText" static-i18n="archetype_title">Profession</h1>
-                <p class="CharacterNameText BlueFont" id="DropdownNewPlayerArchetypeString">???</p>
-                <div class="dropdown-content">
-                    <button class="ModuleButton" id="DropdownNewPlayerArchetypeNone"
-                        static-i18n="archetype_none_title">Torch_bearer</button>
-                    <button class="ModuleButton" id="DropdownNewPlayerArchetypeFighter"
-                        static-i18n="archetype_fighter_title">Warrior</button>
-                    <button class="ModuleButton" id="DropdownNewPlayerArchetypeThief"
-                        static-i18n="archetype_thief_title">Warrior</button>
-                    <button class="ModuleButton" id="DropdownNewPlayerArchetypeWizard"
-                        static-i18n="archetype_wizard_title">Warrior</button>
-                    <button class="ModuleButton" id="DropdownNewPlayerArchetypePriest"
-                        static-i18n="archetype_priest_title">Warrior</button>
-                    <button class="ModuleButton" id="DropdownNewPlayerArchetypeBrawler"
-                        static-i18n="archetype_brawler_title">Warrior</button>
-                    <button class="ModuleButton" id="DropdownNewPlayerArchetypeRanger"
-                        static-i18n="archetype_ranger_title">Warrior</button>
-                    <button class="ModuleButton" id="DropdownNewPlayerArchetypeBard"
-                        static-i18n="archetype_bard_title">Warrior</button>
-                    <button class="ModuleButton" id="DropdownNewPlayerArchetypeAlchemist"
-                        static-i18n="archetype_alchemist_title">Warrior</button>
-                    <button class="ModuleButton" id="DropdownNewPlayerArchetypeBarbarian"
-                        static-i18n="archetype_barbarian_title">Warrior</button>
-                </div>
-            </div>
-            <div id="NewPlayerGenerationOptions" class="BoxMaxSize" style="border:none;">
-                <div class="character-item">
-                    <input type="checkbox" id="GenerateStartingTrait" name="GenerateStartingTrait" checked>
-                    <label for="GenerateStartingTrait" static-i18n="generate_starting_trait">Generate starting
-                        trait</label>
-                </div>
-                <div class="character-item">
-                    <input type="checkbox" id="GenerateStartingItems" name="GenerateStartingItems" checked>
-                    <label for="GenerateStartingItems" static-i18n="generate_starting_items">Generate starting
-                        items</label>
-                </div>
-            </div>
-            <div class="BoxFullWidth" style="border:none; margin-bottom: 20px;">
-                <h3 style="margin-top: 20px;" static-i18n="stats_title">Stats</h3>
-                <p id="characterGenStatPreviewText">Yeet</p>
-                <h3 style="margin-top: 20px;" static-i18n="generated_trait_title">Starting trait</h3>
-                <p id="characterGenTraitPreviewText">Yeet</p>
-                <h3 style="margin-top: 20px;" static-i18n="starting_equipment_title">Starting equipment</h3>
-                <div id="characterGenEquipmentPreviewText">Yeet</div>
-            </div>
-            <div class="BoxFullWidth" style="border:none">
-                <div>
 
-                    <button class="ModuleButton activePartyButtons" id="RerollCharacterGeneration"> <img
-                            src="SVG/rolling-dice-cup.svg" alt="">
-                        <p static-i18n="reroll_character_generation">Reroll</p>
-                    </button>
-                    <button class="ModuleButton activePartyButtons" id="ActuallyCreateCharacterButton"> <img
-                            src="SVG/party-popper.svg" alt="">
-                        <p static-i18n="create_character_button">Create</p>
-                    </button>
-
+                <div class="ItemStatGroup NewCharacterTypeCard">
+                    <h4 static-i18n="type_title">Type</h4>
+                    <span id="DropdownTypeNewCharacterString" hidden></span>
+                    <div class="ChoiceList">
+                        <button type="button" id="DropdownTypeNewCharacterPlayer" static-i18n="type_player_title_one">Player</button>
+                        <button type="button" id="DropdownTypeNewCharacterPet" static-i18n="type_pet_title_one">Pet</button>
+                        <button type="button" id="DropdownTypeNewCharacterHireling" static-i18n="type_hireling_title_one">Hireling</button>
+                        <button type="button" id="DropdownTypeNewCharacterVehicle" static-i18n="type_vehicle_title_one">Vehicle</button>
+                        <button type="button" id="DropdownTypeNewCharacterStorage" static-i18n="type_storage_title_one">Storage</button>
+                    </div>
                 </div>
+
+                <div class="ItemStatGroup NewCharacterChoiceCard" id="NewPlayerArchetype">
+                    <h4 static-i18n="archetype_title">Archetype</h4>
+                    <span id="DropdownNewPlayerArchetypeString" hidden></span>
+                    <div class="ChoiceList isTwoColumns">
+                        <button type="button" id="DropdownNewPlayerArchetypeNone" static-i18n="new_character.archetype_names.none">None</button>
+                        <button type="button" id="DropdownNewPlayerArchetypeFighter" static-i18n="new_character.archetype_names.fighter">Fighter</button>
+                        <button type="button" id="DropdownNewPlayerArchetypeThief" static-i18n="new_character.archetype_names.thief">Thief</button>
+                        <button type="button" id="DropdownNewPlayerArchetypeWizard" static-i18n="new_character.archetype_names.wizard">Wizard</button>
+                        <button type="button" id="DropdownNewPlayerArchetypePriest" static-i18n="new_character.archetype_names.priest">Priest</button>
+                        <button type="button" id="DropdownNewPlayerArchetypeBrawler" static-i18n="new_character.archetype_names.brawler">Brawler</button>
+                        <button type="button" id="DropdownNewPlayerArchetypeRanger" static-i18n="new_character.archetype_names.ranger">Ranger</button>
+                        <button type="button" id="DropdownNewPlayerArchetypeBard" static-i18n="new_character.archetype_names.bard">Bard</button>
+                        <button type="button" id="DropdownNewPlayerArchetypeAlchemist" static-i18n="new_character.archetype_names.alchemist">Alchemist</button>
+                        <button type="button" id="DropdownNewPlayerArchetypeBarbarian" static-i18n="new_character.archetype_names.barbarian">Barbarian</button>
+                    </div>
+                </div>
+
+                <div class="ItemStatGroup NewCharacterChoiceCard" id="NewHirelingProfession">
+                    <h4 static-i18n="profesion_title">Profession</h4>
+                    <span id="DropdownNewHirelingTypeString" hidden></span>
+                    <div class="ChoiceList">
+                        <button type="button" id="DropdownNewHirelingTypeTorch_bearer" static-i18n="profession_torch_bearer_title">Torch-bearer</button>
+                        <button type="button" id="DropdownNewHirelingTypeWarrior" static-i18n="profession_warrior_title">Warrior</button>
+                        <button type="button" id="DropdownNewHirelingTypeMagic_user" static-i18n="profession_magic_user_title">Magic-user</button>
+                    </div>
+                </div>
+
+                <div class="ItemStatGroup NewCharacterStatsCard">
+                    <h4><span static-i18n="stats_title">Stats</span><button type="button" class="CardRerollButton" id="RerollCharacterStats"><img src="SVG/rolling-dices.svg" alt=""></button></h4>
+                    <div class="NewCharacterPreview" id="characterGenStatPreviewText"></div>
+                    <div class="NewCharacterPreview" id="characterGenStatChoice"></div>
+                </div>
+
+                <div class="ItemStatGroup NewCharacterTraitCard">
+                    <h4><span static-i18n="generated_trait_title">Starting trait(s)</span><button type="button" class="CardRerollButton" id="RerollCharacterTrait"><img src="SVG/rolling-dices.svg" alt=""></button></h4>
+                    <div class="NewCharacterPreview" id="characterGenTraitPreviewText"></div>
+                </div>
+
+                <div class="ItemStatGroup NewCharacterEquipmentCard">
+                    <h4><span static-i18n="starting_equipment_title">Starting equipment</span><button type="button" class="CardRerollButton" id="RerollCharacterItems"><img src="SVG/rolling-dices.svg" alt=""></button></h4>
+                    <div class="NewCharacterPreview" id="characterGenEquipmentPreviewText"></div>
+                    <div class="NewCharacterPreview" id="characterGenGearChoice"></div>
+                </div>
+            </div>
+
+            <div class="NewCharacterActions">
+                <button type="button" class="PanelPopupCancel" id="CancelCreateCharacterButton"
+                    static-i18n="short_words.cancel">Cancel</button>
+                <button type="button" class="PanelPopupConfirm" id="ActuallyCreateCharacterButton"
+                    static-i18n="create_character_button">Create this character</button>
             </div>
         </div>
     </div>

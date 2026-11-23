@@ -1,4 +1,5 @@
 import { formatTimestamp, FormatListToReadable, LogUpdateToast, NegativeAlert } from '../lib/helpers.js?v=54';
+import { PanelAlert, PanelForm } from '../lib/panel-popup.js?v=54';
 import { ref, push, set, remove, get, serverTimestamp } from '../core/firebase.js?v=54';
 import { fb, session, log, gm } from '../core/state.js?v=54';
 
@@ -203,12 +204,7 @@ export function AddRecap(change) {
 }
 
 export function InformationAlert(alertText, title, addToLog = true) {
-    Swal.fire({
-        title: title,
-        html: alertText,
-        icon: 'info',
-        confirmButtonText: i18next.t('popups.accept_info')
-    })
+    PanelAlert(alertText, { title: title || i18next.t('popups.info_title'), isHtml: true });
     if (addToLog)
         AddToLog(alertText);
 }
@@ -225,19 +221,12 @@ document.getElementById('ChangePartyNameButton').addEventListener("click", async
     if (session.currentPartyID == -1)
         return;
 
-    const { value: itemName } = await Swal.fire({
-        input: "text",
-        inputLabel: i18next.t('party_name_title'),
-        inputPlaceholder: i18next.t('party_name_title')
+    const form = await PanelForm({
+        title: i18next.t('party_name_title'),
+        fields: [{ key: 'name', label: i18next.t('short_words.name'), placeholder: i18next.t('party_name_title'), required: true }]
     });
-    if (itemName) {
-        if (itemName.length > 0) {
-
-            set(ref(fb.db, 'Parties/' + session.currentPartyID + '/PartyName'), itemName);
-        }
-        else
-            NegativeAlert(i18next.t('popups.party_name_too_short_error'));
-    }
+    if (form)
+        set(ref(fb.db, 'Parties/' + session.currentPartyID + '/PartyName'), form.name);
 });
 
 //GM TOOLS

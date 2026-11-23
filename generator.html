@@ -23,46 +23,12 @@
     <script src="https://unpkg.com/i18next-http-backend@1.4.2/i18nextHttpBackend.min.js"></script>
     <script src="js/vendor/sweetalert2.js"></script>
     <style>
-        /* This page is a document rather than the app shell, so it gets a readable column
-           instead of the sidebar/sheet layout style.css lays out for index.html. */
         .OfflinePage {
-            /* Wide enough for the sheet, which is the point of the page. */
-            max-width: 1040px;
+            max-width: 1200px;
             margin: 0 auto;
-            padding: 20px 15px 60px 15px;
+            padding: 20px 16px 60px 16px;
         }
 
-        /* .roundedPanel is 300px wide in style.css (it is a sidebar panel there). On this page
-           it is a full-width toolbar above the sheet. */
-        .OfflinePage .roundedPanel {
-            width: auto;
-        }
-
-        /* The controls are a toolbar above the sheet, not a column beside it. */
-        .OfflineControls {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: flex-start;
-            justify-content: center;
-            gap: 10px 25px;
-        }
-
-        .OfflineControls .BoxMaxSize,
-        .OfflineControls .dropdown {
-            width: auto;
-            min-width: 150px;
-            margin: 0;
-        }
-
-        .OfflineButtonRow {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            margin-top: 15px;
-        }
-
-        /* No font-family here on purpose: style.css already sets DURFont on h1-h5, which is
-           the app's title face. */
         .OfflinePage>h1 {
             font-size: 2.5em;
             text-align: center;
@@ -74,64 +40,50 @@
             margin-bottom: 25px;
         }
 
+        .OfflinePanel {
+            padding: 30px;
+            border: 2px solid black;
+            background-color: #fefefe;
+        }
+
+        .OfflineSheetBar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 12px 20px;
+            margin-top: 20px;
+        }
+
+        .OfflineSheetOptions {
+            flex: 1 1 320px;
+            max-width: 480px;
+        }
+
+        .OfflineSheetOptions > * + * {
+            border-top: 1px solid #d5d5d5;
+        }
+
         .OfflineBackLink {
             display: block;
             text-align: center;
             margin-top: 30px;
         }
 
-        /* DisplaySelectedItemGenType writes both the item list AND the choice buttons into
-           #characterGenEquipmentPreviewText. The sheet below shows the items properly, so the
-           list is hidden here and only the buttons - the actual controls - are left visible.
-           Hiding it in CSS rather than changing the shared generator keeps index.html's own
-           preview untouched. */
-        .OfflineChoices ul {
-            display: none;
-        }
-
-        .OfflineChoices {
-            text-align: center;
-            margin-bottom: 10px;
-        }
-
         #characterSheetHost {
             margin-top: 30px;
         }
 
-        /* The app's dropdowns open on hover and the menu hangs BELOW its .dropdown box, which
-           is only as tall as the label. On this page the sheet sits right underneath, so the
-           lower menu items landed over the sheet's own editable fields: those have z-index 1
-           and would take the hover, closing the menu before it could be clicked.
-
-           Two fixes, both scoped to this page so index.html's dropdowns are untouched:
-           lift the open menu above everything on the sheet, and extend the hover target down
-           over the menu so travelling to a lower item never leaves the hovered element. */
-        .OfflineControls .dropdown {
-            position: relative;
+        @media only screen and (max-width: 1000px) {
+            .OfflinePanel {
+                padding: 16px;
+            }
         }
 
-        .OfflineControls .dropdown-content {
-            z-index: 40;
-        }
-
-        .OfflineControls .dropdown:hover::after {
-            content: "";
-            position: absolute;
-            left: 0;
-            top: 100%;
-            /* Covers the tallest menu (10 archetypes), so the pointer stays inside .dropdown
-               the whole way down. */
-            width: max(100%, 160px);
-            height: 560px;
-        }
-
-        .OfflineToggle {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            margin-top: 12px;
-            cursor: pointer;
+        @media only screen and (max-width: 520px) {
+            .OfflineSheetBar > button {
+                flex: 1 1 100%;
+            }
         }
     </style>
 </head>
@@ -139,114 +91,106 @@
 <body>
     <div class="OfflinePage">
         <h1 static-i18n="roll_offline_character_title">Roll a character</h1>
-        <p class="OfflineIntro" static-i18n="offline_character_explain">This character is not saved
-            anywhere. Write it down, or reroll for another.</p>
+        <p class="OfflineIntro" static-i18n="offline_character_explain">Roll a character for offline play.</p>
 
-        <div class="roundedPanel">
-            <div class="OfflineControls">
-            <div id="modalCharacterName" hidden></div>
-
-            <div id="modalPlayerNameRow" class="BoxMaxSize" style="border:none; display:none;">
-                <div class="ItemInspectLeftTitle">
-                    <h1 static-i18n="player_title">Player</h1>
+        <div class="OfflinePanel">
+            <div class="ItemStatGroups NewCharacterGrid">
+                <div class="ItemStatGroup NewCharacterCharacterCard">
+                    <h4 static-i18n="new_character.character_title">Character</h4>
+                    <div class="ItemStatRow NewCharacterFieldRow">
+                        <span static-i18n="new_character.name_title">Name</span>
+                        <div class="NewCharacterPenWrap">
+                            <div contenteditable="true" class="editable single-line NewCharacterPenField"
+                                id="modalCharacterName"></div>
+                            <button type="button" class="NewCharacterIconButton" id="RandomCharacterName">
+                                <img src="SVG/rolling-dices.svg" alt="">
+                            </button>
+                        </div>
+                    </div>
+                    <div id="modalPlayerName" hidden>Party</div>
+                    <div id="NewPlayerGenerationOptions">
+                        <div class="ItemStatRow">
+                            <span static-i18n="generate_starting_trait">Generate starting trait</span>
+                            <div id="GenerateStartingTrait"></div>
+                        </div>
+                        <div class="ItemStatRow">
+                            <span static-i18n="generate_starting_items">Generate starting items</span>
+                            <div id="GenerateStartingItems"></div>
+                        </div>
+                    </div>
                 </div>
-                <div class="ItemInspectRightText BlueFont single-line" id="modalPlayerName">Party</div>
-            </div>
 
-            <div class="dropdown BoxMaxSize" style="border:none; display: block;">
-                <h1 class="CharacterNameText" static-i18n="type_title">Type</h1>
-                <p class="CharacterNameText BlueFont" id="DropdownTypeNewCharacterString">???</p>
-                <div class="dropdown-content">
-                    <button class="ModuleButton" id="DropdownTypeNewCharacterPlayer"
-                        static-i18n="type_player_title_one">Player</button>
-                    <button class="ModuleButton" id="DropdownTypeNewCharacterHireling"
-                        static-i18n="type_hireling_title_one">Hireling</button>
-                    <button class="ModuleButton" id="DropdownTypeNewCharacterPet"
-                        static-i18n="type_pet_title_one">Pet</button>
-                    <button class="ModuleButton" id="DropdownTypeNewCharacterVehicle"
-                        static-i18n="type_vehicle_title_one">Vehicle</button>
-                    <button class="ModuleButton" id="DropdownTypeNewCharacterStorage"
-                        static-i18n="type_storage_title_one">Storage</button>
+                <div class="ItemStatGroup NewCharacterTypeCard">
+                    <h4 static-i18n="type_title">Type</h4>
+                    <span id="DropdownTypeNewCharacterString" hidden></span>
+                    <div class="ChoiceList">
+                        <button type="button" id="DropdownTypeNewCharacterPlayer" static-i18n="type_player_title_one">Player</button>
+                        <button type="button" id="DropdownTypeNewCharacterPet" static-i18n="type_pet_title_one">Pet</button>
+                        <button type="button" id="DropdownTypeNewCharacterHireling" static-i18n="type_hireling_title_one">Hireling</button>
+                        <button type="button" id="DropdownTypeNewCharacterVehicle" static-i18n="type_vehicle_title_one">Vehicle</button>
+                        <button type="button" id="DropdownTypeNewCharacterStorage" static-i18n="type_storage_title_one">Storage</button>
+                    </div>
+                </div>
+
+                <div class="ItemStatGroup NewCharacterChoiceCard" id="NewPlayerArchetype">
+                    <h4 static-i18n="archetype_title">Archetype</h4>
+                    <span id="DropdownNewPlayerArchetypeString" hidden></span>
+                    <div class="ChoiceList isTwoColumns">
+                        <button type="button" id="DropdownNewPlayerArchetypeNone" static-i18n="new_character.archetype_names.none">None</button>
+                        <button type="button" id="DropdownNewPlayerArchetypeFighter" static-i18n="new_character.archetype_names.fighter">Fighter</button>
+                        <button type="button" id="DropdownNewPlayerArchetypeThief" static-i18n="new_character.archetype_names.thief">Thief</button>
+                        <button type="button" id="DropdownNewPlayerArchetypeWizard" static-i18n="new_character.archetype_names.wizard">Wizard</button>
+                        <button type="button" id="DropdownNewPlayerArchetypePriest" static-i18n="new_character.archetype_names.priest">Priest</button>
+                        <button type="button" id="DropdownNewPlayerArchetypeBrawler" static-i18n="new_character.archetype_names.brawler">Brawler</button>
+                        <button type="button" id="DropdownNewPlayerArchetypeRanger" static-i18n="new_character.archetype_names.ranger">Ranger</button>
+                        <button type="button" id="DropdownNewPlayerArchetypeBard" static-i18n="new_character.archetype_names.bard">Bard</button>
+                        <button type="button" id="DropdownNewPlayerArchetypeAlchemist" static-i18n="new_character.archetype_names.alchemist">Alchemist</button>
+                        <button type="button" id="DropdownNewPlayerArchetypeBarbarian" static-i18n="new_character.archetype_names.barbarian">Barbarian</button>
+                    </div>
+                </div>
+
+                <div class="ItemStatGroup NewCharacterChoiceCard" id="NewHirelingProfession">
+                    <h4 static-i18n="profesion_title">Profession</h4>
+                    <span id="DropdownNewHirelingTypeString" hidden></span>
+                    <div class="ChoiceList">
+                        <button type="button" id="DropdownNewHirelingTypeTorch_bearer" static-i18n="profession_torch_bearer_title">Torch-bearer</button>
+                        <button type="button" id="DropdownNewHirelingTypeWarrior" static-i18n="profession_warrior_title">Warrior</button>
+                        <button type="button" id="DropdownNewHirelingTypeMagic_user" static-i18n="profession_magic_user_title">Magic-user</button>
+                    </div>
+                </div>
+
+                <div class="ItemStatGroup NewCharacterStatsCard">
+                    <h4><span static-i18n="stats_title">Stats</span><button type="button" class="CardRerollButton" id="RerollCharacterStats"><img src="SVG/rolling-dices.svg" alt=""></button></h4>
+                    <div class="NewCharacterPreview" id="characterGenStatPreviewText"></div>
+                    <div class="NewCharacterPreview" id="characterGenStatChoice"></div>
+                </div>
+
+                <div class="ItemStatGroup NewCharacterTraitCard">
+                    <h4><span static-i18n="generated_trait_title">Starting trait(s)</span><button type="button" class="CardRerollButton" id="RerollCharacterTrait"><img src="SVG/rolling-dices.svg" alt=""></button></h4>
+                    <div class="NewCharacterPreview" id="characterGenTraitPreviewText"></div>
+                </div>
+
+                <div class="ItemStatGroup NewCharacterEquipmentCard">
+                    <h4><span static-i18n="starting_equipment_title">Starting equipment</span><button type="button" class="CardRerollButton" id="RerollCharacterItems"><img src="SVG/rolling-dices.svg" alt=""></button></h4>
+                    <div class="NewCharacterPreview" id="characterGenEquipmentPreviewText"></div>
+                    <div class="NewCharacterPreview" id="characterGenGearChoice"></div>
                 </div>
             </div>
 
-            <div id="NewHirelingProfession" class="dropdown BoxMaxSize" style="border:none;">
-                <h1 class="CharacterNameText" static-i18n="profesion_title">Profession</h1>
-                <p class="CharacterNameText BlueFont" id="DropdownNewHirelingTypeString">???</p>
-                <div class="dropdown-content">
-                    <button class="ModuleButton" id="DropdownNewHirelingTypeTorch_bearer"
-                        static-i18n="profession_torch_bearer_title">Torch bearer</button>
-                    <button class="ModuleButton" id="DropdownNewHirelingTypeWarrior"
-                        static-i18n="profession_warrior_title">Warrior</button>
-                    <button class="ModuleButton" id="DropdownNewHirelingTypeMagic_user"
-                        static-i18n="profession_magic_user_title">Magic-user</button>
+            <div class="OfflineSheetBar">
+                <div class="ItemStatGroup OfflineSheetOptions">
+                    <div class="ItemStatRow">
+                        <span static-i18n="grey_out_unusable_slots">Grey out unusable inventory boxes</span>
+                        <div id="GreyOutUnusableSlots"></div>
+                    </div>
+                    <div class="ItemStatRow">
+                        <span static-i18n="show_item_stats">Show item stats</span>
+                        <div id="ShowItemStats"></div>
+                    </div>
                 </div>
+                <button type="button" class="PanelPopupConfirm" id="DownloadCharacterSheetPdf"
+                    static-i18n="download_character_sheet_pdf">Save as PDF</button>
             </div>
-
-            <div id="NewPlayerArchetype" class="dropdown BoxMaxSize" style="border:none;">
-                <h1 class="CharacterNameText" static-i18n="archetype_title">Archetype</h1>
-                <p class="CharacterNameText BlueFont" id="DropdownNewPlayerArchetypeString">???</p>
-                <div class="dropdown-content">
-                    <button class="ModuleButton" id="DropdownNewPlayerArchetypeNone"
-                        static-i18n="archetype_none_title">None</button>
-                    <button class="ModuleButton" id="DropdownNewPlayerArchetypeFighter"
-                        static-i18n="archetype_fighter_title">Fighter</button>
-                    <button class="ModuleButton" id="DropdownNewPlayerArchetypeThief"
-                        static-i18n="archetype_thief_title">Thief</button>
-                    <button class="ModuleButton" id="DropdownNewPlayerArchetypeWizard"
-                        static-i18n="archetype_wizard_title">Wizard</button>
-                    <button class="ModuleButton" id="DropdownNewPlayerArchetypePriest"
-                        static-i18n="archetype_priest_title">Priest</button>
-                    <button class="ModuleButton" id="DropdownNewPlayerArchetypeBrawler"
-                        static-i18n="archetype_brawler_title">Brawler</button>
-                    <button class="ModuleButton" id="DropdownNewPlayerArchetypeRanger"
-                        static-i18n="archetype_ranger_title">Ranger</button>
-                    <button class="ModuleButton" id="DropdownNewPlayerArchetypeBard"
-                        static-i18n="archetype_bard_title">Bard</button>
-                    <button class="ModuleButton" id="DropdownNewPlayerArchetypeAlchemist"
-                        static-i18n="archetype_alchemist_title">Alchemist</button>
-                    <button class="ModuleButton" id="DropdownNewPlayerArchetypeBarbarian"
-                        static-i18n="archetype_barbarian_title">Barbarian</button>
-                </div>
-            </div>
-
-            <div id="NewPlayerGenerationOptions" class="BoxMaxSize" style="border:none;">
-                <label class="OfflineToggle" style="margin-top:0;">
-                    <input type="checkbox" id="GenerateStartingTrait" checked>
-                    <span static-i18n="generate_starting_trait">Generate starting trait</span>
-                </label>
-                <label class="OfflineToggle">
-                    <input type="checkbox" id="GenerateStartingItems" checked>
-                    <span static-i18n="generate_starting_items">Generate starting items</span>
-                </label>
-            </div>
-
-            </div>
-            <p id="characterGenStatPreviewText" hidden></p>
-            <p id="characterGenTraitPreviewText" hidden></p>
-
-            <div id="characterGenEquipmentPreviewText" class="OfflineChoices"></div>
-
-            <div class="OfflineButtonRow">
-                <button class="ModuleButton" id="RerollCharacterGeneration">
-                    <img src="SVG/rolling-dice-cup.svg" alt="">
-                    <p static-i18n="reroll_character_generation">Reroll</p>
-                </button>
-                <button class="ModuleButton" id="DownloadCharacterSheetPdf">
-                    <img src="SVG/bookmarklet.svg" alt="">
-                    <p static-i18n="download_character_sheet_pdf">Save as PDF</p>
-                </button>
-            </div>
-
-            <label class="OfflineToggle">
-                <input type="checkbox" id="GreyOutUnusableSlots" checked>
-                <span static-i18n="grey_out_unusable_slots">Grey out unusable inventory boxes</span>
-            </label>
-
-            <label class="OfflineToggle">
-                <input type="checkbox" id="ShowItemStats" checked>
-                <span static-i18n="show_item_stats">Show item stats</span>
-            </label>
         </div>
 
         <div id="characterSheetHost"></div>

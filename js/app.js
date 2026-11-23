@@ -17,6 +17,7 @@ import {
 } from './lib/helpers.js?v=54';
 import { updateSearchList } from './lib/dom-helpers.js?v=54';
 import { CreateStepper, CreateToggle, CreateSegmented } from './lib/value-controls.js?v=54';
+import { PanelPopup, PanelConfirm, PanelAlert, PanelForm, AddPopupRow, AddPopupText } from './lib/panel-popup.js?v=54';
 import d20 from './lib/d20.js?v=54';
 import { applicationVersion, IMGUR_CLIENT_ID } from './core/config.js?v=54';
 import {
@@ -569,7 +570,7 @@ function SetupActiveParty() {
         var treasureGold = 0;
         for (const [key, value] of Object.entries(sessionData['Treasure'] ?? {})) {
             treasureGold += SafeParseInt(value['ItemValue']);
-            treasureList.append(CreateSessionRow(value['ItemName'], i18next.t('price_gp', { price: value['ItemValue'] }), () => RemoveTreasureFromPile(value['ItemName'], key), () => ChangeTreasureValue(value['ItemName'], key)));
+            treasureList.append(CreateSessionRow(value['ItemName'], i18next.t('price_gp', { price: value['ItemValue'] }), () => RemoveTreasureFromPile(value['ItemName'], key), () => ChangeTreasureValue(value['ItemName'], key, value['ItemValue'])));
         }
         if (treasureList.childElementCount == 0)
             treasureList.append(CreateSessionEmptyText(i18next.t('session_no_treasure')));
@@ -893,16 +894,16 @@ document.getElementById("ChangeUsername").addEventListener("click", function (ev
 });
 
 async function ChangeUsernamePopup() {
-    const { value, isConfirmed } = await Swal.fire({
-        input: "text",
-        inputLabel: "Username",
-        inputPlaceholder: i18next.t('popups.enter_username'),
-        showCancelButton: true
+    const form = await PanelForm({
+        title: i18next.t('popups.username_title'),
+        fields: [{ key: 'name', label: i18next.t('short_words.name'), placeholder: i18next.t('popups.enter_username'), value: session.user?.displayName ?? '', required: true }]
     });
-    if (!isConfirmed) {
+    if (!form) {
         if (session.user.displayName == null || session.user.displayName == "")
             ChangeUsernamePopup();
+        return;
     }
+    var value = form.name;
     if (value) {
         if (value.length > 0 && value.length < 100) {
             updateProfile(fb.auth.currentUser, {
@@ -1357,15 +1358,14 @@ function RemoveDeadEnemyFromSession(name, key) {
     });
 }
 
-async function ChangeTreasureValue(name, key) {
-    var treasureValue = 0;
-    const { value: url } = await Swal.fire({
-        input: "number",
-        inputLabel: i18next.t('popups.how_much_is_item_worth_title', { itemName: name }),
-        inputPlaceholder: i18next.t('popups.treasure_value_title')
+async function ChangeTreasureValue(name, key, currentValue) {
+    const form = await PanelForm({
+        title: name,
+        message: i18next.t('popups.how_much_is_item_worth_title', { itemName: name }),
+        fields: [{ key: 'value', label: i18next.t('popups.treasure_value_title'), type: 'number', value: SafeParseInt(currentValue, 0, 9999999), min: 0, max: 9999999, bigSteps: [10, 100], wide: true }]
     });
-    if (url) {
-        treasureValue = SafeParseInt(url);
+    if (form) {
+        var treasureValue = form.value;
         set(ref(fb.db, 'Parties/' + session.currentPartyID + '/GameMaster/Session/Treasure/' + key + '/ItemValue'), treasureValue);
     }
 }
@@ -1400,12 +1400,10 @@ async function KickedFromParty() {
     remove(selfRef);
 
     //Awaited, not InformationAlert - the reload would tear the popup down unseen
-    await Swal.fire({
+    await PanelAlert(i18next.t('popups.kicked_from_party'), {
         title: i18next.t('popups.kicked_from_party_title'),
-        html: i18next.t('popups.kicked_from_party'),
-        icon: 'info',
-        allowOutsideClick: false,
-        confirmButtonText: i18next.t('popups.accept_info')
+        isHtml: true,
+        allowOutsideClick: false
     });
     SetRoomNameAndReload('');
 }
@@ -1929,6 +1927,10 @@ document.getElementById("AddNewCharacterButton").addEventListener("click", async
     createCharacterModal.style.display = "block";
 });
 
+document.getElementById("CancelCreateCharacterButton").addEventListener("click", function () {
+    createCharacterModal.style.display = "none";
+});
+
 document.getElementById("ActuallyCreateCharacterButton").addEventListener("click", function (event) {
 
     var characterName = document.getElementById('modalCharacterName').textContent;
@@ -2388,14 +2390,12 @@ function CastSpellFromItem(spellID) {
 
     var itemName = item['ItemName'];
     AddToLog(i18next.t('popups.spell_cast_scroll', { characterName: lastKnownVariables['CharacterName'], spellName, itemName }));
-    Swal.fire({
+    PanelConfirm(i18next.t('popups.spell_cast_scroll_destroy_explain', { itemName }), {
         title: i18next.t('popups.spell_cast_scroll_destroy_title'),
-        text: i18next.t('popups.spell_cast_scroll_destroy_explain', { itemName }),
-        showCancelButton: true,
-        confirmButtonText: i18next.t('popups.spell_cast_scroll_destroy_button'),
-        cancelButtonText: i18next.t('popups.spell_cast_scroll_keep_button')
-    }).then((result) => {
-        if (!result.isConfirmed || inventory.itemList[itemID] == null)
+        confirmText: i18next.t('popups.spell_cast_scroll_destroy_button'),
+        cancelText: i18next.t('popups.spell_cast_scroll_keep_button')
+    }).then((isConfirmed) => {
+        if (!isConfirmed || inventory.itemList[itemID] == null)
             return;
         if (inventory.itemIDInspecting == itemID)
             inspectItemModal.style.display = "none";
@@ -2550,18 +2550,13 @@ function AskSpellWritingCost(spellLevel, spellName, spellHoldingItem, spellMode)
     if (costMod['Result'] != 0)
         explainText += " " + i18next.t('trait_modifier.modified_explain', { defaultValue: defaultCost, traitName: costMod['TraitName'] });
 
-    Swal.fire({
+    PanelConfirm(explainText, {
         title: i18next.t('popups.spell_cost_title'),
-        text: explainText,
-        icon: "question",
-        showCancelButton: true,
-        confirmButtonText: i18next.t(isScroll ? 'popups.spell_cost_scroll_button' : 'popups.spell_cost_spellbook_button', { spellCost }),
-        cancelButtonText: i18next.t('popups.spell_cost_free_button'),
-        didOpen: () => {
-            Swal.getConfirmButton().disabled = gold < spellCost;
-        }
-    }).then((result) => {
-        if (!result.isConfirmed || spellCost <= 0)
+        confirmText: i18next.t(isScroll ? 'popups.spell_cost_scroll_button' : 'popups.spell_cost_spellbook_button', { spellCost }),
+        cancelText: i18next.t('popups.spell_cost_free_button'),
+        confirmDisabled: gold < spellCost
+    }).then((isConfirmed) => {
+        if (!isConfirmed || spellCost <= 0)
             return;
         UpdateCharacterElement("Gold", SafeParseInt(lastKnownVariables['Gold'] - spellCost));
         SetStatistic("SpendOnSpells", spellCost);
@@ -2883,184 +2878,151 @@ document.getElementById('searchItemInput').addEventListener("input", function (e
     UpdateSearchListItems();
 });
 
-async function AddItemPopup(presetItem, showItemEditName) {
-    const { isConfirmed, value } = await Swal.fire({
-        title: 'Buy items',
-        showCancelButton: true,
-        confirmButtonText: i18next.t('short_words.ok'),              // overwritten dynamically
-        cancelButtonText: i18next.t('short_words.cancel'),
+async function AddItemPopup(presetItem, isCustomItem) {
+    var amount = 1;
+    var slots = SafeParseInt(presetItem.BoxSize, intItemStatLimits.BoxSize.min, intItemStatLimits.BoxSize.max);
+    var suggestedPrice = SafeParseInt(presetItem.ItemValue, 0, 9999);
+    var price = suggestedPrice;
+    var payment = 'free';
+    var itemName = isCustomItem ? '' : presetItem.ItemName;
+    var inventoryType = inventory.InventorySystem[inventory.currentOpenInventory] != null ? inventory.currentOpenInventory : 'backpack';
+    var suppliesOwned = CountSpecialItems("supply");
 
-        html: `
-                <div ${showItemEditName ? "" : "style=display:none;"} id="customItemPreTitle" class="ItemInspectLeftTitle">
-                    <h1 static-i18n="item_name_title">Item name</h1>
-                </div>
-                <div ${showItemEditName ? "" : "style=display:none;"} contenteditable="true" class="editable CustomItemText BlueFont single-line" id="customItemPreName">${i18next.t('custom_item_title')}</div>
-    <label for="swal-number">${i18next.t('short_words.amount')} (1–10)</label>
-    <select id="swal-number" class="swal2-input">
-      ${[...Array(10)].map((_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('')}
-    </select>
+    const { isConfirmed } = await PanelPopup({
+        title: isCustomItem ? i18next.t('new_item_group') : presetItem.ItemName,
+        confirmText: i18next.t('short_words.add'),
+        cancelText: i18next.t('short_words.cancel'),
+        build: (body, popup) => {
+            //Name or effect
+            if (isCustomItem) {
+                const nameInput = document.createElement('input');
+                nameInput.type = 'text';
+                nameInput.className = 'PanelPopupInput';
+                nameInput.placeholder = i18next.t('custom_item_title');
+                nameInput.addEventListener('input', () => { itemName = nameInput.value.trim(); UpdateUI(); });
+                AddPopupRow(body, i18next.t('item_name_title')).append(nameInput);
+                setTimeout(() => nameInput.focus());
+            }
+            else if (presetItem.ExtraInfo)
+                AddPopupText(body, 'isEffect').innerHTML = presetItem.ExtraInfo;
 
-    <!-- === Action radio group === -->
-<div class="action-group-panel" id="action-group">
-      <label><input type="radio" name="swal-action" value="add"    checked> ${i18next.t('short_words.add')}</label>
-      <label><input   type="radio" name="swal-action" value="buy">   ${i18next.t('short_words.buy')}</label>
-      <label  id="supply_action_tag"><input type="radio" name="swal-action" value="supply">SUPPLY</label>
-    </div>
-    <div id="buyItemCostDiv" style="margin-top:2rem;":>
-  <label id="buyItemCostLabel" for="buyItemCostInputField">Cost ?x:</label>
-<input type="number" id="buyItemCostInputField" name="quantity" min="1" max="9999" style="width: 55px; height: 30px;">
-    </div>
-    <p id="cost-info" style="font-style: italic;margin-top:2rem;"></p>
-    
-    <!-- === Select inventory type === -->
-    <div id = "addItemSelectInventory"></div>
-  `,
+            //Amount and slots
+            CreateStepper(AddPopupRow(body, i18next.t('short_words.amount')), {
+                min: 1, max: 10, value: amount,
+                onChange: (newValue) => { amount = newValue; UpdateUI(); }
+            });
+            CreateStepper(AddPopupRow(body, i18next.t('slots_title')), {
+                min: intItemStatLimits.BoxSize.min, max: intItemStatLimits.BoxSize.max, value: slots,
+                onChange: (newValue) => { slots = newValue; UpdateUI(); }
+            });
 
-        focusConfirm: false,
-
-        didOpen: () => {
-            const numberSel = document.getElementById('swal-number');
-            const costInfo = document.getElementById('cost-info');
-            const confirmBtn = Swal.getConfirmButton();
-            const actionRadios = document.querySelectorAll('input[name="swal-action"]');
-            const addItemSelectInventory = document.getElementById('addItemSelectInventory');
-
-            addItemSelectInventory.innerHTML = "";
-            if (Object.entries(inventory.InventorySystem).length > 1) {
-                addItemSelectInventory.innerHTML += "<br><p>" + i18next.t('inventory_to_add_to') + "</p>";
-                for (const [key, value] of Object.entries(inventory.InventorySystem)) {
-                    var inventoryTypeName = "";
-                    if (key == 'backpack')
-                        inventoryTypeName = i18next.t('short_words.backpack');
-                    else
-                        inventoryTypeName = value.InventoryTypeName;
-                    addItemSelectInventory.innerHTML += '<label><input type="radio" name="inventoryTypeSelectToggle" value="' + key + '" ' + (key == inventory.currentOpenInventory ? 'checked' : '') + '>' + inventoryTypeName + '</label>';
-                }
+            //Inventory
+            const inventoryKeys = Object.keys(inventory.InventorySystem);
+            if (inventoryKeys.length > 1) {
+                const inventoryControl = AddPopupRow(body, i18next.t('add_item_inventory_title'));
+                CreateSegmented(inventoryControl, {
+                    options: inventoryKeys.map(key => ({
+                        value: key,
+                        label: key == 'backpack' ? i18next.t('short_words.backpack') : inventory.InventorySystem[key].InventoryTypeName
+                    })),
+                    value: inventoryType,
+                    onChange: (newValue) => { inventoryType = newValue; UpdateUI(); }
+                });
+                inventoryControl.classList.add('isWrapping');
             }
 
-            const inventoryTypeRadios = document.querySelectorAll('input[name="inventoryTypeSelectToggle"]');
-            document.getElementById('customItemPreName').textContent = presetItem.ItemName;
-            document.getElementById('supply_action_tag').lastChild.nodeValue = " " + i18next.t('use_supply_from_inventory', { count: +numberSel.value, remaining: CountSpecialItems("supply") });
-            document.getElementById('buyItemCostInputField').value = SafeParseInt(presetItem.ItemValue, 1, 99999);
+            //Payment
+            CreateSegmented(AddPopupRow(body, i18next.t('add_item_payment_title')), {
+                options: [
+                    { value: 'free', label: i18next.t('add_item_payment_free') },
+                    { value: 'buy', label: i18next.t('short_words.buy') },
+                    { value: 'supply', label: i18next.t('add_item_payment_supply'), disabled: suppliesOwned < 1 }
+                ],
+                value: payment,
+                onChange: (newValue) => { payment = newValue; UpdateUI(); }
+            });
+            const priceRow = AddPopupRow(body, i18next.t('add_item_price_title'), isCustomItem ? null : i18next.t('add_item_suggested_price', { price: suggestedPrice }));
+            CreateStepper(priceRow, {
+                min: 0, max: 9999, value: price, bigSteps: [10], wide: true,
+                isActive: () => true,
+                onChange: (newValue) => { price = newValue; UpdateUI(); }
+            });
 
-            const updateUI = () => {
+            const errorText = AddPopupText(body, 'isError');
 
-                const inventoryTypeToggleSelector = document.querySelector('input[name="inventoryTypeSelectToggle"]:checked');
-                var inventoryTypeToggle = inventoryTypeToggleSelector?.value || 'backpack';
+            function UpdateUI() {
+                priceRow.parentElement.style.display = payment === 'buy' ? '' : 'none';
 
-                console.log("inventoryTypeToggle: " + inventoryTypeToggle);
+                const totalCost = amount * price;
+                const slotsFreedBySupplies = payment === 'supply' ? GetSupplySlotsFreedIn(PickSuppliesToUse(amount, inventoryType), inventoryType) : 0;
+                const availableSlots = inventory.InventorySystem[inventoryType].OpenInventorySlots + slotsFreedBySupplies;
+                const missingSlots = amount * slots - availableSlots;
 
-                if (inventory.InventorySystem[inventoryTypeToggle] == null)
-                    inventoryTypeToggle = "backpack"; //Fallback to backpack if the slot doesn't exist
+                var error = '';
+                if (isCustomItem && itemName.length < 1)
+                    error = ' ';
+                else if (payment === 'buy' && totalCost > lastKnownVariables.Gold)
+                    error = i18next.t('item_buy_cannot_afford_title');
+                else if (payment === 'supply' && amount > suppliesOwned)
+                    error = i18next.t('item_add_use_supply_error', { count: amount - suppliesOwned, itemName: itemName });
+                else if (missingSlots > 0)
+                    error = i18next.t('item_add_no_space_error', { count: missingSlots });
+                errorText.textContent = error.trim();
 
-                const amount = +numberSel.value;
-                const amountText = amount > 1 ? amount : '';
-                const paymentAction = document.querySelector('input[name="swal-action"]:checked').value;
-                const totalBoxSz = amount * SafeParseInt(presetItem.BoxSize);
-                const slotsFreedBySupplies = paymentAction === 'supply' ? amount : 0;
-                const availableSlots = inventory.InventorySystem[inventoryTypeToggle].OpenInventorySlots + slotsFreedBySupplies;
-                const canFit = totalBoxSz <= availableSlots;
-                const titleEl = Swal.getTitle();
-                let itemName = document.getElementById('customItemPreName').textContent;
-                document.getElementById('supply_action_tag').lastChild.nodeValue = " " + i18next.t('use_supply_from_inventory', { count: amount, remaining: CountSpecialItems("supply") });
-                if (itemName.length < 1) itemName = "???";
-
-                document.getElementById("buyItemCostDiv").style.display = paymentAction === 'buy' ? "" : "none";
-                document.getElementById('buyItemCostLabel').textContent = i18next.t('add_item_cost_label', { amount: amount });
-                const totalCost = amount * SafeParseInt(document.getElementById('buyItemCostInputField').value);
-
-                /* ---- Dynamic title ---- */
-                if (titleEl) {
-                    if (paymentAction === 'buy') {
-                        titleEl.textContent = i18next.t('buying_item_paying_title', { amount: amountText, itemName: itemName });
-                    } else if (paymentAction === 'supply') {
-                        titleEl.textContent = i18next.t('buying_item_supply_title', { amount: amountText, itemName: itemName });
-                    } else {
-                        titleEl.textContent = i18next.t('buying_item_free_title', { amount: amountText, itemName: itemName });
-                    }
-                }
-
-                costInfo.style.color = '';
-                if (paymentAction === 'buy') {
-                    const canAfford = totalCost <= lastKnownVariables.Gold;
-                    costInfo.textContent = i18next.t('item_buy_cost_title', { totalCost: totalCost });
-                    if (!canAfford)
-                        costInfo.textContent += i18next.t('item_buy_cannot_afford_title');
-                    costInfo.style.color = canAfford ? '' : 'red';
-                    confirmBtn.textContent = i18next.t('short_words.buy');
-                    confirmBtn.style.display = canAfford && canFit ? '' : 'none';
-                } else if (paymentAction === 'supply') {
-                    var suppliesRemainingToRemove = amount - CountSpecialItems("supply");
-
-                    if (suppliesRemainingToRemove < 1)
-                        costInfo.innerHTML = i18next.t('item_add_use_supply', { count: amount, itemName: itemName });
-                    else
-                        costInfo.innerHTML = i18next.t('item_add_use_supply_error', { count: suppliesRemainingToRemove, itemName: itemName });
-
-                    costInfo.style.color = (suppliesRemainingToRemove < 1) ? '' : 'red';
-                    confirmBtn.textContent = 'SUPPLY';
-                    confirmBtn.style.display = canFit && (suppliesRemainingToRemove < 1) ? '' : 'none';
-                } else { // add
-                    costInfo.textContent = `You aren't paying for this item.`;
-                    confirmBtn.textContent = i18next.t('short_words.add');
-                    confirmBtn.style.display = canFit ? '' : 'none';
-                }
-                if (!canFit) {
-                    costInfo.style.color = 'red';
-                    costInfo.textContent = i18next.t('item_add_no_space_error', { count: totalBoxSz - availableSlots });
-                }
-            };
-
-            /* Listeners */
-            numberSel.addEventListener('change', updateUI);
-            document.getElementById('customItemPreName').addEventListener('input', updateUI);
-            document.getElementById('buyItemCostInputField').addEventListener('input', updateUI);
-            actionRadios.forEach(r => r.addEventListener('change', updateUI));
-            inventoryTypeRadios.forEach(r => r.addEventListener('change', updateUI));
-
-            updateUI(); // first paint
-        },
-
-        preConfirm: () => ({
-            amount: +document.getElementById('swal-number').value,
-            action: document.querySelector('input[name="swal-action"]:checked').value,
-            inventoryType: document.querySelector('input[name="inventoryTypeSelectToggle"]:checked')?.value || 'backpack'
-        })
+                var confirmText = i18next.t('short_words.add');
+                if (payment === 'buy')
+                    confirmText = i18next.t('add_item_confirm_buy', { total: totalCost });
+                else if (payment === 'supply')
+                    confirmText = i18next.t('add_item_confirm_supply', { count: amount });
+                popup.setConfirm({ text: confirmText, disabled: error !== '' });
+            }
+            UpdateUI();
+        }
     });
 
-    if (isConfirmed && value) {
+    if (!isConfirmed)
+        return;
 
-        var newItemName = document.getElementById('customItemPreName').textContent;
-        if (newItemName == i18next.t('custom_item_title')) {
-            NegativeAlert(i18next.t('popups.name_item_error'));
+    var itemValue = payment === 'buy' ? price : 0;
+    if (payment === 'supply') {
+        itemValue = -1;
+        var suppliesToRemove = PickSuppliesToUse(amount, inventoryType);
+        if (suppliesToRemove.length < amount) {
+            NegativeAlert(i18next.t('popups.not_enough_supplies_exchange'));
             return;
         }
-
-        var itemValue = 0;
-        var suppliesToRemoveAmount = value.amount;
-        if (value.action == 'buy')
-            itemValue = SafeParseInt(document.getElementById('buyItemCostInputField').value);
-        if (value.action == 'supply') {
-            itemValue = -1;
-            var suppiesToRemove = [];
-            for (const [key, value] of Object.entries(inventory.itemList)) {
-                if (value['SpecialItemTag'] == "supply" && suppliesToRemoveAmount > 0) {
-                    suppiesToRemove.push(key);
-                    suppliesToRemoveAmount--;
-                }
-            }
-            if (suppliesToRemoveAmount > 0) {
-                NegativeAlert(i18next.t('popups.not_enough_supplies_exchange'));
-                return;
-            }
-            SetStatistic("SuppliesUsed", suppiesToRemove.length);
-            RemoveItems(suppiesToRemove);
+        var freeSlots = inventory.InventorySystem[inventoryType].OpenInventorySlots + GetSupplySlotsFreedIn(suppliesToRemove, inventoryType);
+        if (freeSlots < amount * slots) {
+            NegativeAlert(i18next.t('popups.adding_item_failed_space'));
+            return;
         }
-        presetItem.ItemName = newItemName;
-        if (presetItem.ItemName.length < 1) presetItem.ItemName = i18next.t('custom_item_title');
-        presetItem.InventoryType = value.inventoryType;
-        AddItem(presetItem, value.amount, itemValue, false, true);
+        SetStatistic("SuppliesUsed", suppliesToRemove.length);
+        RemoveItems(suppliesToRemove);
     }
+
+    var newItem = { ...presetItem };
+    newItem.ItemName = itemName.length > 0 ? itemName : i18next.t('custom_item_title');
+    newItem.BoxSize = slots;
+    newItem.InventoryType = inventoryType;
+    AddItem(newItem, amount, itemValue, false, true);
+}
+
+//Supplies in the target inventory first, so paying frees room there
+function PickSuppliesToUse(count, inventoryType) {
+    return Object.keys(inventory.itemList)
+        .filter(key => inventory.itemList[key]['SpecialItemTag'] == "supply")
+        .sort((a, b) => ItemStoredIn(b, inventoryType) - ItemStoredIn(a, inventoryType))
+        .slice(0, count);
+}
+
+function ItemStoredIn(itemKey, inventoryType) {
+    return (inventory.itemList[itemKey]['InventoryType'] ?? 'backpack') == inventoryType ? 1 : 0;
+}
+
+function GetSupplySlotsFreedIn(supplyKeys, inventoryType) {
+    return supplyKeys
+        .filter(key => ItemStoredIn(key, inventoryType))
+        .reduce((total, key) => total + SafeParseInt(inventory.itemList[key]['BoxSize']), 0);
 }
 
 function CountSpecialItems(specialItemTag) {
@@ -3248,14 +3210,15 @@ document.getElementById("SellInspectingItemButton").addEventListener("click", fu
 async function SellCurrentItem() {
     var itemName = inventory.itemList[inventory.itemIDInspecting]['ItemName'];
 
-    var sellValue = 0;
-    const { value: url } = await Swal.fire({
-        input: "number",
-        inputLabel: i18next.t('popups.sell_amount_confirm', { itemName: itemName }),
-        inputPlaceholder: i18next.t('popups.sell_cost_confirm')
+    const form = await PanelForm({
+        title: itemName,
+        message: i18next.t('popups.sell_amount_confirm', { itemName: itemName }),
+        confirmText: i18next.t('popups.sell_button'),
+        fields: [{ key: 'value', label: i18next.t('popups.sell_cost_confirm'), type: 'number', min: 0, max: 9999999, bigSteps: [10, 100], wide: true }],
+        validate: (values) => values.value > 0 ? '' : ' '
     });
-    if (url) {
-        sellValue = SafeParseInt(url);
+    if (form) {
+        var sellValue = form.value;
         if (sellValue > 0) {
             SetStatistic("OtherGainedGold", sellValue);
             UpdateCharacterElement("Gold", SafeParseInt(lastKnownVariables['Gold'] + sellValue, -9999999, 9999999));
@@ -4925,50 +4888,43 @@ async function OpenInventoryType(typeName, openPopupWhenAleadyOpened = false) {
             return;
         }
 
-        var prefillName = inventory.InventorySystem[typeName].InventoryTypeName;
-        var prefillNumber = inventory.InventorySystem[typeName].InventoryCarryingCapacity;
+        var formValues = {
+            name: inventory.InventorySystem[typeName].InventoryTypeName ?? '',
+            number: SafeParseInt(inventory.InventorySystem[typeName].InventoryCarryingCapacity, 1, 40)
+        };
 
-        const { value: formValues } = await Swal.fire({
-            title: 'Enter your info',
-            confirmButtonText: i18next.t('popups.save_changes_button'),
-            html: `
-                <label for="swal-input1" style="display:block;text-align:left;margin:5px 0 2px;">${i18next.t('short_words.name')}</label>
-                <input id="swal-input1" class="swal2-input" value="${prefillName}">
-                <label for="swal-input2" style="display:block;text-align:left;margin:10px 0 2px;">${i18next.t('edit_inventory_slots_amount')}</label>
-                <input id="swal-input2" type="number" class="swal2-input" min="1" max="40" value="${prefillNumber}">
-                <button style="display:block; margin-top:10px;" id="delete-inventory-btn" class="ModuleButton" >${i18next.t('delete_inventory_type_button')}</button>
-            `,
-            focusConfirm: false,
-            didOpen: () => {
-                // Attach event listener once modal content is available
-                const deleteBtn = document.getElementById('delete-inventory-btn');
-                if (deleteBtn) {
-                    deleteBtn.addEventListener('click', () => {
-                        DeleteInventoryType(typeName);
-                    });
-                }
-            },
-            preConfirm: () => {
-                const name = document.getElementById('swal-input1').value.trim();
-                const number = parseInt(document.getElementById('swal-input2').value);
+        const { isConfirmed } = await PanelPopup({
+            title: formValues.name || i18next.t('add_item_inventory_title'),
+            confirmText: i18next.t('popups.save_changes_button'),
+            build: (body, popup) => {
+                formValues.name = formValues.name.trim();
+                popup.setConfirm({ disabled: formValues.name.length < 1 });
+                const nameInput = document.createElement('input');
+                nameInput.type = 'text';
+                nameInput.className = 'PanelPopupInput';
+                nameInput.maxLength = 30;
+                nameInput.value = formValues.name;
+                nameInput.addEventListener('input', () => {
+                    formValues.name = nameInput.value.trim();
+                    popup.setConfirm({ disabled: formValues.name.length < 1 });
+                });
+                AddPopupRow(body, i18next.t('short_words.name')).append(nameInput);
 
-                if (!name || name.length < 1 || name.length > 30) {
-                    Swal.showValidationMessage('Name must be 1-30 characters long');
-                    return false;
-                }
+                CreateStepper(AddPopupRow(body, i18next.t('edit_inventory_slots_amount')), {
+                    min: 1, max: 40, value: formValues.number,
+                    onChange: (newValue) => formValues.number = newValue
+                });
 
-                if (isNaN(number) || number < 1 || number > 40) {
-                    Swal.showValidationMessage('Number must be between 1 and 40');
-                    return false;
-                }
-
-                return { name, number };
+                const deleteButton = document.createElement('button');
+                deleteButton.type = 'button';
+                deleteButton.className = 'BlockButton isSmall';
+                deleteButton.textContent = i18next.t('delete_inventory_type_button');
+                deleteButton.addEventListener('click', () => DeleteInventoryType(typeName));
+                AddPopupRow(body, '').append(deleteButton);
             }
         });
 
-        if (formValues) {
-            console.log("Name:", formValues.name);
-            console.log("Number:", formValues.number);
+        if (isConfirmed) {
             UpdateCharacterElements([
                 { key: "InventorySystem/" + typeName + "/InventoryCarryingCapacity", value: formValues.number, isBasic: false },
                 { key: "InventorySystem/" + typeName + "/InventoryTypeName", value: formValues.name, isBasic: false }
@@ -7253,12 +7209,15 @@ function RollExtraBlunder() {
 //===================================================================================================
 
 async function CustomSkillCheck() {
-    const { value: url } = await Swal.fire({
-        input: "text",
-        inputLabel: i18next.t('custom_roll_explain'),
-        inputPlaceholder: "1d6"
+    const form = await PanelForm({
+        title: i18next.t('popups.custom_roll_title'),
+        message: i18next.t('custom_roll_explain'),
+        fields: [{ key: 'dice', label: i18next.t('popups.dice_title'), placeholder: '1d6', required: true }]
     });
-    if (!url || !CheckIfDiceInput(url)) {
+    if (!form)
+        return;
+    var url = form.dice;
+    if (!CheckIfDiceInput(url)) {
         NegativeAlert(i18next.t('popups.skill_check_enter_dice_error'));
         return;
     }
@@ -8828,54 +8787,34 @@ document.getElementById("gmGiveRewardButton").addEventListener("click", function
 });
 
 document.getElementById("addCustomSessionTreasure").addEventListener("click", async function () {
-    const { value: itemName } = await Swal.fire({
-        input: "text",
-        inputLabel: i18next.t('item_name_title'),
-        inputPlaceholder: i18next.t('item_name_title')
+    const form = await PanelForm({
+        title: i18next.t('popups.add_treasure_title'),
+        confirmText: i18next.t('short_words.add'),
+        fields: [
+            { key: 'name', label: i18next.t('item_name_title'), placeholder: i18next.t('item_name_title'), required: true },
+            { key: 'value', label: i18next.t('item_value_title'), type: 'number', min: 0, max: 9999999, bigSteps: [10, 100], wide: true }
+        ]
     });
-    if (itemName) {
-        if (itemName.length > 0) {
-            var itemToAdd = GetDefaultItemClass(itemName);
-
-            const { value: itemValue } = await Swal.fire({
-                input: "number",
-                inputLabel: i18next.t('item_value_title'),
-                inputPlaceholder: i18next.t('item_value_title')
-            });
-            if (itemValue) {
-                var number = SafeParseInt(itemValue);
-                itemToAdd['ItemValue'] = number;
-                push(ref(fb.db, 'Parties/' + session.currentPartyID + '/GameMaster/Session/Treasure'), itemToAdd);
-            }
-        }
-        else
-            NegativeAlert(i18next.t('popups.item_name_too_short_error'));
+    if (form) {
+        var itemToAdd = GetDefaultItemClass(form.name);
+        itemToAdd['ItemValue'] = form.value;
+        push(ref(fb.db, 'Parties/' + session.currentPartyID + '/GameMaster/Session/Treasure'), itemToAdd);
     }
 });
 
 document.getElementById("addCustomSessionEnemy").addEventListener("click", async function () {
-    const { value: enemyName } = await Swal.fire({
-        input: "text",
-        inputLabel: i18next.t('enemy_name_title'),
-        inputPlaceholder: i18next.t('enemy_name_title')
+    const form = await PanelForm({
+        title: i18next.t('popups.add_defeated_enemy_title'),
+        confirmText: i18next.t('short_words.add'),
+        fields: [
+            { key: 'name', label: i18next.t('enemy_name_title'), placeholder: i18next.t('enemy_name_title'), required: true },
+            { key: 'hd', label: i18next.t('enemy_hd_title'), type: 'number', min: 1, max: 99, value: 1 }
+        ]
     });
-    if (enemyName) {
-        if (enemyName.length > 0) {
-            var enemyToAdd = GetCustomMonster(enemyName);
-
-            const { value: enemyHD } = await Swal.fire({
-                input: "number",
-                inputLabel: i18next.t('enemy_hd_title'),
-                inputPlaceholder: i18next.t('enemy_hd_title')
-            });
-            if (enemyHD) {
-                var number = SafeParseInt(enemyHD);
-                enemyToAdd['HD'] = number;
-                push(ref(fb.db, 'Parties/' + session.currentPartyID + '/GameMaster/Session/DefeatedEnemies'), enemyToAdd);
-            }
-        }
-        else
-            NegativeAlert(i18next.t('popups.enemy_name_too_short_error'));
+    if (form) {
+        var enemyToAdd = GetCustomMonster(form.name);
+        enemyToAdd['HD'] = form.hd;
+        push(ref(fb.db, 'Parties/' + session.currentPartyID + '/GameMaster/Session/DefeatedEnemies'), enemyToAdd);
     }
 });
 
@@ -9016,7 +8955,7 @@ function ShowPrivacyNotification() {
         totalString += text + "<br>";
     });
 
-    InformationAlert(totalString, "", false);
+    InformationAlert(totalString, null, false);
 }
 
 window.onresize = reportWindowSize;

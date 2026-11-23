@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add Item Options</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+@font-face { font-family: DURFont; src: url('../fonts/DURFont.otf'); }
+@font-face { font-family: ButtonFont; src: url('../fonts/Unageo-Black.ttf') format('truetype'); }
+@font-face { font-family: UnageoBold; src: url('../fonts/Unageo-Bold.ttf') format('truetype'); }
+
+:root {
+    --ink: #000;
+    --grey: #6b6b6b;
+    --grey-light: #9a9a9a;
+    --line: #dedede;
+    --paper: #fff;
+    --page: #f2f2f2;
+    --beige: #efe6d2;
+    --bad: #b3261e;
+    --ok: #2e6b34;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font-family: Roboto, sans-serif; font-size: 16px; }
+button { font: inherit; cursor: pointer; }
+
+.Topbar { background: var(--ink); color: #fff; padding: 14px 24px; display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+.Topbar h1 { font-family: DURFont; font-size: 26px; margin: 0; letter-spacing: 1px; }
+.Topbar .Char { font-family: UnageoBold; font-size: 14px; opacity: .85; margin-left: auto; }
+.OptionTabs { display: flex; flex-wrap: wrap; gap: 0; padding: 16px 24px 0; }
+.OptionTabs button { font-family: ButtonFont; text-transform: uppercase; letter-spacing: 1px; font-size: 14px; padding: 10px 16px; border: 2px solid var(--ink); background: var(--paper); margin-right: -2px; }
+.OptionTabs button.isActive { background: var(--grey); color: #fff; }
+
+.Stage { padding: 20px 24px 120px; max-width: 1500px; }
+.Note { background: var(--paper); border-left: 6px solid var(--ink); padding: 12px 16px; margin-bottom: 20px; line-height: 1.45; }
+.Note b { font-family: UnageoBold; }
+.Note ul { margin: 6px 0 0; padding-left: 20px; }
+
+/* Panel */
+.Panel { background: var(--paper); border: 2px solid var(--ink); }
+.PanelHead { background: var(--ink); color: #fff; font-family: DURFont; font-size: 20px; letter-spacing: 1px; padding: 8px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.PanelHead small { font-family: ButtonFont; font-size: 14px; }
+.PanelBody { padding: 16px; }
+
+.Search { width: 100%; border: 2px solid var(--ink); padding: 12px 16px; font-family: UnageoBold; font-size: 17px; }
+.Filters { display: flex; flex-wrap: wrap; margin: 12px 0; }
+.Filters button { font-family: ButtonFont; text-transform: uppercase; letter-spacing: 1px; font-size: 13px; padding: 8px 12px; border: 2px solid var(--ink); background: var(--paper); margin-right: -2px; margin-bottom: -2px; }
+.Filters button.isActive { background: var(--grey); color: #fff; }
+
+.Btn { font-family: ButtonFont; text-transform: uppercase; letter-spacing: 1px; font-size: 14px; background: var(--grey); color: #fff; border: 0; padding: 10px 18px; }
+.Btn:hover { background: #555; }
+.Btn.Ghost { background: var(--paper); color: var(--ink); border: 2px solid var(--ink); padding: 8px 16px; }
+.Btn.Dark { background: var(--ink); }
+.Btn:disabled { background: #c8c8c8; cursor: not-allowed; }
+
+/* Table */
+table.Items { width: 100%; border-collapse: collapse; }
+table.Items th { font-family: ButtonFont; text-transform: uppercase; letter-spacing: 1px; font-size: 13px; color: var(--grey); text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+table.Items td { padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+table.Items td.Num, table.Items th.Num { text-align: right; white-space: nowrap; }
+table.Items td.Eff { color: #333; font-size: 14px; }
+table.Items tr.isOpen > td { background: #fafafa; }
+.Muted { color: var(--grey-light); }
+
+/* Stepper (matches item panel) */
+.Stepper { display: inline-flex; border: 2px solid var(--ink); height: 40px; }
+.Stepper button { width: 38px; border: 0; background: var(--paper); font-family: ButtonFont; font-size: 18px; }
+.Stepper button:disabled { color: #ccc; cursor: default; }
+.Stepper button.isBigStep { width: 46px; font-size: 14px; }
+.Stepper input { width: 48px; border: 0; border-left: 1px solid var(--line); border-right: 1px solid var(--line); text-align: center; font-family: ButtonFont; font-size: 18px; color: var(--grey); -moz-appearance: textfield; }
+.Stepper input::-webkit-outer-spin-button, .Stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.Stepper.isWide input { width: 72px; }
+.Stepper input.isActive { background: var(--beige); color: var(--ink); }
+
+/* Segmented (matches NO / YES) */
+.Seg { display: inline-flex; border: 2px solid var(--ink); }
+.Seg button { border: 0; background: var(--paper); font-family: ButtonFont; text-transform: uppercase; letter-spacing: 1px; font-size: 13px; color: var(--grey); padding: 0 14px; height: 36px; }
+.Seg button + button { border-left: 2px solid var(--ink); }
+.Seg button.isActive { background: var(--grey); color: #fff; }
+.Seg button:disabled { color: #ccc; cursor: not-allowed; }
+
+.Summary { font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
+.Summary .Pill { font-family: UnageoBold; padding: 3px 8px; background: var(--beige); }
+.Summary .Pill.Bad { background: #f6d9d6; color: var(--bad); }
+
+.Row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.Field { display: flex; flex-direction: column; gap: 6px; }
+.Field label { font-family: UnageoBold; font-size: 15px; }
+.Field input[type=text] { border: 2px solid var(--ink); padding: 8px 10px; font: inherit; min-width: 220px; }
+
+/* A: inline expansion */
+.Expander td { padding: 0 !important; }
+.ExpanderInner { padding: 14px 16px 16px; border-left: 6px solid var(--grey); background: #fafafa; display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: flex-end; }
+.ExpanderInner .Spacer { flex: 1; }
+tr.CustomRow td { border-bottom: 2px dashed var(--grey-light); }
+tr.CustomRow td:first-child { font-family: UnageoBold; }
+
+/* B: split pane */
+.Split { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(320px, .9fr); gap: 20px; align-items: start; }
+.List { max-height: 620px; overflow: auto; border-top: 1px solid var(--line); }
+.ListItem { display: grid; grid-template-columns: 1fr 50px 70px; gap: 8px; padding: 11px 8px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.ListItem:hover { background: #f7f7f7; }
+.ListItem.isActive { background: var(--beige); box-shadow: inset 6px 0 0 var(--ink); }
+.ListItem .Num { text-align: right; }
+.Detail { position: sticky; top: 16px; }
+.Detail h3 { font-family: DURFont; font-size: 24px; margin: 0 0 6px; }
+.StatGrid { display: grid; grid-template-columns: repeat(3, 1fr); border: 2px solid var(--ink); margin: 14px 0; }
+.StatGrid div { padding: 8px; text-align: center; border-right: 1px solid var(--line); }
+.StatGrid div:last-child { border-right: 0; }
+.StatGrid b { display: block; font-family: ButtonFont; font-size: 20px; }
+.StatGrid small { font-family: UnageoBold; color: var(--grey); text-transform: uppercase; font-size: 11px; letter-spacing: 1px; }
+.DetailRow { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); gap: 12px; }
+.DetailRow > span { font-family: UnageoBold; font-size: 17px; }
+
+/* C: modal */
+.Scrim { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 20; }
+.Scrim.isOpen { display: flex; }
+.Modal { width: 100%; max-width: 480px; background: var(--paper); border: 2px solid var(--ink); }
+.Modal .PanelBody > .DetailRow:first-child { border-top: 0; }
+.ModalFoot { display: flex; gap: 10px; justify-content: flex-end; padding: 0 16px 16px; }
+.Effect { font-style: italic; color: #333; margin: 0 0 8px; font-size: 15px; }
+.PriceLabel { line-height: 1.1; }
+.Advised { font-family: Roboto, sans-serif; font-size: 13px; color: var(--grey-light); }
+.LinkBtn { border: 0; background: none; padding: 0; color: var(--grey); text-decoration: underline; font-size: 13px; }
+.NameInput { border: 2px solid var(--ink); padding: 8px 10px; font: inherit; flex: 1; max-width: 280px; min-width: 0; }
+
+/* D: basket */
+.Basket { position: fixed; left: 0; right: 0; bottom: 0; background: var(--ink); color: #fff; padding: 12px 24px; display: flex; gap: 16px 24px; align-items: center; flex-wrap: wrap; transform: translateY(110%); transition: transform .2s; z-index: 10; }
+.Basket.isOpen { transform: none; }
+.Basket .Seg { border-color: #fff; }
+.Basket .Seg button + button { border-left-color: #fff; }
+.Basket .Seg button { background: #000; color: #bbb; }
+.Basket .Seg button.isActive { background: #fff; color: #000; }
+.Basket .Btn { background: #fff; color: #000; }
+.Basket .Btn.Ghost { background: transparent; color: #fff; border-color: #fff; }
+.Basket .Pill { background: #333; color: #fff; }
+.Basket .Pill.Bad { background: var(--bad); color: #fff; }
+.Basket .Chips { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; min-width: 200px; }
+.Basket .Chips span { font-size: 13px; border: 1px solid #666; padding: 2px 8px; }
+.MiniStepper { height: 32px; }
+.MiniStepper button { width: 30px; font-size: 15px; }
+.MiniStepper input { width: 36px; font-size: 15px; }
+
+/* E: split buttons */
+.SplitBtn { display: inline-flex; }
+.SplitBtn .Btn { padding: 9px 12px; }
+.SplitBtn .Btn + .Btn { border-left: 2px solid #fff; }
+.SplitBtn .Btn.Buy { background: var(--ink); }
+.QtyPop { position: absolute; background: var(--paper); border: 2px solid var(--ink); padding: 12px; display: none; flex-direction: column; gap: 10px; z-index: 5; right: 0; top: 100%; min-width: 230px; box-shadow: 4px 4px 0 rgba(0,0,0,.15); }
+.QtyPop.isOpen { display: flex; }
+.ActCell { position: relative; white-space: nowrap; text-align: right; }
+.More { background: var(--paper); border: 2px solid var(--ink); width: 36px; height: 36px; font-family: ButtonFont; margin-left: 6px; vertical-align: middle; }
+
+.TwoCol { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; align-items: start; }
+.NewItemText { margin: 0 0 14px; line-height: 1.35; }
+
+.Toast { position: fixed; top: 16px; right: 16px; background: var(--ink); color: #fff; padding: 12px 16px; font-family: UnageoBold; opacity: 0; transform: translateY(-10px); transition: .2s; z-index: 30; max-width: calc(100vw - 32px); }
+.Toast.isOpen { opacity: 1; transform: none; }
+
+@media (max-width: 900px) {
+    .TwoCol, .Split { grid-template-columns: 1fr; }
+    table.Items td.Eff, table.Items th.Eff { display: none; }
+    .Stage { padding: 16px 16px 140px; }
+    .OptionTabs { padding: 12px 16px 0; }
+}
+</style>
+</head>
+<body>
+
+<div class="Topbar">
+    <h1>Add item — design options</h1>
+    <div class="Char" id="CharState"></div>
+</div>
+
+<div class="OptionTabs" id="OptionTabs">
+    <button data-opt="A" class="isActive">A · Inline expand</button>
+    <button data-opt="B">B · Detail pane</button>
+    <button data-opt="C">C · Restyled modal</button>
+    <button data-opt="D">D · Basket</button>
+    <button data-opt="E">E · One-click buttons</button>
+</div>
+
+<div class="Stage" id="Stage"></div>
+
+<div class="Scrim" id="Scrim"><div class="Modal" id="Modal"></div></div>
+<div class="Basket" id="Basket"></div>
+<div class="Toast" id="Toast"></div>
+
+<script>
+//Mock data
+const items = [
+    { name: "A set of lockpicks", eff: "After each attempt roll a d6; on a 1 you have one attempt left.", slots: 1, price: 30, cat: "tools" },
+    { name: "Alchemist's fire", eff: "Adhesive and pyrophoric, deals 3 damage each Round.", slots: 1, price: 30, cat: "consumables", dmg: 3 },
+    { name: "Alchemy kit", eff: "Needed to create alchemical items.", slots: 1, price: 200, cat: "tools" },
+    { name: "Ammo", eff: "Roll a d6 after combat; on a 1 you have one shot left, then it is used up.", slots: 1, price: 10, cat: "weapons" },
+    { name: "Axe", eff: "", slots: 2, price: 10, cat: "weapons", dmg: 6 },
+    { name: "Bear trap", eff: "Deals 4 damage and restrains.", slots: 1, price: 30, cat: "tools", dmg: 4 },
+    { name: "Blowpipe", eff: "", slots: 1, price: 2, cat: "weapons", dmg: 1 },
+    { name: "Bomb", eff: "Deals 8 damage to creatures in the explosion, DEX save for half.", slots: 1, price: 30, cat: "consumables", dmg: 8 },
+    { name: "Book", eff: "", slots: 1, price: 30, cat: "oddities" },
+    { name: "Bottle of whiskey", eff: "", slots: 1, price: 30, cat: "consumables" },
+    { name: "Bow", eff: "Two-handed, uses Ammo.", slots: 2, price: 35, cat: "weapons", dmg: 6 },
+    { name: "Bundle of rope", eff: "", slots: 1, price: 10, cat: "tools" },
+    { name: "Cane-sword", eff: "", slots: 2, price: 10, cat: "weapons", dmg: 6 },
+    { name: "Chainmail", eff: "", slots: 2, price: 100, cat: "armor", armor: 2 },
+    { name: "Healing potion", eff: "Restores d6 Wounds.", slots: 1, price: 50, cat: "magical" },
+];
+const cats = ["all", "tools", "weapons", "armor", "consumables", "magical", "oddities"];
+const char = { name: "Brannoc", gold: 120, openSlots: 5, supplies: 2 };
+
+const state = { opt: "A", filter: "all", search: "", openRow: null, selected: 0, basket: {}, mode: "add", qty: 1 };
+const $ = s => document.querySelector(s);
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+//Helpers
+function Visible() {
+    const q = state.search.toLowerCase();
+    return items.map((it, i) => ({ ...it, i })).filter(it =>
+        (state.filter === "all" || it.cat === state.filter) &&
+        (!q || it.name.toLowerCase().includes(q) || it.eff.toLowerCase().includes(q)));
+}
+function Cost(lines, mode) {
+    let gold = 0, slots = 0, count = 0;
+    lines.forEach(([it, qty]) => { gold += it.price * qty; slots += it.slots * qty; count += qty; });
+    if (mode !== "buy") gold = 0;
+    const supplies = mode === "supply" ? count : 0;
+    return {
+        gold, slots, supplies,
+        goldBad: gold > char.gold,
+        slotsBad: slots > char.openSlots,
+        supplyBad: supplies > char.supplies,
+    };
+}
+function SummaryHTML(c) {
+    const parts = [];
+    if (c.gold) parts.push(`<span class="Pill ${c.goldBad ? "Bad" : ""}">${c.gold} gp · ${char.gold - c.gold} left</span>`);
+    else if (c.supplies) parts.push(`<span class="Pill ${c.supplyBad ? "Bad" : ""}">${c.supplies} suppl${c.supplies === 1 ? "y" : "ies"} · ${char.supplies - c.supplies} left</span>`);
+    else parts.push(`<span class="Pill">Free</span>`);
+    parts.push(`<span class="Pill ${c.slotsBad ? "Bad" : ""}">${c.slots} slot${c.slots === 1 ? "" : "s"} · ${char.openSlots - c.slots} open after</span>`);
+    return parts.join("");
+}
+const Blocked = c => c.goldBad || c.supplyBad;
+function Stepper(id, val, min = 1, max = 10, cls = "", bigSteps = []) {
+    const btn = s => `<button data-step="${s}" class="${Math.abs(s) !== 1 ? "isBigStep" : ""}" ${(s < 0 ? val <= min : val >= max) ? "disabled" : ""}>${s < 0 ? "−" : "+"}${Math.abs(s) !== 1 ? Math.abs(s) : ""}</button>`;
+    const minus = [...bigSteps].sort((a, b) => b - a).map(s => btn(-s)).join("") + btn(-1);
+    const plus = btn(1) + [...bigSteps].sort((a, b) => a - b).map(s => btn(s)).join("");
+    return `<div class="Stepper ${cls}" data-stepper="${id}" data-min="${min}" data-max="${max}">${minus}<input type="number" inputmode="numeric" value="${val}" class="${val > min ? "isActive" : ""}">${plus}</div>`;
+}
+function SetStepper(el, raw) {
+    const min = +el.dataset.min, max = +el.dataset.max, id = el.dataset.stepper;
+    const v = Math.min(max, Math.max(min, parseInt(raw, 10) || 0));
+    if (id.startsWith("b")) state.basket[id.slice(1)] = v;
+    else state[id] = v;
+}
+function PickItem(i) {
+    if (i === "custom") return { name: state.name || "Custom item", eff: "", price: state.price ?? 0, slots: state.slots ?? 1 };
+    const it = items[i];
+    return { ...it, price: state.price ?? it.price, slots: state.slots ?? it.slots };
+}
+function ModeSeg(mode, it) {
+    return `<div class="Seg" data-seg="mode">
+        <button data-val="add" class="${mode === "add" ? "isActive" : ""}">Add</button>
+        <button data-val="buy" class="${mode === "buy" ? "isActive" : ""}">Buy${it ? " · " + it.price + " gp" : ""}</button>
+        <button data-val="supply" class="${mode === "supply" ? "isActive" : ""}" ${char.supplies ? "" : "disabled"}>Supply (${char.supplies})</button>
+    </div>`;
+}
+function ConfirmLabel(mode, qty, it) {
+    if (mode === "buy" && it) return "Buy (" + it.price * qty + " gp)";
+    return { add: "Add", buy: "Buy", supply: "Use supply" }[mode] + (qty > 1 ? " ×" + qty : "");
+}
+function Toast(msg) {
+    const t = $("#Toast"); t.textContent = msg; t.classList.add("isOpen");
+    clearTimeout(Toast.t); Toast.t = setTimeout(() => t.classList.remove("isOpen"), 1800);
+}
+function Commit(lines, mode) {
+    const c = Cost(lines, mode);
+    char.gold -= c.gold; char.supplies -= c.supplies; char.openSlots -= c.slots;
+    Toast((mode === "buy" ? "Bought " : "Added ") + lines.map(([it, q]) => (q > 1 ? q + "× " : "") + it.name).join(", "));
+}
+function SearchAndFilters() {
+    return `<input class="Search" id="SearchBox" placeholder="Search items..." value="${esc(state.search)}">
+    <div class="Filters">${cats.map(c => `<button data-filter="${c}" class="${state.filter === c ? "isActive" : ""}">${c}</button>`).join("")}</div>`;
+}
+function NewItemPanel(text) {
+    return `<div class="Panel"><div class="PanelHead">New item</div><div class="PanelBody">
+        <p class="NewItemText">${text}</p><button class="Btn" style="width:100%" data-act="custom">Create item</button></div></div>`;
+}
+
+//Option A
+function RenderA() {
+    const rows = Visible().map(it => {
+        const open = state.openRow === it.i;
+        let html = `<tr class="${open ? "isOpen" : ""}"><td>${it.name}</td><td class="Eff">${it.eff || "<span class='Muted'>—</span>"}</td>
+            <td class="Num">${it.slots}</td><td class="Num">${it.price} gp</td>
+            <td class="Num"><button class="Btn ${open ? "Dark" : ""}" data-toggle="${it.i}">${open ? "Close" : "Add"}</button></td></tr>`;
+        if (open) {
+            const pick = PickItem(it.i);
+            const c = Cost([[pick, state.qty]], state.mode);
+            html += `<tr class="Expander"><td colspan="5"><div class="ExpanderInner">
+                <div class="Field"><label>Amount</label>${Stepper("qty", state.qty)}</div>
+                <div class="Field"><label>Slots</label>${Stepper("slots", pick.slots, 0, 10)}</div>
+                <div class="Field"><label>How</label>${ModeSeg(state.mode)}</div>
+                ${state.mode === "buy" ? `<div class="Field"><label>Price (gp)</label>${Stepper("price", pick.price, 0, 9999, "isWide", [10])}</div>` : ""}
+                <div class="Spacer"></div>
+                <button class="Btn Dark" data-confirm="${it.i}" ${Blocked(c) ? "disabled" : ""}>${ConfirmLabel(state.mode, state.qty, pick)}</button>
+            </div></td></tr>`;
+        }
+        return html;
+    }).join("");
+    const customOpen = state.openRow === "custom";
+    const customRow = `<tr class="CustomRow ${customOpen ? "isOpen" : ""}"><td>+ Custom item</td><td class="Eff Muted">Your own item; set its stats after adding.</td><td class="Num">–</td><td class="Num">–</td>
+        <td class="Num"><button class="Btn ${customOpen ? "Dark" : ""}" data-toggle="custom">${customOpen ? "Close" : "Create"}</button></td></tr>` +
+        (customOpen ? `<tr class="Expander"><td colspan="5"><div class="ExpanderInner">
+            <div class="Field"><label>Name</label><input type="text" placeholder="Grandfather's lute" value="${esc(state.search)}"></div>
+            <div class="Field"><label>Item size</label>${Stepper("qty", state.qty, 1, 4)}</div>
+            <div class="Spacer"></div>
+            <button class="Btn Ghost" data-act="customDone">Add as is</button>
+            <button class="Btn Dark" data-act="customDone">Add & edit stats</button>
+        </div></td></tr>` : "");
+    return `<div class="Note"><b>A — Inline expand.</b> The ADD button opens a strip under its row instead of a modal, with steppers for amount and slots and Add / Buy / Supply as one segmented control. Picking Buy shows an editable price, and the button shows the total. The custom item is the first row of the table, and its name is pre-filled from the search box.
+        <ul><li>No modal, and the list stays in view.</li><li>Haggled prices and odd-sized items can be set before adding.</li><li>The "New item" card is gone, which frees the left column.</li></ul></div>
+    <div class="Panel"><div class="PanelHead">From the DURF manual <small>${Visible().length} items</small></div><div class="PanelBody">
+        ${SearchAndFilters()}
+        <table class="Items"><thead><tr><th>Name</th><th class="Eff">Effect</th><th class="Num">Slots</th><th class="Num">Price</th><th></th></tr></thead>
+        <tbody>${customRow}${rows}</tbody></table></div></div>`;
+}
+
+//Option B
+function RenderB() {
+    const vis = Visible();
+    const isCustom = state.selected === "custom";
+    const it = isCustom ? null : items[state.selected];
+    const list = `<div class="ListItem ${isCustom ? "isActive" : ""}" data-select="custom"><b style="font-family:UnageoBold">+ Custom item</b><span></span><span></span></div>` +
+        vis.map(v => `<div class="ListItem ${state.selected === v.i ? "isActive" : ""}" data-select="${v.i}"><span>${v.name}</span><span class="Num">${v.slots}</span><span class="Num">${v.price} gp</span></div>`).join("");
+    let detail;
+    if (isCustom) {
+        detail = `<div class="Panel Detail"><div class="PanelHead">Custom item</div><div class="PanelBody">
+            <div class="Field"><label>Name</label><input type="text" placeholder="Grandfather's lute"></div>
+            <div class="DetailRow"><span>Item size</span>${Stepper("qty", state.qty, 1, 4)}</div>
+            <div class="DetailRow"><span>Magical item</span><div class="Seg"><button class="isActive">No</button><button>Yes</button></div></div>
+            <div class="DetailRow"><span>Broken/worn</span><div class="Seg"><button class="isActive">No</button><button>Yes</button></div></div>
+            <div class="Row" style="justify-content:flex-end;margin-top:12px"><button class="Btn Dark" data-act="customDone">Add to inventory</button></div>
+        </div></div>`;
+    } else {
+        const c = Cost([[it, state.qty]], state.mode);
+        detail = `<div class="Panel Detail"><div class="PanelHead">Item</div><div class="PanelBody">
+            <h3>${it.name}</h3><p class="Effect">${it.eff || "No special effect."}</p>
+            <div class="StatGrid"><div><b>${it.slots}</b><small>Slots</small></div><div><b>${it.price}</b><small>Gold</small></div><div><b>${it.dmg ?? it.armor ?? "–"}</b><small>${it.armor ? "Armor" : "Damage"}</small></div></div>
+            <div class="DetailRow"><span>Amount</span>${Stepper("qty", state.qty)}</div>
+            <div class="DetailRow"><span>How</span>${ModeSeg(state.mode, it)}</div>
+            <div class="DetailRow"><div class="Summary">${SummaryHTML(c)}</div>
+                <button class="Btn Dark" data-confirm="${it.i}" ${Blocked(c) ? "disabled" : ""}>${ConfirmLabel(state.mode, state.qty)}</button></div>
+        </div></div>`;
+    }
+    return `<div class="Note"><b>B — Detail pane.</b> A compact list on the left and a detail card on the right, built from the same rows as the item panel (stepper, NO/YES segments). Clicking a row selects it and the card fills in. The custom item uses the same card with editable fields.
+        <ul><li>Shows full stats before you add, including damage and armor.</li><li>Uses the visual language of the item inspect modal.</li><li>On mobile the card stacks under the list, so it needs a scroll or a sheet.</li></ul></div>
+    <div class="Split"><div class="Panel"><div class="PanelHead">From the DURF manual <small>${vis.length} items</small></div><div class="PanelBody">
+        ${SearchAndFilters()}<div class="List">${list}</div></div></div>${detail}</div>`;
+}
+
+//Option C
+function RenderC() {
+    const rows = Visible().map(it => `<tr><td>${it.name}</td><td class="Eff">${it.eff || "<span class='Muted'>—</span>"}</td>
+        <td class="Num">${it.slots}</td><td class="Num">${it.price} gp</td><td class="Num"><button class="Btn" data-modal="${it.i}">Add</button></td></tr>`).join("");
+    return `<div class="Note"><b>C — Restyled modal.</b> The current layout and flow are unchanged, but the modal is redrawn in the sheet's own style: a black header bar, steppers for amount and slots, and a segmented control instead of radio buttons. Picking Buy shows an editable price with the manual price as a hint, and the button shows the total. Create item opens the same modal with a name field.
+        <ul><li>Smallest change to the code.</li><li>One modal for both manual and custom items.</li><li>Still a modal per item, so adding several items means many clicks.</li></ul></div>
+    <div class="TwoCol">${NewItemPanel("Make your own item and set its stats in the item panel.")}
+    <div class="Panel"><div class="PanelHead">From the DURF manual <small>${Visible().length} items</small></div><div class="PanelBody">
+        ${SearchAndFilters()}
+        <table class="Items"><thead><tr><th>Name</th><th class="Eff">Effect</th><th class="Num">Slots</th><th class="Num">Price</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div></div>`;
+}
+function RenderModal(i) {
+    const isCustom = i === "custom";
+    const pick = PickItem(i);
+    const c = Cost([[pick, state.qty]], state.mode);
+    const advised = isCustom ? "" : `<small class="Advised">Manual price: ${items[i].price} gp${pick.price !== items[i].price ? ` · <button class="LinkBtn" data-act="resetPrice">reset</button>` : ""}</small>`;
+    $("#Modal").innerHTML = `<div class="PanelHead">${isCustom ? "New item" : pick.name}</div><div class="PanelBody">
+        ${isCustom
+            ? `<div class="DetailRow"><span>Name</span><input type="text" id="CustomName" class="NameInput" placeholder="Grandfather's lute" value="${esc(state.name || "")}"></div>`
+            : `<p class="Effect">${pick.eff || "No special effect."}</p>`}
+        <div class="DetailRow"><span>Amount</span>${Stepper("qty", state.qty)}</div>
+        <div class="DetailRow"><span>Slots</span>${Stepper("slots", pick.slots, 0, 10)}</div>
+        <div class="DetailRow"><span>How</span>${ModeSeg(state.mode)}</div>
+        ${state.mode === "buy" ? `<div class="DetailRow"><span class="PriceLabel">Price each<br>${advised}</span>${Stepper("price", pick.price, 0, 9999, "isWide", [10])}</div>` : ""}
+        </div>
+        <div class="ModalFoot"><button class="Btn Ghost" data-act="closeModal">Cancel</button><button class="Btn Dark" data-confirm="${i}" ${Blocked(c) ? "disabled" : ""}>${ConfirmLabel(state.mode, state.qty, pick)}</button></div>`;
+    $("#Scrim").classList.add("isOpen");
+    $("#Scrim").dataset.item = i;
+}
+
+//Option D
+function RenderD() {
+    const rows = Visible().map(it => {
+        const q = state.basket[it.i] || 0;
+        return `<tr><td>${it.name}</td><td class="Eff">${it.eff || "<span class='Muted'>—</span>"}</td>
+        <td class="Num">${it.slots}</td><td class="Num">${it.price} gp</td>
+        <td class="Num">${Stepper("b" + it.i, q, 0, 10, "MiniStepper " + (q ? "hasQty" : ""))}</td></tr>`;
+    }).join("");
+    return `<div class="Note"><b>D — Basket.</b> Each row has a stepper instead of an ADD button. Anything above 0 goes into a bar along the bottom that totals gold and slots, with one Add / Buy / Supply choice for the whole lot. It suits a shopping trip in town or a GM handing out loot.
+        <ul><li>Several items in one confirm, with one total.</li><li>The slot warning covers the whole purchase, not one item at a time.</li><li>Adding a single item takes two clicks, the same as now.</li></ul></div>
+    <div class="TwoCol">${NewItemPanel("Make your own item and set its stats in the item panel.")}
+    <div class="Panel"><div class="PanelHead">From the DURF manual <small>${Visible().length} items</small></div><div class="PanelBody">
+        ${SearchAndFilters()}
+        <table class="Items"><thead><tr><th>Name</th><th class="Eff">Effect</th><th class="Num">Slots</th><th class="Num">Price</th><th class="Num">Amount</th></tr></thead><tbody>${rows}</tbody></table></div></div></div>`;
+}
+function RenderBasket() {
+    const b = $("#Basket");
+    const lines = Object.entries(state.basket).filter(([, q]) => q > 0).map(([i, q]) => [items[i], q]);
+    if (state.opt !== "D" || !lines.length) { b.classList.remove("isOpen"); return; }
+    const c = Cost(lines, state.mode);
+    b.innerHTML = `<div class="Chips">${lines.map(([it, q]) => `<span>${q}× ${it.name}</span>`).join("")}</div>
+        <div class="Summary">${SummaryHTML(c)}</div>${ModeSeg(state.mode)}
+        <button class="Btn Ghost" data-act="clearBasket">Clear</button>
+        <button class="Btn" data-act="commitBasket" ${Blocked(c) ? "disabled" : ""}>${ConfirmLabel(state.mode, 1)} all</button>`;
+    b.classList.add("isOpen");
+}
+
+//Option E
+function RenderE() {
+    const rows = Visible().map(it => {
+        const open = state.openRow === it.i;
+        const c = Cost([[it, state.qty]], state.mode);
+        return `<tr><td>${it.name}</td><td class="Eff">${it.eff || "<span class='Muted'>—</span>"}</td>
+        <td class="Num">${it.slots}</td>
+        <td class="ActCell"><div class="SplitBtn"><button class="Btn" data-quick="add:${it.i}">Add</button><button class="Btn Buy" data-quick="buy:${it.i}" ${it.price > char.gold ? "disabled" : ""}>Buy ${it.price} gp</button></div><button class="More" data-toggle="${it.i}" title="Amount or supply">⋯</button>
+            <div class="QtyPop ${open ? "isOpen" : ""}">
+                <div class="Row" style="justify-content:space-between"><b style="font-family:UnageoBold">Amount</b>${Stepper("qty", state.qty)}</div>
+                ${ModeSeg(state.mode, it)}
+                <div class="Summary">${SummaryHTML(c)}</div>
+                <button class="Btn Dark" data-confirm="${it.i}" ${Blocked(c) ? "disabled" : ""}>${ConfirmLabel(state.mode, state.qty)}</button>
+            </div></td></tr>`;
+    }).join("");
+    return `<div class="Note"><b>E — One-click buttons.</b> The common cases need no dialog: <b>Add</b> (free) and <b>Buy · price</b> each act in one click, with a toast that confirms. The ⋯ button opens a small popover for an amount above 1 or for paying with a supply. The price column moves into the Buy button. A Buy you can't afford is disabled.
+        <ul><li>Fastest for the common case.</li><li>Easy to misclick, so it needs an Undo in the toast.</li><li>The custom item stays in its own card.</li></ul></div>
+    <div class="TwoCol">${NewItemPanel("Make your own item and set its stats in the item panel.")}
+    <div class="Panel"><div class="PanelHead">From the DURF manual <small>${Visible().length} items</small></div><div class="PanelBody">
+        ${SearchAndFilters()}
+        <table class="Items"><thead><tr><th>Name</th><th class="Eff">Effect</th><th class="Num">Slots</th><th class="Num"></th></tr></thead><tbody>${rows}</tbody></table></div></div></div>`;
+}
+
+//Render
+function Render(keepFocus) {
+    const renderers = { A: RenderA, B: RenderB, C: RenderC, D: RenderD, E: RenderE };
+    const caret = keepFocus ? $("#SearchBox")?.selectionStart : null;
+    $("#Stage").innerHTML = renderers[state.opt]();
+    $("#CharState").textContent = `${char.name} · ${char.gold} gp · ${char.openSlots} open slots · ${char.supplies} supplies`;
+    document.querySelectorAll("#OptionTabs button").forEach(b => b.classList.toggle("isActive", b.dataset.opt === state.opt));
+    RenderBasket();
+    if ($("#Scrim").classList.contains("isOpen")) RenderModal($("#Scrim").dataset.item);
+    if (keepFocus) { const s = $("#SearchBox"); s.focus(); s.setSelectionRange(caret, caret); }
+}
+function ResetPick() { state.qty = 1; state.mode = "add"; state.price = null; state.slots = null; state.name = ""; }
+
+//Events
+document.addEventListener("input", e => {
+    if (e.target.id === "SearchBox") { state.search = e.target.value; Render(true); }
+    if (e.target.id === "CustomName") state.name = e.target.value;
+});
+document.addEventListener("change", e => {
+    const st = e.target.closest("[data-stepper]");
+    if (st && e.target.tagName === "INPUT") { SetStepper(st, e.target.value); Render(); }
+});
+document.addEventListener("keydown", e => {
+    if (e.key === "Enter" && e.target.closest("[data-stepper]")) e.target.blur();
+});
+document.addEventListener("click", e => {
+    const t = e.target.closest("button, [data-select]");
+    if (!t) { if (e.target.id === "Scrim") $("#Scrim").classList.remove("isOpen"); return; }
+    const d = t.dataset;
+    if (d.opt) { state.opt = d.opt; state.openRow = null; state.basket = {}; ResetPick(); $("#Scrim").classList.remove("isOpen"); }
+    else if (d.filter) state.filter = d.filter;
+    else if (d.toggle !== undefined) {
+        const key = d.toggle === "custom" ? "custom" : +d.toggle;
+        state.openRow = state.openRow === key ? null : key; ResetPick();
+    }
+    else if (d.select !== undefined) { state.selected = d.select === "custom" ? "custom" : +d.select; ResetPick(); }
+    else if (d.modal !== undefined) { ResetPick(); RenderModal(+d.modal); return; }
+    else if (d.step) {
+        const st = t.parentElement;
+        SetStepper(st, (parseInt(st.querySelector("input").value, 10) || 0) + +d.step);
+    }
+    else if (t.parentElement.dataset.seg === "mode" && d.val) state.mode = d.val;
+    else if (d.confirm !== undefined) {
+        Commit([[PickItem(d.confirm), state.qty]], state.mode);
+        state.openRow = null; ResetPick(); $("#Scrim").classList.remove("isOpen");
+    }
+    else if (d.quick) { const [mode, i] = d.quick.split(":"); Commit([[items[i], 1]], mode); }
+    else if (d.act === "closeModal") { $("#Scrim").classList.remove("isOpen"); return; }
+    else if (d.act === "custom" && state.opt === "C") { ResetPick(); RenderModal("custom"); $("#CustomName").focus(); return; }
+    else if (d.act === "custom") Toast("Opens the item panel with a blank item");
+    else if (d.act === "resetPrice") state.price = null;
+    else if (d.act === "customDone") { Toast("Custom item added"); state.openRow = null; ResetPick(); }
+    else if (d.act === "clearBasket") state.basket = {};
+    else if (d.act === "commitBasket") {
+        Commit(Object.entries(state.basket).filter(([, q]) => q > 0).map(([i, q]) => [items[i], q]), state.mode);
+        state.basket = {}; ResetPick();
+    }
+    else return;
+    Render();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("#Scrim").classList.remove("isOpen"); });
+
+Render();
+</script>
+</body>
+</html>

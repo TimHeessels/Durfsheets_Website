@@ -6,7 +6,8 @@ import { SafeParseInt } from './helpers.js?v=54';
 //With 'options' it steps through the list and the value box is read-only.
 //'isActive' decides when the value box is highlighted (defaults to value > min).
 //'bigSteps' (e.g. [10, 100]) adds extra -/+ buttons for larger jumps, 'wide' widens the value box.
-export function CreateStepper(container, { min = 0, max = 99, value = min, onChange = null, options = null, format = null, isActive = null, bigSteps = [], wide = false } = {}) {
+//'live' reports typed values on every keystroke instead of on blur.
+export function CreateStepper(container, { min = 0, max = 99, value = min, onChange = null, options = null, format = null, isActive = null, bigSteps = [], wide = false, live = false } = {}) {
     container.classList.add('ValueStepper');
     container.classList.toggle('isWide', wide);
     container.innerHTML = '';
@@ -51,10 +52,13 @@ export function CreateStepper(container, { min = 0, max = 99, value = min, onCha
     function Render() {
         var shownValue = GetValue();
         input.value = format ? format(shownValue) : shownValue;
+        RenderState();
+    }
+    function RenderState() {
         stepButtons.forEach(stepButton => {
             stepButton.button.disabled = stepButton.step < 0 ? currentIndex <= min : currentIndex >= max;
         });
-        input.classList.toggle('isActive', isActive ? isActive(shownValue) : currentIndex > min);
+        input.classList.toggle('isActive', isActive ? isActive(GetValue()) : currentIndex > min);
     }
     function SetIndex(newIndex, notify) {
         var clamped = Clamp(newIndex);
@@ -72,6 +76,18 @@ export function CreateStepper(container, { min = 0, max = 99, value = min, onCha
         //Invalid or empty input keeps the current value
         input.addEventListener('change', () => isNaN(parseInt(input.value, 10)) ? Render() : SetIndex(input.value, true));
         input.addEventListener('blur', () => Render());
+        if (live)
+            input.addEventListener('input', () => {
+                if (isNaN(parseInt(input.value, 10)))
+                    return;
+                var clamped = Clamp(input.value);
+                if (clamped == currentIndex)
+                    return;
+                currentIndex = clamped;
+                RenderState();
+                if (onChange)
+                    onChange(GetValue());
+            });
         input.addEventListener('keydown', (event) => {
             if (event.key === 'Enter') {
                 event.preventDefault();

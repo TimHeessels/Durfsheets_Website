@@ -7,6 +7,7 @@ import {
 } from '../core/constants.js?v=54';
 import { presets, session, character } from '../core/state.js?v=54';
 import d20 from '../lib/d20.js?v=54';
+import { CreateToggle, CreateSegmented } from '../lib/value-controls.js?v=54';
 
 //Character type for new characters
 export const dropdownsCharTypes = ["Player", "Pet", "Hireling", "Vehicle", "Storage"];
@@ -29,14 +30,37 @@ export function InitCharacterGeneratorUI() {
         console.error("Character generator: host page is missing required element id(s): " + missing.join(", ")
             + ". See the host page contract in js/features/character-generator.js.");
 
-    var reroll = document.getElementById("RerollCharacterGeneration");
-    if (reroll)
-        reroll.addEventListener("click", function () { AskWhatToReroll(); });
+    [
+        { id: "RandomCharacterName", flag: "name" },
+        { id: "RerollCharacterStats", flag: "stats" },
+        { id: "RerollCharacterTrait", flag: "trait" },
+        { id: "RerollCharacterItems", flag: "items" },
+    ].forEach(function (rerollButton) {
+        var button = document.getElementById(rerollButton.id);
+        if (!button)
+            return;
+        button.title = i18next.t('new_character.reroll_' + rerollButton.flag);
+        button.setAttribute('aria-label', button.title);
+        button.addEventListener("click", function () {
+            var flags = GetDefaultRerollFlags();
+            flags[rerollButton.flag] = true;
+            GenerateCharacter(flags);
+        });
+    });
 
     ['GenerateStartingTrait', 'GenerateStartingItems'].forEach(function (toggleID) {
         var toggle = document.getElementById(toggleID);
-        if (toggle)
+        if (!toggle)
+            return;
+        if (toggle.tagName == "INPUT")
             toggle.addEventListener("change", function () { GenerateCharacter(); });
+        else
+            generationToggles[toggleID] = CreateToggle(toggle, {
+                value: true,
+                yesLabel: i18next.t('short_words.yes'),
+                noLabel: i18next.t('short_words.no'),
+                onChange: function () { GenerateCharacter(); }
+            });
     });
 
     var typeString = document.getElementById('DropdownTypeNewCharacterString');
@@ -88,7 +112,7 @@ export function SetNewCharacterType(characterType) {
     document.getElementById('NewHirelingProfession').style.display = characterType == "Hireling" ? "block" : "none";
     document.getElementById('NewPlayerArchetype').style.display = characterType == "Player" ? "block" : "none";
     document.getElementById('NewPlayerGenerationOptions').style.display = characterType == "Player" ? "block" : "none";
-    GenerateCharacter({ stats: true, items: true, name: true });
+    GenerateCharacter({ stats: true, trait: true, items: true, name: true });
 }
 
 var generatedCharacterInfo = {};
@@ -115,18 +139,59 @@ var rolledBackground = null;
 var rolledQuirk = null;
 
 function GetDefaultRerollFlags() {
-    return { stats: false, items: false, name: false };
+    return { stats: false, trait: false, items: false, name: false };
+}
+
+//Card reroll buttons only show where there is something to reroll
+function UpdateRerollButtons(characterType, hirelingProfession) {
+    var isPlayer = characterType == "Player";
+    var visibility = {
+        RandomCharacterName: isPlayer || characterType == "Pet",
+        RerollCharacterStats: isPlayer || characterType == "Pet" || characterType == "Hireling",
+        RerollCharacterTrait: (isPlayer && GenerateTraitEnabled()) || characterType == "Hireling",
+        RerollCharacterItems: (isPlayer && GenerateItemsEnabled())
+            || (characterType == "Hireling" && hirelingProfession != dropdownsHirlingProfessions[0]),
+    };
+    for (const [buttonID, isVisible] of Object.entries(visibility)) {
+        var button = document.getElementById(buttonID);
+        if (button)
+            button.hidden = !isVisible;
+    }
+
+    var statsButton = document.getElementById('RerollCharacterStats');
+    if (statsButton) {
+        statsButton.title = i18next.t(!isPlayer ? 'new_character.reroll_skill'
+            : GenerateTraitEnabled() ? 'new_character.reroll_stats' : 'new_character.reroll_stats_only');
+        statsButton.setAttribute('aria-label', statsButton.title);
+    }
 }
 
 //Generation toggles, Player only
-function GenerateTraitEnabled() {
-    var toggle = document.getElementById('GenerateStartingTrait');
+var generationToggles = {};
+
+function GenerationToggleEnabled(toggleID) {
+    if (generationToggles[toggleID])
+        return generationToggles[toggleID].getValue();
+    var toggle = document.getElementById(toggleID);
     return toggle == null || toggle.checked;
 }
 
-function GenerateItemsEnabled() {
-    var toggle = document.getElementById('GenerateStartingItems');
-    return toggle == null || toggle.checked;
+function GenerateTraitEnabled() { return GenerationToggleEnabled('GenerateStartingTrait'); }
+function GenerateItemsEnabled() { return GenerationToggleEnabled('GenerateStartingItems'); }
+
+//Selected option buttons
+const optionGroups = [
+    { stringID: 'DropdownTypeNewCharacterString', buttonPrefix: 'DropdownTypeNewCharacter', options: dropdownsCharTypes },
+    { stringID: 'DropdownNewHirelingTypeString', buttonPrefix: 'DropdownNewHirelingType', options: dropdownsHirlingProfessions },
+    { stringID: 'DropdownNewPlayerArchetypeString', buttonPrefix: 'DropdownNewPlayerArchetype', options: dropdownsPlayerArchetypes },
+];
+
+function MarkSelectedOptions() {
+    optionGroups.forEach(group => {
+        var selected = document.getElementById(group.stringID)?.dataset.typeReference;
+        group.options.forEach(option =>
+            document.getElementById(group.buttonPrefix + option)?.setAttribute('aria-pressed', option == selected));
+    });
 }
 
 //Roll a belongings set into its bucket, keeping what is already there
@@ -158,57 +223,12 @@ function NotifyCharacterGenerated() {
         onCharacterGenerated(generatedCharacterInfo, generatedCharacterBasicInfo);
 }
 
-//Ask which parts of the character to reroll
-function AskWhatToReroll() {
-    let characterType = document.getElementById('DropdownTypeNewCharacterString').dataset.typeReference;
-    if (characterType == null || characterType == "" || characterType == "player")
-        characterType = "Player";
-
-    var axes = [{ key: 'stats', label: i18next.t('reroll_axis.stats'), checked: true }];
-    if (characterType != "Player" || GenerateItemsEnabled())
-        axes.push({ key: 'items', label: i18next.t('reroll_axis.items'), checked: true });
-    axes.push({ key: 'name', label: i18next.t('reroll_axis.name'), checked: false });
-
-    var htmlText = '<div style="text-align:left">';
-    axes.forEach(axis => {
-        htmlText += '<label><input type="checkbox" id="rerollAxis_' + axis.key + '"'
-            + (axis.checked ? ' checked' : '') + '> ' + axis.label + '</label><br>';
-    });
-    htmlText += '</div>';
-
-    Swal.fire({
-        title: i18next.t('popups.reroll_what_title'),
-        html: htmlText,
-        focusConfirm: false,
-        showCancelButton: true,
-        confirmButtonText: i18next.t('reroll_character_generation'),
-        cancelButtonText: i18next.t('short_words.cancel'),
-        preConfirm: () => {
-            var flags = GetDefaultRerollFlags();
-            var picked = false;
-            axes.forEach(axis => {
-                var box = document.getElementById('rerollAxis_' + axis.key);
-                flags[axis.key] = box != null && box.checked;
-                if (flags[axis.key])
-                    picked = true;
-            });
-            if (!picked) {
-                Swal.showValidationMessage(i18next.t('popups.reroll_nothing_selected'));
-                return false;
-            }
-            return flags;
-        }
-    }).then((result) => {
-        if (result.isConfirmed)
-            GenerateCharacter(result.value);
-    });
-}
-
 export function GenerateCharacter(reroll = null) {
     reroll = reroll || GetDefaultRerollFlags();
     let characterType = document.getElementById('DropdownTypeNewCharacterString').dataset.typeReference;
     if (characterType == null || characterType == "" || characterType == "player")
         characterType = "Player";
+    MarkSelectedOptions();
 
     //Keep the name so switching archetype does not discard a typed one
     var typedName = document.getElementById('modalCharacterName').textContent;
@@ -255,9 +275,12 @@ export function GenerateCharacter(reroll = null) {
         rolledArchetypeGearKey = null;
         rolledHighestStat = null;
         rolledHirelingGear = null;
+        generatedGearChoice = 0;
+    }
+    if (reroll.trait) {
+        rolledTraitID = null;
         rolledBackground = null;
         rolledQuirk = null;
-        generatedGearChoice = 0;
     }
     if (playerArchetype != rolledGearChoiceArchetype) {
         generatedGearChoice = 0;
@@ -302,15 +325,13 @@ export function GenerateCharacter(reroll = null) {
     generatedCharacterInfo['Items'] = {};
     generatedCharacterInfo['Traits'] = {};
 
-    document.getElementById('characterGenTraitPreviewText').innerHTML = i18next.t('short_words.none');
-    document.getElementById('characterGenStatPreviewText').innerHTML = i18next.t('short_words.none');
-    document.getElementById('characterGenEquipmentPreviewText').innerHTML = i18next.t('short_words.none');
+    var traitPreview = [];
+    var highlightedStats = [];
+    ClearChoiceHosts();
 
     if (characterType == "Player") {
         var traitsEnabled = GenerateTraitEnabled();
         var itemsEnabled = GenerateItemsEnabled();
-
-        document.getElementById('characterGenEquipmentPreviewText').innerHTML = generatedCharacterInfo['Gold'] + " " + i18next.t('gold_title');
 
         generatedCharacterInfo['Archetype'] = playerArchetype;
 
@@ -324,7 +345,9 @@ export function GenerateCharacter(reroll = null) {
                 });
                 rolledTraitID = traitPool[Math.floor(Math.random() * traitPool.length)];
             }
-            generatedCharacterInfo['Traits'][GetUniqueID()] = BuildGeneratorTrait(rolledTraitID);
+            var randomTrait = BuildGeneratorTrait(rolledTraitID);
+            generatedCharacterInfo['Traits'][GetUniqueID()] = randomTrait;
+            traitPreview.push(TraitPreviewEntry(randomTrait, i18next.t('new_character.source_random')));
 
             if (playerArchetype != "None") {
                 var archetypeData = presets.databaseCharacterGenerator['archetypes']['archetype_' + playerArchetype.toLocaleLowerCase()];
@@ -333,22 +356,14 @@ export function GenerateCharacter(reroll = null) {
                     archetypeTraitList = archetypeData['traits'];
 
                 archetypeTraitList.forEach(element => {
-                    generatedCharacterInfo['Traits'][GetUniqueID()] = BuildGeneratorTrait(element);
+                    var archetypeTrait = BuildGeneratorTrait(element);
+                    generatedCharacterInfo['Traits'][GetUniqueID()] = archetypeTrait;
+                    traitPreview.push(TraitPreviewEntry(archetypeTrait, ArchetypeLabel(playerArchetype)));
                 });
             }
 
             if (GetTraitTriggerKey('no_lightdice_check_trigger', generatedCharacterInfo['Traits']) != null)
                 generatedCharacterBasicInfo['exemptFromLightDice'] = true;
-
-            //Display list of all traits
-            var htmlText = "<ul>";
-            for (const [key, value] of Object.entries(generatedCharacterInfo['Traits'])) {
-                htmlText += "<li style='list-style-type: disc;'>";
-                htmlText += value['TraitName'] + ": " + value['TraitEffect'];
-                htmlText += "</li>";
-            }
-            htmlText += "</ul>";
-            document.getElementById('characterGenTraitPreviewText').innerHTML = htmlText;
         }
 
         const values = characterStats.map(stat => rolledStats[stat]);
@@ -365,76 +380,248 @@ export function GenerateCharacter(reroll = null) {
             const tiedStats = GetHighestStats(values);
             if (rolledHighestStat == null || !tiedStats.includes(rolledHighestStat))
                 rolledHighestStat = tiedStats[Math.floor(Math.random() * tiedStats.length)];
+            if (playerArchetype == "None")
+                highlightedStats = tiedStats;
 
             //Display the correct item list for highest stat, or class if selected other than None
             DisplaySelectedItemGenType(generatedCharacterInfo['Archetype'] == "None" ? rolledHighestStat : generatedCharacterInfo['Archetype'], values);
         }
         else {
             generatedCharacterInfo['Gold'] = 0;
-            document.getElementById('characterGenEquipmentPreviewText').innerHTML = i18next.t('short_words.none');
+            RenderEquipmentPreview([]);
         }
-
-        //Display generated stats
-        document.getElementById('characterGenStatPreviewText').innerHTML = '<ul><li style="list-style-type: disc;">STR: ' + generatedCharacterInfo['Stats']['STR']
-            + '</li><li style="list-style-type: disc;">DEX: ' + generatedCharacterInfo['Stats']['DEX']
-            + '</li><li style="list-style-type: disc;">WIL: ' + generatedCharacterInfo['Stats']['WIL'] + "</li></ul>";
     }
-    else if (characterType == "Hireling") {
-        if (rolledHirelingGear == null)
-            rolledHirelingGear = {};
+    else {
+        var hirelingEquipment = [];
+        if (characterType == "Hireling") {
+            if (rolledHirelingGear == null)
+                rolledHirelingGear = {};
 
-        if (generatedCharacterBasicInfo['HirelingProffesion'] == "Warrior") {
-            if (rolledHirelingGear['warrior'] == null)
-                rolledHirelingGear['warrior'] = [GetRandomShopItemKey('weapon'), GetRandomShopItemKey('armor')];
-            var warriorGear = rolledHirelingGear['warrior'];
-            var warriorGearNames = [];
-            warriorGear.forEach(itemKey => {
-                if (itemKey == null)
-                    return;
-                generatedCharacterInfo['Items'][GetUniqueID()] = GetPresetItemByKey(itemKey);
-                warriorGearNames.push(i18next.t('preset_items.' + itemKey + '_name'));
-            });
-            document.getElementById('characterGenEquipmentPreviewText').innerHTML = FormatListToReadable(warriorGearNames);
-        }
-
-        if (generatedCharacterBasicInfo['HirelingProffesion'] == "Magic_user") {
-            if (rolledHirelingGear['spellbook'] == null)
-                rolledHirelingGear['spellbook'] = GenerateRandomSpellbook();
-            var randomSpellbook = rolledHirelingGear['spellbook'];
-            generatedCharacterInfo['Items'][GetUniqueID()] = randomSpellbook;
-
-            var spellNames = [];
-            for (const [spellKey, currentSpell] of Object.entries(randomSpellbook['Spells'])) {
-                spellNames.push(currentSpell['SpellName']);
-                //currentSpell['SpellEffect']
-                //currentSpell['SpellLevel']
+            if (generatedCharacterBasicInfo['HirelingProffesion'] == "Warrior") {
+                if (rolledHirelingGear['warrior'] == null)
+                    rolledHirelingGear['warrior'] = [GetRandomShopItemKey('weapon'), GetRandomShopItemKey('armor')];
+                rolledHirelingGear['warrior'].forEach(itemKey => {
+                    if (itemKey == null)
+                        return;
+                    var warriorItem = GetPresetItemByKey(itemKey);
+                    generatedCharacterInfo['Items'][GetUniqueID()] = warriorItem;
+                    hirelingEquipment.push(ItemPreviewEntry(warriorItem, null));
+                });
             }
-            document.getElementById('characterGenEquipmentPreviewText').innerHTML = i18next.t('preset_items.spellbook_name') + " " + i18next.t('containing_title') + " " + FormatListToReadable(spellNames);
+
+            if (generatedCharacterBasicInfo['HirelingProffesion'] == "Magic_user") {
+                if (rolledHirelingGear['spellbook'] == null)
+                    rolledHirelingGear['spellbook'] = GenerateRandomSpellbook();
+                generatedCharacterInfo['Items'][GetUniqueID()] = rolledHirelingGear['spellbook'];
+                hirelingEquipment.push(ItemPreviewEntry(rolledHirelingGear['spellbook'], null));
+            }
+
+            //Add background as trait
+            if (rolledBackground == null)
+                rolledBackground = Math.floor(Math.random() * hirelingPossibleBackgrounds);
+            if (rolledQuirk == null)
+                rolledQuirk = Math.floor(Math.random() * hirelingPossibleQuirks);
+
+            let newTrait = {};
+            newTrait["TraitName"] = "Background";
+            newTrait["TraitEffect"] = i18next.t('character_generation.hireling_backgrounds.background_' + rolledBackground + '_title');
+            generatedCharacterInfo['Traits'][GetUniqueID()] = newTrait;
+            traitPreview.push(TraitPreviewEntry(newTrait, null));
+
+            newTrait = {};
+            newTrait["TraitName"] = "Quirk";
+            newTrait["TraitEffect"] = i18next.t('character_generation.hireling_quirks.quirks_' + rolledQuirk + '_title');
+            generatedCharacterInfo['Traits'][GetUniqueID()] = newTrait;
+            traitPreview.push(TraitPreviewEntry(newTrait, null));
         }
-
-        //Add background as trait
-        if (rolledBackground == null)
-            rolledBackground = Math.floor(Math.random() * hirelingPossibleBackgrounds);
-        if (rolledQuirk == null)
-            rolledQuirk = Math.floor(Math.random() * hirelingPossibleQuirks);
-
-        let newTrait = {};
-        newTrait["TraitName"] = "Background";
-        newTrait["TraitEffect"] = i18next.t('character_generation.hireling_backgrounds.background_' + rolledBackground + '_title');
-        generatedCharacterInfo['Traits'][GetUniqueID()] = newTrait;
-        document.getElementById('characterGenTraitPreviewText').innerHTML = '<ul><li style="list-style-type: disc;">' + newTrait["TraitName"] + " - " + newTrait["TraitEffect"] + "</li>";
-
-        newTrait = {};
-        newTrait["TraitName"] = "Quirk";
-        newTrait["TraitEffect"] = i18next.t('character_generation.hireling_quirks.quirks_' + rolledQuirk + '_title');
-        generatedCharacterInfo['Traits'][GetUniqueID()] = newTrait;
-        document.getElementById('characterGenTraitPreviewText').innerHTML += "<li>" + newTrait["TraitName"] + " - " + newTrait["TraitEffect"] + "</li><ul>";
-
+        RenderEquipmentPreview(hirelingEquipment);
     }
-    if (characterType == "Hireling" || characterType == "Pet")
-        document.getElementById('characterGenStatPreviewText').innerHTML = '<ul><li style="list-style-type: disc;">SKILL: ' + generatedCharacterInfo['Stats']['STR'] + "</li></ul>";
 
+    RenderStatPreview(characterType, highlightedStats);
+    RenderTraitPreview(traitPreview);
+    UpdateRerollButtons(characterType, hirelingProfession);
     NotifyCharacterGenerated();
+}
+
+//Preview rendering
+function MakeElement(tagName, className = '', text = null) {
+    var element = document.createElement(tagName);
+    if (className)
+        element.className = className;
+    if (text != null)
+        element.textContent = text;
+    return element;
+}
+
+function GetPreviewHost(hostID) {
+    var host = document.getElementById(hostID);
+    if (host)
+        host.replaceChildren();
+    return host;
+}
+
+//Choice controls go to their own host, or after the equipment when the page has none
+function GetChoiceHost(hostID) {
+    return document.getElementById(hostID) ?? document.getElementById('characterGenEquipmentPreviewText');
+}
+
+function ClearChoiceHosts() {
+    GetPreviewHost('characterGenStatChoice');
+    GetPreviewHost('characterGenGearChoice');
+}
+
+function AppendPreviewNone(host) {
+    host.append(MakeElement('div', 'ItemStatText isMuted', i18next.t('short_words.none')));
+}
+
+function BuildPreviewRow(name, { detail = null, tag = null, value = null, className = '' } = {}) {
+    var row = MakeElement('div', 'ItemStatRow NewCharacterRow' + (className ? ' ' + className : ''));
+    var label = MakeElement('span', 'NewCharacterRowName', name);
+    if (detail)
+        label.append(MakeElement('small', '', detail));
+    row.append(label);
+    if (tag)
+        row.append(MakeElement('span', 'NewCharacterRowTag', tag));
+    if (value != null)
+        row.append(MakeElement('b', 'NewCharacterRowValue', value));
+    return row;
+}
+
+function StatLabel(stat) {
+    return i18next.t(stat.toLocaleLowerCase() + "_title");
+}
+
+function ArchetypeLabel(archetype) {
+    return i18next.t('new_character.archetype_names.' + archetype.toLocaleLowerCase());
+}
+
+function TraitPreviewEntry(trait, source) {
+    return { name: trait['TraitName'], effect: trait['TraitEffect'], source: source };
+}
+
+function ItemPreviewEntry(item, source) {
+    var details = [];
+    if (item['ExtraInfo'])
+        details.push(item['ExtraInfo']);
+    if (item['Spells'] && Object.keys(item['Spells']).length > 0)
+        details.push(i18next.t('new_character.spells_detail', {
+            spellList: FormatListToReadable(Object.values(item['Spells']).map(spell => spell['SpellName']))
+        }));
+    return { name: item['ItemName'], detail: details.join(' · '), source: source };
+}
+
+function RenderStatPreview(characterType, highlightedStats) {
+    var host = GetPreviewHost('characterGenStatPreviewText');
+    if (!host)
+        return;
+
+    if (characterType == "Player")
+        characterStats.forEach(stat => {
+            var isHighlighted = highlightedStats.includes(stat);
+            host.append(BuildPreviewRow(StatLabel(stat), {
+                tag: isHighlighted ? i18next.t('new_character.highest_tag') : null,
+                value: rolledStats[stat],
+                className: isHighlighted ? 'isHighlighted' : ''
+            }));
+        });
+    else if (characterType == "Hireling" || characterType == "Pet")
+        host.append(BuildPreviewRow(i18next.t('skill_title'), { value: rolledStats['STR'] }));
+    else
+        AppendPreviewNone(host);
+}
+
+function RenderTraitPreview(entries) {
+    var host = GetPreviewHost('characterGenTraitPreviewText');
+    if (!host)
+        return;
+    if (entries.length == 0) {
+        AppendPreviewNone(host);
+        return;
+    }
+    entries.forEach(entry => {
+        host.append(BuildPreviewRow(entry.name, { tag: entry.source }));
+        host.append(MakeElement('div', 'ItemStatText', entry.effect));
+    });
+}
+
+function RenderEquipmentPreview(entries, notes = []) {
+    var host = GetPreviewHost('characterGenEquipmentPreviewText');
+    if (!host)
+        return;
+    if (entries.length == 0 && notes.length == 0) {
+        AppendPreviewNone(host);
+        return;
+    }
+
+    //Identical items share a row
+    var grouped = [];
+    entries.forEach(entry => {
+        var match = grouped.find(other => other.name == entry.name && other.detail == entry.detail && other.source == entry.source);
+        if (match)
+            match.count++;
+        else
+            grouped.push(Object.assign({ count: 1 }, entry));
+    });
+    grouped.forEach(entry => host.append(BuildPreviewRow(
+        entry.count > 1 ? i18next.t('new_character.item_count', { itemName: entry.name, count: entry.count }) : entry.name,
+        { detail: entry.detail, tag: entry.source })));
+
+    notes.forEach(note => {
+        var noteText = MakeElement('div', 'ItemStatText NewCharacterNote');
+        noteText.innerHTML = note;
+        host.append(noteText);
+    });
+}
+
+function RenderStatChoice(tableName, statValues) {
+    var host = GetChoiceHost('characterGenStatChoice');
+    if (!host)
+        return;
+    var tiedStats = GetHighestStats(statValues);
+
+    var row = MakeElement('div', 'ItemStatRow');
+    row.append(MakeElement('span', '', i18next.t('new_character.gear_from')));
+    var control = MakeElement('div');
+    row.append(control);
+    CreateSegmented(control, {
+        options: characterStats.map(stat => ({ value: stat, label: StatLabel(stat), disabled: !tiedStats.includes(stat) })),
+        value: tableName,
+        onChange: function (stat) {
+            rolledHighestStat = stat;
+            DisplaySelectedItemGenType(stat, statValues);
+            NotifyCharacterGenerated();
+        }
+    });
+    host.append(row);
+
+    host.append(MakeElement('div', 'ItemStatText NewCharacterNote', tiedStats.length > 1
+        ? i18next.t('explain_tied_starting_stat', { statList: FormatListToReadable(tiedStats.map(StatLabel)) })
+        : i18next.t('explain_highest_starting_stat', { statName: StatLabel(tiedStats[0]) })));
+}
+
+function RenderGearChoice(gear, tableName, statValues) {
+    if (!gear || !gear.choice)
+        return;
+    var host = GetChoiceHost('characterGenGearChoice');
+    if (!host)
+        return;
+
+    host.append(MakeElement('div', 'ItemStatText NewCharacterNote', i18next.t('archetype_gear_choice.' + gear.choice.label)));
+    var list = MakeElement('div', 'ChoiceList');
+    gear.choice.options.forEach((option, index) => {
+        var button = MakeElement('button', '', option.label
+            ? i18next.t('archetype_gear_choice.' + option.label)
+            : i18next.t('preset_items.' + option.key + '_name'));
+        button.type = 'button';
+        button.setAttribute('aria-pressed', index == generatedGearChoice);
+        button.addEventListener('click', function () {
+            generatedGearChoice = index;
+            DisplaySelectedItemGenType(tableName, statValues);
+            NotifyCharacterGenerated();
+        });
+        list.append(button);
+    });
+    host.append(list);
 }
 
 //Build a trait from its TraitList entry
@@ -450,21 +637,6 @@ function BuildGeneratorTrait(traitKey) {
     return newTrait;
 }
 
-function BuildEquipmentPreviewLine(item, sourceLabel) {
-    var line = "<li style='list-style-type: disc;'>" + item['ItemName'];
-
-    if (item['Spells']) {
-        var spellNames = [];
-        for (const [spellKey, currentSpell] of Object.entries(item['Spells']))
-            spellNames.push(currentSpell['SpellName']);
-        line += " " + i18next.t('containing_title') + " " + FormatListToReadable(spellNames);
-    }
-    if (item['ExtraInfo'])
-        line += ", " + item['ExtraInfo'];
-
-    return line + " " + sourceLabel + "<br></li>";
-}
-
 //Stats tied for highest, as names
 function GetHighestStats(statValues) {
     var max = Math.max(...statValues);
@@ -472,18 +644,20 @@ function GetHighestStats(statValues) {
 }
 
 function DisplaySelectedItemGenType(tableName, statValues) {
+    var archetype = generatedCharacterInfo['Archetype'];
+    var archetypeLabel = archetype && archetype != "None" ? ArchetypeLabel(archetype) : null;
+    var belongingSource = i18next.t('new_character.source_belonging');
+    var tableSource = characterStats.includes(tableName)
+        ? i18next.t('new_character.source_stat_kit', { statName: StatLabel(tableName) })
+        : archetypeLabel;
 
-    var htmlText = "<ul>";
-    for (const [key, value] of Object.entries(generatedEquipment['General']))
-        htmlText += BuildEquipmentPreviewLine(value, i18next.t('general_belongings'));
-    for (const [key, value] of Object.entries(generatedBelongingTraits['General'] ?? {}))
-        htmlText += BuildEquipmentPreviewLine({ ItemName: value['TraitName'], ExtraInfo: value['TraitEffect'] }, i18next.t('general_belongings'));
-
-    if (generatedEquipment[tableName])
-        for (const [key, value] of Object.entries(generatedEquipment[tableName]))
-            htmlText += BuildEquipmentPreviewLine(value, i18next.t(tableName + '_belongings'));
-    for (const [key, value] of Object.entries(generatedBelongingTraits[tableName] ?? {}))
-        htmlText += BuildEquipmentPreviewLine({ ItemName: value['TraitName'], ExtraInfo: value['TraitEffect'] }, i18next.t(tableName + '_belongings'));
+    var entries = [];
+    Object.values(generatedEquipment['General'] ?? {}).forEach(item => entries.push(ItemPreviewEntry(item, belongingSource)));
+    Object.values(generatedBelongingTraits['General'] ?? {}).forEach(trait =>
+        entries.push({ name: trait['TraitName'], detail: trait['TraitEffect'], source: belongingSource }));
+    Object.values(generatedEquipment[tableName] ?? {}).forEach(item => entries.push(ItemPreviewEntry(item, tableSource)));
+    Object.values(generatedBelongingTraits[tableName] ?? {}).forEach(trait =>
+        entries.push({ name: trait['TraitName'], detail: trait['TraitEffect'], source: tableSource }));
 
     var archetypeGearKey = generatedCharacterInfo['Archetype'] + "/" + generatedGearChoice;
     if (rolledArchetypeGearKey != archetypeGearKey) {
@@ -493,84 +667,24 @@ function DisplaySelectedItemGenType(tableName, statValues) {
         rolledArchetypeGearKey = archetypeGearKey;
     }
 
-    for (const [key, value] of Object.entries(generatedArchetypeGear)) {
-        if (value['FromArchetypeChoice'])
-            continue;
-        htmlText += BuildEquipmentPreviewLine(value, i18next.t('archetype_belongings', {
-            archetypeName: i18next.t('archetype_' + generatedCharacterInfo['Archetype'].toLocaleLowerCase() + '_title')
-        }));
-    }
+    Object.values(generatedArchetypeGear).forEach(item => entries.push(ItemPreviewEntry(item, archetypeLabel)));
+
     var startingGold = SafeParseInt(generatedGold['General']) + SafeParseInt(generatedGold[tableName]);
-    if (startingGold > 0) {
-        var goldNote = generatedGoldNote[tableName] || generatedGoldNote['General'] || "";
-        htmlText += "<li style='list-style-type: disc;'>" + i18next.t('starting_gold_preview', { goldAmount: startingGold })
-            + (goldNote ? ", " + goldNote : "") + "</li>";
-    }
-
-    htmlText += "</ul>";
-    document.getElementById('characterGenEquipmentPreviewText').innerHTML = htmlText;
-
-    //Only show the stat select buttons when needed.
-    if (generatedCharacterInfo['Archetype'] == dropdownsPlayerArchetypes[0]) {
-        var preview = document.getElementById('characterGenEquipmentPreviewText');
-        var tiedStats = GetHighestStats(statValues);
-        var statName = function (stat) { return i18next.t(stat.toLocaleLowerCase() + "_title"); };
-
-        preview.innerHTML += "<br>" + (tiedStats.length > 1
-            ? i18next.t('explain_tied_starting_stat', { statList: FormatListToReadable(tiedStats.map(statName)) })
-            : i18next.t('explain_highest_starting_stat', { statName: statName(tiedStats[0]) }));
-
-        var buttonDiv = document.createElement("div");
-        buttonDiv.className = "StatChoiceRow";
-        characterStats.forEach((element, index) => {
-            var isHighest = tiedStats.includes(element);
-            var switchGeneratedTypeButton = document.createElement("button");
-            switchGeneratedTypeButton.textContent = i18next.t('stat_with_value_label', {
-                statName: statName(element), statValue: statValues[index]
-            });
-            switchGeneratedTypeButton.className = "ModuleButton StatChoiceButton"
-                + (element == tableName ? " selectedButton" : "")
-                + (isHighest ? "" : " DisabledStatButton");
-            switchGeneratedTypeButton.disabled = !isHighest;
-            if (isHighest)
-                switchGeneratedTypeButton.addEventListener("click", function () {
-                    rolledHighestStat = element;
-                    DisplaySelectedItemGenType(element, statValues);
-                    NotifyCharacterGenerated();
-                });
-            buttonDiv.appendChild(switchGeneratedTypeButton);
+    if (startingGold > 0)
+        entries.push({
+            name: i18next.t('new_character.gold_row', { goldAmount: startingGold }),
+            detail: generatedGoldNote[tableName] || generatedGoldNote['General'] || "",
+            source: i18next.t('stored_gold_title')
         });
-        preview.appendChild(buttonDiv);
-    }
-    else {
-        var preview = document.getElementById('characterGenEquipmentPreviewText');
-        var gear = GetArchetypeStartingGear(tableName);
 
-        if (gear) {
-            if (gear.note)
-                preview.innerHTML += "<br>" + i18next.t('archetype_gear_note.' + gear.note);
-        }
+    var gear = archetypeLabel ? GetArchetypeStartingGear(tableName) : null;
+    RenderEquipmentPreview(entries, gear && gear.note ? [i18next.t('archetype_gear_note.' + gear.note)] : []);
 
-        if (gear && gear.choice) {
-            preview.innerHTML += "<br>" + i18next.t('archetype_gear_choice.' + gear.choice.label);
-            var choiceDiv = document.createElement("div");
-            gear.choice.options.forEach((option, index) => {
-                var optionButton = document.createElement("button");
-                optionButton.style = "margin-right: 20px; margin-top: 10px;";
-                optionButton.innerHTML = option.label
-                    ? i18next.t('archetype_gear_choice.' + option.label)
-                    : i18next.t('preset_items.' + option.key + '_name');
-                optionButton.className = "ModuleButton" + (index == generatedGearChoice ? " selectedButton" : "");
-                optionButton.addEventListener("click", function () {
-                    generatedGearChoice = index;
-                    DisplaySelectedItemGenType(tableName, statValues);
-                    NotifyCharacterGenerated();
-                });
-                choiceDiv.appendChild(optionButton);
-            });
-            preview.appendChild(choiceDiv);
-        }
-    }
+    ClearChoiceHosts();
+    if (archetype == dropdownsPlayerArchetypes[0])
+        RenderStatChoice(tableName, statValues);
+    else
+        RenderGearChoice(gear, tableName, statValues);
 
     CommitSelectedItems(tableName);
 }

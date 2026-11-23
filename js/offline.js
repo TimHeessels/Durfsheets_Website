@@ -1,31 +1,44 @@
 import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=54';
 import { LoadPresetData } from './core/presets-loader.js?v=54';
 import {
-    InitCharacterGeneratorUI, SetNewCharacterType, SetOnCharacterGenerated
+    InitCharacterGeneratorUI, SetNewCharacterType, SetOnCharacterGenerated, GenerateCharacter
 } from './features/character-generator.js?v=54';
 import { RenderCharacterSheet } from './features/character-sheet.js?v=54';
 import { DownloadCharacterSheetPdf } from './features/character-sheet-pdf.js?v=54';
+import { PanelAlert } from './lib/panel-popup.js?v=54';
+import { CreateToggle } from './lib/value-controls.js?v=54';
 
 onLocalisationReady(async () => {
     await LoadPresetData();
 
     const sheetHost = document.getElementById('characterSheetHost');
-    const greyOutToggle = document.getElementById('GreyOutUnusableSlots');
-    const itemStatsToggle = document.getElementById('ShowItemStats');
 
     let lastInfo = null;
     let lastBasicInfo = null;
 
     function GetSheetOptions() {
         return {
-            greyOutUnusableSlots: greyOutToggle.checked,
-            showItemStats: itemStatsToggle.checked
+            greyOutUnusableSlots: greyOutToggle.getValue(),
+            showItemStats: itemStatsToggle.getValue()
         };
     }
 
     function DrawSheet() {
-        RenderCharacterSheet(sheetHost, lastInfo, lastBasicInfo, GetSheetOptions());
+        if (lastInfo)
+            RenderCharacterSheet(sheetHost, lastInfo, lastBasicInfo, GetSheetOptions());
     }
+
+    function CreateSheetOptionToggle(containerID) {
+        return CreateToggle(document.getElementById(containerID), {
+            value: true,
+            yesLabel: i18next.t('short_words.yes'),
+            noLabel: i18next.t('short_words.no'),
+            onChange: DrawSheet
+        });
+    }
+
+    const greyOutToggle = CreateSheetOptionToggle('GreyOutUnusableSlots');
+    const itemStatsToggle = CreateSheetOptionToggle('ShowItemStats');
 
     SetOnCharacterGenerated((characterInfo, characterBasicInfo) => {
         lastInfo = characterInfo;
@@ -33,8 +46,18 @@ onLocalisationReady(async () => {
         DrawSheet();
     });
 
-    greyOutToggle.addEventListener('change', DrawSheet);
-    itemStatsToggle.addEventListener('change', DrawSheet);
+    //Typed name reaches the sheet on blur
+    const nameField = document.getElementById('modalCharacterName');
+    nameField.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            nameField.blur();
+        }
+    });
+    nameField.addEventListener('blur', () => {
+        if (nameField.textContent.trim() != '' && nameField.textContent != lastBasicInfo?.CharacterName)
+            GenerateCharacter();
+    });
 
     InitCharacterGeneratorUI();
 
@@ -49,11 +72,7 @@ onLocalisationReady(async () => {
             await DownloadCharacterSheetPdf(lastInfo, lastBasicInfo, GetSheetOptions());
         } catch (error) {
             console.error(error);
-            Swal.fire({
-                icon: 'error',
-                title: i18next.t('pdf_export_failed_title'),
-                text: i18next.t('pdf_export_failed_text')
-            });
+            PanelAlert(i18next.t('pdf_export_failed_text'), { title: i18next.t('pdf_export_failed_title') });
         } finally {
             pdfButton.disabled = false;
         }

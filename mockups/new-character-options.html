@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Character Options</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+@font-face { font-family: DURFont; src: url('../fonts/DURFont.otf'); }
+@font-face { font-family: ButtonFont; src: url('../fonts/Unageo-Black.ttf') format('truetype'); }
+@font-face { font-family: UnageoBold; src: url('../fonts/Unageo-Bold.ttf') format('truetype'); }
+@font-face { font-family: Kalam; src: url('../fonts/Kalam-Regular.ttf') format('truetype'); }
+
+:root {
+    --ink: #000;
+    --grey: #6b6b6b;
+    --grey-light: #9a9a9a;
+    --line: #dedede;
+    --paper: #fff;
+    --page: #f2f2f2;
+    --beige: #efe6d2;
+    --pen: #1a4fd6;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font-family: Roboto, sans-serif; font-size: 16px; }
+button { font: inherit; cursor: pointer; }
+
+.Topbar { background: var(--ink); color: #fff; padding: 14px 24px; }
+.Topbar h1 { font-family: DURFont; font-size: 26px; margin: 0; letter-spacing: 1px; }
+.OptionTabs { display: flex; flex-wrap: wrap; padding: 16px 24px 0; }
+.OptionTabs button { font-family: ButtonFont; text-transform: uppercase; letter-spacing: 1px; font-size: 14px; padding: 10px 16px; border: 2px solid var(--ink); background: var(--paper); margin: 0 -2px -2px 0; }
+.OptionTabs button.isActive { background: var(--grey); color: #fff; }
+
+.Stage { padding: 20px 24px 80px; max-width: 1400px; }
+.Opt { display: none; }
+.Opt.isActive { display: block; }
+.Note { background: var(--paper); border-left: 6px solid var(--ink); padding: 12px 16px; margin-bottom: 20px; line-height: 1.45; }
+.Note b { font-family: UnageoBold; }
+.Note ul { margin: 6px 0 0; padding-left: 20px; }
+
+/* Panel */
+.Panel { background: var(--paper); border: 2px solid var(--ink); }
+.PanelHead { background: var(--ink); color: #fff; font-family: DURFont; font-size: 20px; letter-spacing: 1px; padding: 8px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.PanelHead small { font-family: ButtonFont; font-size: 13px; letter-spacing: 1px; opacity: .8; }
+.PanelBody { padding: 4px 16px 16px; }
+.PanelFoot { display: flex; gap: 10px; justify-content: flex-end; align-items: center; padding: 14px 16px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.PanelFoot .Spacer { flex: 1; }
+
+/* Rows */
+.Row { display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; padding: 12px 0; flex-wrap: wrap; }
+.Row + .Row { border-top: 1px solid var(--line); }
+.Row > .Label { font-family: UnageoBold; font-size: 17px; }
+.Row > .Label small { display: block; font-family: Roboto; font-size: 13px; color: var(--grey-light); }
+.Row.isStack { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
+.SectionLabel { font-family: ButtonFont; text-transform: uppercase; letter-spacing: 1px; font-size: 13px; color: var(--grey); margin: 18px 0 6px; }
+
+.TextIn { border: 2px solid var(--ink); padding: 8px 10px; font: inherit; min-width: 0; width: 260px; max-width: 100%; }
+.TextIn.isPen { font-family: Kalam; color: var(--pen); font-size: 22px; padding: 2px 10px; }
+.InWithBtn { display: inline-flex; max-width: 100%; }
+.InWithBtn .TextIn { border-right: 0; }
+.IconBtn { width: 42px; border: 2px solid var(--ink); background: var(--paper); display: inline-flex; align-items: center; justify-content: center; }
+.IconBtn:hover { background: var(--beige); }
+
+/* Buttons */
+.Btn { font-family: ButtonFont; text-transform: uppercase; letter-spacing: 1px; font-size: 14px; background: var(--grey); color: #fff; border: 0; padding: 10px 18px; display: inline-flex; align-items: center; gap: 8px; }
+.Btn:hover { background: #555; }
+.Btn.Ghost { background: var(--paper); color: var(--ink); border: 2px solid var(--ink); padding: 8px 16px; }
+.Btn.Ghost:hover { background: var(--beige); }
+.Btn.Dark { background: var(--ink); }
+.Btn.Big { padding: 14px 24px; font-size: 16px; }
+
+/* Icons: white-fill svgs, blackened unless on a dark fill */
+.Ico { display: inline-block; width: 22px; height: 22px; flex: none; filter: brightness(0); }
+.Ico.Lg { width: 34px; height: 34px; }
+.isActive > .Ico, .Btn.Dark .Ico, .ArchCard header .Ico { filter: none; }
+
+/* Segmented */
+.Seg { display: inline-flex; border: 2px solid var(--ink); flex-wrap: wrap; max-width: 100%; }
+.Seg button { border: 0; background: var(--paper); font-family: ButtonFont; text-transform: uppercase; letter-spacing: 1px; font-size: 13px; color: var(--grey); padding: 0 14px; height: 36px; display: inline-flex; align-items: center; gap: 6px; }
+.Seg button + button { border-left: 2px solid var(--ink); }
+.Seg button.isActive { background: var(--grey); color: #fff; }
+.Seg.Tiny button { height: 30px; padding: 0 10px; font-size: 12px; }
+
+/* Stat tiles */
+.Stats { display: grid; grid-template-columns: repeat(3, 1fr); border: 2px solid var(--ink); }
+.Stats > div { text-align: center; padding: 10px 6px; position: relative; }
+.Stats > div + div { border-left: 1px solid var(--line); }
+.Stats b { display: block; font-family: ButtonFont; font-size: 34px; line-height: 1.1; }
+.Stats small { font-family: ButtonFont; color: var(--grey); letter-spacing: 1px; font-size: 13px; }
+.Stats .isHigh { background: var(--beige); }
+.Stats .isHigh::after { content: "Highest"; position: absolute; top: 6px; right: 8px; font-family: UnageoBold; font-size: 11px; color: var(--grey); text-transform: uppercase; }
+.Stats.Sm b { font-size: 24px; }
+
+/* Archetype tiles */
+.Tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); border: 2px solid var(--ink); }
+.Tiles button { border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--paper); padding: 12px 6px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-family: ButtonFont; font-size: 13px; letter-spacing: .5px; text-transform: uppercase; color: var(--grey); }
+.Tiles button:hover { background: #f7f7f7; }
+.Tiles button.isActive { background: var(--grey); color: #fff; }
+.Tiles.Types { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+/* Lists */
+.Lines { list-style: none; margin: 0; padding: 0; }
+.Lines li { display: flex; gap: 12px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.Lines li:last-child { border-bottom: 0; }
+.Lines .Name { font-family: UnageoBold; }
+.Lines .Eff { color: #444; font-size: 14px; }
+.Lines .Src { margin-left: auto; font-size: 12px; font-family: UnageoBold; text-transform: uppercase; letter-spacing: .5px; color: var(--grey); background: #f1f1f1; padding: 2px 7px; white-space: nowrap; }
+.Lines .Src.Arch { background: var(--beige); color: var(--ink); }
+.Lines .Slots { font-family: ButtonFont; color: var(--grey); font-size: 13px; white-space: nowrap; }
+.Hint { font-size: 14px; color: var(--grey); margin: 8px 0 0; }
+.Hint b { color: var(--ink); font-family: UnageoBold; font-weight: normal; }
+.Lock { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 2px solid var(--ink); background: var(--paper); font-size: 13px; }
+.Lock.isOn { background: var(--ink); color: #fff; }
+
+/* Option A */
+.A { max-width: 760px; }
+.A .Stats { margin-top: 4px; }
+.A .StatPick { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; font-size: 14px; color: var(--grey); }
+
+/* Option B */
+.B { display: grid; grid-template-columns: minmax(320px, 420px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.Sheet { background: #fffdf7; border: 2px solid var(--ink); padding: 18px 22px 22px; position: sticky; top: 16px; box-shadow: 6px 6px 0 rgba(0,0,0,.12); }
+.Sheet .Hdr { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 14px; }
+.Sheet .Fld small { font-family: DURFont; font-size: 15px; letter-spacing: 1px; display: block; }
+.Sheet .Fld span { font-family: Kalam; color: var(--pen); font-size: 24px; display: block; border-bottom: 1.5px solid var(--ink); line-height: 1.4; min-height: 34px; }
+.Sheet h4 { font-family: DURFont; font-size: 17px; letter-spacing: 1px; margin: 18px 0 6px; }
+.Sheet .PenList { font-family: Kalam; color: var(--pen); font-size: 19px; line-height: 1.35; margin: 0; padding: 0; list-style: none; }
+.Sheet .PenList li { border-bottom: 1px dashed #c9c3b3; display: flex; gap: 10px; }
+.Sheet .PenList li em { margin-left: auto; color: var(--grey-light); font-style: normal; font-size: 15px; }
+.Sheet .StatBoxes { display: flex; gap: 12px; margin-top: 16px; }
+.Sheet .StatBoxes div { border: 2px solid var(--ink); flex: 1; text-align: center; padding: 4px 0 2px; }
+.Sheet .StatBoxes small { font-family: DURFont; font-size: 14px; display: block; }
+.Sheet .StatBoxes span { font-family: Kalam; color: var(--pen); font-size: 34px; line-height: 1; }
+.Sheet .SheetTools { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+
+/* Option C */
+.Steps { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 2px solid var(--ink); }
+.Steps div { padding: 12px 14px; font-family: ButtonFont; text-transform: uppercase; letter-spacing: 1px; font-size: 13px; color: var(--grey-light); display: flex; gap: 10px; align-items: center; }
+.Steps div + div { border-left: 1px solid var(--line); }
+.Steps div i { font-style: normal; width: 26px; height: 26px; border: 2px solid currentColor; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.Steps div.isDone { color: var(--ink); }
+.Steps div.isDone i { background: var(--ink); color: #fff; border-color: var(--ink); }
+.Steps div.isCur { color: var(--ink); background: var(--beige); }
+.C { max-width: 900px; }
+.ArchDetail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; margin-top: 16px; }
+.ArchCard { border: 2px solid var(--ink); }
+.ArchCard header { background: var(--grey); color: #fff; font-family: ButtonFont; text-transform: uppercase; letter-spacing: 1px; font-size: 14px; padding: 8px 12px; display: flex; gap: 8px; align-items: center; }
+.ArchCard .In { padding: 4px 12px 12px; }
+
+/* Option D */
+.D { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.Card { background: var(--paper); border: 2px solid var(--ink); display: flex; flex-direction: column; }
+.Card.isPicked { box-shadow: 0 0 0 4px var(--beige), 6px 6px 0 4px rgba(0,0,0,.15); }
+.Card .Top { background: var(--ink); color: #fff; padding: 10px 14px; display: flex; align-items: center; gap: 10px; }
+.Card .Top .Nm { font-family: Kalam; font-size: 24px; line-height: 1.1; }
+.Card .Top .Ar { font-family: ButtonFont; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; opacity: .75; }
+.Card .Top .Pin { margin-left: auto; }
+.Card .Bd { padding: 12px 14px; flex: 1; }
+.Card .Lines li { padding: 6px 0; font-size: 14px; }
+.Card .Ft { display: flex; border-top: 2px solid var(--ink); }
+.Card .Ft button { flex: 1; border: 0; background: var(--paper); font-family: ButtonFont; text-transform: uppercase; letter-spacing: 1px; font-size: 13px; padding: 11px; }
+.Card .Ft button + button { border-left: 2px solid var(--ink); }
+.Card .Ft button.Go { background: var(--ink); color: #fff; }
+.DBar { grid-column: 1 / -1; background: var(--paper); border: 2px solid var(--ink); padding: 12px 14px; display: flex; gap: 12px 20px; align-items: center; flex-wrap: wrap; }
+.DBar .Label { font-family: UnageoBold; }
+
+/* App card styles (copied from css/style.css) */
+.ToolkitPage { border: 2px solid black; background-color: white; padding: 30px; }
+.ItemStatGroups { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 20px; align-items: start; margin: 0; }
+.ItemStatGroup { border: 2px solid black; background: #fff; }
+.ItemStatGroup h4 { font-family: DURFont; font-size: 1.15em; display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0; padding: 6px 12px; background-color: black; color: white; letter-spacing: 1px; font-weight: normal; }
+.ItemStatRow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 8px 6px 12px; font-family: ButtonFont; background-color: white; min-height: 44px; }
+.ItemStatRow > span { flex: 1 1 0px; }
+.ItemStatRow > :last-child { margin-left: auto; }
+.ItemStatRow + .ItemStatRow { border-top: 1px solid #d5d5d5; }
+.ItemStatText { padding: 10px 12px; border-top: 1px solid #d5d5d5; font-size: 0.95em; color: #333; }
+.ItemStatGroup h4 + .ItemStatText, .ItemStatGroup h4 + .ItemStatAction { border-top: none; }
+.InfoRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 4px 12px; font-size: 0.9em; color: #9a9a9a; }
+.InfoRow + .InfoRow { border-top: 1px solid #f0f0f0; }
+.ItemStatGroup > .InfoList { border-top: 1px solid #d5d5d5; }
+.BlockButton { width: 100%; min-height: 44px; padding: 8px 14px; border: none; background-color: #6b6b6b; color: white; font-family: ButtonFont; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.BlockButton:hover { background-color: black; }
+.BlockButton .Ico { filter: none; }
+.BlockButton.isConfirm { background: black; }
+.BlockButton.isGhost { background: #fff; color: #000; border: 2px solid #000; }
+.BlockButton.isGhost:hover { background: var(--beige); }
+.BlockButton.isGhost .Ico { filter: brightness(0); }
+
+/* Option A cards */
+.NewCharGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.NewCharGrid .isWide { grid-column: span 2; }
+.PenIn { font-family: Kalam; color: var(--pen); font-size: 22px; border: 0; border-bottom: 2px solid #000; padding: 0 4px; width: 100%; min-width: 0; background: transparent; }
+.ItemStatRow .PenWrap { flex: 1 1 160px; display: flex; align-items: center; gap: 6px; }
+.ItemStatRow > .Label { flex: 0 0 auto; }
+.IconBtnSm { width: 34px; height: 34px; border: 2px solid #000; background: #fff; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.IconBtnSm:hover { background: var(--beige); }
+.IconBtnSm .Ico { width: 20px; height: 20px; }
+.SubHead { font-family: ButtonFont; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--grey); padding: 10px 12px 6px; border-top: 1px solid #d5d5d5; }
+.ItemStatGroup h4 + .SubHead { border-top: 0; }
+.SubHead small { text-transform: none; letter-spacing: 0; font-family: Roboto; font-size: 13px; color: #9a9a9a; }
+.PickGrid { display: grid; grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr)); gap: 1px; background: #d5d5d5; }
+.PickGrid button { border: 0; background: #fff; min-height: 44px; padding: 6px 12px; font-family: ButtonFont; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: #000; text-align: left; min-width: 0; overflow-wrap: anywhere; }
+.PickGrid button:hover { background: #f4f4f1; }
+.PickGrid button.isActive { background: #6b6b6b; color: #fff; }
+.StatVal { font-family: ButtonFont; font-size: 1.3em; min-width: 28px; text-align: right; flex: 0 0 auto !important; }
+.ItemStatRow.isHigh { background: var(--beige); }
+.HighTag { font-family: Roboto; font-size: 12px; color: var(--grey); flex: 0 0 auto !important; text-transform: uppercase; letter-spacing: .5px; }
+.ItemName { display: flex; flex-direction: column; gap: 1px; }
+.ItemName small { font-family: Roboto; font-size: 13px; color: #6b6b6b; }
+.SrcTag { font-family: Roboto; font-size: 12px; color: #9a9a9a; white-space: nowrap; flex: 0 0 auto !important; }
+.CardHint { font-size: .85em; color: #6b6b6b; }
+.ActionBar { display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
+.ActionBar .BlockButton { width: auto; min-width: 180px; }
+.ActionBar .Spacer { flex: 1; }
+@media (max-width: 1000px) {
+    .NewCharGrid { grid-template-columns: minmax(0, 1fr); }
+    .ToolkitPage { padding: 16px; }
+}
+@media (max-width: 520px) {
+    .ActionBar .BlockButton { flex: 1 1 100%; }
+}
+
+@media (max-width: 900px) {
+    .B, .ArchDetail { grid-template-columns: 1fr; }
+    .Sheet { position: static; }
+    .Stage { padding: 16px 16px 60px; }
+    .OptionTabs { padding: 12px 16px 0; }
+    .Tiles.Types { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .Steps { grid-template-columns: repeat(2, 1fr); }
+    .Lines .Src { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="Topbar"><h1>New character — design options</h1></div>
+
+<div class="OptionTabs" id="OptionTabs">
+    <button data-opt="A" class="isActive">A · Cards</button>
+    <button data-opt="B">B · Controls + live sheet</button>
+    <button data-opt="C">C · Steps</button>
+    <button data-opt="D">D · Roll a few, pick one</button>
+</div>
+
+<div class="Stage">
+
+<!-- A -->
+<section class="Opt isActive" data-opt="A">
+    <div class="Note">
+        <b>A · Cards.</b> Built from the same cards as the Camp and Encounter pages: a black title bar, label/value rows split by hairlines, and block buttons.
+        <ul>
+            <li>The top row holds the setup in three cards: character (name, player, generation toggles), type, and archetype.</li>
+            <li>The bottom row shows the result in three cards: stats (highest highlighted, tie choice inside the card), trait, and equipment with where each item came from.</li>
+            <li>Reroll and Create sit under the cards, with Create as the black confirm button.</li>
+        </ul>
+    </div>
+
+    <div class="ToolkitPage">
+        <div class="ItemStatGroups NewCharGrid">
+            <div class="ItemStatGroup">
+                <h4>Character</h4>
+                <div class="ItemStatRow"><span class="Label">Name</span><div class="PenWrap"><input class="PenIn" value="Kai"><button class="IconBtnSm" title="Random name"><img class="Ico" src="../SVG/rolling-dices.svg" alt=""></button></div></div>
+                <div class="ItemStatRow"><span class="Label">Player</span><div class="PenWrap"><input class="PenIn" value="Snakesteak"></div></div>
+                <div class="ItemStatRow"><span>Starting trait</span><div class="Seg js-seg"><button>No</button><button class="isActive">Yes</button></div></div>
+                <div class="ItemStatRow"><span>Starting items</span><div class="Seg js-seg"><button>No</button><button class="isActive">Yes</button></div></div>
+            </div>
+
+            <div class="ItemStatGroup">
+                <h4>Type</h4>
+                <div class="PickGrid js-seg" id="TypeGridA" style="--cols:1"></div>
+            </div>
+
+            <div class="ItemStatGroup">
+                <h4>Archetype</h4>
+                <div class="PickGrid js-seg" id="ArchGridA" style="--cols:2"></div>
+            </div>
+
+            <div class="ItemStatGroup">
+                <h4>Stats</h4>
+                <div class="ItemStatRow isHigh"><span>STR</span><span class="HighTag">Highest</span><span class="StatVal">3</span></div>
+                <div class="ItemStatRow"><span>DEX</span><span class="StatVal">2</span></div>
+                <div class="ItemStatRow"><span>WIL</span><span class="StatVal">2</span></div>
+                <div class="ItemStatRow"><span>Gear from</span><div class="Seg Tiny js-seg"><button class="isActive">STR</button><button disabled style="color:#ccc">DEX</button><button disabled style="color:#ccc">WIL</button></div></div>
+                <div class="ItemStatText CardHint">Only a tie for highest lets you choose.</div>
+            </div>
+
+            <div class="ItemStatGroup">
+                <h4>Trait</h4>
+                <div class="ItemStatRow"><span>Deep Sleeper</span><span class="SrcTag">Random</span></div>
+                <div class="ItemStatText">During a night's rest you heal d6 wounds instead of 1.</div>
+            </div>
+
+            <div class="ItemStatGroup">
+                <h4>Equipment <span style="font-family:ButtonFont;font-size:.7em;opacity:.8">7 / 13 slots</span></h4>
+                <div class="ItemStatRow"><span class="ItemName">Pirate's treasure map<small>Leads to a magical item of legend.</small></span><span class="SrcTag">Belonging</span></div>
+                <div class="ItemStatRow"><span class="ItemName">Leather armor<small>Light</small></span><span class="SrcTag">STR kit</span></div>
+                <div class="ItemStatRow"><span class="ItemName">Spear</span><span class="SrcTag">STR kit</span></div>
+                <div class="ItemStatRow"><span class="ItemName">Shield<small>Reduces incoming damage by 1.</small></span><span class="SrcTag">STR kit</span></div>
+                <div class="ItemStatRow"><span class="ItemName">Supply ×2<small>Repair a weapon or restore 3 Armor.</small></span><span class="SrcTag">STR kit</span></div>
+                <div class="InfoList">
+                    <div class="InfoRow"><span>Stored gold</span><b style="color:#333">25</b></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ActionBar">
+            <button class="BlockButton isGhost">Reroll character</button>
+            <span class="Spacer"></span>
+            <button class="BlockButton isGhost">Cancel</button>
+            <button class="BlockButton isConfirm">Create Kai</button>
+        </div>
+    </div>
+</section>
+
+<!-- B -->
+<section class="Opt" data-opt="B">
+    <div class="Note">
+        <b>B · Controls + live sheet.</b> Inputs on the left and the result on the right, drawn as a paper sheet in the handwritten Kalam font, like the printed sheet.
+        <ul>
+            <li>Every input on the left is a panel row, so the outcome stays visible while the player changes the inputs.</li>
+            <li>Lock buttons replace the hidden "pinned between passes" behaviour: Reroll only rerolls the parts that are not locked (stats, trait, items, name).</li>
+            <li>The sheet has Save as PDF next to Create, so <code>generator.html</code> and the in-app creator look the same.</li>
+        </ul>
+    </div>
+
+    <div class="B">
+        <div class="Panel">
+            <div class="PanelHead">Setup</div>
+            <div class="PanelBody">
+                <div class="Row"><span class="Label">Name</span><span class="InWithBtn"><input class="TextIn isPen" value="Kai" style="width:180px"><button class="IconBtn"><img class="Ico" src="../SVG/rolling-dices.svg" alt=""></button></span></div>
+                <div class="Row"><span class="Label">Player</span><input class="TextIn isPen" value="Snakesteak" style="width:222px"></div>
+                <div class="Row isStack">
+                    <span class="Label">Type</span>
+                    <div class="Tiles Types js-seg" id="TypeTilesB"></div>
+                </div>
+                <div class="Row isStack">
+                    <span class="Label">Archetype</span>
+                    <div class="Seg Tiny js-seg" id="ArchSegB"></div>
+                </div>
+                <div class="Row"><span class="Label">Starting trait</span><div class="Seg js-seg"><button>No</button><button class="isActive">Yes</button></div></div>
+                <div class="Row"><span class="Label">Starting items</span><div class="Seg js-seg"><button>No</button><button class="isActive">Yes</button></div></div>
+                <div class="Row isStack">
+                    <span class="Label">Reroll <small>Locked parts stay as they are.</small></span>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center">
+                        <span style="display:inline-flex;gap:6px;align-items:center"><button class="Lock js-lock">🔓</button>Stats &amp; trait</span>
+                        <span style="display:inline-flex;gap:6px;align-items:center"><button class="Lock js-lock">🔓</button>Items</span>
+                        <span style="display:inline-flex;gap:6px;align-items:center"><button class="Lock isOn js-lock">🔒</button>Name</span>
+                    </div>
+                </div>
+            </div>
+            <div class="PanelFoot">
+                <button class="Btn Ghost" style="width:100%; justify-content:center"><img class="Ico" src="../SVG/rolling-dices.svg" alt="">Reroll unlocked</button>
+            </div>
+        </div>
+
+        <div class="Sheet">
+            <div class="Hdr">
+                <div class="Fld"><small>Character name</small><span>Kai</span></div>
+                <div class="Fld"><small>Player</small><span>Snakesteak</span></div>
+                <div class="Fld"><small>Archetype</small><span>—</span></div>
+            </div>
+            <div class="StatBoxes">
+                <div><small>STR</small><span>3</span></div>
+                <div><small>DEX</small><span>2</span></div>
+                <div><small>WIL</small><span>2</span></div>
+                <div><small>HD</small><span>1</span></div>
+            </div>
+            <h4>Traits</h4>
+            <ul class="PenList"><li>Deep Sleeper — heal d6 wounds on a night's rest</li></ul>
+            <h4>Inventory <span style="font-family:Roboto;font-size:13px;letter-spacing:0;color:var(--grey)">7 / 13 slots</span></h4>
+            <ul class="PenList">
+                <li>Pirate's treasure map <em>belonging</em></li>
+                <li>Leather armor (light) <em>STR</em></li>
+                <li>Spear <em>STR</em></li>
+                <li>Shield <em>STR</em></li>
+                <li>Supply <em>STR</em></li>
+                <li>Supply <em>STR</em></li>
+                <li>&nbsp;</li>
+            </ul>
+            <h4>Gold</h4>
+            <ul class="PenList"><li>25</li></ul>
+            <p class="Hint">Gear from your highest stat. Tied? <span class="Seg Tiny js-seg" style="vertical-align:middle"><button class="isActive">STR</button><button disabled style="color:#ccc">DEX</button><button disabled style="color:#ccc">WIL</button></span></p>
+            <div class="SheetTools">
+                <button class="Btn Ghost">Save as PDF</button>
+                <span style="flex:1"></span>
+                <button class="Btn Dark Big">Create Kai</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- C -->
+<section class="Opt" data-opt="C">
+    <div class="Note">
+        <b>C · Steps.</b> The same content in four short steps: <i>Type → Archetype → Roll → Review</i>. Shown here at step 2.
+        <ul>
+            <li>Picking an archetype shows what it grants next to what you'd get without one, so the dropdown no longer hides the effect of a choice.</li>
+            <li>This is the most beginner-friendly option and the slowest for a GM adding a pet or storage. Those types could skip straight to Review.</li>
+            <li>A completed step can be clicked to go back to it.</li>
+        </ul>
+    </div>
+
+    <div class="Panel C">
+        <div class="PanelHead">New character <small>Step 2 of 4</small></div>
+        <div class="Steps">
+            <div class="isDone"><i>✓</i>Type · Player</div>
+            <div class="isCur"><i>2</i>Archetype</div>
+            <div><i>3</i>Roll</div>
+            <div><i>4</i>Review</div>
+        </div>
+        <div class="PanelBody" style="padding-top:16px">
+            <div class="Tiles js-seg" id="ArchTilesC"></div>
+            <div class="ArchDetail">
+                <div class="ArchCard">
+                    <header><img class="Ico" src="../SVG/sword-brandish.svg" alt="">Fighter grants</header>
+                    <div class="In">
+                        <ul class="Lines">
+                            <li><span class="Name">Archetype trait</span><span class="Src Arch">Trait</span></li>
+                            <li><span class="Name">Archetype gear</span><span class="Src Arch">Items</span></li>
+                            <li><span class="Name">Choice of kit</span><span class="Eff">picked at step 3</span></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="ArchCard">
+                    <header style="background:#fff;color:var(--ink);border-bottom:1px solid var(--line)">Plus, for every player</header>
+                    <div class="In">
+                        <div class="Row" style="padding-top:8px"><span class="Label">Random trait</span><div class="Seg Tiny js-seg"><button>No</button><button class="isActive">Yes</button></div></div>
+                        <div class="Row"><span class="Label">Belongings &amp; gold</span><div class="Seg Tiny js-seg"><button>No</button><button class="isActive">Yes</button></div></div>
+                        <p class="Hint">Set both to No for a blank character to fill in by hand.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="PanelFoot">
+            <button class="Btn Ghost">← Back</button>
+            <span class="Spacer"></span>
+            <button class="Btn Ghost">Cancel</button>
+            <button class="Btn Dark">Next: roll stats →</button>
+        </div>
+    </div>
+</section>
+
+<!-- D -->
+<section class="Opt" data-opt="D">
+    <div class="Note">
+        <b>D · Roll a few, pick one.</b> Instead of rerolling one character over and over, the creator deals three complete characters as cards, and the player keeps one.
+        <ul>
+            <li>The settings bar on top applies to all three. Changing the archetype re-applies it without rerolling the stats.</li>
+            <li>Each card can be rerolled or picked on its own, and the name is edited in place on the card.</li>
+            <li>Rolling several 3d6 lines and picking one is common at the table. Whether that suits a DURF group is your call. It could also be offered as a "Deal 3" toggle on top of A or B.</li>
+        </ul>
+    </div>
+
+    <div class="D">
+        <div class="DBar">
+            <span class="Label">Type</span>
+            <div class="Seg Tiny js-seg"><button class="isActive">Player</button><button>Pet</button><button>Hireling</button><button>Vehicle</button><button>Storage</button></div>
+            <span class="Label">Archetype</span>
+            <div class="Seg Tiny js-seg"><button class="isActive">None</button><button>Fighter</button><button>Thief</button><button>Wizard</button><button>…</button></div>
+            <span class="Label">Trait</span><div class="Seg Tiny js-seg"><button>No</button><button class="isActive">Yes</button></div>
+            <span class="Label">Items</span><div class="Seg Tiny js-seg"><button>No</button><button class="isActive">Yes</button></div>
+            <span style="flex:1"></span>
+            <button class="Btn Ghost"><img class="Ico" src="../SVG/rolling-dices.svg" alt="">Deal 3 new</button>
+        </div>
+
+        <div class="Card isPicked">
+            <div class="Top"><div><div class="Nm">Kai</div><div class="Ar">Player · STR kit</div></div><button class="Lock Pin isOn">✓</button></div>
+            <div class="Bd">
+                <div class="Stats Sm"><div class="isHigh"><small>STR</small><b>3</b></div><div><small>DEX</small><b>2</b></div><div><small>WIL</small><b>2</b></div></div>
+                <ul class="Lines" style="margin-top:8px">
+                    <li><span class="Name">Deep Sleeper</span><span class="Src">Trait</span></li>
+                    <li>Pirate's treasure map</li>
+                    <li>Leather armor, Spear, Shield</li>
+                    <li>Supply ×2 · 25 gold</li>
+                </ul>
+            </div>
+            <div class="Ft"><button>Reroll</button><button class="Go">Create Kai</button></div>
+        </div>
+
+        <div class="Card">
+            <div class="Top"><div><div class="Nm">Mirelle</div><div class="Ar">Player · WIL kit</div></div></div>
+            <div class="Bd">
+                <div class="Stats Sm"><div><small>STR</small><b>1</b></div><div><small>DEX</small><b>2</b></div><div class="isHigh"><small>WIL</small><b>4</b></div></div>
+                <ul class="Lines" style="margin-top:8px">
+                    <li><span class="Name">A boon trait</span><span class="Src">Trait</span></li>
+                    <li>A general belonging</li>
+                    <li>WIL starting kit</li>
+                    <li>25 gold</li>
+                </ul>
+            </div>
+            <div class="Ft"><button>Reroll</button><button>Pick</button></div>
+        </div>
+
+        <div class="Card">
+            <div class="Top"><div><div class="Nm">Brosk</div><div class="Ar">Player · DEX or STR (tie)</div></div></div>
+            <div class="Bd">
+                <div class="Stats Sm"><div class="isHigh"><small>STR</small><b>3</b></div><div class="isHigh"><small>DEX</small><b>3</b></div><div><small>WIL</small><b>1</b></div></div>
+                <ul class="Lines" style="margin-top:8px">
+                    <li><span class="Name">A bane trait</span><span class="Src">Trait</span></li>
+                    <li>A general belonging</li>
+                    <li>Kit: <span class="Seg Tiny js-seg" style="vertical-align:middle"><button class="isActive">STR</button><button>DEX</button></span></li>
+                    <li>25 gold</li>
+                </ul>
+            </div>
+            <div class="Ft"><button>Reroll</button><button>Pick</button></div>
+        </div>
+    </div>
+</section>
+
+</div>
+
+<script>
+//Mock data
+const archetypes = [
+    ["None", "person"], ["Fighter", "sword-brandish"], ["Thief", "robber-hand"], ["Wizard", "book-aura"],
+    ["Priest", "sunbeams"], ["Brawler", "mailed-fist"], ["Ranger", "trail"], ["Bard", "drama-masks"],
+    ["Alchemist", "poison-bottle"], ["Barbarian", "broken-axe"]
+];
+const types = [["Player", "person"], ["Pet", "paw-heart"], ["Hireling", "shaking-hands"], ["Vehicle", "fast-arrow"], ["Storage", "knapsack"]];
+
+//Tiles
+function Tiles(id, list, active) {
+    document.getElementById(id).innerHTML = list.map(([name, icon]) =>
+        `<button class="${name === active ? "isActive" : ""}"><img class="Ico Lg" src="../SVG/${icon}.svg" alt="">${name}</button>`).join("");
+}
+//Pick grids
+function PickGrid(id, list, active) {
+    document.getElementById(id).innerHTML = list.map(([name, icon]) =>
+        `<button class="${name === active ? "isActive" : ""}">${name}</button>`).join("");
+}
+PickGrid("TypeGridA", types, "Player");
+PickGrid("ArchGridA", archetypes, "None");
+Tiles("ArchTilesC", archetypes, "Fighter");
+Tiles("TypeTilesB", types, "Player");
+document.getElementById("ArchSegB").innerHTML = archetypes.map(([n], i) => `<button class="${i === 0 ? "isActive" : ""}">${n}</button>`).join("");
+
+//Segmented
+document.querySelectorAll(".js-seg").forEach(seg => seg.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b || b.disabled || b.parentElement !== seg) return;
+    seg.querySelectorAll(":scope > button").forEach(x => x.classList.toggle("isActive", x === b));
+}));
+
+//Locks
+document.querySelectorAll(".js-lock").forEach(b => b.addEventListener("click", () => {
+    b.classList.toggle("isOn");
+    b.textContent = b.classList.contains("isOn") ? "🔒" : "🔓";
+}));
+
+//Option tabs
+document.getElementById("OptionTabs").addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    document.querySelectorAll("#OptionTabs button").forEach(x => x.classList.toggle("isActive", x === b));
+    document.querySelectorAll(".Opt").forEach(s => s.classList.toggle("isActive", s.dataset.opt === b.dataset.opt));
+});
+</script>
+</body>
+</html>
