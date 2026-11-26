@@ -12,14 +12,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kalam&family=Roboto:wght@100;400;500&display=swap"
         rel="stylesheet">
-    <link type="text/css" rel="stylesheet" href="css/cssReset.css?v=54">
-    <link type="text/css" rel="stylesheet" href="css/style.css?v=54">
-    <link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=54">
-    <link type="text/css" rel="stylesheet" href="css/toastify.min.css?v=54">
+    <link type="text/css" rel="stylesheet" href="css/cssReset.css?v=62">
+    <link type="text/css" rel="stylesheet" href="css/style.css?v=62">
+    <link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=62">
+    <link type="text/css" rel="stylesheet" href="css/toastify.min.css?v=62">
     <link type="text/css" rel="stylesheet" href="https://www.gstatic.com/firebasejs/ui/6.0.1/firebase-ui-auth.css" />
-    <link type="text/css" rel="stylesheet" href="css/fireworkCSS.css?v=54" />
-    <link type="text/css" rel="stylesheet" href="css/quill.snow.css?v=54" />
-    <link type="text/css" rel="stylesheet" href="css/bubbler.min.css?v=54" />
+    <link type="text/css" rel="stylesheet" href="css/fireworkCSS.css?v=62" />
+    <link type="text/css" rel="stylesheet" href="css/quill.snow.css?v=62" />
+    <link type="text/css" rel="stylesheet" href="css/bubbler.min.css?v=62" />
     <link rel="apple-touch-icon" sizes="76x76" href="./apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png">
@@ -131,72 +131,120 @@
         </div>
     </div>
 
-    <!-- User settings panel -->
-    <div id="OpenUserSettingsModal" class="modal">
-        <!-- Modal content -->
-        <div class="modal-content">
-            <div class="BoxMaxSize" style="border:none">
-
-                <div style="display: flex; gap: 30px;" class="extraBottomMargin">
-                    <div>
-                        <h2 static-i18n="user_name_title">User name</h2>
-                        <p id="UserNameString">-</p>
-                    </div>
-                </div>
-                <div style="display: flex; gap: 10px;">
-                    <button class="ModuleButton" id="ChangeUsername"> <img src="SVG/scroll-quill.svg" alt="">
-                        <p static-i18n="change_user_name_title">Change<br>Username</p>
+    <!-- Settings panel -->
+    <div id="SettingsModal" class="modal">
+        <div class="modal-content SettingsModalContent">
+            <div class="gmToolkit SettingsToolkit">
+                <div class="ToolkitTabRow" role="tablist">
+                    <button class="ToolkitTab" id="settingsTabButtonParty" type="button" role="tab" aria-selected="false">
+                        <img src="SVG/three-friends.svg" alt="">
+                        <span static-i18n="tab_party">Party</span>
                     </button>
-                    <button class="ModuleButton" id="LogoutButton"> <img src="SVG/exit-door.svg" alt="">
-                        <p static-i18n="logout_button">Log<br>Out</p>
+                    <button class="ToolkitTab" id="settingsTabButtonAccount" type="button" role="tab" aria-selected="false">
+                        <img src="SVG/id-card.svg" alt="">
+                        <span static-i18n="tab_account">Account</span>
                     </button>
-                    <button class="ModuleButton PrivacyButton"> <img src="SVG/all-seeing-eye.svg" alt="">
-                        <p static-i18n="privacy_statement_button">Privacy<br>Statement</p>
-                    </button>
-                    <button class="ModuleButton" id="DeleteAccount"> <img src="SVG/trash-can.svg" alt="">
-                        <p static-i18n="delete_account_button">Delete<br>Account</p>
+                    <button class="ToolkitTab" id="settingsTabButtonHelp" type="button" role="tab" aria-selected="false">
+                        <img src="SVG/secret-book.svg" alt="">
+                        <span static-i18n="tab_help">Help</span>
                     </button>
                 </div>
-            </div>
-        </div>
-    </div>
 
-    <!-- Party settings panel -->
-    <div id="partySettingsModal" class="modal">
-        <!-- Modal content -->
-        <div class="modal-content">
-            <div class="BoxMaxSize" style="border:none">
-
-                <div style="display: flex; gap: 30px;" class="extraBottomMargin">
-                    <div id="ChangePartyName">
-                        <h2 static-i18n="party_name_title">Party name</h2>
-                        <p id="PartyNameString">-</p>
-                    </div>
-                    <div id="CopyPartyID">
-                        <h2 static-i18n="party_id_title">Party-ID</h2>
-                        <p id="PartyIDString">-</p>
+                <div style="display:none;" class="ToolkitPage" id="settingsTabParty">
+                    <div class="ItemStatGroups isThreeColumn">
+                        <div class="ItemStatGroup">
+                            <h4 static-i18n="tab_party">Party</h4>
+                            <div class="ItemStatRow">
+                                <span static-i18n="party_name_title">Party name</span>
+                                <span class="SettingsValue" id="PartyNameString">-</span>
+                            </div>
+                            <div class="ItemStatRow">
+                                <span static-i18n="party_id_title">Party id</span>
+                                <span class="SettingsValue" id="PartyIDString">-</span>
+                            </div>
+                            <div class="ItemStatAction">
+                                <button class="BlockButton" id="CopyPartyID" type="button" static-i18n="copy_invite_link_button">Copy invite link</button>
+                                <button class="BlockButton" id="ChangePartyNameButton" type="button" static-i18n="change_name_button">Change name</button>
+                            </div>
+                        </div>
+                        <div class="ItemStatGroup">
+                            <h4 static-i18n="backup_group_title">Backup</h4>
+                            <div class="ItemStatText" static-i18n="backup_group_text">Everything in this party, as one file.</div>
+                            <div class="ItemStatAction">
+                                <button class="BlockButton" id="BackupButton" type="button" static-i18n="download_backup_button">Download</button>
+                                <button class="BlockButton" id="ImportButton" type="button" static-i18n="import_backup_button">Import</button>
+                            </div>
+                        </div>
+                        <div class="ItemStatGroup isDanger">
+                            <h4 static-i18n="leave_party_group_title">Leave or delete</h4>
+                            <div class="ItemStatText" static-i18n="switch_party_text">Go to another party. This one stays in your list.</div>
+                            <div class="ItemStatAction">
+                                <button class="BlockButton" id="ClosePartyButton" type="button" static-i18n="switch_party_button">Switch party</button>
+                            </div>
+                            <div class="ItemStatText" static-i18n="delete_party_text">Delete this party for everyone. This cannot be undone.</div>
+                            <div class="ItemStatAction">
+                                <button class="BlockButton" id="DeletePartyButton" type="button" static-i18n="delete_party_button">Delete party</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <div style="display: flex; gap: 10px;">
-                    <button class="ModuleButton" id="AddNewCharacterButton"> <img src="SVG/icicles-aura.svg" alt="">
-                        <p static-i18n="add_character_title">Add<br>character</p>
-                    </button>
-                    <button class="ModuleButton" id="ClosePartyButton"> <img src="SVG/exit-door.svg" alt="">
-                        <p static-i18n="switch_party_title">Switch<br>party</p>
-                    </button>
-                    <button class="ModuleButton" id="DeletePartyButton"> <img src="SVG/william-tell-skull.svg" alt="">
-                        <p static-i18n="delete_party_title">Delete<br>party</p>
-                    </button>
-                    <button class="ModuleButton" id="BackupButton"> <img src="SVG/cloud-download.svg" alt="">
-                        <p static-i18n="download_backup_title">Download<br>backup</p>
-                    </button>
-                    <button class="ModuleButton" id="ImportButton"> <img src="SVG/cloud-upload.svg" alt="">
-                        <p static-i18n="import_backup_title">Import<br>backup</p>
-                    </button>
-                    <button class="ModuleButton" id="ChangePartyNameButton"> <img src="SVG/scroll-quill.svg" alt="">
-                        <p static-i18n="change_party_name_title">Change<br>name</p>
-                    </button>
+                <div style="display:none;" class="ToolkitPage" id="settingsTabAccount">
+                    <div class="ItemStatGroups isThreeColumn">
+                        <div class="ItemStatGroup">
+                            <h4 static-i18n="profile_group_title">Profile</h4>
+                            <div class="ItemStatRow">
+                                <span static-i18n="user_name_title">User name</span>
+                                <span class="SettingsValue" id="UserNameString">-</span>
+                            </div>
+                            <div class="ItemStatAction">
+                                <button class="BlockButton" id="ChangeUsername" type="button" static-i18n="change_user_name_button">Change user name</button>
+                            </div>
+                        </div>
+                        <div class="ItemStatGroup">
+                            <h4 static-i18n="privacy_group_title">Privacy</h4>
+                            <div class="ItemStatText" static-i18n="privacy_group_text">What DurfSheets stores and why.</div>
+                            <div class="ItemStatAction">
+                                <button class="BlockButton PrivacyButton" type="button" static-i18n="privacy_statement_button_short">Privacy statement</button>
+                            </div>
+                        </div>
+                        <div class="ItemStatGroup isDanger">
+                            <h4 static-i18n="sign_out_group_title">Sign out</h4>
+                            <div class="ItemStatAction">
+                                <button class="BlockButton" id="LogoutButton" type="button" static-i18n="logout_button_short">Log out</button>
+                            </div>
+                            <div class="ItemStatText" static-i18n="delete_account_text">Delete your account. This cannot be undone.</div>
+                            <div class="ItemStatAction">
+                                <button class="BlockButton" id="DeleteAccount" type="button" static-i18n="delete_account_button_short">Delete account</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display:none;" class="ToolkitPage" id="settingsTabHelp">
+                    <div class="ItemStatGroups isThreeColumn">
+                        <div class="ItemStatGroup">
+                            <h4 static-i18n="manual_group_title">Manual</h4>
+                            <div class="ItemStatText" static-i18n="manual_group_text">The DURF Expanded rulebook these sheets follow.</div>
+                            <div class="ItemStatAction">
+                                <button class="BlockButton OpenManualButton" type="button" static-i18n="open_manual_button">Open manual</button>
+                            </div>
+                        </div>
+                        <div class="ItemStatGroup">
+                            <h4 static-i18n="whats_new_group_title">What's new</h4>
+                            <div class="ItemStatText" id="SettingsVersionText">-</div>
+                            <div class="ItemStatAction">
+                                <button class="BlockButton" id="OpenChangelogButton" type="button" static-i18n="changelog_title">Changelog</button>
+                            </div>
+                        </div>
+                        <div class="ItemStatGroup">
+                            <h4 static-i18n="offline_group_title">Offline character</h4>
+                            <div class="ItemStatText" static-i18n="offline_group_text">Roll a character to print, without a party.</div>
+                            <div class="ItemStatAction">
+                                <a class="BlockButton" href="generator.html" static-i18n="open_generator_button">Open generator</a>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -228,6 +276,44 @@
                         <img src="SVG/notebook.svg" alt="">
                         <span static-i18n="tab_notes">Notes</span>
                     </button>
+                    <button class="ToolkitTab" id="gmKitButtonOwlbear" type="button" role="tab" aria-selected="false">
+                        <img src="SVG/treasure-map.svg" alt="">
+                        <span static-i18n="tab_owlbear">Owlbear</span>
+                    </button>
+                </div>
+                <div style="display:none;" class="ToolkitPage" id="gmKitOwlbear">
+                    <div class="ItemStatGroups isThreeColumn">
+                        <div class="ItemStatGroup">
+                            <h4 static-i18n="owlbear_about_title">Owlbear Rodeo</h4>
+                            <div class="ItemStatText" static-i18n="owlbear_about_text">Running your game on Owlbear Rodeo? The DurfSheets extension brings this party into your room.</div>
+                            <div class="ItemStatText" static-i18n="owlbear_optional_text">It is optional. DurfSheets works the same without it.</div>
+                        </div>
+                        <div class="ItemStatGroup">
+                            <h4 static-i18n="owlbear_install_title">Install the extension</h4>
+                            <ol class="GuideSteps">
+                                <li static-i18n="owlbear_install_step_1">Copy the install link below.</li>
+                                <li static-i18n="owlbear_install_step_2">On owlbear.rodeo, open your profile, go to Extensions and choose Add Custom Extension. Paste the link.</li>
+                                <li static-i18n="owlbear_install_step_3">In your room, open the Extensions menu and switch DurfSheets on.</li>
+                            </ol>
+                            <div class="ItemStatAction">
+                                <button class="BlockButton" id="CopyOwlbearLinkButton" type="button" static-i18n="owlbear_copy_link_button">Copy install link</button>
+                            </div>
+                        </div>
+                        <div class="ItemStatGroup">
+                            <h4 static-i18n="owlbear_connect_title">Connect this party</h4>
+                            <ol class="GuideSteps">
+                                <li static-i18n="owlbear_connect_step_1">Open DurfSheets from the extension list in your room.</li>
+                                <li static-i18n="owlbear_connect_step_2">Paste this party's ID.</li>
+                            </ol>
+                            <div class="ItemStatRow">
+                                <span static-i18n="party_id_title">Party id</span>
+                                <span class="SettingsValue" id="OwlbearPartyID">-</span>
+                            </div>
+                            <div class="ItemStatAction">
+                                <button class="BlockButton" id="CopyOwlbearPartyID" type="button" static-i18n="copy_party_id_button">Copy party ID</button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <div style="display:none;" class="ToolkitPage" id="gmKitGiveRewards">
                     <div class="ItemStatGroups isThreeColumn">
@@ -914,30 +1000,44 @@
     <!-- Select player modal -->
     <div id="playerSelectModal" class="modal">
         <!-- Select player content -->
-        <div class="modal-content">
-            <div class="BoxFullWidth" style="border:none">
-                <h2 class="ItemInspectLeftTitle" id="PlayerSelectTitle" style="margin-bottom: 20px;"
-                    static-i18n="select_new_item_owner_title">
-                    Who is the new owner of the item?
-                </h2>
+        <div class="modal-content GiveToPanel">
+            <div class="GiveToHeader">
+                <h2 id="PlayerSelectTitle"></h2>
+                <div class="GiveToSubject" id="PlayerSelectSubject"></div>
             </div>
-            <div id="PlayerSelectModal"></div>
-            <button id="ConfirmPlayerButton" class="ModuleButton redButton" style="margin-top: 20px;">Hand item over to
-                X</button>
+            <div id="PlayerSelectModal" class="ItemStatGroups GiveToGroups"></div>
+            <div class="GiveToActions">
+                <span class="GiveToHint" id="PlayerSelectHint"></span>
+                <button type="button" class="PanelPopupCancel" id="PlayerSelectCancel" static-i18n="short_words.cancel">Cancel</button>
+                <button type="button" class="BlockButton" id="ConfirmPlayerButton" disabled></button>
+            </div>
         </div>
     </div>
     </div>
 
     <div id="SideBar">
+        <div id="SideBarInner">
         <div id="SideBarPartyInfo" class="FlexAlign">
             <img id="DurfSheetLogo" src="img/DurfSheetsLogo.png" alt="">
             <div id="LoggedIn" class="FlexAlign" style="display: none;">
-                <div id="BasicPartyInfo" class="FlexAlign" style="Display:none;">
-                    <div class="roundedPanel">
+                <div id="PartyOverviewBox" class="SideBarSwapBlock">
+                    <button id="PartyOverviewButton" class="ModuleButton activePartyButtons"> <img
+                            src="SVG/plain-arrow.svg" alt="">
+                        <p static-i18n="party_overview_title">Party overview</p>
+                    </button>
+                    <button id="SideBarGMToolsButton" class="ModuleButton activePartyButtons" style="display: none;"> <img
+                            src="SVG/ringmaster.svg" alt="">
+                        <p static-i18n="gamemaster_tools_title">Gamemaster<br>tools</p>
+                    </button>
+                </div>
+                <div id="BasicPartyInfo" class="FlexAlign SideBarSwapBlock" style="Display:none;">
+                    <div class="roundedPanel" id="LightDicePanel">
                         <h2 static-i18n="party_light_dice_title">Light dice</h2>
-                        <p class="lightAmountOverview" id="currentLightAmount"></p>
-                        <div id="LightDiceVisuals"
-                            style="display: flex; justify-content:center; gap:15px; margin: 10px;">
+                        <div class="LightDiceSummary">
+                            <p class="lightAmountOverview" id="currentLightAmount"></p>
+                            <p id="LightDiceExemptText">-</p>
+                        </div>
+                        <div id="LightDiceVisuals">
                             <div id="totalDarknessLightDice" class="lightDiceState">
                                 <img class="lightDiceImage" src="SVG/sight-disabled.svg" alt="">
                                 <p static-i18n="light_dice_total_darkness">Total darkness</p>
@@ -954,28 +1054,27 @@
                                 <p class="lightAmountOverview" id="brightLightAmount"></p>
                             </div>
                         </div>
-                        <p id="LightDiceExemptText">-</p>
                         <button class="LightDiceCheckAll ModuleButton" static-i18n="party_light_dice_check_button">
                             Roll</button>
                     </div>
                     <div class="roundedPanel">
-                        <h2 id="partyNameTitle">Settings</h2>
-                        <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;">
-                            <button class="ModuleButton activePartyButtons" id="OpenPartySettingsButton"> <img
+                        <h2 id="partyNameTitle">-</h2>
+                        <div class="PartyMenuButtons">
+                            <button class="ModuleButton activePartyButtons" id="AddNewCharacterButton"> <img
+                                    src="SVG/meeple.svg" alt="">
+                                <p static-i18n="add_character_button">Add character</p>
+                            </button>
+                            <button class="ModuleButton activePartyButtons" id="InvitePlayersButton"> <img
+                                    src="SVG/envelope.svg" alt="">
+                                <p static-i18n="invite_players_button">Invite players</p>
+                            </button>
+                            <button class="ModuleButton activePartyButtons" id="OpenSettingsButton"> <img
                                     src="SVG/three-friends.svg" alt="">
-                                <p static-i18n="party_settings_title">Party<br>settings</p>
-                            </button>
-                            <button class="OpenUserSettingsButton ModuleButton activePartyButtons"> <img
-                                    src="SVG/id-card.svg" alt="">
-                                <p static-i18n="user_settings_title">User<br>settings</p>
-                            </button>
-                            <button class="ModuleButton activePartyButtons OpenManualButton"> <img
-                                    src="SVG/bookmarklet.svg" alt="">
-                                <p static-i18n="open_manual_title">Open<br>manual</p>
+                                <p static-i18n="settings_title">Settings</p>
                             </button>
                             <button class="ModuleButton activePartyButtons" id="GMToolsButton"> <img
                                     src="SVG/ringmaster.svg" alt="">
-                                <p static-i18n="gamemaster_tools_title">Gamemaster<br>tools</p>
+                                <p static-i18n="gamemaster_tools_button">Gamemaster tools</p>
                             </button>
                         </div>
                     </div>
@@ -1079,14 +1178,10 @@
                 </div>
             </div>
         </div>
-        <div id="PartyOverviewBox" style="margin-bottom: 40px; display: none;">
-            <button id="PartyOverviewButton" class="ModuleButton" style="width: 200px; margin-bottom:5px">
-                <div static-i18n="party_overview_title" class="NamePanel">Party
-                    overview</div>
-            </button>
-        </div>
-        <h3 id="playersListTitle">Players</h3>
-        <div id="PartyList" class="FlexAlign">
+        <div id="PlayersGroup">
+            <h3 id="playersListTitle"><span static-i18n="type_player_title_other">Players</span></h3>
+            <div id="PartyList" class="FlexAlign">
+            </div>
         </div>
         <div id="PartyListOther" class="FlexAlign">
         </div>
@@ -1118,6 +1213,7 @@
                     href="https://game-icons.net/" target="blank">game-icons.net</a></p>
             <p id="CreditsDurfVersion">Durf sheets version XXX</p>
             <p static-i18n="using_rules_from">Using rules from DURF Expanded manual V0.18</p>
+        </div>
         </div>
     </div>
 
@@ -1682,7 +1778,7 @@
             </div>
         </div>
     </div>
-    <script src="js/main.js?v=54" type="module"></script>
+    <script src="js/main.js?v=62" type="module"></script>
 </body>
 
 </html>

@@ -18,6 +18,7 @@ const SOURCES = [
     'js/app.js', 'js/main.js',
     'js/features/log.js', 'js/features/dice.js', 'js/features/images.js',
     'js/features/character-generator.js', 'js/features/character-sheet.js', 'js/features/character-sheet-pdf.js',
+    'js/features/party-drag.js',
     'js/lib/helpers.js', 'js/lib/dom-helpers.js', 'js/lib/panel-popup.js', 'js/lib/value-controls.js',
     'js/core/i18n.js', 'js/offline.js',
 ];

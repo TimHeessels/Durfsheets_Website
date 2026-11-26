@@ -1,7 +1,7 @@
-import { formatTimestamp, FormatListToReadable, LogUpdateToast, NegativeAlert } from '../lib/helpers.js?v=54';
-import { PanelAlert, PanelForm } from '../lib/panel-popup.js?v=54';
-import { ref, push, set, remove, get, serverTimestamp } from '../core/firebase.js?v=54';
-import { fb, session, log, gm } from '../core/state.js?v=54';
+import { formatTimestamp, FormatListToReadable, LogUpdateToast, NegativeAlert } from '../lib/helpers.js?v=62';
+import { PanelAlert, PanelForm } from '../lib/panel-popup.js?v=62';
+import { ref, push, set, remove, get, serverTimestamp } from '../core/firebase.js?v=62';
+import { fb, session, log, gm } from '../core/state.js?v=62';
 
 const FullLogWindow = document.getElementById("FullLogWindow");
 export function BuildLog() {
@@ -142,7 +142,7 @@ export function BuildQuestsWindow() {
             }
         }
 
-    document.getElementById('questPanel').style.display = visible ? "block" : "none";
+    document.getElementById('questPanel').style.display = visible ? "" : "none";
 }
 
 
@@ -209,12 +209,11 @@ export function InformationAlert(alertText, title, addToLog = true) {
         AddToLog(alertText);
 }
 
-document.getElementById('CopyPartyID').addEventListener("click", function (event) {
-
-    // Copy the text inside the text field
-    navigator.clipboard.writeText(session.currentPartyID);
-    LogUpdateToast(i18next.t('popups.copied_party_id', { currentPartyID: session.currentPartyID }));
-});
+["CopyPartyID", "InvitePlayersButton"].forEach(id => document.getElementById(id).addEventListener("click", function () {
+    const inviteLink = window.location.origin + window.location.pathname + "?partyID=" + session.currentPartyID;
+    navigator.clipboard.writeText(inviteLink);
+    LogUpdateToast(i18next.t('popups.copied_invite_link'));
+}));
 
 document.getElementById('ChangePartyNameButton').addEventListener("click", async function (event) {
 

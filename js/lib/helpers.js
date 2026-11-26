@@ -1,4 +1,4 @@
-import { PanelConfirm, PanelAlert } from './panel-popup.js?v=54';
+import { PanelConfirm, PanelAlert } from './panel-popup.js?v=62';
 
 
 export function distributeAmount(totalAmount, shares) {

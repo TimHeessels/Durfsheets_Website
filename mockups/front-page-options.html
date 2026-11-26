@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Front Page Options</title>
+<link href="https://fonts.googleapis.com/css2?family=Kalam&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+@font-face { font-family: DURFont; src: url('../fonts/DURFont.otf'); }
+@font-face { font-family: ButtonFont; src: url('../fonts/Unageo-Black.ttf') format('truetype'); }
+
+:root {
+    --page: #E35165;
+    --panel: #1f1f1f4d;
+    --card: #8a2d3b;
+    --tile: #6a2330;
+    --ink: #fff;
+    --muted: rgba(255,255,255,.55);
+    --note: #ffd75e;
+    --doc-bg: #1b1b1f;
+    --doc-ink: #e9e9ee;
+    --doc-muted: #9a9aa6;
+    --doc-line: #33333b;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--doc-bg); color: var(--doc-ink); font-family: Roboto, sans-serif; }
+.doc { max-width: 1320px; margin: 0 auto; padding: 32px 16px 80px; }
+.doc > h1 { font-family: DURFont; font-size: 2.2em; margin: 0 0 6px; letter-spacing: .5px; }
+.lede { color: var(--doc-muted); max-width: 760px; line-height: 1.5; margin: 0 0 24px; }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; position: sticky; top: 0; background: var(--doc-bg); padding: 10px 0; z-index: 5; }
+.tabs button { font-family: ButtonFont; font-size: .95em; background: #2a2a31; color: var(--doc-ink); border: 1px solid var(--doc-line); border-radius: 8px; padding: 9px 14px; cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--page); border-color: var(--page); }
+
+.option { display: none; }
+.option.isOpen { display: block; }
+.optionHead { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 16px; }
+.optionHead h2 { font-family: DURFont; font-size: 1.6em; margin: 0 0 6px; }
+.optionHead p { margin: 0; color: var(--doc-muted); line-height: 1.5; }
+.notes { margin: 0; padding: 0; list-style: none; counter-reset: n; }
+.notes li { counter-increment: n; position: relative; padding-left: 32px; margin-bottom: 8px; line-height: 1.45; }
+.notes li::before { content: counter(n); position: absolute; left: 0; top: 0; }
+.notes li::before, .pin { width: 22px; height: 22px; border-radius: 50%; background: var(--note); color: #222; font: 700 12px/22px Roboto, sans-serif; text-align: center; }
+.pin { position: absolute; z-index: 3; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+.pros { display: flex; gap: 16px; margin-top: 10px; font-size: .9em; }
+.pros div { flex: 1; }
+.pros b { display: block; margin-bottom: 2px; }
+
+/*Mock page*/
+.mock { background: var(--page); color: var(--ink); border-radius: 10px; padding: 24px 20px 30px; position: relative; overflow: hidden; border: 6px solid #2a2a31; }
+.mock .logo { display: block; margin: 0 auto 18px; height: 72px; }
+.mock h3 { font-family: DURFont; font-size: 1.25em; margin: 0 0 8px; text-align: center; letter-spacing: .3px; }
+.rel { position: relative; }
+.panel { background: var(--panel); border-radius: 15px; padding: 14px; }
+.panels4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin: 0 auto 26px; max-width: 1160px; }
+.panels3 { display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 16px; margin: 0 auto 26px; max-width: 1160px; }
+
+.tileGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tile { background: var(--tile); font-family: ButtonFont; font-size: .82em; text-align: center; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 6px; line-height: 1.15; }
+.tile img, .iconBtn img, .btn img, .ch img, .light img { width: 34px; height: 34px; }
+.btn { font-family: ButtonFont; border: 0; color: #fff; background: var(--tile); padding: 10px 16px; display: inline-flex; align-items: center; gap: 8px; font-size: .9em; cursor: default; border-radius: 4px; }
+.btn img { width: 20px; height: 20px; }
+.btn.primary { background: #111; box-shadow: 0 0 0 2px rgba(255,255,255,.85); }
+.btn.light { background: #fff; color: #111; }
+.btn.light img { filter: invert(1); }
+.iconBtn { width: 46px; height: 46px; display: grid; place-items: center; background: var(--tile); border-radius: 4px; }
+.iconBtn img { width: 26px; height: 26px; }
+
+.light { display: flex; justify-content: space-around; text-align: center; font-size: .85em; }
+.light div { opacity: .45; }
+.light div.on { opacity: 1; }
+.light img { width: 40px; height: 40px; display: block; margin: 0 auto 2px; }
+.center { text-align: center; }
+.small { font-size: .85em; color: var(--muted); }
+.quest b { display: block; font-size: .95em; }
+.quest i { font-size: .8em; }
+.avatars { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.av { width: 38px; height: 38px; border-radius: 50%; border: 2px solid rgba(255,255,255,.25); display: grid; place-items: center; font-size: .8em; color: var(--muted); }
+.av.on { border-color: #fff; color: #fff; background: rgba(0,0,0,.25); }
+
+/*Owlbear callouts*/
+.owl { display: flex; align-items: center; gap: 12px; background: #2b1c2e; border-radius: 10px; padding: 10px 14px; font-size: .9em; }
+.owl .mark { width: 34px; height: 34px; border-radius: 8px; background: #a77df0; display: grid; place-items: center; flex: none; }
+.owl .mark img { width: 22px; height: 22px; }
+.owl b { font-family: ButtonFont; font-weight: normal; }
+.owl a { color: #cdb6ff; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.owl .x { margin-left: auto; opacity: .6; cursor: default; padding-left: 8px; }
+.owlBanner { max-width: 760px; margin: -6px auto 22px; }
+.tile.owlTile { background: #4a2b5c; }
+
+/*Roster*/
+.roster { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 22px; }
+.group { min-width: 190px; }
+.group h4 { font-family: DURFont; font-size: 1.05em; margin: 0 0 6px; text-align: center; display: flex; justify-content: center; align-items: center; gap: 6px; }
+.group h4 .cnt { font-family: Roboto; font-size: .7em; opacity: .6; }
+.ch { background: var(--card); width: 190px; padding: 8px 8px 7px; margin-bottom: 5px; text-align: center; font-family: ButtonFont; font-size: .82em; }
+.ch img { width: 15px; height: 15px; vertical-align: -2px; margin-right: 3px; }
+.ch .st { font-family: Roboto; font-size: .95em; margin-top: 5px; opacity: .85; letter-spacing: .5px; }
+.ch .st span { opacity: .55; }
+.ch.sub { margin-left: 26px; width: 164px; position: relative; }
+.ch.sub::before { content: "L"; position: absolute; left: -20px; top: 6px; font-family: Roboto; font-size: 1.4em; }
+.ghost { border: 2px dashed rgba(255,255,255,.65); background: rgba(255,255,255,.08); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 58px; }
+.ghost .plus { font-size: 1.6em; line-height: 1; font-family: Roboto; }
+.hPlus { width: 20px; height: 20px; border-radius: 50%; background: rgba(0,0,0,.3); font: 700 14px/20px Roboto; text-align: center; }
+.players { display: flex; gap: 40px; justify-content: center; margin-bottom: 30px; flex-wrap: wrap; }
+
+/*Option B*/
+.partyBar { max-width: 1160px; margin: 0 auto 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.partyBar h3 { margin: 0 12px 0 0; font-size: 1.6em; }
+.partyBar .spacer { flex: 1; }
+.partyBar .icons { display: flex; gap: 6px; }
+
+/*Settings panel, GM tools style*/
+.settingsMock { background: #8a2d3b; padding: 30px 20px; }
+.kit { background: #fff; color: #000; max-width: 1180px; margin: 0 auto; padding: 15px 40px 40px; filter: drop-shadow(5px 5px 4px #000); }
+.kitTabs { display: flex; align-items: flex-end; gap: 6px; padding: 0 14px; }
+.kitTab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; flex: 1 1 0; max-width: 130px; height: 74px; border: 2px solid #000; border-bottom: none; background: #e4e4e0; color: #000; font-family: ButtonFont; font-size: .85em; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; }
+.kitTab img { height: 26px; filter: invert(1); }
+.kitTab:hover { background: #f3f3f0; }
+.kitTab.isSelected { height: 82px; margin-bottom: -2px; background: #fff; position: relative; z-index: 1; cursor: default; }
+.kitPage { display: none; border: 2px solid #000; padding: 30px; }
+.kitPage.isOpen { display: block; }
+.kitGroups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; align-items: start; }
+.kitGroup { border: 2px solid #000; }
+.kitGroup h4 { margin: 0; background: #000; color: #fff; font-family: DURFont; font-size: 1.3em; padding: 10px 16px; display: flex; justify-content: space-between; }
+.kitRow { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; padding: 12px 16px; border-top: 1px solid #d5d5d5; font-family: ButtonFont; font-size: .95em; }
+.kitGroup h4 + .kitRow { border-top: none; }
+.kitRow > span:only-child { font-family: Roboto; font-size: .92em; color: #4a4a4a; }
+.kitRow .pen { font-family: 'Kalam', cursive; color: #1156cc; font-weight: normal; }
+.kitNotice { padding: 10px 16px; border-top: 1px solid #d5d5d5; font-size: .88em; color: #4a4a4a; background: #f6f1e4; }
+.kitActs { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 16px; }
+.blockBtn { flex: 1 1 140px; background: #6b6b6b; color: #fff; font-family: ButtonFont; text-transform: uppercase; letter-spacing: 1px; font-size: .78em; padding: 12px 10px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; }
+.blockBtn img { width: 18px; height: 18px; }
+.blockBtn.dark { background: #000; }
+.blockBtn.danger { background: #fff; color: #a4161a; box-shadow: inset 0 0 0 2px #a4161a; }
+.blockBtn.danger img { filter: invert(14%) sepia(80%) saturate(5000%) hue-rotate(350deg); }
+.linkBox.dark { color: #000; background: #eee; flex: 0 1 auto; min-width: 0; font-family: monospace; }
+code { background: #2a2a31; padding: 1px 5px; border-radius: 3px; font-size: .9em; }
+@media (max-width: 900px) {
+    .kitGroups { grid-template-columns: 1fr; }
+    .kit { padding: 12px 12px 20px; }
+    .kitPage { padding: 16px; }
+}
+
+/*Option C*/
+.twoCol { display: grid; grid-template-columns: 1fr 300px; gap: 20px; max-width: 1200px; margin: 0 auto; }
+.rosterHead { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.rosterHead h3 { margin: 0; font-size: 1.5em; }
+.rosterHead .spacer { flex: 1; }
+.row { display: grid; grid-template-columns: 130px 1fr; gap: 10px; align-items: start; padding: 10px 0; border-top: 1px solid rgba(255,255,255,.18); }
+.row h4 { font-family: DURFont; margin: 8px 0 0; font-size: 1em; }
+.row h4 .cnt { font-family: Roboto; font-size: .75em; opacity: .6; display: block; }
+.row .cards { display: flex; flex-wrap: wrap; gap: 6px; }
+.row .ch { margin: 0; }
+.row.collapsed .cards { opacity: .7; font-size: .85em; padding-top: 8px; }
+.rail { display: flex; flex-direction: column; gap: 14px; }
+.menuList { display: flex; flex-direction: column; gap: 4px; }
+.menuList .btn { width: 100%; }
+
+/*Option D*/
+.welcome { max-width: 760px; margin: 0 auto; }
+.step { display: grid; grid-template-columns: 44px 1fr; gap: 14px; background: var(--panel); border-radius: 15px; padding: 16px; margin-bottom: 12px; }
+.step .num { width: 44px; height: 44px; border-radius: 50%; background: #111; display: grid; place-items: center; font-family: DURFont; font-size: 1.4em; }
+.step.done .num { background: rgba(255,255,255,.25); }
+.step.done { opacity: .6; }
+.step h4 { font-family: DURFont; font-size: 1.2em; margin: 2px 0 4px; }
+.step p { margin: 0 0 10px; font-size: .9em; opacity: .85; }
+.step .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.linkBox { font-family: monospace; background: rgba(0,0,0,.3); padding: 8px 10px; border-radius: 4px; font-size: .85em; flex: 1; min-width: 200px; }
+
+/*Owlbear table*/
+.where { margin-top: 40px; }
+.where h2 { font-family: DURFont; font-size: 1.6em; margin: 0 0 6px; }
+table { border-collapse: collapse; width: 100%; font-size: .92em; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--doc-line); vertical-align: top; }
+th { color: var(--doc-muted); font-weight: 500; }
+td:first-child { font-weight: 700; white-space: nowrap; }
+.rec { color: var(--note); font-weight: 700; }
+.tableWrap { overflow-x: auto; }
+
+@media (max-width: 900px) {
+    .optionHead, .twoCol { grid-template-columns: 1fr; }
+    .panels4, .panels3 { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px) {
+    .panels4, .panels3 { grid-template-columns: 1fr; }
+    .row { grid-template-columns: 1fr; }
+    .mock { padding: 16px 10px; }
+}
+</style>
+</head>
+<body>
+<div class="doc">
+    <h1>Front page options</h1>
+    <p class="lede">Four directions for the party overview, drawn with the app's own fonts, colours and icons. A–C are alternative layouts. D is the empty-party state and works with any of them. The yellow pins match the numbered notes. Owlbear placements are compared at the bottom.</p>
+
+    <div class="tabs" role="tablist">
+        <button role="tab" data-opt="a" aria-selected="false">A · Small fixes</button>
+        <button role="tab" data-opt="b" aria-selected="true">B · Action bar + Settings</button>
+        <button role="tab" data-opt="c" aria-selected="false">C · Roster + side rail</button>
+        <button role="tab" data-opt="d" aria-selected="false">D · New party</button>
+    </div>
+
+    <!--Option A-->
+    <section class="option" id="opt-a">
+        <div class="optionHead">
+            <div>
+                <h2>A · Keep the layout, add the missing buttons</h2>
+                <p>The smallest change. The page stays the same, and adding a character is offered where people already look: in the party list.</p>
+                <div class="pros"><div><b>Good</b>Very little to build. Nothing moves for existing users.</div><div><b>Less good</b>The four panels stay equally loud, and Users and Quests keep a lot of empty space.</div></div>
+            </div>
+            <ol class="notes">
+                <li>A dashed <b>+ Add character</b> card at the end of Players. It opens the existing new-character modal.</li>
+                <li>A small <b>+</b> on each group heading opens the same modal with that type picked: Pets adds a pet, Vehicles adds a vehicle.</li>
+                <li>A slim Owlbear banner under the logo. It can be closed and stays closed for that user (saved in localStorage).</li>
+                <li>Party settings keeps its Add character entry as well, so nothing disappears.</li>
+            </ol>
+        </div>
+        <div class="mock">
+            <img class="logo" src="../img/DurfSheetsLogo.png" alt="DurfSheets">
+            <div class="rel">
+                <span class="pin" style="left:calc(50% - 400px);top:12px">3</span>
+                <div class="owl owlBanner"><span class="mark"><img src="../SVG/meeple.svg" alt=""></span><span><b>Playing on Owlbear Rodeo?</b> Get the DurfSheets extension: rolls, NPC conditions and light dice on your map.</span><a href="#">Get the extension →</a><span class="x">✕</span></div>
+            </div>
+            <div class="panels4">
+                <div class="panel center" data-slot="light"></div>
+                <div class="panel rel"><h3>Test party</h3>
+                    <span class="pin" style="right:6px;top:6px">4</span>
+                    <div class="tileGrid">
+                        <div class="tile"><img src="../SVG/three-friends.svg" alt="">Party settings</div>
+                        <div class="tile"><img src="../SVG/id-card.svg" alt="">User settings</div>
+                        <div class="tile"><img src="../SVG/secret-book.svg" alt="">Durfsheets manual</div>
+                        <div class="tile"><img src="../SVG/ringmaster.svg" alt="">Gamemaster tools</div>
+                    </div>
+                </div>
+                <div class="panel" data-slot="quests"></div>
+                <div class="panel" data-slot="users"></div>
+            </div>
+            <h3>Players</h3>
+            <div class="players rel" data-slot="players" data-ghost="1"></div>
+            <span class="pin" style="left:calc(50% + 330px);margin-top:-150px">1</span>
+            <div class="roster rel" data-slot="groups" data-plus="1"></div>
+            <span class="pin" style="left:150px;margin-top:-235px">2</span>
+        </div>
+    </section>
+
+    <!--Option B-->
+    <section class="option isOpen" id="opt-b">
+        <div class="optionHead">
+            <div>
+                <h2>B · One action bar, then information</h2>
+                <p>The party name becomes the page heading. The things people <i>do</i> go in one row under it, and the things they <i>read</i> go below. Party settings, User settings and the manual become a single <b>Settings</b> panel with tabs, in the same style as Gamemaster tools (shown under the page).</p>
+                <div class="pros"><div><b>Good</b>Add character is the first button anyone sees. The bar shrinks to four labelled buttons, so no icon-only buttons are needed.</div><div><b>Less good</b>The big illustrated tiles go. The icons stay on the buttons and on the settings tabs.</div></div>
+            </div>
+            <ol class="notes">
+                <li><b>Add character</b> is the main button: black with a white edge, the first thing in the bar.</li>
+                <li>Roll light dice moves up from the panel, because it is the action used most at the table.</li>
+                <li><b>Settings</b> opens the tabbed panel below. <b>Gamemaster tools</b> shows for the GM only, as the sidebar already does.</li>
+                <li>Three info panels instead of four: the light panel keeps the light dice, and Users becomes "At the table".</li>
+                <li>The Owlbear note sits in "At the table", next to the people it's for: whoever runs the session on a VTT. It links to the Help tab.</li>
+            </ol>
+        </div>
+        <div class="mock">
+            <img class="logo" src="../img/DurfSheetsLogo.png" alt="DurfSheets">
+            <div class="partyBar rel">
+                <h3>Test party</h3>
+                <span class="pin" style="left:150px;top:-14px">1</span>
+                <span class="btn primary"><img src="../SVG/meeple.svg" alt="">+ Add character</span>
+                <span class="pin" style="left:330px;top:-14px">2</span>
+                <span class="btn"><img src="../SVG/torch.svg" alt="">Roll light dice</span>
+                <span class="spacer"></span>
+                <span class="pin" style="right:330px;top:-14px">3</span>
+                <span class="btn"><img src="../SVG/three-friends.svg" alt="">Settings</span>
+                <span class="btn"><img src="../SVG/ringmaster.svg" alt="">Gamemaster tools</span>
+            </div>
+            <div class="panels3 rel">
+                <span class="pin" style="left:-8px;top:-8px">4</span>
+                <div class="panel center" data-slot="light" data-noroll="1"></div>
+                <div class="panel" data-slot="quests"></div>
+                <div class="panel rel">
+                    <h3>At the table</h3>
+                    <div class="avatars" data-slot="avatars"></div>
+                    <span class="pin" style="right:6px;bottom:52px">5</span>
+                    <div class="owl" style="margin-top:12px;font-size:.82em"><span class="mark"><img src="../SVG/meeple.svg" alt=""></span><span>On Owlbear Rodeo? <a href="#">Add the extension →</a></span></div>
+                </div>
+            </div>
+            <h3>Players</h3>
+            <div class="players" data-slot="players"></div>
+            <div class="roster" data-slot="groups"></div>
+        </div>
+
+        <div class="optionHead" style="margin-top:36px">
+            <div>
+                <h2>The Settings panel</h2>
+                <p>Opened from the Settings button. The tab row, black group headers and grey block buttons are the Gamemaster tools markup (<code>ToolkitTab</code>, <code>ItemStatGroup</code>, <code>BlockButton</code>), so nothing new needs styling. Click the tabs to switch.</p>
+                <div class="pros"><div><b>Good</b>One place for everything that isn't play. The Help tab gives Owlbear, the manual and the changelog a permanent home.</div><div><b>Less good</b>The manual is one click deeper than now. The Help tab can stay first when no party is open.</div></div>
+            </div>
+            <ol class="notes">
+                <li><b>Party</b>: the old Party settings. Add character moves out to the bar, so it has one home. The party ID becomes an invite link with Copy, since sharing it is what the ID is for.</li>
+                <li>Switch party and Delete party get their own group at the end, apart from the everyday buttons.</li>
+                <li><b>Account</b>: the old User settings, unchanged apart from layout. A temporary account shows a hint to link it, since that is what keeps its parties.</li>
+                <li><b>Help</b>: the manual, the Owlbear extension and What's new (the changelog, also reachable after the update popup has closed).</li>
+            </ol>
+        </div>
+        <div class="mock settingsMock">
+            <div class="kit">
+                <div class="kitTabs" role="tablist">
+                    <button class="kitTab isSelected" data-kit="party"><img src="../SVG/three-friends.svg" alt=""><span>Party</span></button>
+                    <button class="kitTab" data-kit="account"><img src="../SVG/id-card.svg" alt=""><span>Account</span></button>
+                    <button class="kitTab" data-kit="help"><img src="../SVG/secret-book.svg" alt=""><span>Help</span></button>
+                </div>
+
+                <div class="kitPage isOpen" data-kitpage="party">
+                    <div class="kitGroups">
+                        <div class="kitGroup rel"><span class="pin" style="left:-10px;top:-10px">1</span>
+                            <h4><span>Party</span></h4>
+                            <div class="kitRow"><span>Name</span><b class="pen">Test party</b></div>
+                            <div class="kitRow"><span>Invite link</span><span class="linkBox dark">durfsheets.com/?party=-Nx3…</span></div>
+                            <div class="kitActs"><span class="blockBtn">Copy invite link</span><span class="blockBtn">Change name</span></div>
+                        </div>
+                        <div class="kitGroup">
+                            <h4><span>Backup</span></h4>
+                            <div class="kitRow"><span>Everything in this party: characters, items, logs and GM notes, as one file.</span></div>
+                            <div class="kitActs"><span class="blockBtn"><img src="../SVG/cloud-download.svg" alt="">Download backup</span><span class="blockBtn"><img src="../SVG/cloud-upload.svg" alt="">Import backup</span></div>
+                        </div>
+                        <div class="kitGroup rel"><span class="pin" style="left:-10px;top:-10px">2</span>
+                            <h4><span>Leave or delete</span></h4>
+                            <div class="kitRow"><span>Switch to another party. This one stays in your list.</span></div>
+                            <div class="kitActs"><span class="blockBtn"><img src="../SVG/exit-door.svg" alt="">Switch party</span></div>
+                            <div class="kitRow"><span>Delete the party for everyone. This cannot be undone.</span></div>
+                            <div class="kitActs"><span class="blockBtn danger"><img src="../SVG/william-tell-skull.svg" alt="">Delete party</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="kitPage" data-kitpage="account">
+                    <div class="kitGroups">
+                        <div class="kitGroup rel"><span class="pin" style="left:-10px;top:-10px">3</span>
+                            <h4><span>Profile</span></h4>
+                            <div class="kitRow"><span>User name</span><b class="pen">Tim</b></div>
+                            <div class="kitRow"><span>Signed in with</span><b>Temporary account</b></div>
+                            <div class="kitNotice">Temporary accounts are lost when you clear your browser. Link it to Google or an email address to keep your parties.</div>
+                            <div class="kitActs"><span class="blockBtn">Change user name</span><span class="blockBtn dark">Link account</span></div>
+                        </div>
+                        <div class="kitGroup">
+                            <h4><span>Privacy</span></h4>
+                            <div class="kitRow"><span>What DurfSheets stores and why.</span></div>
+                            <div class="kitActs"><span class="blockBtn"><img src="../SVG/all-seeing-eye.svg" alt="">Privacy statement</span></div>
+                        </div>
+                        <div class="kitGroup">
+                            <h4><span>Sign out</span></h4>
+                            <div class="kitActs"><span class="blockBtn"><img src="../SVG/exit-door.svg" alt="">Log out</span></div>
+                            <div class="kitRow"><span>Delete your account and remove you from every party.</span></div>
+                            <div class="kitActs"><span class="blockBtn danger"><img src="../SVG/trash-can.svg" alt="">Delete account</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="kitPage" data-kitpage="help">
+                    <div class="kitGroups">
+                        <div class="kitGroup rel"><span class="pin" style="left:-10px;top:-10px">4</span>
+                            <h4><span>Manual</span></h4>
+                            <div class="kitRow"><span>The DURF Expanded rulebook, which DurfSheets follows.</span></div>
+                            <div class="kitRow"><span>Version</span><b>v0.18</b></div>
+                            <div class="kitActs"><span class="blockBtn"><img src="../SVG/bookmarklet.svg" alt="">Open manual</span></div>
+                        </div>
+                        <div class="kitGroup">
+                            <h4><span>Owlbear Rodeo</span></h4>
+                            <div class="kitRow"><span>Add the DurfSheets extension to your Owlbear room. Rolls, light dice and NPC conditions then show on the map.</span></div>
+                            <div class="kitRow"><span>Setup</span><b>1 minute, GM only</b></div>
+                            <div class="kitActs"><span class="blockBtn dark">Get the extension</span><span class="blockBtn">How to set it up</span></div>
+                        </div>
+                        <div class="kitGroup">
+                            <h4><span>What's new</span><span>v26</span></h4>
+                            <div class="kitRow"><span>The changes in each update.</span></div>
+                            <div class="kitActs"><span class="blockBtn"><img src="../SVG/newspaper.svg" alt="">Changelog</span></div>
+                            <div class="kitRow"><span>Roll a character without a party.</span></div>
+                            <div class="kitActs"><span class="blockBtn"><img src="../SVG/rolling-dice-cup.svg" alt="">Offline character</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!--Option C-->
+    <section class="option" id="opt-c">
+        <div class="optionHead">
+            <div>
+                <h2>C · Roster first, everything else in a side rail</h2>
+                <p>The characters are what people come for, so they take the main column. Groups become rows instead of seven columns side by side. Party info, the menu and Owlbear go in a narrow rail on the right.</p>
+                <div class="pros"><div><b>Good</b>Clearest page. Rows hold any number of groups, and the rail already resembles the character sidebar.</div><div><b>Less good</b>The biggest change. Drag-and-drop between groups would need new placeholder rules for rows.</div></div>
+            </div>
+            <ol class="notes">
+                <li>The roster has a heading with a count and an <b>Add character</b> button next to it.</li>
+                <li>One row per group, label on the left. Away, Retired and Dead stay collapsed as a single line of names.</li>
+                <li>The rail stacks light dice, quests and users in the order a table uses them.</li>
+                <li>The menu is a plain list in the rail.</li>
+                <li>The Owlbear card ends the rail, so it is always visible without crowding the roster.</li>
+            </ol>
+        </div>
+        <div class="mock">
+            <img class="logo" src="../img/DurfSheetsLogo.png" alt="DurfSheets">
+            <div class="twoCol">
+                <div class="rel">
+                    <div class="rosterHead">
+                        <h3>Test party</h3><span class="small">14 characters</span>
+                        <span class="spacer"></span>
+                        <span class="btn primary"><img src="../SVG/meeple.svg" alt="">+ Add character</span>
+                    </div>
+                    <span class="pin" style="right:-10px;top:-10px">1</span>
+                    <span class="pin" style="left:-10px;top:70px">2</span>
+                    <div data-slot="rows"></div>
+                </div>
+                <div class="rail rel">
+                    <span class="pin" style="left:-10px;top:-10px">3</span>
+                    <div class="panel center" data-slot="light"></div>
+                    <div class="panel" data-slot="quests" data-short="1"></div>
+                    <div class="panel"><h3>Users</h3><div class="avatars" data-slot="avatars"></div></div>
+                    <div class="panel rel"><span class="pin" style="left:-10px;top:-10px">4</span>
+                        <div class="menuList">
+                            <span class="btn"><img src="../SVG/three-friends.svg" alt="">Party settings</span>
+                            <span class="btn"><img src="../SVG/id-card.svg" alt="">User settings</span>
+                            <span class="btn"><img src="../SVG/secret-book.svg" alt="">Durfsheets manual</span>
+                            <span class="btn"><img src="../SVG/ringmaster.svg" alt="">Gamemaster tools</span>
+                        </div>
+                    </div>
+                    <div class="owl rel" style="align-items:flex-start"><span class="pin" style="left:-10px;top:-10px">5</span><span class="mark"><img src="../SVG/meeple.svg" alt=""></span><span><b>Owlbear Rodeo</b><br>Show rolls, light dice and NPC conditions on your map.<br><a href="#">Get the extension →</a></span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!--Option D-->
+    <section class="option" id="opt-d">
+        <div class="optionHead">
+            <div>
+                <h2>D · What a new party sees</h2>
+                <p>A party with no characters is where people get lost. Instead of empty groups, the roster area shows three steps. Steps tick off as they are done, and the block disappears once the party has a player. This works with A, B or C.</p>
+                <div class="pros"><div><b>Good</b>Shows Add character at the moment it's needed. It also suits Owlbear: the GM is setting up exactly then.</div><div><b>Less good</b>Only helps new parties. Existing players still need A, B or C to find the button.</div></div>
+            </div>
+            <ol class="notes">
+                <li>Create a character: roll one (the generator) or start blank (both toggles off).</li>
+                <li>Invite players: the party link with a copy button. It's ticked once a second user has joined.</li>
+                <li>Owlbear as an optional third step, worded for whoever runs the table.</li>
+            </ol>
+        </div>
+        <div class="mock">
+            <img class="logo" src="../img/DurfSheetsLogo.png" alt="DurfSheets">
+            <div class="welcome">
+                <h3 style="font-size:1.6em;margin-bottom:4px">Welcome to Test party</h3>
+                <p class="center small" style="color:#fff;opacity:.8;margin:0 0 18px">Three steps and you're ready to play.</p>
+                <div class="step rel"><span class="pin" style="left:-10px;top:-10px">1</span><span class="num">1</span><div><h4>Create your character</h4><p>Roll a ready-to-play character, or start with a blank sheet and fill it in yourself.</p><div class="acts"><span class="btn primary"><img src="../SVG/rolling-dices.svg" alt="">Roll a character</span><span class="btn">Blank sheet</span></div></div></div>
+                <div class="step done rel"><span class="pin" style="left:-10px;top:-10px">2</span><span class="num">✓</span><div><h4>Invite your players</h4><p>Send them this link. They join without making an account.</p><div class="acts"><span class="linkBox">durfsheets.com/?party=-Nx3…</span><span class="btn">Copy link</span></div></div></div>
+                <div class="step rel"><span class="pin" style="left:-10px;top:-10px">3</span><span class="num" style="background:#a77df0"><img src="../SVG/meeple.svg" alt="" style="width:24px"></span><div><h4>Playing on Owlbear Rodeo? <span class="small" style="font-family:Roboto">optional</span></h4><p>Add the DurfSheets extension to your room and rolls, light dice and NPC conditions show up on the map.</p><div class="acts"><span class="btn light"><img src="../SVG/bookmarklet.svg" alt="">Get the extension</span><span class="btn">Not using it</span></div></div></div>
+            </div>
+        </div>
+    </section>
+
+    <!--Owlbear placement-->
+    <section class="where">
+        <h2>Where else to mention Owlbear</h2>
+        <p class="lede">Options for pointing people to the extension, best first. One always-visible spot plus one moment-of-need spot is usually enough. More than that turns into an advert.</p>
+        <div class="tableWrap">
+        <table>
+            <tr><th>Place</th><th>Who sees it</th><th>Why</th><th></th></tr>
+            <tr><td>New-party steps (D)</td><td>The GM setting up</td><td>Shown at the moment they decide which tools to use. Seen once, so it never nags.</td><td class="rec">Recommended</td></tr>
+            <tr><td>Panel or rail card (B, C)</td><td>Everyone, always</td><td>Visible but quiet. Can be shown to the GM only, to save space for players.</td><td class="rec">Recommended</td></tr>
+            <tr><td>Changelog popup</td><td>Every returning user, once</td><td>The "DurfSheets updated" popup already reaches everyone. A release that announces the extension costs nothing to build.</td><td class="rec">Do it once</td></tr>
+            <tr><td>Gamemaster tools page</td><td>The GM</td><td>A line at the top of GM tools, or beside NPC conditions, the feature the extension shows on the map.</td><td>Good</td></tr>
+            <tr><td>Closable banner (A)</td><td>Everyone until closed</td><td>Hard to miss, but it is the only one that pushes against the page's design.</td><td>Okay</td></tr>
+            <tr><td>Manual</td><td>People looking for help</td><td>A section on setting it up. Link it from all of the above.</td><td>Always</td></tr>
+        </table>
+        </div>
+        <p class="lede" style="margin-top:16px">The purple mark here is a placeholder in place of an Owlbear logo. Replace it with the extension's own icon, and the links with its store or install URL.</p>
+    </section>
+</div>
+
+<script>
+const ICON = { player: "", torch: "torch.svg", warrior: "sword-brandish.svg", pet: "paw-heart.svg", vehicle: "trail.svg", storage: "chest.svg" };
+const players = [
+    { name: "Kai", st: [3, 2, 0, 4], pet: "Winged homunculus" },
+    { name: "Alajos", st: [1, 0, "X", 0], pet: "Your mother's dog" }
+];
+const groups = [
+    { key: "Torch-bearer hirelings", icon: "torch", items: ["Sparrow", "Damiana"] },
+    { key: "Warrior hirelings", icon: "warrior", items: ["Karn"] },
+    { key: "Pets", icon: "pet", items: ["Winged homunculus", "Miniature Goose", "Hans"] },
+    { key: "Vehicles", icon: "vehicle", items: ["Cart"], label: "Vehicle" },
+    { key: "Storages", icon: "storage", items: ["Chest2"], label: "Storage" },
+    { key: "Retired", items: ["Kirk"], label: "Retired", closed: true },
+    { key: "Dead", items: ["Dirk the one", "Jaque", "Rika"], label: "Dead", closed: true }
+];
+
+//Builders
+const Stats = s => `<div class="st">♥ ${s[0]} <span>· 💧</span>${s[1]} <span>· ⛨</span>${s[2]} <span>· ☀</span>${s[3]}</div>`;
+const Card = (name, icon, label, sub, st = [1, 0, "X", 0]) =>
+    `<div class="ch${sub ? " sub" : ""}">${icon && ICON[icon] ? `<img src="../SVG/${ICON[icon]}" alt="">` : ""}${name}${label ? `<div class="st">${label}</div>` : Stats(st)}</div>`;
+
+const lightHTML = noRoll => `<h3>Party's light dice</h3><div style="margin-bottom:10px">Combined: ☀ 4</div>
+    <div class="light"><div><img src="../SVG/sight-disabled.svg" alt="">Darkness<br>0</div><div class="on"><img src="../SVG/campfire.svg" alt="">Dim light<br>1 – 7</div><div><img src="../SVG/sunbeams.svg" alt="">Bright<br>8+</div></div>
+    <div class="small" style="margin:10px 0">2 exempt</div>${noRoll ? "" : `<span class="btn">Roll light dice for party</span>`}`;
+const questsHTML = `<h3>Active quests</h3><div class="quest center"><b>Rats – Rescue the goblin</b><i>The rats asked you to rescue Bob the goblin.</i></div>`;
+const avatarsHTML = `<div class="av">TE</div><div class="av">RE</div><div class="av on">GM</div><div class="av on">TH</div><div class="av">G</div><div class="av">t</div>`;
+
+document.querySelectorAll('[data-slot="light"]').forEach(el => el.innerHTML = lightHTML(el.dataset.noroll));
+document.querySelectorAll('[data-slot="quests"]').forEach(el => el.innerHTML = questsHTML);
+document.querySelectorAll('[data-slot="avatars"]').forEach(el => el.innerHTML = avatarsHTML);
+document.querySelectorAll('[data-slot="users"]').forEach(el => el.innerHTML = `<h3>Users</h3><div class="avatars">${avatarsHTML}</div>`);
+
+document.querySelectorAll('[data-slot="players"]').forEach(el => {
+    el.innerHTML = players.map(p => `<div>${Card(p.name, "", "", false, p.st)}${Card(p.pet, "pet", "", true)}</div>`).join("")
+        + (el.dataset.ghost ? `<div><div class="ch ghost"><span class="plus">+</span>Add character</div></div>` : "");
+});
+
+document.querySelectorAll('[data-slot="groups"]').forEach(el => {
+    el.innerHTML = groups.map(g => `<div class="group"><h4>${g.key}${el.dataset.plus && !g.closed ? `<span class="hPlus">+</span>` : ""}</h4>
+        ${g.items.map(n => Card(n, g.icon, g.label)).join("")}</div>`).join("");
+});
+
+document.querySelectorAll('[data-slot="rows"]').forEach(el => {
+    const rows = [{ key: "Players", count: 2, html: players.map(p => Card(p.name, "", "", false, p.st) + Card(p.pet, "pet", "", true)).join("") }]
+        .concat(groups.map(g => ({ key: g.key, count: g.items.length, closed: g.closed,
+            html: g.closed ? "▸ " + g.items.join(", ") : g.items.map(n => Card(n, g.icon, g.label)).join("") })));
+    el.innerHTML = rows.map(r => `<div class="row${r.closed ? " collapsed" : ""}"><h4>${r.key}<span class="cnt">${r.count}</span></h4><div class="cards">${r.html}</div></div>`).join("");
+});
+
+//Tabs
+document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
+    document.querySelectorAll(".option").forEach(o => o.classList.toggle("isOpen", o.id === "opt-" + b.dataset.opt));
+}));
+document.querySelectorAll(".kitTab").forEach(t => t.addEventListener("click", () => {
+    document.querySelectorAll(".kitTab").forEach(x => x.classList.toggle("isSelected", x === t));
+    document.querySelectorAll(".kitPage").forEach(p => p.classList.toggle("isOpen", p.dataset.kitpage === t.dataset.kit));
+}));
+</script>
+</body>
+</html>

@@ -216,12 +216,83 @@ h3 {
     font-size: 1.2em;
 }
 
+#LightDiceVisuals {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin: 10px;
+}
+
 .lightDiceState {
-    width: 80px;
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.lightDiceState .lightAmountOverview {
+    margin: 9px 0;
+    white-space: nowrap;
+}
+
+.LightDiceSummary {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0px 14px;
 }
 
 #LightDiceExemptText {
-    margin: 12px 0;
+    margin: 9px 0;
+    opacity: .75;
+}
+
+/*Party menu*/
+.PartyMenuButtons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+}
+
+/*Settings panel*/
+.modal-content.SettingsModalContent {
+    width: min(1200px, 95%);
+    padding: 0px;
+    background: none;
+    border: none;
+}
+
+.SettingsToolkit {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.SettingsValue {
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+a.BlockButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    text-decoration: none;
+}
+
+.GuideSteps {
+    margin: 0px;
+    padding: 10px 12px 10px 34px;
+    font-size: 0.95em;
+    color: #333;
+}
+
+.GuideSteps li + li {
+    margin-top: 6px;
+}
+
+.ItemStatGroup h4 + .GuideSteps {
+    border-top: none;
 }
 
 .lightDiceImage {
@@ -690,13 +761,22 @@ body {
     color: white;
     background-color: #E35165;
     position: fixed;
-    overflow: scroll;
+    overflow-x: hidden;
+    overflow-y: scroll;
     height: 100%;
     width: 100%;
     -ms-overflow-style: none;
     /* IE and Edge */
     scrollbar-width: none;
     /* Firefox */
+}
+
+#SideBarInner {
+    width: 100vw;
+}
+
+body:not(.partyOverviewOpen) #SideBarInner {
+    width: 280px;
 }
 
 #Character {
@@ -730,9 +810,26 @@ body {
     height: 58;
 }
 
+.CharacterButton .CharacterThumb {
+    flex: 0 0 46px;
+    width: 46px;
+    height: 46px;
+    margin: 0px 0px 0px 8px;
+    align-self: center;
+    object-fit: cover;
+    pointer-events: none;
+}
+
+.ExpandedCharacterButton .CharacterThumb,
+.ExpandedCharacterButtonSmall .CharacterThumb {
+    display: none;
+}
+
 .NamePanel {
     display: inline-block;
     align-self: flex-end;
+    flex: 1 1 auto;
+    min-width: 0;
     width: 100%;
     padding: 10px 5px;
     overflow-wrap: break-word;
@@ -750,8 +847,8 @@ body {
     display: flex;
     justify-content: space-around;
     font-family: "Roboto";
-    width: 80%;
-    margin: 0% 10%;
+    width: 100%;
+    margin: 0%;
 }
 
 .characterButtonArrow {
@@ -786,8 +883,169 @@ body {
     order: 4;
 }
 
+#TypeAwayParent {
+    order: 97;
+}
+
+.CollapsibleGroupTitle {
+    margin-bottom: 10px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.CollapsibleGroupList {
+    height: 0px;
+    overflow: hidden;
+    visibility: hidden;
+}
+
+.CollapsibleGroup.isOpen .CollapsibleGroupList {
+    height: auto;
+    overflow: visible;
+    visibility: visible;
+}
+
+.CollapsibleGroupArrow {
+    margin-left: 0.4em;
+    font-size: 0.7em;
+    transition: transform 0.15s;
+}
+
+.CollapsibleGroup.isOpen .CollapsibleGroupArrow {
+    transform: rotate(90deg);
+}
+
 #TypeRetiredParent {
     order: 98;
+}
+
+/*Party drag and drop*/
+.CharacterButton {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+body.partyDragging,
+body.partyDragging * {
+    cursor: grabbing !important;
+    user-select: none;
+}
+
+body.partyDragging.partyDragInvalid,
+body.partyDragging.partyDragInvalid * {
+    cursor: not-allowed !important;
+}
+
+#PlayersGroup {
+    width: fit-content;
+    min-width: 200px;
+    margin-inline: auto;
+}
+
+body.partyDragging .CollapsibleGroup {
+    position: relative;
+    outline: 2px dashed rgba(255, 255, 255, 0.35);
+    outline-offset: 6px;
+    border-radius: 4px;
+    transition: outline-color .15s, background-color .15s;
+}
+
+body.partyDragging .CollapsibleGroup.isDropTarget {
+    outline: 3px solid white;
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.CharacterButton.isDropTarget {
+    outline: 3px solid white;
+    outline-offset: 2px;
+}
+
+body.partyDragging .CharacterButton:hover {
+    background-color: rgba(1, 1, 1, 0.4);
+}
+
+body.partyOverviewOpen #PartyListOther .CollapsibleGroupList {
+    min-width: 200px;
+}
+
+body:not(.partyOverviewOpen) .isEmptyGroup {
+    display: none;
+}
+
+body:not(.partyDragging) .CollapsibleGroupList:empty::after {
+    content: attr(data-empty-text);
+    display: block;
+    opacity: .6;
+    font-style: italic;
+}
+
+.CharacterButton.isDragSource {
+    opacity: .35;
+}
+
+.CharacterButton.PartyDragGhost {
+    position: fixed;
+    left: 0;
+    top: 0;
+    margin: 0;
+    z-index: 10000;
+    pointer-events: none;
+    opacity: .9;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    rotate: 2deg;
+    transition: none;
+}
+
+.PartyDragGhostGroup {
+    position: fixed;
+    left: 0;
+    top: 0;
+    margin: 0;
+    z-index: 10000;
+    pointer-events: none;
+    opacity: .9;
+    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
+    rotate: 2deg;
+}
+
+.PartyDragGhostGroup .CharacterButton {
+    transition: none;
+}
+
+.PartyDragBadge {
+    position: absolute;
+    right: -8px;
+    top: -10px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background-color: white;
+    color: black;
+    font-family: "Roboto";
+    font-size: .75em;
+    white-space: nowrap;
+}
+
+
+.PartyDropPlaceholder {
+    pointer-events: none;
+    box-sizing: border-box;
+    width: 200px;
+    flex: 0 0 auto;
+    margin: 0px 5px 5px 0px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px dashed white;
+    background-color: rgba(255, 255, 255, 0.15);
+    color: white;
+    font-family: ButtonFont;
+}
+
+.PartyDropPlaceholder.isNested {
+    width: 160px;
+    margin-left: 40px;
+    flex-grow: 0;
 }
 
 #TypeDeadParent {
@@ -797,6 +1055,78 @@ body {
 #SideBarPartyInfo {
     margin-bottom: 40px;
     display: block;
+}
+
+/*Sidebar party info*/
+#PartyOverviewBox {
+    display: none;
+    gap: 10px;
+    justify-content: center;
+    width: 100%;
+}
+
+body.sideBarCompact #PartyOverviewBox {
+    display: flex;
+}
+
+.SideBarSwapBlock {
+    transition: opacity .2s;
+}
+
+body.sideBarSwapping .SideBarSwapBlock {
+    opacity: 0;
+    transition-duration: 0s;
+}
+
+#PartyOverviewButton img {
+    transform: rotate(90deg);
+}
+
+body.sideBarCompact #SideBarPartyInfo {
+    margin-bottom: 20px;
+}
+
+body.sideBarCompact #BasicPartyInfo {
+    width: 100%;
+}
+
+body.sideBarCompact #BasicPartyInfo > .roundedPanel:not(#LightDicePanel) {
+    display: none;
+}
+
+body.sideBarCompact #LightDicePanel {
+    width: 250px;
+    padding: 10px;
+    box-sizing: border-box;
+}
+
+body.sideBarCompact #LightDicePanel h2 {
+    font-size: 1.1em;
+    margin: 0px 0px 4px;
+}
+
+body.sideBarCompact #LightDicePanel .lightAmountOverview {
+    margin: 4px 0px;
+    font-size: 1em;
+}
+
+body.sideBarCompact #LightDiceVisuals {
+    gap: 6px;
+    margin: 6px 0px;
+}
+
+body.sideBarCompact #LightDicePanel .lightDiceImage {
+    width: 32px;
+}
+
+body.sideBarCompact #LightDicePanel .lightDiceState p {
+    font-size: .8em;
+    margin: 2px 0px;
+}
+
+body.sideBarCompact #LightDiceExemptText {
+    font-size: .8em;
+    margin: 6px 0px;
 }
 
 .PetButton {
@@ -1040,13 +1370,6 @@ div.OverflowScroll {
 .DoubleBox {
     border: 3px solid;
     display: flex;
-}
-
-#PlayerSelectModal {
-    display: flex;
-    width: 100%;
-    flex-wrap: wrap;
-    gap: 10px;
 }
 
 .BoxFullWidth {
@@ -3053,6 +3376,228 @@ div.OverflowScroll {
 
 @media only screen and (max-width: 520px) {
     .NewCharacterActions > button {
+        flex: 1 1 100%;
+    }
+}
+
+/* Give to */
+.modal-content.GiveToPanel {
+    display: block;
+    width: min(1000px, calc(100% - 32px));
+    margin: 60px auto;
+    padding: 30px;
+    border: 2px solid black;
+    box-sizing: border-box;
+}
+
+.GiveToHeader {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px 30px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid black;
+}
+
+.GiveToHeader h2 {
+    margin: 0px;
+}
+
+.GiveToSubject {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    font-family: ButtonFont;
+}
+
+.GiveToSubject .BlueFont {
+    font-size: 1.6em;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.GiveToSubjectTag {
+    flex: none;
+    padding: 2px 8px;
+    border: 2px solid black;
+    font-size: 0.8em;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.ItemStatGroups.GiveToGroups {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+}
+
+.GiveToCount {
+    align-self: center;
+    font-size: 0.8em;
+    opacity: 0.7;
+}
+
+.GiveToRow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 52px;
+    padding: 6px 12px;
+    border: none;
+    border-top: 1px solid #d5d5d5;
+    background-color: white;
+    color: black;
+    font-family: ButtonFont;
+    font-size: 1em;
+    text-align: left;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+.GiveToList > .GiveToRow:first-child {
+    border-top: none;
+}
+
+.GiveToRow:hover {
+    background-color: #f3f3f0;
+}
+
+.GiveToRow[aria-pressed="true"] {
+    background-color: #6b6b6b;
+    color: white;
+    cursor: default;
+}
+
+.GiveToRow:disabled {
+    background-color: white;
+    color: #a7a7a7;
+    cursor: not-allowed;
+}
+
+.GiveToRow:focus-visible {
+    outline: 2px solid #1156cc;
+    outline-offset: -2px;
+}
+
+.GiveToThumb {
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    border: 2px solid black;
+    background-color: #f0f0ec;
+    object-fit: cover;
+    box-sizing: border-box;
+}
+
+.GiveToRow:disabled .GiveToThumb {
+    border-color: #d5d5d5;
+    opacity: 0.5;
+}
+
+.GiveToName {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    letter-spacing: 0.5px;
+}
+
+.GiveToName small,
+.GiveToInfo small {
+    font-family: "Roboto", sans-serif;
+    font-size: 0.75em;
+    letter-spacing: 0px;
+    color: #8a8a8a;
+}
+
+.GiveToRow[aria-pressed="true"] small {
+    color: #e4e4e0;
+}
+
+.GiveToInfo {
+    flex: 0 0 auto;
+    font-size: 0.85em;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.GiveToInfo small {
+    display: block;
+}
+
+.GiveToInfo.isFull {
+    color: #a11c1c;
+}
+
+.GiveToRow:disabled .GiveToInfo.isFull {
+    color: #c98a8a;
+}
+
+.GiveToCollapse h4 {
+    justify-content: flex-start;
+    cursor: pointer;
+    user-select: none;
+}
+
+.GiveToCollapse h4::after {
+    content: "+";
+    margin-left: auto;
+}
+
+.GiveToCollapse.isOpen h4::after {
+    content: "\2013";
+}
+
+.GiveToCollapse:not(.isOpen) .GiveToList {
+    display: none;
+}
+
+.GiveToCollapse .GiveToList {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+}
+
+.GiveToCollapse .GiveToList > .GiveToRow {
+    border-top: 1px solid #d5d5d5;
+}
+
+.GiveToActions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 2px solid black;
+}
+
+.GiveToHint {
+    margin-right: auto;
+    font-size: 0.9em;
+    color: #6b6b6b;
+}
+
+.GiveToActions .BlockButton {
+    width: auto;
+    min-width: 220px;
+}
+
+.GiveToActions .PanelPopupCancel {
+    min-width: 120px;
+}
+
+@media only screen and (max-width: 700px) {
+    .modal-content.GiveToPanel {
+        margin: 16px auto;
+        padding: 16px;
+    }
+
+    .GiveToActions > button {
         flex: 1 1 100%;
     }
 }

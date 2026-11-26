@@ -1,7 +1,7 @@
-import { NegativeAlert } from '../lib/helpers.js?v=54';
-import { ref, get, set, remove, update } from '../core/firebase.js?v=54';
-import { fb, session, character } from '../core/state.js?v=54';
-import { IMGUR_CLIENT_ID } from '../core/config.js?v=54';
+import { NegativeAlert } from '../lib/helpers.js?v=62';
+import { ref, get, set, remove, update } from '../core/firebase.js?v=62';
+import { fb, session, character } from '../core/state.js?v=62';
+import { IMGUR_CLIENT_ID } from '../core/config.js?v=62';
 
 export async function UploadImageToImgur(file, callback) {
     if (!file) {

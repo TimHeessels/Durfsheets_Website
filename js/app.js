@@ -1,12 +1,12 @@
 import {
     initFirebase,
     child, set, update, remove, get, ref, push, onValue,
-    onChildAdded, onChildChanged, off, increment, serverTimestamp, onDisconnect,
+    onChildAdded, onChildChanged, off, increment, serverTimestamp, onDisconnect, runTransaction,
     sendPasswordResetEmail, updateProfile, signInWithPopup, signInAnonymously,
     GoogleAuthProvider, signOut, deleteUser, fetchSignInMethodsForEmail,
     signInWithEmailAndPassword, createUserWithEmailAndPassword,
     linkWithPopup, linkWithCredential, EmailAuthProvider
-} from './core/firebase.js?v=54';
+} from './core/firebase.js?v=62';
 
 import {
     distributeAmount, GetUniqueID, SafeParseInt, SafeParseBool, LimitStringLength,
@@ -14,32 +14,33 @@ import {
     FormatDictionaryToReadable, FormatListToReadable, formatTimestamp,
     generateDistinctColors, isValidInt, isValidDice,
     convertToPredetermined, sleep, ItemSpellsEnabled, GetDamageRange
-} from './lib/helpers.js?v=54';
-import { updateSearchList } from './lib/dom-helpers.js?v=54';
-import { CreateStepper, CreateToggle, CreateSegmented } from './lib/value-controls.js?v=54';
-import { PanelPopup, PanelConfirm, PanelAlert, PanelForm, AddPopupRow, AddPopupText } from './lib/panel-popup.js?v=54';
-import d20 from './lib/d20.js?v=54';
-import { applicationVersion, IMGUR_CLIENT_ID } from './core/config.js?v=54';
+} from './lib/helpers.js?v=62';
+import { updateSearchList } from './lib/dom-helpers.js?v=62';
+import { CreateStepper, CreateToggle, CreateSegmented } from './lib/value-controls.js?v=62';
+import { PanelPopup, PanelConfirm, PanelAlert, PanelForm, AddPopupRow, AddPopupText } from './lib/panel-popup.js?v=62';
+import d20 from './lib/d20.js?v=62';
+import { applicationVersion, IMGUR_CLIENT_ID, owlbearExtensionURL } from './core/config.js?v=62';
 import {
     intItemStatLimits, damageDieOptions, boolItemStatsDict, enemyStatblocks, enemyConditions,
     defaultValues, spellModeCapacity, traitModifiers, characterStats, researchEventsAmount,
     carousingEventsAmount, accountingEventsAmount, blunderTableAmount,
     hirelingPossibleBackgrounds, hirelingPossibleQuirks, character_possible_names
-} from './core/constants.js?v=54';
-import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=54';
-import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=54';
-import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox } from './features/dice.js?v=54';
+} from './core/constants.js?v=62';
+import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=62';
+import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=62';
+import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox } from './features/dice.js?v=62';
 import { BuildLog, BuildSessionRecap, BuildRumoursWindow, BuildQuestsWindow,
-         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=54';
-import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder } from './features/images.js?v=54';
+         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=62';
+import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder } from './features/images.js?v=62';
 import {
     InitCharacterGeneratorUI, SetNewCharacterType, GenerateCharacter,
     GetGeneratedCharacterInfo, GetGeneratedCharacterBasicInfo,
     GenerateRandomSpellbook, GetTraitTriggerKey, GetRandomSpell,
     GetDefaultItemClass, GetPresetItemByKey,
     dropdownsCharTypes, dropdownsHirlingProfessions, dropdownsPlayerArchetypes
-} from './features/character-generator.js?v=54';
-import { LoadPresetData } from './core/presets-loader.js?v=54';
+} from './features/character-generator.js?v=62';
+import { LoadPresetData } from './core/presets-loader.js?v=62';
+import { InitPartyDrag, IsPartyDragActive, GetPlanNames, GetDetachedNames, SnapshotCardRects, AnimateCardsFrom } from './features/party-drag.js?v=62';
 
 //VARIABLES
 const itemTipInstances = [];
@@ -121,9 +122,14 @@ function SetupApp() {
         var changelogText = i18next.t("changelog_" + index);
         document.getElementById("ScrollContent").innerHTML += "<h3>V" + index + isCurrent + "</h3><p>" + changelogText.replace(/\n/g, "<br>") + "</p><br><br>";
     };
+    document.getElementById("SettingsVersionText").textContent = i18next.t('durf_sheets_version', { applicationVersion: applicationVersion });
     const openBtn = document.getElementById('changeLogView');
     openBtn.addEventListener('click', (e) => {
         e.preventDefault();
+        overlay.style.display = 'block';
+    });
+    document.getElementById('OpenChangelogButton').addEventListener('click', () => {
+        settingsModal.style.display = "none";
         overlay.style.display = 'block';
     });
     const closeBtn = document.querySelector('.close-button');
@@ -369,14 +375,15 @@ function SetupActiveParty() {
     onValue(ref(fb.db, 'Parties/' + session.currentPartyID + '/PartyName'), (snapshot) => {
         if (snapshot != null)
             session.partyName = snapshot.val();
-        document.getElementById('PartyNameString').innerHTML = session.partyName;
-        document.getElementById('partyNameTitle').innerHTML = session.partyName;
+        document.getElementById('PartyNameString').textContent = session.partyName;
+        document.getElementById('partyNameTitle').textContent = session.partyName;
 
         const REF = ref(fb.db, "Users/" + session.user.uid + "/PreviousParties/" + session.currentPartyID);
         set(REF, session.partyName);
     });
 
-    document.getElementById('PartyIDString').innerHTML = session.currentPartyID;
+    document.getElementById('PartyIDString').textContent = session.currentPartyID;
+    document.getElementById('OwlbearPartyID').textContent = session.currentPartyID;
 
     //Check entire party list
     onValue(ref(fb.db, 'Parties/' + session.currentPartyID + '/CharactersBasic'), (snapshot) => {
@@ -485,6 +492,7 @@ function SetupActiveParty() {
         if (!snapshot.exists())
             return;
         session.activeGMIDID = snapshot.val();
+        UpdateSideBarGMButton();
         UpdateActiveUserList();
         RenderEncounterPanel();
     });
@@ -866,7 +874,7 @@ document.getElementById("submitEmailLogin").addEventListener("click", async () =
 });
 
 document.getElementById("LogoutButton").addEventListener("click", function (event) {
-    OpenUserSettingsModal.style.display = "none";
+    settingsModal.style.display = "none";
     handleSignOut();
 });
 const handleSignOut = async () => {
@@ -938,19 +946,21 @@ document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
             return;
         }
 
-        await get(ref(fb.db, 'Parties/' + session.currentPartyID + '/LDRollActive')).then((snapshot) => {
-            var isBlocked = false;
-            if (snapshot.exists())
-                isBlocked = SafeParseBool(snapshot.val());
-            if (isBlocked) {
-                NegativeAlert(i18next.t('popups.someone_alright_light_error'), i18next.t('popups.someone_alright_light_error'));
+        const lockRef = ref(fb.db, 'Parties/' + session.currentPartyID + '/LDRollActive');
+        const lockSnapshot = await get(lockRef);
+        if (SafeParseBool(lockSnapshot.val())) {
+            ShowLightDiceLockedAlert();
+            return;
+        }
+
+        ConfirmWindowPopup(i18next.t('popups.want_to_roll_title', { listofcharacters: FormatListToReadable(charNames) }), async function () {
+
+            const claim = await runTransaction(lockRef, current => SafeParseBool(current) ? undefined : true);
+            if (!claim.committed) {
+                ShowLightDiceLockedAlert();
                 return;
             }
-        });
-
-        ConfirmWindowPopup(i18next.t('popups.want_to_roll_title', { listofcharacters: FormatListToReadable(charNames) }), function () {
-
-            set(ref(fb.db, 'Parties/' + session.currentPartyID + '/LDRollActive'), true);
+            onDisconnect(lockRef).set(false);
 
             //Get all characters with light dice
             var lightDiceToRoll = 0;
@@ -964,6 +974,11 @@ document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
             }
 
             RollDice(lightDiceToRoll + "lightdice", i18next.t('popups.light_dice_check_title', { listofcharacters: FormatListToReadable(charNames) }), async function (rollResult) {
+
+                if (rollResult == null) {
+                    ReleaseLightDiceLock(lockRef);
+                    return;
+                }
 
                 const updates = {};
 
@@ -1037,6 +1052,7 @@ document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
                 updates['Parties/' + session.currentPartyID + '/LDRollActive'] = false;
                 SetupRollAcceptData("<p style = 'color:white' id= 'RollResultSmallText'>" + totalResultText + "</p>", function () {
                     //When pressing the accept button
+                    onDisconnect(lockRef).cancel();
                     update(ref(fb.db), updates);
                     AddToLog(totalResultText);
                 });
@@ -1044,6 +1060,15 @@ document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
         });
     });
 });
+
+function ShowLightDiceLockedAlert() {
+    NegativeAlert(i18next.t('popups.someone_alright_light_error'), i18next.t('popups.someone_alright_light_error'));
+}
+
+function ReleaseLightDiceLock(lockRef) {
+    onDisconnect(lockRef).cancel();
+    set(lockRef, false);
+}
 
 var acceptButtonRef = document.getElementById("acceptAndCloseDiceRollButton");
 function SetupRollAcceptData(rollResultPreviewText, buttonCallback) {
@@ -1550,25 +1575,255 @@ function SetPanelScale() {
         document.getElementById('SideBar').style.width = "0px";
     }
     else {
-        document.getElementById('SideBar').style.width = session.partyOverviewOpen ? "100%" : "240px";
+        document.getElementById('SideBar').style.width = session.partyOverviewOpen ? "100%" : "280px";
     }
 }
 
 function SetActiveClasses() {
+    document.body.classList.toggle("partyOverviewOpen", session.partyOverviewOpen);
 
     document.getElementById('CreditsPanel').style.display = session.partyOverviewOpen ? "block" : "none";
-    document.getElementById('PartyOverviewBox').style.display = session.partyOverviewOpen ? "none" : "block";
+    UpdateSideBarCompact();
     document.getElementById('CenterPageContent').style.display = session.partyOverviewOpen ? "none" : "inline";
-    document.getElementById('BasicPartyInfo').style.display = (session.partyOverviewOpen && session.validParty) ? "flex" : "none";
-    document.getElementById('ListPanels').style.display = (session.partyOverviewOpen && session.validParty) ? "inline" : "none";
-    document.getElementById('playersListTitle').style.display = (session.partyOverviewOpen && session.validParty) ? "inline" : "none";
+    document.getElementById('BasicPartyInfo').style.display = session.validParty ? "flex" : "none";
+    const listPanels = document.getElementById('ListPanels');
+    if (!session.partyOverviewOpen || !session.validParty)
+        listPanels.style.display = "none";
+    else if (listPanels.style.display == "none")
+        AfterSideBarTransition(function () {
+            if (session.partyOverviewOpen && session.validParty)
+                listPanels.style.display = "inline";
+        });
+    document.getElementById('playersListTitle').style.display = (session.partyOverviewOpen && session.validParty) ? "block" : "none";
     document.getElementById('PartyButtons').style.display = (!session.validParty) ? "block" : "none";
     document.getElementById('OfflinePlayMenuLoggedIn').style.display = (!session.validParty) ? "block" : "none";
     document.getElementById('PartySelectMenu').style.display = (session.partyOverviewOpen && !session.validParty) ? "block" : "none";
+    UpdateSideBarGMButton();
+    UpdateCollapsibleGroups();
+}
+
+//Sidebar layout swap
+var sideBarSwapToken = 0;
+var sideBarCompactSet = false;
+var sideBarCompactTarget = null;
+
+function UpdateSideBarCompact() {
+    const compact = !session.partyOverviewOpen;
+    const body = document.body;
+    if (sideBarCompactSet && compact == sideBarCompactTarget)
+        return;
+    sideBarCompactTarget = compact;
+
+    const token = ++sideBarSwapToken;
+    if (!sideBarCompactSet || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        sideBarCompactSet = true;
+        body.classList.remove("sideBarSwapping");
+        body.classList.toggle("sideBarCompact", compact);
+        return;
+    }
+
+    body.classList.add("sideBarSwapping");
+    body.classList.toggle("sideBarCompact", compact);
+    AfterSideBarTransition(function () {
+        if (token == sideBarSwapToken)
+            body.classList.remove("sideBarSwapping");
+    });
+}
+
+function UpdateSideBarGMButton() {
+    const isGM = session.user != null && session.activeGMIDID == session.user.uid;
+    document.getElementById('SideBarGMToolsButton').style.display = isGM ? "" : "none";
+}
+
+document.getElementById("SideBarGMToolsButton").addEventListener("click", function () {
+    TryOpenGMTools();
+});
+
+//Party list order
+const characterTypeOrder = ["Player", "Hireling", "Pet", "Storage", "Vehicle", "Other"];
+
+function GetCharacterListType(characterInfo) {
+    let charType = characterInfo?.['characterType'];
+    return (charType == null || charType == "") ? "Player" : charType;
+}
+
+function CompareCharacterListOrder(keyA, infoA, keyB, infoB) {
+    const typeIndexA = characterTypeOrder.indexOf(GetCharacterListType(infoA));
+    const typeIndexB = characterTypeOrder.indexOf(GetCharacterListType(infoB));
+    const typeA = typeIndexA < 0 ? 99 : typeIndexA;
+    const typeB = typeIndexB < 0 ? 99 : typeIndexB;
+    if (typeA != typeB)
+        return typeA - typeB;
+    const orderA = infoA?.['ListOrder'];
+    const orderB = infoB?.['ListOrder'];
+    const hasOrderA = typeof orderA == "number";
+    const hasOrderB = typeof orderB == "number";
+    if (hasOrderA && hasOrderB && orderA != orderB)
+        return orderA - orderB;
+    if (hasOrderA != hasOrderB)
+        return hasOrderA ? -1 : 1;
+    return keyA < keyB ? -1 : keyA > keyB ? 1 : 0;
+}
+
+//Collapsible groups
+const groupsCollapsedByDefault = ["Away", "Retired", "Dead"];
+var groupOpenState = LoadGroupOpenState();
+
+function LoadGroupOpenState() {
+    try {
+        return JSON.parse(localStorage.getItem("partyGroupsOpen")) || {};
+    } catch {
+        return {};
+    }
+}
+
+function IsGroupOpen(key) {
+    return groupOpenState[key] ?? !groupsCollapsedByDefault.includes(key);
+}
+
+function SetupCollapsibleGroup(group, title, list, key) {
+    group.classList.add("CollapsibleGroup");
+    group.dataset.groupKey = key;
+    title.classList.add("CollapsibleGroupTitle");
+    title.tabIndex = 0;
+    title.setAttribute("role", "button");
+    list.classList.add("CollapsibleGroupList");
+
+    var arrow = document.createElement("i");
+    arrow.className = "fa-solid fa-chevron-right CollapsibleGroupArrow";
+    arrow.setAttribute("aria-hidden", "true");
+    title.appendChild(arrow);
+
+    const toggle = function () {
+        groupOpenState[key] = !group.classList.contains("isOpen");
+        try {
+            localStorage.setItem("partyGroupsOpen", JSON.stringify(groupOpenState));
+        } catch { }
+        UpdateCollapsibleGroups();
+    };
+    title.addEventListener("click", toggle);
+    title.addEventListener("keydown", function (event) {
+        if (event.key != "Enter" && event.key != " ")
+            return;
+        event.preventDefault();
+        toggle();
+    });
+}
+
+function GetCollapsibleGroupList(key, titleText) {
+    var list = document.getElementById("Type" + key);
+    if (list != null)
+        return list;
+
+    var parent = document.createElement("Div");
+    parent.id = "Type" + key + "Parent";
+    var group = document.createElement("Div");
+    var title = document.createElement("H3");
+    var titleSpan = document.createElement("span");
+    titleSpan.textContent = titleText;
+    title.appendChild(titleSpan);
+    list = document.createElement("Div");
+    list.id = "Type" + key;
+    list.dataset.emptyText = i18next.t('short_words.none');
+    group.append(title, list);
+    parent.appendChild(group);
+    SetupCollapsibleGroup(group, title, list, key);
+    document.getElementById("PartyListOther").appendChild(parent);
+    return list;
+}
+
+function GetTypeGroupList(charType, characterInfo) {
+    var extraText = charType == "Hireling" ? (characterInfo['HirelingProffesion'] ?? "") : "";
+    var list = document.getElementById("Type" + charType + extraText);
+    if (list != null)
+        return list;
+    var groupTitle = extraText == ""
+        ? i18next.t('type_' + charType.toLowerCase() + '_title_other')
+        : i18next.t('profession_' + extraText.toLowerCase() + '_title') + " " + i18next.t('type_hireling_title_other');
+    return GetCollapsibleGroupList(charType + extraText, groupTitle);
+}
+
+function UpdateCollapsibleGroups() {
+    document.querySelectorAll(".CollapsibleGroup").forEach(group => {
+        var key = group.dataset.groupKey;
+        var selectedInside = character.selectedCharacter != -1 && group.querySelector('[id="' + character.selectedCharacter + '"]') != null;
+        var titleHidden = key == "Player" && !session.partyOverviewOpen;
+        var isOpen = IsGroupOpen(key) || selectedInside || titleHidden;
+        group.classList.toggle("isOpen", isOpen);
+        group.querySelector(".CollapsibleGroupTitle")?.setAttribute("aria-expanded", isOpen);
+    });
+}
+
+SetupCollapsibleGroup(document.getElementById("PlayersGroup"), document.getElementById("playersListTitle"), document.getElementById("PartyList"), "Player");
+
+//Party drag and drop
+var deferredCharacterList = null;
+
+InitPartyDrag({
+    getStatusGroupList: key => GetCollapsibleGroupList(key, i18next.t('status_' + key.toLowerCase())),
+    getTypeGroupList: GetTypeGroupList,
+    compareOrder: CompareCharacterListOrder,
+    applyPlan: ApplyPartyDragPlan,
+    onDragEnd: function (openGroup) {
+        if (openGroup != null && !IsGroupOpen(openGroup)) {
+            groupOpenState[openGroup] = true;
+            try {
+                localStorage.setItem("partyGroupsOpen", JSON.stringify(groupOpenState));
+            } catch { }
+        }
+        if (deferredCharacterList != null) {
+            const characterList = deferredCharacterList;
+            deferredCharacterList = null;
+            UpdateCharacterList(characterList);
+        }
+        UpdateCollapsibleGroups();
+    }
+});
+
+async function ApplyPartyDragPlan(plan) {
+    if (plan.kind == "loyalty") {
+        const plannedName = character.firebaseCharacterBasic?.[plan.id]?.['CharacterName'];
+        const ownerName = character.firebaseCharacterBasic?.[plan.ownerId]?.['CharacterName'];
+        const charType = character.firebaseCharacterBasic?.[plan.id]?.['characterType'];
+        const isOwned = charType == "Vehicle" || charType == "Storage";
+        const confirmed = await PanelConfirm(isOwned
+            ? i18next.t('party_drag.confirm_owner', { characterName: plannedName, newUser: ownerName })
+            : i18next.t('party_drag.confirm_loyalty', { characterName: plannedName, newUser: ownerName }),
+            { title: i18next.t('party_drag.confirm_loyalty_title') });
+        if (!confirmed || character.firebaseCharacterBasic?.[plan.id] == null || character.firebaseCharacterBasic?.[plan.ownerId] == null)
+            return;
+        set(ref(fb.db, "Parties/" + session.currentPartyID + "/CharactersBasic/" + plan.id + "/CharacterLoyalty"), plan.ownerId);
+        return;
+    }
+
+    const names = GetPlanNames(plan);
+    if (plan.stateChanged && plan.newState == "Dead") {
+        var message = i18next.t('party_drag.confirm_dead', { names: names });
+        if (plan.detached.length > 0)
+            message += " " + i18next.t('party_drag.confirm_dead_detach', { names: GetDetachedNames(plan) });
+        if (!await PanelConfirm(message, { title: i18next.t('party_drag.confirm_dead_title') }))
+            return;
+    }
+
+    const updates = {};
+    for (const [id, changes] of Object.entries(plan.changes)) {
+        if (character.firebaseCharacterBasic?.[id] == null)
+            continue;
+        for (const [key, value] of Object.entries(changes))
+            updates[id + "/" + key] = value;
+    }
+    if (Object.keys(updates).length == 0)
+        return;
+    update(ref(fb.db, "Parties/" + session.currentPartyID + "/CharactersBasic"), updates);
 }
 
 async function UpdateCharacterList(characterList) {
+    if (IsPartyDragActive()) {
+        deferredCharacterList = characterList;
+        return;
+    }
 
+    const cardRectsBefore = SnapshotCardRects();
     removeElementsByClass("CharacterButton");
     character.characterButtons = {};
 
@@ -1583,33 +1838,21 @@ async function UpdateCharacterList(characterList) {
     document.getElementById('PartyList').innerHTML = "";
     document.getElementById('PartyListOther').innerHTML = "";
 
-    const typeOrder = {
-        Player: 0,
-        Hireling: 1,
-        Pet: 2,
-        Storage: 3,
-        Vehicle: 4,
-        Other: 5
-    };
-
-    // Convert to real array
     const sortedCharacters = [];
-
     characterList.forEach(element => {
         sortedCharacters.push(element);
     });
-
-    // Sort using custom order
-    sortedCharacters.sort((a, b) => {
-        const typeA = typeOrder[a.val().characterType] ?? 99;
-        const typeB = typeOrder[b.val().characterType] ?? 99;
-        return typeA - typeB;
-    });
+    sortedCharacters.sort((a, b) => CompareCharacterListOrder(a.key, a.val(), b.key, b.val()));
 
     sortedCharacters.forEach(element => {
         addCharacterButton(element.key, element.val());
     });
+    ["Away", "Retired", "Dead"].forEach(key => {
+        const list = GetCollapsibleGroupList(key, i18next.t('status_' + key.toLowerCase()));
+        list.parentElement.parentElement.classList.toggle("isEmptyGroup", list.children.length == 0);
+    });
     UpdateCharacterButtons();
+    AnimateCardsFrom(cardRectsBefore);
 
     var allTorchBearingPlayers = "";
     if (Object.entries(lightDice.uniquePlayersWithLightItems).length > 0) {
@@ -1632,7 +1875,7 @@ async function UpdateCharacterList(characterList) {
     }
 
     const buttons = document.querySelectorAll('.LightDiceCheckAll');
-    buttons.forEach(btn => btn.style.display = lightDice.uniquePlayersThatNeedLight > 0 ? "unset" : "none");
+    buttons.forEach(btn => btn.style.display = lightDice.uniquePlayersThatNeedLight > 0 ? "" : "none");
 
     document.getElementById('LightDiceVisuals').style.display = lightDice.uniquePlayersThatNeedLight > 0 ? "flex" : "none";
 
@@ -1642,7 +1885,7 @@ async function UpdateCharacterList(characterList) {
     document.getElementById('totalDarknessLightAmount').innerHTML = '<i class="fa-solid fa-sun"></i> 0';
 
     document.getElementById('dimLightLightDice').style = "opacity:" + (lightState == "dim" ? "1" : ".3");
-    document.getElementById('dimLightAmount').innerHTML = '<i class="fa-solid fa-sun"></i> ' + (((lightDice.uniquePlayersThatNeedLight - 1) == 1) ? (lightDice.uniquePlayersThatNeedLight - 1) : "1 - " + (lightDice.uniquePlayersThatNeedLight - 1));
+    document.getElementById('dimLightAmount').innerHTML = '<i class="fa-solid fa-sun"></i> ' + (((lightDice.uniquePlayersThatNeedLight - 1) == 1) ? (lightDice.uniquePlayersThatNeedLight - 1) : "1–" + (lightDice.uniquePlayersThatNeedLight - 1));
 
     document.getElementById('BrightLightLightDice').style = "opacity:" + (lightState == "bright" ? "1" : ".3");
     document.getElementById('brightLightAmount').innerHTML = '<i class="fa-solid fa-sun"></i> ' + lightDice.uniquePlayersThatNeedLight + "+";
@@ -1652,6 +1895,7 @@ async function UpdateCharacterList(characterList) {
 }
 
 function UpdateCharacterButtons() {
+    UpdateCollapsibleGroups();
     for (var key in character.characterButtons) {
         character.characterButtons[key].className = "CharacterButton ModuleButton DisableBackgroundImage";
         character.characterButtons[key].getElementsByClassName("NamePanel")[0].className = "NamePanel";
@@ -1901,17 +2145,43 @@ document.getElementById("RemoveCharacterButton").addEventListener("click", funct
     });
 });
 
-//Party settings
-var partySettingsModal = document.getElementById("partySettingsModal");
-document.getElementById("OpenPartySettingsButton").addEventListener("click", function (event) {
-    partySettingsModal.style.display = "block";
+//Settings
+var settingsModal = document.getElementById("SettingsModal");
+var settingsTabs = ["Party", "Account", "Help"];
+var activeSettingsTab = "Party";
+
+function OpenSettings(tab) {
+    document.getElementById("settingsTabButtonParty").style.display = session.validParty ? "" : "none";
+    if (tab == "Party" && !session.validParty)
+        tab = "Account";
+    OpenSettingsTab(tab);
+    settingsModal.style.display = "block";
+}
+
+function OpenSettingsTab(tab) {
+    activeSettingsTab = tab;
+    settingsTabs.forEach(element => {
+        var isActive = element == tab;
+        var tabButton = document.getElementById("settingsTabButton" + element);
+        tabButton.classList.toggle("isSelected", isActive);
+        tabButton.setAttribute('aria-selected', isActive);
+        document.getElementById("settingsTab" + element).style.display = isActive ? "block" : "none";
+    });
+}
+
+settingsTabs.forEach(element => {
+    document.getElementById("settingsTabButton" + element).addEventListener("click", function () {
+        OpenSettingsTab(element);
+    });
 });
 
-//Party settings
-var OpenUserSettingsModal = document.getElementById("OpenUserSettingsModal");
+document.getElementById("OpenSettingsButton").addEventListener("click", function () {
+    OpenSettings(activeSettingsTab);
+});
+
 document.querySelectorAll('.OpenUserSettingsButton').forEach(button => {
-    button.addEventListener('click', async function () {
-        OpenUserSettingsModal.style.display = "block";
+    button.addEventListener('click', function () {
+        OpenSettings("Account");
     });
 });
 
@@ -1950,7 +2220,6 @@ document.getElementById("ActuallyCreateCharacterButton").addEventListener("click
     generatedCharacterInfo['User'] = playerName;
 
     createCharacterModal.style.display = "none";
-    partySettingsModal.style.display = "none";
 
     const updates = {};
 
@@ -2028,112 +2297,240 @@ function ArcaneStrikesTicksChanged() {
 }
 
 let playerSelectOption = "";
+let playerSelectToken = 0;
 var playerSelectModal = document.getElementById("playerSelectModal");
-function UpdateCurrentSelectedRadioPlayer() {
-    const rbs = document.querySelectorAll('input[name="playerSelect"]');
-    for (var i = 0; i < rbs.length; i++) {
-        if (rbs[i].checked) {
-            ui.currentSelectedRadioPlayer = rbs[i].id;
-        }
-    }
-    if (ui.currentSelectedRadioPlayer != null) {
-        var characterName = i18next.t('everyone_title');
-        if (character.firebaseCharacterBasic[ui.currentSelectedRadioPlayer] != null)
-            characterName = character.firebaseCharacterBasic[ui.currentSelectedRadioPlayer]['CharacterName'];
-        document.getElementById('ConfirmPlayerButton').style = 'Display:unset; margin-top: 20px';
-        if (playerSelectOption == "transferItem")
-            document.getElementById('ConfirmPlayerButton').innerHTML = i18next.t('transfer_item_to_player_button', { characterName: characterName });
-        if (playerSelectOption == "transferGold")
-            document.getElementById('ConfirmPlayerButton').innerHTML = i18next.t('transfer_gold_to_player_button', { characterName: characterName });
-        if (playerSelectOption == "selectNewLoyalty")
-            document.getElementById('ConfirmPlayerButton').innerHTML = i18next.t('transfer_loyalty_to_player_button', { characterName: characterName });
-    }
-    else {
-        document.getElementById('ConfirmPlayerButton').style = 'Display:none;';
-    }
+const playerSelectTypes = ["Player", "Hireling", "Pet", "Vehicle", "Storage"];
+
+function GetTransferInventoryType(item, inventorySystem) {
+    let inventoryType = item['InventoryType'];
+    if (inventoryType == null || inventorySystem?.[inventoryType] == null)
+        inventoryType = 'backpack';
+    return inventoryType;
 }
 
-function OpenCharacterSelectScreen(titleText, selectionOption, playerOnlySelection = false) {
+function UpdateCurrentSelectedRadioPlayer() {
+    const selectedID = ui.currentSelectedRadioPlayer;
+    document.querySelectorAll('#PlayerSelectModal .GiveToRow').forEach(row => {
+        row.setAttribute('aria-pressed', row.dataset.characterId == selectedID);
+    });
+
+    const confirmButton = document.getElementById('ConfirmPlayerButton');
+    if (selectedID == null) {
+        confirmButton.disabled = true;
+        confirmButton.textContent = i18next.t('give_to.pick_character');
+        return;
+    }
+
+    const characterName = character.firebaseCharacterBasic[selectedID]?.['CharacterName'] ?? i18next.t('everyone_title');
+    confirmButton.disabled = false;
+    if (playerSelectOption == "transferItem")
+        confirmButton.textContent = i18next.t('transfer_item_to_player_button', { characterName: characterName, itemName: inventory.itemList[inventory.itemIDInspecting]?.['ItemName'] });
+    if (playerSelectOption == "transferGold")
+        confirmButton.textContent = i18next.t('transfer_gold_to_player_button', { characterName: characterName, goldAmount: toolkitControls.goldAmount.getValue() });
+    if (playerSelectOption == "selectNewLoyalty")
+        confirmButton.textContent = i18next.t('transfer_loyalty_to_player_button', { characterName: characterName });
+}
+
+function CreatePlayerSelectRow(id, name, subText, thumbUrl) {
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'GiveToRow';
+    row.dataset.characterId = id;
+    row.setAttribute('aria-pressed', 'false');
+
+    if (thumbUrl !== undefined) {
+        const thumb = document.createElement('img');
+        thumb.className = 'GiveToThumb';
+        thumb.alt = '';
+        thumb.addEventListener('error', function () {
+            if (thumb.dataset.avatarFailed) return;
+            thumb.dataset.avatarFailed = "1";
+            thumb.src = "img/DefaultCharImg.png";
+        });
+        thumb.src = thumbUrl ?? "img/DefaultCharImg.png";
+        row.appendChild(thumb);
+    }
+
+    const nameElement = document.createElement('span');
+    nameElement.className = 'GiveToName';
+    nameElement.textContent = name;
+    if (subText) {
+        const small = document.createElement('small');
+        small.textContent = subText;
+        nameElement.appendChild(small);
+    }
+
+    const infoElement = document.createElement('span');
+    infoElement.className = 'GiveToInfo';
+    row.append(nameElement, infoElement);
+
+    row.addEventListener('click', function () {
+        if (row.disabled) return;
+        ui.currentSelectedRadioPlayer = id;
+        UpdateCurrentSelectedRadioPlayer();
+    });
+    return row;
+}
+
+function CreatePlayerSelectGroup(title, rows, collapsible = false) {
+    const group = document.createElement('div');
+    group.className = 'ItemStatGroup';
+
+    const heading = document.createElement('h4');
+    heading.textContent = title;
+    const count = document.createElement('span');
+    count.className = 'GiveToCount';
+    count.textContent = rows.length;
+    heading.appendChild(count);
+
+    const list = document.createElement('div');
+    list.className = 'GiveToList';
+    list.append(...rows);
+    group.append(heading, list);
+
+    if (collapsible) {
+        group.classList.add('GiveToCollapse', 'isFullWidth');
+        heading.tabIndex = 0;
+        heading.setAttribute('role', 'button');
+        heading.setAttribute('aria-expanded', 'false');
+        const toggle = () => heading.setAttribute('aria-expanded', group.classList.toggle('isOpen'));
+        heading.addEventListener('click', toggle);
+        heading.addEventListener('keydown', function (event) {
+            if (event.key != 'Enter' && event.key != ' ') return;
+            event.preventDefault();
+            toggle();
+        });
+    }
+    return group;
+}
+
+function SetPlayerSelectSubject(subject) {
+    const subjectElement = document.getElementById("PlayerSelectSubject");
+    subjectElement.replaceChildren();
+    if (subject == null) return;
+    const name = document.createElement('span');
+    name.className = 'BlueFont';
+    name.textContent = subject.name;
+    const tag = document.createElement('span');
+    tag.className = 'GiveToSubjectTag';
+    tag.textContent = subject.tag;
+    subjectElement.append(name, tag);
+}
+
+async function FillPlayerSelectInfo(rows, token) {
+    const hint = document.getElementById("PlayerSelectHint");
+    hint.textContent = "";
+
+    if (playerSelectOption == "transferGold") {
+        hint.textContent = i18next.t('give_to.you_have_gold', { gold: SafeParseInt(lastKnownVariables['Gold']) });
+        await Promise.all([...rows].map(async ([id, row]) => {
+            const snapshot = await get(ref(fb.db, 'Parties/' + session.currentPartyID + '/Characters/' + id + '/Gold'));
+            if (token != playerSelectToken) return;
+            row.querySelector('.GiveToInfo').textContent = i18next.t('price_gp', { price: SafeParseInt(snapshot.val()) });
+        }));
+        return;
+    }
+
+    if (playerSelectOption != "transferItem")
+        return;
+
+    const item = inventory.itemList[inventory.itemIDInspecting];
+    if (item == null) return;
+    const itemSize = SafeParseInt(item['BoxSize']);
+    let blockedCount = 0;
+
+    await Promise.all([...rows].map(async ([id, row]) => {
+        const snapshot = await get(ref(fb.db, 'Parties/' + session.currentPartyID + '/Characters/' + id + '/InventorySystem'));
+        if (token != playerSelectToken) return;
+
+        const info = row.querySelector('.GiveToInfo');
+        const inventorySystem = snapshot.val();
+        const openSlots = inventorySystem?.[GetTransferInventoryType(item, inventorySystem)]?.OpenInventorySlots;
+        const fits = openSlots != null && openSlots >= itemSize;
+
+        if (openSlots == null)
+            info.textContent = i18next.t('give_to.unavailable');
+        else
+            info.textContent = openSlots <= 0 ? i18next.t('give_to.full') : i18next.t('give_to.slots_free', { count: openSlots });
+
+        if (fits) return;
+        blockedCount++;
+        info.classList.add('isFull');
+        if (openSlots != null) {
+            const needs = document.createElement('small');
+            needs.textContent = i18next.t('give_to.needs_slots', { count: itemSize });
+            info.appendChild(needs);
+        }
+        row.disabled = true;
+        if (ui.currentSelectedRadioPlayer == id) {
+            ui.currentSelectedRadioPlayer = null;
+            UpdateCurrentSelectedRadioPlayer();
+        }
+    }));
+
+    if (token == playerSelectToken && blockedCount > 0)
+        hint.textContent = i18next.t('give_to.cannot_carry', { count: blockedCount });
+}
+
+function OpenCharacterSelectScreen(titleText, selectionOption, playerOnlySelection = false, subject = null) {
     playerSelectModal.style.display = "block";
     document.getElementById("PlayerSelectTitle").textContent = titleText;
-
-    const characterContainer = document.getElementById("PlayerSelectModal");
-    characterContainer.innerHTML = "";
-
-    const groupedCharacters = {
-        Player: [],
-        Hireling: [],
-        Pet: [],
-        Storage: [],
-        Vehicle: []
-    };
-
-    for (const [key, value] of Object.entries(character.firebaseCharacterBasic)) {
-        if (key == character.selectedCharacter)
-            continue;
-        let characterID = key;
-        let characterType = value['characterType'] ?? "Player";
-        let characterState = value['characterState'];
-
-        if (characterType != "Player" && playerOnlySelection)
-            continue;
-
-        console.log("prof: " + value['HirelingProffesion']);
-
-        if (characterState === "Dead" || characterState === "Retired") continue;
-        if (characterType === "Hireling") {
-            if (value['HirelingProffesion'] == null) continue;
-        }
-
-        let stateSuffix = characterState === "Away" ? " (" + characterState + ")" : "";
-        let characterName = value['CharacterName'] + stateSuffix;
-
-        if (characterType === "Hireling") {
-            characterName += ' (';
-            characterName += i18next.t("profession_" + (value['HirelingProffesion'].toLowerCase() + "_title")) + ")";
-        }
-
-        const checkboxHTML = `
-            <div class="character-item">
-                <input type="radio" id="${characterID}" name="playerSelect" value="${characterName}">
-                <label for="${characterID}">${characterName}</label>
-            </div>
-        `;
-        groupedCharacters[characterType].push(checkboxHTML);
-    }
-
-    if (playerOnlySelection) {
-        const checkboxHTML = `
-            <div class="character-item">
-                <input type="radio" id="Everyone" name="playerSelect" value="${i18next.t('everyone_title')}">
-                <label for="Everyone">${i18next.t('everyone_title')}</label>
-            </div>
-        `;
-        groupedCharacters["Other"] = [];
-        groupedCharacters["Other"].push(checkboxHTML);
-    }
-
-    for (const [type, items] of Object.entries(groupedCharacters)) {
-        if (items.length === 0) continue;
-
-        const section = `
-            <div class="character-section ${type === 'Hireling' ? 'hirelings' : ''}">
-                <h3>${i18next.t("type_" + type.toLowerCase() + "_title", { count: 1 })}</h3>
-                ${items.join("")}
-            </div>
-        `;
-        characterContainer.innerHTML += section;
-    }
-
-    document.querySelectorAll('.character-item input[type="radio"]').forEach(radio => {
-        radio.addEventListener('change', function (event) {
-            UpdateCurrentSelectedRadioPlayer();
-        });
-    });
+    SetPlayerSelectSubject(subject);
 
     ui.currentSelectedRadioPlayer = null;
     playerSelectOption = selectionOption;
+    const token = ++playerSelectToken;
+
+    const groupedRows = {};
+    const awayRows = [];
+    const rows = new Map();
+
+    const sortedCharacters = Object.entries(character.firebaseCharacterBasic).sort(([keyA, a], [keyB, b]) => {
+        const orderA = a['ListOrder'] ?? Infinity;
+        const orderB = b['ListOrder'] ?? Infinity;
+        if (orderA != orderB) return orderA < orderB ? -1 : 1;
+        return keyA < keyB ? -1 : 1;
+    });
+
+    for (const [id, value] of sortedCharacters) {
+        if (id == character.selectedCharacter)
+            continue;
+        const characterType = value['characterType'] || "Player";
+        const characterState = value['characterState'];
+
+        if (characterType != "Player" && playerOnlySelection)
+            continue;
+        if (characterState === "Dead" || characterState === "Retired")
+            continue;
+        if (characterType === "Hireling" && value['HirelingProffesion'] == null)
+            continue;
+
+        const subText = characterType === "Hireling" ? i18next.t("profession_" + value['HirelingProffesion'].toLowerCase() + "_title") : "";
+        const row = CreatePlayerSelectRow(id, value['CharacterName'], subText, value['CharacterImageLink']?.square?.url ?? null);
+        rows.set(id, row);
+
+        if (characterState === "Away")
+            awayRows.push(row);
+        else
+            (groupedRows[characterType] ??= []).push(row);
+    }
+
+    const characterContainer = document.getElementById("PlayerSelectModal");
+    characterContainer.replaceChildren();
+
+    for (const type of playerSelectTypes) {
+        if (groupedRows[type] == null) continue;
+        characterContainer.appendChild(CreatePlayerSelectGroup(i18next.t("type_" + type.toLowerCase() + "_title", { count: groupedRows[type].length }), groupedRows[type]));
+    }
+
+    if (playerOnlySelection)
+        characterContainer.appendChild(CreatePlayerSelectGroup(i18next.t("type_other_title", { count: 1 }), [CreatePlayerSelectRow("Everyone", i18next.t('everyone_title'))]));
+
+    if (awayRows.length > 0)
+        characterContainer.appendChild(CreatePlayerSelectGroup(i18next.t('status_away'), awayRows, true));
+
     UpdateCurrentSelectedRadioPlayer();
+    FillPlayerSelectInfo(rows, token);
 }
 
 document.getElementById("ConfirmPlayerButton").addEventListener("click", async function (event) {
@@ -2144,67 +2541,50 @@ document.getElementById("ConfirmPlayerButton").addEventListener("click", async f
         //Item transfer
         if (inventory.itemIDInspecting != -1 && playerSelectOption == 'transferItem') {
 
-            var itemName = inventory.itemList[inventory.itemIDInspecting]['ItemName'];
+            inspectItemModal.style.display = "none";
+            var tempItem = inventory.itemList[inventory.itemIDInspecting];
+            var itemIDToRemove = inventory.itemIDInspecting;
 
-            ConfirmWindowPopup(i18next.t('popups.move_item_confirm_message', { itemName: itemName, newOwnerCharacterName: newOwnerCharacterName }), function () {
-                inspectItemModal.style.display = "none";
-                var tempItem = inventory.itemList[inventory.itemIDInspecting];
+            get(ref(fb.db, 'Parties/' + session.currentPartyID + '/Characters/' + tradingPlayerID + "/InventorySystem")).then((snapshot) => {
+                var tradingPlayerOpenInventorySlots = snapshot.val();
+                var inventoryTypeToCheck = GetTransferInventoryType(tempItem, tradingPlayerOpenInventorySlots);
 
-                get(ref(fb.db, 'Parties/' + session.currentPartyID + '/Characters/' + tradingPlayerID + "/InventorySystem")).then((snapshot) => {
+                if (tradingPlayerOpenInventorySlots?.[inventoryTypeToCheck] == null) {
+                    NegativeAlert(i18next.t('popups.cannot_trade'));
+                    return;
+                }
 
-                    if (!snapshot.exists()) {
-                        NegativeAlert(i18next.t('popups.cannot_trade'));
-                        return;
-                    }
-                    var tradingPlayerOpenInventorySlots = snapshot.val();
+                var newInventorysize = tradingPlayerOpenInventorySlots[inventoryTypeToCheck].OpenInventorySlots - SafeParseInt(tempItem['BoxSize']);
+                if (newInventorysize >= 0) {
+                    AddToLog(i18next.t('popups.trade_successful', { oldOwnerCharacterName: oldOwnerCharacterName, itemName: tempItem['ItemName'], newOwnerCharacterName: newOwnerCharacterName }));
 
-                    var inventoryTypeToCheck = tempItem['InventoryType'];
-                    if (inventoryTypeToCheck == null || tradingPlayerOpenInventorySlots[inventoryTypeToCheck] == null)
-                        inventoryTypeToCheck = 'backpack';
+                    //Add item to trading player, they may have this item already but we're just letting the fallback combiner handle this
+                    tempItem['InventoryType'] = inventoryTypeToCheck;
+                    set(ref(fb.db, "Parties/" + session.currentPartyID + "/Characters/" + tradingPlayerID + "/Items/" + GetUniqueID()), tempItem);
 
-                    if (tradingPlayerOpenInventorySlots[inventoryTypeToCheck] == null) {
-                        NegativeAlert(i18next.t('popups.cannot_trade'));
-                        return;
-                    }
+                    //Also update their inventory space left premature
+                    set(ref(fb.db, "Parties/" + session.currentPartyID + "/Characters/" + tradingPlayerID + "/InventorySystem/" + inventoryTypeToCheck + "/OpenInventorySlots"), newInventorysize);
 
-                    console.log("Trading item size: " + SafeParseInt(tempItem['BoxSize']));
-                    var newInventorysize = tradingPlayerOpenInventorySlots[inventoryTypeToCheck].OpenInventorySlots - SafeParseInt(tempItem['BoxSize']);
-                    if (newInventorysize >= 0) {
-                        console.log("newInventorysize: " + newInventorysize);
-                        AddToLog(i18next.t('popups.trade_successful', { oldOwnerCharacterName: oldOwnerCharacterName, itemName: tempItem['ItemName'], newOwnerCharacterName: newOwnerCharacterName }));
-
-                        console.log("tradingPlayerID: " + tradingPlayerID);
-                        //Add item to trading player, they may have this item already but we're just letting the fallback combiner handle this
-                        tempItem['InventoryType'] = inventoryTypeToCheck;
-                        set(ref(fb.db, "Parties/" + session.currentPartyID + "/Characters/" + tradingPlayerID + "/Items/" + GetUniqueID()), tempItem);
-
-                        //Also update their inventory space left premature
-                        set(ref(fb.db, "Parties/" + session.currentPartyID + "/Characters/" + tradingPlayerID + "/InventorySystem/" + inventoryTypeToCheck + "/OpenInventorySlots"), newInventorysize);
-
-                        //Remove item from giving player
-                        RemoveItem(inventory.itemIDInspecting);
-                    }
-                    else
-                        NegativeAlert(i18next.t('popups.trader_not_enough_space', { newOwnerCharacterName: newOwnerCharacterName }));
-
-                });
-                CloseConfirmPlayerMenu();
+                    //Remove item from giving player
+                    RemoveItem(itemIDToRemove);
+                }
+                else
+                    NegativeAlert(i18next.t('popups.trader_not_enough_space', { newOwnerCharacterName: newOwnerCharacterName }));
             });
+            CloseConfirmPlayerMenu();
         }
 
         //Gold transfer
         if (playerSelectOption == 'transferGold') {
             var goldSpendAmount = toolkitControls.goldAmount.getValue();
             if (goldSpendAmount > 0) {
-                ConfirmWindowPopup(i18next.t('popups.give_gold_confirm_message', { goldSpendAmount: goldSpendAmount, newOwnerCharacterName: newOwnerCharacterName }), function () {
-                    var newGoldAmount = lastKnownVariables['Gold'] - goldSpendAmount;
-                    SetStatistic("GivenGold", goldSpendAmount);
-                    UpdateCharacterElement("Gold", SafeParseInt(newGoldAmount, 0, 9999999));
-                    set(ref(fb.db, "Parties/" + session.currentPartyID + "/Characters/" + ui.currentSelectedRadioPlayer + "/Gold"), increment(goldSpendAmount));
-                    AddToLog(i18next.t('popups.give_gold_success', { oldOwnerCharacterName: oldOwnerCharacterName, goldSpendAmount: goldSpendAmount, newOwnerCharacterName: newOwnerCharacterName }));
-                    CloseConfirmPlayerMenu();
-                    ResetGoldPage();
-                });
+                var newGoldAmount = lastKnownVariables['Gold'] - goldSpendAmount;
+                SetStatistic("GivenGold", goldSpendAmount);
+                UpdateCharacterElement("Gold", SafeParseInt(newGoldAmount, 0, 9999999));
+                set(ref(fb.db, "Parties/" + session.currentPartyID + "/Characters/" + tradingPlayerID + "/Gold"), increment(goldSpendAmount));
+                AddToLog(i18next.t('popups.give_gold_success', { oldOwnerCharacterName: oldOwnerCharacterName, goldSpendAmount: goldSpendAmount, newOwnerCharacterName: newOwnerCharacterName }));
+                CloseConfirmPlayerMenu();
+                ResetGoldPage();
             }
         }
 
@@ -2227,7 +2607,10 @@ function CloseConfirmPlayerMenu() {
     playerSelectModal.style.display = "none";
     ui.currentSelectedRadioPlayer = -1;
     playerSelectOption = "";
+    playerSelectToken++;
 }
+
+document.getElementById("PlayerSelectCancel").addEventListener("click", CloseConfirmPlayerMenu);
 
 document.getElementById("transferGoldButton").addEventListener("click", function (event) {
     var goldSpendAmount = toolkitControls.goldAmount.getValue();
@@ -2237,11 +2620,13 @@ document.getElementById("transferGoldButton").addEventListener("click", function
         NegativeAlert(i18next.t('spend_gold_failed'));
         return;
     }
-    OpenCharacterSelectScreen(i18next.t('popups.pick_trading_character_gold', { goldSpendAmount: goldSpendAmount }), "transferGold");
+    OpenCharacterSelectScreen(i18next.t('give_to.title'), "transferGold", false, { name: goldSpendAmount, tag: i18next.t('give_to.gold_tag') });
 });
 
 document.getElementById("MoveItemButton").addEventListener("click", function (event) {
-    OpenCharacterSelectScreen(i18next.t('popups.pick_trading_character_item', { itemName: inventory.itemList[inventory.itemIDInspecting]['ItemName'] }), "transferItem");
+    var item = inventory.itemList[inventory.itemIDInspecting];
+    var itemSize = SafeParseInt(item['BoxSize']);
+    OpenCharacterSelectScreen(i18next.t('give_to.title'), "transferItem", false, { name: item['ItemName'], tag: i18next.t('give_to.slots_tag', { count: itemSize }) });
 });
 
 document.getElementById("ConvertItem").addEventListener("click", function (event) {
@@ -3180,18 +3565,13 @@ window.addEventListener('mousedown', function (ev) {
         SaveEdittedSpell();
         editSpellModal.style.display = "none";
     }
-    if (event.target == playerSelectModal) {
-        playerSelectModal.style.display = "none";
-        ui.currentSelectedRadioPlayer = -1;
-    }
+    if (event.target == playerSelectModal)
+        CloseConfirmPlayerMenu();
     if (event.target == createCharacterModal) {
         createCharacterModal.style.display = "none";
     }
-    if (event.target == partySettingsModal) {
-        partySettingsModal.style.display = "none";
-    }
-    if (event.target == OpenUserSettingsModal) {
-        OpenUserSettingsModal.style.display = "none";
+    if (event.target == settingsModal) {
+        settingsModal.style.display = "none";
     }
     if (event.target == GMToolsModal) {
         GMToolsModal.style.display = "none";
@@ -3812,6 +4192,19 @@ charTypeFontAwesome["Vehicle"] = "fa-trailer";
 function addCharacterButton(id, characterInfo) {
     var buttonElement = document.createElement("Button");
 
+    //Thumbnail
+    var thumbElement = document.createElement("img");
+    thumbElement.className = "CharacterThumb";
+    thumbElement.alt = "";
+    thumbElement.draggable = false;
+    thumbElement.addEventListener('error', function () {
+        if (thumbElement.dataset.avatarFailed) return;
+        thumbElement.dataset.avatarFailed = "1";
+        thumbElement.src = "img/DefaultCharImg.png";
+    });
+    thumbElement.src = characterInfo['CharacterImageLink']?.square?.url ?? "img/DefaultCharImg.png";
+    buttonElement.appendChild(thumbElement);
+
     //Nameplate
     var namePlateElement = document.createElement("div");
     namePlateElement.className = "NamePanel";
@@ -3908,10 +4301,14 @@ function addCharacterButton(id, characterInfo) {
         }
     }
 
-    setTimeout(() => {
+    const showShortStats = () => {
         charShortStats.innerHTML = shortStatsHTML;
         charShortStats.className = "ShortStats";
-    }, (woundDifference == 0 && armorDifference == 0) ? 0 : 3000);
+    };
+    if (woundDifference == 0 && armorDifference == 0)
+        showShortStats();
+    else
+        setTimeout(showShortStats, 3000);
 
     var exemptFromLightDice = false;
     if ((charType != "Player" && charType != "Hireling" && charType != "Pet") || charState != "Active")
@@ -3948,12 +4345,30 @@ function addCharacterButton(id, characterInfo) {
         charType = "Dead";
 
     var existingParent = document.getElementById("characterWrapper_" + charLoyalty);
+    var isAway = charState == "Away";
+
+    //Away group
+    if (isAway && charType == "Player") {
+        var awayWrapper = document.createElement("Div");
+        awayWrapper.id = "characterWrapper_" + id;
+        awayWrapper.appendChild(buttonElement);
+        GetCollapsibleGroupList("Away", i18next.t('status_away')).appendChild(awayWrapper);
+        return;
+    }
+    var parentIsAway = existingParent?.closest("#TypeAway") != null;
+    if (isAway && (existingParent == null || !parentIsAway)) {
+        GetCollapsibleGroupList("Away", i18next.t('status_away')).appendChild(buttonElement);
+        return;
+    }
 
     //New
     var categoryType = charType;
-    var extraText = charType == "Hireling" ? characterInfo['HirelingProffesion'] : "";
-    var foo = document.getElementById("Type" + categoryType + extraText);
     if (categoryType != "Player") {
+
+        if (categoryType == "Retired" || categoryType == "Dead") {
+            GetCollapsibleGroupList(categoryType, i18next.t('status_' + categoryType.toLowerCase())).appendChild(buttonElement);
+            return;
+        }
 
         if (existingParent != null) {
             var arrowDiv = document.createElement("Div");
@@ -3966,28 +4381,7 @@ function addCharacterButton(id, characterInfo) {
             return;
         }
 
-        var partyList = document.getElementById("PartyListOther");
-        if (foo == null) {
-            var newTypeDiv = document.createElement("Div");
-            newTypeDiv.id = "Type" + categoryType + extraText + "Parent";
-            partyList.appendChild(newTypeDiv);
-            var newTitle = document.createElement("H3");
-
-            if (categoryType == "Retired" || categoryType == "Dead")
-                newTitle.textContent = i18next.t('status_' + (categoryType.toLowerCase()));
-            else
-                if (extraText == "")
-                    newTitle.textContent = i18next.t('type_' + (categoryType.toLowerCase() + '_title_other'));
-                else
-                    newTitle.textContent = i18next.t('profession_' + (extraText.toLowerCase() + '_title')) + " " + i18next.t('type_hireling_title_other');
-
-            newTypeDiv.appendChild(newTitle);
-            var newTypeListDiv = document.createElement("Div");
-            newTypeListDiv.id = "Type" + categoryType + extraText;
-            newTypeDiv.appendChild(newTypeListDiv);
-            foo = newTypeListDiv;
-        }
-        foo.appendChild(buttonElement);
+        GetTypeGroupList(categoryType, characterInfo).appendChild(buttonElement);
     }
     else {
         var partyList = document.getElementById("PartyList");
@@ -4049,8 +4443,16 @@ function SelectCharacter(idToSelect) {
     levelupModal.style.display = "none";
     editTraitModal.style.display = "none";
 
+    const sideBarCollapsing = session.partyOverviewOpen && character.selectedCharacter != -1;
+    const sideBarToggling = session.partyOverviewOpen != (character.selectedCharacter == -1);
+    const cardRectsBefore = sideBarToggling ? SnapshotCardRects() : null;
+    const logoRectBefore = sideBarToggling ? document.getElementById('DurfSheetLogo').getBoundingClientRect() : null;
     TogglePartyOverview(character.selectedCharacter == -1);
     UpdateCharacterButtons();
+    if (sideBarToggling) {
+        AnimateCardsFrom(cardRectsBefore);
+        AnimateLogoFrom(logoRectBefore);
+    }
 
     //The rest is only for valid characters
     if (character.selectedCharacter == -1) {
@@ -4062,7 +4464,53 @@ function SelectCharacter(idToSelect) {
     switchingCharacter = true;
     document.getElementById('Character').style.opacity = 0;
     ResetDiceRollInfo(true);
-    setTimeout(setCharacterFirebaseData, 200);
+    const loadingCharacter = character.selectedCharacter;
+    const loadCharacter = function () {
+        if (character.selectedCharacter != loadingCharacter) {
+            switchingCharacter = false;
+            return;
+        }
+        setCharacterFirebaseData();
+    };
+    if (sideBarCollapsing)
+        AfterSideBarTransition(loadCharacter);
+    else
+        setTimeout(loadCharacter, 200);
+}
+
+function AnimateLogoFrom(rectBefore) {
+    const logo = document.getElementById('DurfSheetLogo');
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+        return;
+    logo.getAnimations().forEach(animation => animation.cancel());
+    const rect = logo.getBoundingClientRect();
+    const dx = rectBefore.left - rect.left;
+    const dy = rectBefore.top - rect.top;
+    if (rect.width == 0 || (Math.abs(dx) < 1 && Math.abs(dy) < 1))
+        return;
+    logo.animate([
+        { transform: `translate(${dx}px, ${dy}px)` },
+        { transform: "translate(0px, 0px)" }
+    ], { duration: 400, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
+}
+
+function AfterSideBarTransition(callback) {
+    const sideBar = document.getElementById('SideBar');
+    let done = false;
+    const finish = function () {
+        if (done)
+            return;
+        done = true;
+        sideBar.removeEventListener('transitionend', onEnd);
+        clearTimeout(fallback);
+        callback();
+    };
+    const onEnd = function (event) {
+        if (event.target == sideBar && event.propertyName == "width")
+            finish();
+    };
+    sideBar.addEventListener('transitionend', onEnd);
+    const fallback = setTimeout(finish, 700);
 }
 
 async function setCharacterFirebaseData() {
@@ -8689,7 +9137,7 @@ function OpenGMTools() {
 //Click events
 //TOOLKIT BUTTONS
 var activeGMTab = "GiveRewards";
-var gmTabButtons = ["GiveRewards", "Enemies", "Downtime", "WorldEvents", "Notes"];
+var gmTabButtons = ["GiveRewards", "Enemies", "Downtime", "WorldEvents", "Notes", "Owlbear"];
 gmTabButtons.forEach(element => {
     document.getElementById("gmKitButton" + element).addEventListener("click", function (event) {
         OpenGMTab(element);
@@ -8939,6 +9387,19 @@ function reportWindowSize() {
         SetPanelScale();
     }
 }
+
+//Owlbear guide
+const owlbearLinkButton = document.getElementById("CopyOwlbearLinkButton");
+owlbearLinkButton.disabled = owlbearExtensionURL == "";
+owlbearLinkButton.addEventListener("click", function () {
+    navigator.clipboard.writeText(owlbearExtensionURL);
+    LogUpdateToast(i18next.t('popups.copied_owlbear_link'));
+});
+
+document.getElementById("CopyOwlbearPartyID").addEventListener("click", function () {
+    navigator.clipboard.writeText(session.currentPartyID);
+    LogUpdateToast(i18next.t('popups.copied_party_id', { currentPartyID: session.currentPartyID }));
+});
 
 document.querySelectorAll('.PrivacyButton').forEach(button => {
     button.addEventListener('click', async function () {

@@ -1,7 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-app.js";
 import {
     getDatabase, child, set, update, remove, get, ref, push, onValue,
-    onChildAdded, onChildChanged, off, increment, serverTimestamp, onDisconnect
+    onChildAdded, onChildChanged, off, increment, serverTimestamp, onDisconnect, runTransaction
 } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-database.js";
 import {
     getAuth, sendPasswordResetEmail, updateProfile, signInWithPopup,
@@ -11,8 +11,8 @@ import {
     EmailAuthProvider
 } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-auth.js";
 
-import { firebaseConfig } from './config.js?v=54';
-import { fb } from './state.js?v=54';
+import { firebaseConfig } from './config.js?v=62';
+import { fb } from './state.js?v=62';
 
 export function initFirebase() {
     fb.app = initializeApp(firebaseConfig);
@@ -24,7 +24,7 @@ export function initFirebase() {
 export {
     initializeApp,
     getDatabase, child, set, update, remove, get, ref, push, onValue,
-    onChildAdded, onChildChanged, off, increment, serverTimestamp, onDisconnect,
+    onChildAdded, onChildChanged, off, increment, serverTimestamp, onDisconnect, runTransaction,
     getAuth, sendPasswordResetEmail, updateProfile, signInWithPopup,
     signInAnonymously, GoogleAuthProvider, signOut, deleteUser,
     fetchSignInMethodsForEmail, signInWithEmailAndPassword,
