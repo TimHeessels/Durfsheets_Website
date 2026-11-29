@@ -1,5 +1,5 @@
-import { session, character } from '../core/state.js?v=62';
-import { FormatListToReadable } from '../lib/helpers.js?v=62';
+import { session, character } from '../core/state.js?v=69';
+import { FormatListToReadable } from '../lib/helpers.js?v=69';
 
 const statusGroups = ["Away", "Retired", "Dead"];
 const mouseThreshold = 6;
@@ -254,7 +254,6 @@ function StartDrag(x, y) {
     if (carried == button) {
         ghost.style.height = rect.height + "px";
         ghost.style.marginLeft = "0px";
-        ghost.querySelector(".characterButtonArrow")?.remove();
     }
     const unseen = companions.filter(companion => !carried.contains(document.getElementById(companion)));
     if (unseen.length > 0) {

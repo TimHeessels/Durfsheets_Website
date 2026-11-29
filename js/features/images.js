@@ -1,7 +1,7 @@
-import { NegativeAlert } from '../lib/helpers.js?v=62';
-import { ref, get, set, remove, update } from '../core/firebase.js?v=62';
-import { fb, session, character } from '../core/state.js?v=62';
-import { IMGUR_CLIENT_ID } from '../core/config.js?v=62';
+import { NegativeAlert } from '../lib/helpers.js?v=69';
+import { ref, get, set, remove, update } from '../core/firebase.js?v=69';
+import { fb, session, character } from '../core/state.js?v=69';
+import { IMGUR_CLIENT_ID } from '../core/config.js?v=69';
 
 export async function UploadImageToImgur(file, callback) {
     if (!file) {
@@ -76,20 +76,10 @@ export async function UploadImageToImgur(file, callback) {
     }
 
     try {
-        // --- Process images ---
         const squareBlob = await resizeImageTo512(file);
         const tokenBlob = await makeCircularVersion(squareBlob, "#222", 6);
-
-        // --- Upload both ---
-        const squareInfo = await uploadBlobToImgur(squareBlob);
         const tokenInfo = await uploadBlobToImgur(tokenBlob);
-
-        const returnInfo = {
-            square: squareInfo,
-            token: tokenInfo
-        };
-
-        callback(returnInfo);
+        callback(tokenInfo == null ? null : { token: tokenInfo });
     } catch (err) {
         console.error("Upload failed:", err);
         callback(null);
@@ -100,40 +90,28 @@ export async function DeleteCurrentCharacterImage() {
     if (character.selectedCharacter == -1)
         return;
 
-    await get(ref(fb.db, 'Parties/' + session.currentPartyID + '/CharactersBasic/' + character.selectedCharacter + "/CharacterImageLink/square")).then(async (snapshot) => {
-        if (snapshot.exists()) {
-            var deletehash = snapshot.val()['deletehash'];
-            if (deletehash != null) {
-                const res = await fetch(`https://api.imgur.com/3/image/${deletehash}`, {
-                    method: 'DELETE',
-                    headers: {
-                        Authorization: `Client-ID ${IMGUR_CLIENT_ID}`
-                    }
-                });
-
-                if (res.ok) {
-                    alert(i18next.t('popups.upload_image_deleted'));
-                }
+    const snapshot = await get(ref(fb.db, 'Parties/' + session.currentPartyID + '/CharactersBasic/' + character.selectedCharacter + "/CharacterImageLink"));
+    if (!snapshot.exists())
+        return;
+    let deleted = false;
+    for (const version of Object.values(snapshot.val())) {
+        if (version?.deletehash == null)
+            continue;
+        const res = await fetch(`https://api.imgur.com/3/image/${version.deletehash}`, {
+            method: 'DELETE',
+            headers: {
+                Authorization: `Client-ID ${IMGUR_CLIENT_ID}`
             }
-        }
-    });
-    await get(ref(fb.db, 'Parties/' + session.currentPartyID + '/CharactersBasic/' + character.selectedCharacter + "/CharacterImageLink/token")).then(async (snapshot) => {
-        if (snapshot.exists()) {
-            var deletehash = snapshot.val()['deletehash'];
-            if (deletehash != null) {
-                const res = await fetch(`https://api.imgur.com/3/image/${deletehash}`, {
-                    method: 'DELETE',
-                    headers: {
-                        Authorization: `Client-ID ${IMGUR_CLIENT_ID}`
-                    }
-                });
+        });
+        deleted = deleted || res.ok;
+    }
+    if (deleted)
+        alert(i18next.t('popups.upload_image_deleted'));
+}
 
-                if (res.ok) {
-                    alert(i18next.t('popups.upload_image_deleted'));
-                }
-            }
-        }
-    });
+export function GetCharacterImageURL(characterInfo) {
+    const link = characterInfo?.['CharacterImageLink'];
+    return link?.token?.url ?? link?.square?.url ?? null;
 }
 
 export async function DeleteAllCharacterImages() {

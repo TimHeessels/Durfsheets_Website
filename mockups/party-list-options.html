@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Party List Options</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+@font-face { font-family: DURFont; src: url('../fonts/DURFont.otf'); }
+@font-face { font-family: ButtonFont; src: url('../fonts/Unageo-Black.ttf') format('truetype'); }
+
+:root {
+    --bg: #E35165;
+    --card: #8B2E3C;
+    --card-hover: #9c3646;
+    --card-deep: #6f2230;
+    --wound: #ffb3bd;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #2a2a2a; color: #fff; font-family: Roboto, sans-serif; }
+button { font: inherit; cursor: pointer; }
+
+.Topbar { background: #000; padding: 12px 20px 0; }
+.TopRow { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; padding-bottom: 12px; }
+.Topbar h1 { font-family: DURFont; font-size: 24px; margin: 0; letter-spacing: 1px; }
+.Toggles { display: flex; flex-wrap: wrap; gap: 14px; margin-left: auto; font-family: ButtonFont; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; align-items: center; }
+.Toggles label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+.Seg { display: inline-flex; }
+.Seg button { font-family: ButtonFont; text-transform: uppercase; letter-spacing: 1px; font-size: 12px; padding: 6px 10px; border: 0; background: #2a2a2a; color: #bbb; margin-right: 2px; }
+.Seg button.isActive { background: var(--bg); color: #fff; }
+.OptionTabs { display: flex; flex-wrap: wrap; }
+.OptionTabs button { font-family: ButtonFont; text-transform: uppercase; letter-spacing: 1px; font-size: 13px; padding: 9px 14px; border: 0; background: #2a2a2a; color: #bbb; margin: 0 4px 0 0; }
+.OptionTabs button.isActive { background: var(--bg); color: #fff; }
+
+.Note { background: var(--bg); padding: 16px 20px 0; }
+.Note div { max-width: 900px; margin: 0 auto; background: rgba(0,0,0,.18); padding: 12px 16px; line-height: 1.45; font-size: 15px; }
+.Note b { font-family: ButtonFont; font-weight: normal; letter-spacing: .5px; }
+
+.Views { display: flex; align-items: flex-start; min-height: 80vh; }
+.Overview { flex: 1; min-width: 0; background: var(--bg); padding: 24px 16px 80px; }
+.Sidebar { flex: none; width: 280px; background: var(--bg); padding: 16px 0 80px; border-left: 4px solid #000; align-self: stretch; }
+.Views.onlyOverview .Sidebar, .Views.onlySidebar .Overview { display: none; }
+.Views.onlySidebar { justify-content: center; background: #2a2a2a; }
+.Views.onlySidebar .Sidebar { border: 0; }
+.ViewLabel { font-family: ButtonFont; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; opacity: .6; text-align: center; margin-bottom: 10px; }
+
+.SideTop { display: flex; flex-direction: column; gap: 6px; padding: 0 10px 14px; }
+.SideTop .Fake { background: rgba(0,0,0,.18); font-family: ButtonFont; font-size: 13px; padding: 9px 12px; display: flex; gap: 8px; align-items: center; }
+
+/* Groups */
+.Group { margin: 0 auto 26px; text-align: center; }
+.GroupTitle { font-family: DURFont; font-size: 24px; letter-spacing: 1px; margin: 0 0 12px; display: inline-flex; align-items: center; gap: 6px; }
+.GroupTitle i { font-size: 16px; }
+.Sidebar .GroupTitle { font-size: 18px; margin-bottom: 8px; }
+.Sidebar .GroupTitle.isPlayers { display: none; }
+.CardList { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.Sidebar .CardList { padding: 0 10px; gap: 6px; }
+
+.EmptyGroups { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+.EmptyGroups button { font-family: DURFont; font-size: 17px; letter-spacing: 1px; color: #fff; background: rgba(0,0,0,.14); border: 0; padding: 6px 14px; display: inline-flex; gap: 8px; align-items: center; }
+.EmptyGroups button span { font-family: ButtonFont; font-size: 12px; opacity: .7; }
+
+/* Shared bits */
+.Stats { display: flex; gap: 9px; justify-content: center; font-size: 14px; white-space: nowrap; }
+.Stat { display: inline-flex; gap: 4px; align-items: center; }
+.Stat.isOff { opacity: .3; }
+.Stat.isHurt { color: var(--wound); }
+.Portrait { background: var(--card-deep); overflow: hidden; flex: none; display: grid; place-items: center; border-radius: 50%; }
+.Portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.Portrait img.isIcon { width: 70%; height: 70%; object-fit: contain; }
+.Portrait .Initials { font-family: ButtonFont; font-size: 18px; opacity: .8; }
+.Name { font-family: ButtonFont; letter-spacing: .3px; line-height: 1.15; overflow-wrap: anywhere; }
+.TypeIcon { opacity: .85; margin-right: 4px; font-size: .85em; }
+.Card { background: var(--card); color: #fff; border: 0; text-align: left; transition: background .15s; position: relative; }
+.Card:hover { background: var(--card-hover); }
+.Clamp2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.Clamp1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.Card[data-full]:hover::after { content: attr(data-full); position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); background: #000; color: #fff; font-family: ButtonFont; font-size: 12px; padding: 5px 8px; white-space: nowrap; z-index: 5; pointer-events: none; }
+
+/* B - Circle tokens */
+.optB .Overview .CardList { gap: 46px 14px; padding-top: 36px; }
+.optB .Card.isToken { width: 170px; height: 146px; padding: 42px 10px 12px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; border-radius: 10px; }
+.optB .Card.isToken .Portrait { width: 72px; height: 72px; border: 4px solid var(--bg); position: absolute; top: -36px; left: 50%; transform: translateX(-50%); }
+.optB .Card.isToken:hover .Portrait { border-color: #fff; }
+.optB .Card.isToken .Name { font-size: 16px; text-align: center; width: 100%; }
+.optB .Card.isToken .Name.isLong { font-size: 14px; }
+.optB .Card.isToken .Name.isVeryLong { font-size: 12.5px; }
+.optB .Card.isToken.isCompanion { width: 150px; height: 134px; padding-top: 36px; }
+.optB .Card.isToken.isCompanion .Portrait { width: 60px; height: 60px; top: -30px; }
+/* sidebar: two-column mini tokens */
+.optB .Sidebar .CardList { display: grid; grid-template-columns: 1fr 1fr; gap: 36px 6px; padding-top: 28px; }
+.optB .Sidebar .Card.isToken { width: auto; height: 112px; padding: 32px 6px 8px; }
+.optB .Sidebar .Card.isToken .Portrait { width: 56px; height: 56px; top: -28px; border-width: 3px; }
+.optB .Sidebar .Card.isToken .Name { font-size: 12.5px; }
+.optB .Sidebar .Card.isToken .Name.isLong, .optB .Sidebar .Card.isToken .Name.isVeryLong { font-size: 11px; }
+.optB .Sidebar .Card.isToken .Stats { font-size: 11px; gap: 5px; }
+.optB .Sidebar .Card.isToken .Stat { gap: 2px; }
+.optB .Sidebar .Card.isToken.isCompanion .Portrait { width: 48px; height: 48px; top: -24px; }
+.optB .Sidebar .Expanded { grid-column: 1 / -1; }
+
+/* C - Circle pills */
+.optC .CardList { gap: 10px; }
+.optC .Card.isPill { width: 260px; height: 68px; border-radius: 34px; display: flex; align-items: center; gap: 10px; padding: 0 18px 0 6px; }
+.optC .Card.isPill .Portrait { width: 56px; height: 56px; box-shadow: 0 0 0 2px rgba(255,255,255,.25); }
+.optC .Card.isPill .Body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.optC .Card.isPill .Name { font-size: 16px; }
+.optC .Card.isPill .Stats { justify-content: flex-start; font-size: 13px; }
+.optC .Card.isPill.isCompanion { width: 230px; height: 56px; }
+.optC .Card.isPill.isCompanion .Portrait { width: 44px; height: 44px; }
+.optC .Card.isPill.isCompanion .Name { font-size: 14px; }
+/* sidebar: full width pills, names may take two lines */
+.optC .Sidebar .CardList { flex-direction: column; align-items: stretch; }
+.optC .Sidebar .Card.isPill { width: auto; height: 64px; padding-right: 14px; }
+.optC .Sidebar .Card.isPill .Portrait { width: 52px; height: 52px; }
+.optC .Sidebar .Card.isPill .Name { font-size: 14px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.optC .Sidebar .Card.isPill .Name.isLong, .optC .Sidebar .Card.isPill .Name.isVeryLong { font-size: 12px; }
+.optC .Sidebar .Card.isPill .Stats { font-size: 12px; gap: 7px; }
+.optC .Sidebar .Card.isPill.isCompanion { margin-left: 18px; height: 54px; }
+.optC .Sidebar .Card.isPill.isCompanion .Portrait { width: 42px; height: 42px; }
+
+/* Expanded selected card (sidebar only) */
+.Expanded { border-radius: 12px; overflow: hidden; padding: 0; display: block; width: 100%; text-align: center; }
+.Expanded .Body { position: relative; padding: 10px 10px 12px; }
+.Expanded .Name { font-size: 18px; margin-bottom: 8px; }
+.Expanded .Name.isLong { font-size: 16px; }
+.Expanded .Name.isVeryLong { font-size: 14px; }
+.Expanded .Stats { font-size: 16px; gap: 14px; }
+.optC .Expanded { border-radius: 34px; }
+
+/* Expanded style 1: token over blurred art */
+.Expanded.isTokenStyle { background: var(--card); }
+.Expanded.isTokenStyle .Backdrop { position: absolute; inset: 0 0 auto 0; height: 110px; background-size: cover; background-position: center; filter: blur(14px) saturate(1.2); opacity: .55; transform: scale(1.3); }
+.Expanded.isTokenStyle .Backdrop.isIcon { background-size: 60%; background-repeat: no-repeat; }
+.Expanded.isTokenStyle .Portrait { position: relative; width: 130px; height: 130px; margin: 18px auto 0; border: 4px solid #fff; }
+.Expanded.isTokenStyle .Portrait .Initials { font-size: 36px; }
+
+/* Expanded style 2: banner art */
+.Expanded.isBannerStyle { background: var(--card-deep); }
+.Expanded.isBannerStyle .Portrait { border-radius: 0; width: 100%; height: 190px; }
+.Expanded.isBannerStyle .Portrait img.isIcon { width: 45%; height: 45%; margin-bottom: 40px; }
+.Expanded.isBannerStyle .Portrait .Initials { font-size: 48px; margin-bottom: 40px; }
+.Expanded.isBannerStyle .Body { margin-top: -64px; padding-top: 34px; background: linear-gradient(to top, var(--card) 55%, rgba(139,46,60,0)); }
+</style>
+</head>
+<body>
+
+<div class="Topbar">
+    <div class="TopRow">
+        <h1>Party list mockups</h1>
+        <div class="Toggles">
+            <div class="Seg" id="ViewSeg">
+                <button data-view="both" class="isActive">Both</button>
+                <button data-view="onlyOverview">Overview</button>
+                <button data-view="onlySidebar">Sidebar</button>
+            </div>
+            <div class="Seg" id="ExpandSeg">
+                <button data-exp="isTokenStyle" class="isActive">Selected: token</button>
+                <button data-exp="isBannerStyle">Selected: banner</button>
+            </div>
+            <label><input type="checkbox" id="LongNames" checked> Long names</label>
+        </div>
+    </div>
+    <div class="OptionTabs" id="OptionTabs">
+        <button data-opt="B" class="isActive">B · Circle tokens</button>
+        <button data-opt="C">C · Circle pills</button>
+    </div>
+</div>
+
+<div class="Note" id="Note"></div>
+<div id="Stage"></div>
+
+<script>
+const party = [
+    { name: "Masked one", img: "../img/DefaultCharImg.png", hd: 2, w: 0, a: 6, am: 6, l: 0 },
+    { name: "Coco the crab fighter", icon: "../SVG/mailed-fist.svg", hd: 2, w: 0, a: 5, am: 7, l: 0 },
+    { name: "Toto the crab wizard", icon: "../SVG/secret-book.svg", hd: 2, w: 1, a: 3, am: 3, l: 3 },
+    { name: "Inkt", icon: "../SVG/goblin-head.svg", hd: 2, w: 0, a: 3, am: 3, l: 0,
+      companions: [{ name: "Sir Barnaby Whiskerton, Hound of the Eastern Marsh", long: true, type: "pet", icon: "../SVG/paw-heart.svg", hd: 1, w: 0, a: 0, am: 0, l: 0 }] },
+    { name: "Jaque", initials: "JA", hd: 2, w: 0, a: 3, am: 3, l: 2 },
+    { name: "Bartholomew Quillsworth-Ravenscroft III", long: true, icon: "../SVG/drama-masks.svg", hd: 3, drained: 1, w: 2, a: 0, am: 0, l: 1 },
+];
+const hirelings = [
+    { name: "Noa", type: "hireling", icon: "../SVG/torch.svg", hd: 1, w: 0, a: 0, am: 0, l: 0 },
+    { name: "Gerald the Moderately Brave Lantern Carrier", long: true, type: "hireling", icon: "../SVG/meeple.svg", hd: 1, w: 0, a: 1, am: 1, l: 1 },
+];
+
+const notes = {
+    B: "<b>Circle tokens.</b> The portrait sits on top of the card like a game token, and the name gets the full width under it. In the sidebar the tokens shrink into a two-column grid, so you see twice as many characters before scrolling. Long names step down in size and clamp to two lines. Click any sidebar card to make it the selected one.",
+    C: "<b>Circle pills.</b> Round avatar on the left, name and stats stacked beside it. One line in the overview; in the sidebar the pill runs full width and the name may take two lines at a smaller size. The card is the same shape in both places, so the move into the sidebar is a resize, not a redesign. Click any sidebar card to make it the selected one.",
+};
+
+let selected = "Masked one";
+
+function lenClass(n) { return n.length > 26 ? "isVeryLong" : n.length > 16 ? "isLong" : ""; }
+
+function portrait(c) {
+    if (c.img) return `<div class="Portrait"><img src="${c.img}" alt=""></div>`;
+    if (c.icon) return `<div class="Portrait"><img class="isIcon" src="${c.icon}" alt=""></div>`;
+    return `<div class="Portrait"><span class="Initials">${c.initials || c.name.slice(0, 2).toUpperCase()}</span></div>`;
+}
+
+function stats(c) {
+    const heart = c.drained ? "fa-heart-crack" : "fa-heart";
+    const hd = c.drained ? `${c.hd}/${c.hd + c.drained}` : c.hd;
+    const armor = c.am > 0 ? (c.a !== c.am && c.a !== 0 ? `${c.a}/${c.am}` : c.a) : "X";
+    const shield = c.am > 0 && c.a < c.am ? "fa-shield-halved" : "fa-shield";
+    return `<div class="Stats">
+        <span class="Stat"><i class="fa-solid ${heart}"></i>${hd}</span>
+        <span class="Stat ${c.w ? "isHurt" : "isOff"}"><i class="fa-solid fa-droplet"></i>${c.w}</span>
+        <span class="Stat ${c.a ? "" : "isOff"}"><i class="fa-solid ${shield}"></i>${armor}</span>
+        <span class="Stat ${c.l ? "" : "isOff"}"><i class="fa-solid fa-sun"></i>${c.l}</span>
+    </div>`;
+}
+
+function typeIcon(c) {
+    if (c.type === "hireling") return `<i class="fa-solid fa-person-hiking TypeIcon"></i>`;
+    if (c.type === "pet") return `<i class="fa-solid fa-paw TypeIcon"></i>`;
+    return "";
+}
+
+function card(c, opt, companion, inSidebar) {
+    const full = c.name.length > 16 ? ` data-full="${c.name}"` : "";
+    if (inSidebar && c.name === selected) {
+        const exp = document.querySelector("#ExpandSeg .isActive").dataset.exp;
+        const bdSrc = c.img || c.icon;
+        const backdrop = exp === "isTokenStyle" && bdSrc ? `<div class="Backdrop ${c.img ? "" : "isIcon"}" style="background-image:url('${bdSrc}')"></div>` : "";
+        return `<button class="Card Expanded ${exp}" data-name="${c.name}">
+            ${backdrop}${portrait(c)}
+            <div class="Body">
+                <div class="Name ${lenClass(c.name)}">${typeIcon(c)}${c.name}</div>
+                ${stats(c)}
+            </div>
+        </button>`;
+    }
+    const shape = opt === "B" ? "isToken" : "isPill";
+    const clamp = opt === "C" && !inSidebar ? "Clamp1" : "Clamp2";
+    return `<button class="Card ${shape} ${companion ? "isCompanion" : ""}" data-name="${c.name}"${full}>
+        ${portrait(c)}
+        <div class="Body">
+            <div class="Name ${clamp} ${lenClass(c.name)}">${typeIcon(c)}${c.name}</div>
+            ${stats(c)}
+        </div>
+    </button>`;
+}
+
+function list(chars, opt, inSidebar) {
+    const long = document.getElementById("LongNames").checked;
+    return chars.filter(c => long || !c.long).map(c => {
+        const comps = (c.companions || []).filter(cc => long || !cc.long).map(cc => card(cc, opt, true, inSidebar)).join("");
+        return card(c, opt, false, inSidebar) + comps;
+    }).join("");
+}
+
+function groups(opt, inSidebar) {
+    return `<div class="Group">
+            <h2 class="GroupTitle isPlayers">Players <i class="fa-solid fa-chevron-down"></i></h2>
+            <div class="CardList">${list(party, opt, inSidebar)}</div>
+        </div>
+        <div class="Group">
+            <h2 class="GroupTitle">Torch-bearer hirelings <i class="fa-solid fa-chevron-down"></i></h2>
+            <div class="CardList">${list(hirelings, opt, inSidebar)}</div>
+        </div>
+        ${inSidebar ? "" : `<div class="EmptyGroups">
+            <button>Away <span>0</span> <i class="fa-solid fa-chevron-right"></i></button>
+            <button>Retired <span>0</span> <i class="fa-solid fa-chevron-right"></i></button>
+            <button>Dead <span>0</span> <i class="fa-solid fa-chevron-right"></i></button>
+        </div>`}`;
+}
+
+function render() {
+    const opt = document.querySelector("#OptionTabs .isActive").dataset.opt;
+    const view = document.querySelector("#ViewSeg .isActive").dataset.view;
+    document.getElementById("Note").innerHTML = `<div>${notes[opt]}</div>`;
+    document.getElementById("Stage").innerHTML = `<div class="Views opt${opt} ${view}">
+        <div class="Overview"><div class="ViewLabel">Party overview</div>${groups(opt, false)}</div>
+        <div class="Sidebar">
+            <div class="ViewLabel">Sidebar · 280px</div>
+            <div class="SideTop">
+                <div class="Fake"><i class="fa-solid fa-users"></i> Party overview</div>
+                <div class="Fake"><i class="fa-solid fa-sun"></i> Light dice 6</div>
+            </div>
+            ${groups(opt, true)}
+        </div>
+    </div>`;
+}
+
+function bindSeg(id) {
+    document.getElementById(id).addEventListener("click", e => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        b.parentElement.querySelectorAll("button").forEach(x => x.classList.toggle("isActive", x === b));
+        render();
+    });
+}
+["OptionTabs", "ViewSeg", "ExpandSeg"].forEach(bindSeg);
+document.getElementById("LongNames").addEventListener("change", render);
+document.getElementById("Stage").addEventListener("click", e => {
+    const b = e.target.closest(".Sidebar .Card");
+    if (!b) return;
+    selected = b.dataset.name;
+    render();
+});
+render();
+</script>
+</body>
+</html>

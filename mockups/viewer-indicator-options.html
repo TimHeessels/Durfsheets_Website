@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viewer Indicator Options</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+@font-face { font-family: ButtonFont; src: url('../fonts/Unageo-Black.ttf') format('truetype'); }
+
+:root {
+    --bg: #E35165;
+    --card: #8B2E3C;
+    --tile: rgba(1, 1, 1, 0.4);
+    --gold: #f5c518;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #2a2a2a; color: #fff; font-family: ButtonFont, sans-serif; }
+
+.Topbar { background: #000; padding: 14px 20px; display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; position: sticky; top: 0; z-index: 10; }
+.Topbar h1 { font-size: 20px; margin: 0; letter-spacing: 1px; text-transform: uppercase; }
+.Controls { display: flex; flex-wrap: wrap; gap: 14px 22px; margin-left: auto; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; align-items: center; }
+.Controls label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+.Seg { display: inline-flex; gap: 2px; }
+.Seg button { font: inherit; font-size: 12px; padding: 6px 10px; border: 0; background: #2a2a2a; color: #bbb; cursor: pointer; }
+.Seg button.isActive { background: var(--bg); color: #fff; }
+
+.Option { padding: 26px 20px 30px; border-bottom: 4px solid #000; }
+.Option h2 { font-size: 17px; margin: 0 0 4px; letter-spacing: .5px; }
+.Option p.Desc { font-family: Roboto, sans-serif; font-size: 14px; color: #bbb; margin: 0 0 16px; max-width: 760px; line-height: 1.45; }
+.Stage { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.Context { display: flex; flex-direction: column; gap: 6px; }
+.Context > small { font-family: Roboto, sans-serif; font-size: 12px; color: #999; }
+.Pane { background: var(--bg); padding: 16px; }
+.Pane.Overview { width: 600px; max-width: calc(100vw - 40px); display: flex; flex-wrap: wrap; gap: 0 10px; align-content: flex-start; }
+.Pane.Sidebar { width: 280px; padding: 16px 15px; }
+
+/*Character card*/
+.Card { position: relative; width: 260px; height: 68px; border-radius: 34px; background: var(--card); display: flex; align-items: flex-start; gap: 10px; padding: 0 18px 0 6px; margin-bottom: 8px; }
+.Card .Thumb { position: relative; flex: 0 0 56px; height: 56px; margin-top: 6px; border-radius: 50%; background: #fff url('../img/DefaultCharImg.png') center / cover; }
+.Card .Name { flex: 1; min-width: 0; align-self: center; display: flex; flex-direction: column; gap: 5px; }
+.Card .Name b { font-weight: normal; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.Card .Stats { display: flex; gap: 9px; font-family: Roboto; font-size: 15px; white-space: nowrap; }
+.Card .Stats .Dim { opacity: .35; }
+.Card .Stats .Gold { color: #ffd84d; }
+.Card.isCompanion { width: 216px; height: 56px; border-radius: 28px; margin-left: 44px; }
+.Card.isCompanion .Thumb { flex-basis: 44px; height: 44px; }
+.Card.isCompanion .Name b { font-size: 16px; }
+.Card.isCompanion .Stats { font-size: 14px; }
+.Sidebar .Card { width: 100%; height: 64px; border-radius: 32px; padding-right: 14px; }
+.Sidebar .Card .Thumb { flex-basis: 52px; height: 52px; }
+.Sidebar .Card .Name b { font-size: 17px; }
+.Sidebar .Card .Stats { font-size: 14px; gap: 8px; }
+.Sidebar .Card.isSelected { height: auto; flex-direction: column; align-items: center; gap: 0; padding: 0 12px 14px; border-radius: 24px; text-align: center; }
+.Sidebar .Card.isSelected .Thumb { flex: 0 0 120px; width: 120px; height: 120px; margin-top: 16px; }
+.Sidebar .Card.isSelected .Name { align-self: stretch; align-items: center; margin-top: 10px; }
+.Sidebar .Card.isSelected .Name b { font-size: 26px; white-space: normal; }
+
+/*Party tile*/
+.Tile { position: relative; width: 76px; height: 76px; background: var(--tile); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; }
+.Tile img { height: 30px; transform: rotate(90deg); }
+.SideHeader { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+.SideHeader .Logo { width: 92px; margin-right: auto; }
+
+/*Avatar*/
+.Av { position: relative; flex: none; width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-family: Roboto; font-weight: 500; font-size: 10px; color: #fff; box-shadow: 0 0 0 2px var(--ring, var(--card)); background-size: cover; background-position: center; }
+.Av.isGM { box-shadow: 0 0 0 2px var(--gold); }
+.More { background: #fff; color: #222; }
+
+/*A: current*/
+.A .Av { position: absolute; width: 32px; height: 32px; top: 2px; box-shadow: 0 0 0 2px #fff, 0 0 4px rgba(0,0,0,.3); font-size: 12px; }
+.A .Av.isGM { box-shadow: 0 0 0 2px var(--gold), 0 0 4px rgba(0,0,0,.3); }
+.A .Overflow { position: absolute; right: -30px; top: 2px; background: #000; padding: 2px 6px; font-size: 12px; }
+
+/*B: stack inside the card's end*/
+.B .Stack { flex: none; align-self: center; display: flex; flex-direction: row-reverse; }
+.B .Stack .Av + .Av { margin-right: -7px; }
+.B .Card.isSelected .Stack { position: absolute; top: 12px; right: 12px; }
+.B .Tile .Stack { position: absolute; top: 4px; right: 4px; --ring: #4a2026; }
+.B .Tile .Av { width: 18px; height: 18px; font-size: 8px; }
+
+/*C: badge on the thumbnail*/
+.C .Stack { position: absolute; right: -6px; bottom: -4px; display: flex; flex-direction: row-reverse; }
+.C .Stack .Av { width: 22px; height: 22px; font-size: 9px; }
+.C .Stack .Av + .Av { margin-right: -9px; }
+.C .isCompanion .Stack .Av { width: 18px; height: 18px; font-size: 8px; }
+.C .Card.isSelected .Stack { right: 4px; bottom: 4px; }
+.C .Card.isSelected .Stack .Av { width: 30px; height: 30px; font-size: 11px; }
+.C .Card.isSelected .Stack .Av + .Av { margin-right: -10px; }
+.C .Tile .Stack { right: -6px; bottom: -6px; --ring: var(--bg); }
+
+/*D: eye pill in the corner*/
+.D .Pill { position: absolute; top: -8px; right: 14px; display: flex; align-items: center; gap: 4px; padding: 2px 6px 2px 7px; border-radius: 12px; background: #2b0e13; font-family: Roboto; font-size: 11px; box-shadow: 0 0 0 2px var(--bg); }
+.D .Pill i { font-size: 10px; opacity: .8; margin-right: 1px; }
+.D .Pill .Av { width: 18px; height: 18px; font-size: 8px; --ring: #2b0e13; }
+.D .Pill .Av + .Av { margin-left: -6px; }
+.D .Card.isSelected .Pill { top: 10px; right: 10px; box-shadow: none; }
+.D .Tile .Pill { top: -8px; right: -8px; }
+
+/*E: a line under the stats*/
+.E .Card.hasViewers { height: auto; min-height: 68px; padding-bottom: 8px; }
+.E .Card.isCompanion.hasViewers { min-height: 56px; }
+.E .Watchers { display: flex; align-items: center; gap: 4px; font-family: Roboto; font-size: 12px; opacity: .85; }
+.E .Watchers .Av { width: 16px; height: 16px; font-size: 7px; }
+.E .Watchers .Av + .Av { margin-left: -5px; }
+.E .Watchers span { margin-left: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.E .Tile .Watchers { position: absolute; bottom: -22px; left: 0; right: 0; justify-content: center; }
+.E .SideHeader { margin-bottom: 30px; }
+</style>
+</head>
+<body>
+
+<div class="Topbar">
+    <h1>Who's viewing, options</h1>
+    <div class="Controls">
+        <span>Viewers on Kai</span>
+        <div class="Seg" id="CountSeg"></div>
+        <label><input type="checkbox" id="GMToggle" checked> First is GM</label>
+        <label><input type="checkbox" id="PhotoToggle" checked> Photos</label>
+        <label><input type="checkbox" id="OverviewToggle" checked> Someone in overview</label>
+    </div>
+</div>
+
+<div id="Options"></div>
+
+<script>
+const viewers = [
+    { name: "Tim", color: "#0b5d4b", photo: "linear-gradient(135deg,#d9a066,#6b3f1f)" },
+    { name: "Gwen", color: "#3b4cc0", photo: "linear-gradient(135deg,#9bd,#246)" },
+    { name: "Ruben", color: "#a0522d", photo: "" },
+    { name: "Sanne", color: "#6a1b9a", photo: "linear-gradient(135deg,#f6c,#614)" },
+    { name: "Joost", color: "#2e7d32", photo: "linear-gradient(135deg,#bdf,#358)" }
+];
+const options = [
+    { key: "A", title: "A. Current", desc: "For reference. 32px avatars hang off the card's right edge, over the neighbouring card, and turn into a black +N banner past three." },
+    { key: "B", title: "B. Stack inside the card", desc: "Small overlapping avatars at the right end of the pill, inside the card. The name gives up a little width. Past three it shows two plus a +N chip. On the selected card and the Party tile the stack sits in the top-right corner." },
+    { key: "C", title: "C. Badge on the portrait", desc: "The avatars hang off the bottom-right of the character's portrait, like an online badge. Takes no room from the name, and reads as \"these people are on this character\"." },
+    { key: "D", title: "D. Eye pill", desc: "A small dark pill with an eye icon sits on the card's top edge, holding the avatars. Clearly a separate \"viewing\" indicator rather than part of the card." },
+    { key: "E", title: "E. Line under the stats", desc: "A third line inside the card: tiny avatars and the names (\"Tim, Gwen\"). Most explicit, but the card grows taller while someone is on it." }
+];
+
+let count = 2;
+let gm = true;
+let photos = true;
+let someoneInOverview = true;
+
+//Avatar markup
+function Avatar(viewer, isGM) {
+    const el = document.createElement("span");
+    el.className = "Av" + (isGM ? " isGM" : "");
+    el.title = viewer.name;
+    if (photos && viewer.photo) el.style.backgroundImage = viewer.photo;
+    else { el.style.background = viewer.color; el.textContent = viewer.name.slice(0, 2).toUpperCase(); }
+    return el;
+}
+
+function MoreChip(extra) {
+    const el = document.createElement("span");
+    el.className = "Av More";
+    el.textContent = "+" + extra;
+    return el;
+}
+
+function Stack(list, max) {
+    const stack = document.createElement("span");
+    stack.className = "Stack";
+    const shown = list.length > max ? max - 1 : list.length;
+    list.slice(0, shown).forEach((viewer, i) => stack.appendChild(Avatar(viewer, gm && viewer == viewers[0])));
+    if (list.length > shown) stack.appendChild(MoreChip(list.length - shown));
+    return stack;
+}
+
+//Indicator per option
+function Decorate(option, card, list, kind) {
+    if (list.length == 0) return;
+    const thumb = card.querySelector(".Thumb");
+    const name = card.querySelector(".Name");
+    if (option == "A") {
+        list.slice(0, 3).forEach((viewer, i) => {
+            const av = Avatar(viewer, gm && viewer == viewers[0]);
+            av.style.right = (-17 + i * 8) + "px";
+            card.appendChild(av);
+        });
+        if (list.length > 3) {
+            const banner = document.createElement("span");
+            banner.className = "Overflow";
+            banner.textContent = "+" + (list.length - 2);
+            card.appendChild(banner);
+        }
+    } else if (option == "B") {
+        card.appendChild(Stack(list, 3));
+    } else if (option == "C") {
+        (kind == "tile" ? card : thumb).appendChild(Stack(list, 3));
+    } else if (option == "D") {
+        const pill = document.createElement("span");
+        pill.className = "Pill";
+        pill.innerHTML = '<i class="fa-solid fa-eye"></i>';
+        const shown = list.length > 3 ? 2 : list.length;
+        list.slice(0, shown).forEach(viewer => pill.appendChild(Avatar(viewer, gm && viewer == viewers[0])));
+        if (list.length > shown) pill.appendChild(document.createTextNode("+" + (list.length - shown)));
+        card.appendChild(pill);
+    } else if (option == "E") {
+        const line = document.createElement("span");
+        line.className = "Watchers";
+        list.slice(0, 3).forEach(viewer => line.appendChild(Avatar(viewer, gm && viewer == viewers[0])));
+        const names = document.createElement("span");
+        const label = list.length > 2 ? list[0].name + " +" + (list.length - 1) : list.map(v => v.name).join(", ");
+        names.textContent = kind == "tile" ? (list.length > 1 ? list.length : "") : label;
+        line.appendChild(names);
+        (kind == "tile" ? card : name).appendChild(line);
+        card.classList.add("hasViewers");
+    }
+}
+
+//Builders
+function Card(name, stats, extraClass) {
+    const card = document.createElement("div");
+    card.className = "Card " + (extraClass || "");
+    card.innerHTML = `<span class="Thumb"></span><span class="Name"><b></b><span class="Stats">${stats}</span></span>`;
+    card.querySelector("b").textContent = name;
+    return card;
+}
+
+const kaiStats = '<span><i class="fa-solid fa-heart"></i> 3</span><span class="Gold"><i class="fa-solid fa-droplet"></i> 3</span><span class="Dim"><i class="fa-solid fa-shield"></i> 0</span><span><i class="fa-solid fa-sun"></i> 4</span>';
+const petStats = '<span><i class="fa-solid fa-heart"></i> 1</span><span class="Dim"><i class="fa-solid fa-droplet"></i> 0</span><span class="Dim"><i class="fa-solid fa-shield"></i> X</span>';
+const annaStats = '<span><i class="fa-solid fa-heart"></i> 5</span><span class="Dim"><i class="fa-solid fa-droplet"></i> 0</span><span><i class="fa-solid fa-shield"></i> 2</span><span><i class="fa-solid fa-sun"></i> 3</span>';
+
+function Context(label, pane) {
+    const ctx = document.createElement("div");
+    ctx.className = "Context";
+    ctx.innerHTML = `<small>${label}</small>`;
+    ctx.appendChild(pane);
+    return ctx;
+}
+
+function Render() {
+    const root = document.getElementById("Options");
+    root.innerHTML = "";
+    const onKai = viewers.slice(0, count);
+    const onAnna = [viewers[4]].filter(v => !onKai.includes(v));
+    const inOverview = someoneInOverview ? [count < 4 ? viewers[3] : { name: "Lotte", color: "#00838f", photo: "" }] : [];
+
+    options.forEach(option => {
+        const section = document.createElement("section");
+        section.className = "Option " + option.key;
+        section.innerHTML = `<h2>${option.title}</h2><p class="Desc">${option.desc}</p>`;
+        const stage = document.createElement("div");
+        stage.className = "Stage";
+
+        //Overview
+        const overview = document.createElement("div");
+        overview.className = "Pane Overview";
+        const col1 = document.createElement("div");
+        const kai = Card("Kai", kaiStats);
+        Decorate(option.key, kai, onKai, "card");
+        const pet = Card("Winged homunculus", petStats, "isCompanion");
+        col1.append(kai, pet);
+        const col2 = document.createElement("div");
+        const anna = Card("Anna", annaStats);
+        Decorate(option.key, anna, onAnna, "card");
+        col2.append(anna);
+        overview.append(col1, col2);
+        stage.appendChild(Context("Party overview", overview));
+
+        //Sidebar
+        const sidebar = document.createElement("div");
+        sidebar.className = "Pane Sidebar";
+        const header = document.createElement("div");
+        header.className = "SideHeader";
+        header.innerHTML = '<img class="Logo" src="../img/DurfSheetsLogo.png" alt="">';
+        const tile = document.createElement("div");
+        tile.className = "Tile";
+        tile.innerHTML = '<img src="../SVG/plain-arrow.svg" alt=""><span>Party</span>';
+        Decorate(option.key, tile, inOverview, "tile");
+        header.appendChild(tile);
+        const selected = Card("Kai", kaiStats, "isSelected");
+        Decorate(option.key, selected, onKai, "selected");
+        const annaSide = Card("Anna", annaStats);
+        Decorate(option.key, annaSide, onAnna, "card");
+        sidebar.append(header, selected, annaSide);
+        stage.appendChild(Context("Sidebar, Kai selected", sidebar));
+
+        section.appendChild(stage);
+        root.appendChild(section);
+    });
+}
+
+//Controls
+const seg = document.getElementById("CountSeg");
+[0, 1, 2, 3, 5].forEach(n => {
+    const b = document.createElement("button");
+    b.textContent = n;
+    b.addEventListener("click", () => { count = n; SyncSeg(); Render(); });
+    seg.appendChild(b);
+});
+function SyncSeg() { [...seg.children].forEach(b => b.classList.toggle("isActive", Number(b.textContent) == count)); }
+document.getElementById("GMToggle").addEventListener("change", e => { gm = e.target.checked; Render(); });
+document.getElementById("PhotoToggle").addEventListener("change", e => { photos = e.target.checked; Render(); });
+document.getElementById("OverviewToggle").addEventListener("change", e => { someoneInOverview = e.target.checked; Render(); });
+SyncSeg();
+Render();
+</script>
+</body>

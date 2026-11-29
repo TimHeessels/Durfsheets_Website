@@ -12,14 +12,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kalam&family=Roboto:wght@100;400;500&display=swap"
         rel="stylesheet">
-    <link type="text/css" rel="stylesheet" href="css/cssReset.css?v=62">
-    <link type="text/css" rel="stylesheet" href="css/style.css?v=62">
-    <link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=62">
-    <link type="text/css" rel="stylesheet" href="css/toastify.min.css?v=62">
+    <link type="text/css" rel="stylesheet" href="css/cssReset.css?v=69">
+    <link type="text/css" rel="stylesheet" href="css/style.css?v=69">
+    <link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=69">
+    <link type="text/css" rel="stylesheet" href="css/toastify.min.css?v=69">
     <link type="text/css" rel="stylesheet" href="https://www.gstatic.com/firebasejs/ui/6.0.1/firebase-ui-auth.css" />
-    <link type="text/css" rel="stylesheet" href="css/fireworkCSS.css?v=62" />
-    <link type="text/css" rel="stylesheet" href="css/quill.snow.css?v=62" />
-    <link type="text/css" rel="stylesheet" href="css/bubbler.min.css?v=62" />
+    <link type="text/css" rel="stylesheet" href="css/fireworkCSS.css?v=69" />
+    <link type="text/css" rel="stylesheet" href="css/quill.snow.css?v=69" />
+    <link type="text/css" rel="stylesheet" href="css/bubbler.min.css?v=69" />
     <link rel="apple-touch-icon" sizes="76x76" href="./apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png">
@@ -38,7 +38,7 @@
     <script src="js/vendor/bubbler.min.js"></script>
 </head>
 
-<body>
+<body class="partyOverviewOpen appLoading">
     <div id="EmailBackground">
         <div id="EmailModal">
             <p id="closeLoginButton" static-i18n="short_words.close">close</p>
@@ -285,8 +285,7 @@
                     <div class="ItemStatGroups isThreeColumn">
                         <div class="ItemStatGroup">
                             <h4 static-i18n="owlbear_about_title">Owlbear Rodeo</h4>
-                            <div class="ItemStatText" static-i18n="owlbear_about_text">Running your game on Owlbear Rodeo? The DurfSheets extension brings this party into your room.</div>
-                            <div class="ItemStatText" static-i18n="owlbear_optional_text">It is optional. DurfSheets works the same without it.</div>
+                            <div class="ItemStatText" static-i18n="owlbear_about_text">The DurfSheets Owlbear extension can sync the tokens in your room to this party. It automatically adds and removes tokens for characters and NPCs, and shows extra info like hitpoints and other stats.</div>
                         </div>
                         <div class="ItemStatGroup">
                             <h4 static-i18n="owlbear_install_title">Install the extension</h4>
@@ -302,13 +301,8 @@
                         <div class="ItemStatGroup">
                             <h4 static-i18n="owlbear_connect_title">Connect this party</h4>
                             <ol class="GuideSteps">
-                                <li static-i18n="owlbear_connect_step_1">Open DurfSheets from the extension list in your room.</li>
-                                <li static-i18n="owlbear_connect_step_2">Paste this party's ID.</li>
+                                <li static-i18n="owlbear_connect_step_1">Open the DurfSheets panel from the extension list in your Owlbear room (top left) and paste this party's ID. Only the GM has to do this, the players don't need to set up anything.</li>
                             </ol>
-                            <div class="ItemStatRow">
-                                <span static-i18n="party_id_title">Party id</span>
-                                <span class="SettingsValue" id="OwlbearPartyID">-</span>
-                            </div>
                             <div class="ItemStatAction">
                                 <button class="BlockButton" id="CopyOwlbearPartyID" type="button" static-i18n="copy_party_id_button">Copy party ID</button>
                             </div>
@@ -1018,18 +1012,16 @@
     <div id="SideBar">
         <div id="SideBarInner">
         <div id="SideBarPartyInfo" class="FlexAlign">
-            <img id="DurfSheetLogo" src="img/DurfSheetsLogo.png" alt="">
-            <div id="LoggedIn" class="FlexAlign" style="display: none;">
+            <div id="SideBarHeader">
+                <img id="DurfSheetLogo" src="img/DurfSheetsLogo.png" alt="">
                 <div id="PartyOverviewBox" class="SideBarSwapBlock">
-                    <button id="PartyOverviewButton" class="ModuleButton activePartyButtons"> <img
+                    <button id="PartyOverviewButton" class="ModuleButton SideBarTile"> <img
                             src="SVG/plain-arrow.svg" alt="">
-                        <p static-i18n="party_overview_title">Party overview</p>
-                    </button>
-                    <button id="SideBarGMToolsButton" class="ModuleButton activePartyButtons" style="display: none;"> <img
-                            src="SVG/ringmaster.svg" alt="">
-                        <p static-i18n="gamemaster_tools_title">Gamemaster<br>tools</p>
+                        <span static-i18n="sidebar_party_button">Party</span>
                     </button>
                 </div>
+            </div>
+            <div id="LoggedIn" class="FlexAlign" style="display: none;">
                 <div id="BasicPartyInfo" class="FlexAlign SideBarSwapBlock" style="Display:none;">
                     <div class="roundedPanel" id="LightDicePanel">
                         <h2 static-i18n="party_light_dice_title">Light dice</h2>
@@ -1229,6 +1221,7 @@
             <div id="EncounterCollapsedActions" class="GMActionRow">
                 <button type="button" class="rollCombatOrder EncounterActionButton" static-i18n="combat_order_button">Combat order</button>
                 <button id="OpenEnemyMenu" type="button" class="EncounterActionButton" static-i18n="edit_enemies_button">Edit NPCs</button>
+                <button id="EncounterGMToolsButton" type="button" class="EncounterActionButton" static-i18n="encounter_gm_tools_button">GM tools</button>
             </div>
             <div id="EncounterPage" class="ToolkitPage" style="display: none;">
                 <div id="EncounterEnemyRow" class="EncounterEnemyRow">
@@ -1778,7 +1771,7 @@
             </div>
         </div>
     </div>
-    <script src="js/main.js?v=62" type="module"></script>
+    <script src="js/main.js?v=69" type="module"></script>
 </body>
 
 </html>

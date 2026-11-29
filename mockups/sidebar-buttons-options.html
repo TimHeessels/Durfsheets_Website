@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sidebar Button Options</title>
+<style>
+@font-face { font-family: ButtonFont; src: url('../fonts/Unageo-Black.ttf') format('truetype'); }
+
+:root {
+    --bg: #E35165;
+    --btn: rgba(1, 1, 1, 0.4);
+    --btn-hover: rgba(1, 1, 1, 0.8);
+    --panel: rgba(1, 1, 1, 0.18);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #2a2a2a; color: #fff; font-family: ButtonFont, sans-serif; }
+button { font: inherit; color: #fff; border: 0; cursor: pointer; background: var(--btn); }
+button:hover { background: var(--btn-hover); }
+button img { display: block; }
+
+.Topbar { background: #000; padding: 14px 20px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
+.Topbar h1 { font-size: 20px; margin: 0; letter-spacing: 1px; text-transform: uppercase; }
+.Topbar label { display: flex; gap: 8px; align-items: center; cursor: pointer; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; margin-left: auto; }
+
+.Grid { display: flex; flex-wrap: wrap; gap: 28px; padding: 24px 16px 60px; justify-content: center; }
+.Option { width: 280px; }
+.Option h2 { font-size: 15px; margin: 0 0 4px; letter-spacing: .5px; }
+.Option p.Desc { font-family: system-ui, sans-serif; font-size: 13px; color: #bbb; margin: 0 0 10px; line-height: 1.4; min-height: 54px; }
+.Frame { background: var(--bg); padding: 16px 15px 20px; border-left: 4px solid #000; }
+.Height { font-family: system-ui, sans-serif; font-size: 12px; color: #999; margin-top: 6px; }
+
+.Arrow { transform: rotate(90deg); }
+body:not(.isGM) .GMOnly { display: none !important; }
+
+/*Context below the buttons*/
+.LightStub { background: var(--panel); border-radius: 18px; height: 90px; margin-top: 14px; display: flex; align-items: center; justify-content: center; font-size: 14px; opacity: .8; }
+.CardStub { background: rgba(0,0,0,.25); border-radius: 30px; height: 52px; margin-top: 10px; display: flex; align-items: center; gap: 10px; padding: 0 8px; }
+.CardStub span { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.3); }
+
+/*A: current*/
+.A .Logo { width: 150px; display: block; margin: 0 auto 20px; }
+.A .Row { display: flex; gap: 10px; }
+.A button { flex: 1; min-height: 50px; padding: 0 10px 10px; display: flex; flex-direction: column; align-items: center; font-size: 16px; }
+.A button img { height: 40px; margin: 10px 0 6px; }
+
+/*B: logo left, stacked row buttons*/
+.B .Wrap { display: flex; gap: 10px; align-items: center; }
+.B .Logo { width: 104px; flex: none; }
+.B .Stack { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.B button { display: flex; align-items: center; gap: 8px; padding: 8px 10px; font-size: 14px; text-align: left; line-height: 1.1; }
+.B button img { height: 24px; flex: none; }
+
+/*C: smaller logo, one row of horizontal buttons*/
+.C .Logo { width: 96px; display: block; margin: 0 auto 10px; }
+.C .Row { display: flex; gap: 6px; }
+.C button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 6px; font-size: 13px; line-height: 1.05; text-align: left; }
+.C button img { height: 22px; flex: none; }
+
+/*D: header bar, logo between icon buttons*/
+.D .Bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.D .Logo { width: 110px; }
+.D button { width: 56px; height: 56px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 9px; letter-spacing: .3px; gap: 2px; }
+.D button img { height: 26px; }
+.D .Spacer { width: 56px; }
+body.isGM .D .Spacer { display: none; }
+
+/*E: logo left, square icon tiles with caption*/
+.E .Wrap { display: flex; gap: 8px; align-items: center; }
+.E .Logo { width: 92px; flex: none; margin-right: auto; }
+.E button { width: 76px; height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; line-height: 1; }
+.E button img { height: 30px; }
+
+/*F: wide logo strip, back link under*/
+.F .Logo { width: 150px; height: 88px; object-fit: cover; display: block; margin: 0 auto; }
+.F .Row { display: flex; gap: 6px; margin-top: 8px; }
+.F button { display: flex; align-items: center; gap: 6px; padding: 6px 10px; font-size: 13px; border-radius: 20px; }
+.F button:first-child { flex: 1; justify-content: center; }
+.F button img { height: 18px; }
+</style>
+</head>
+<body class="isGM">
+
+<div class="Topbar">
+    <h1>Sidebar buttons, compact options</h1>
+    <label><input type="checkbox" id="GMToggle" checked> Viewer is GM</label>
+</div>
+
+<div class="Grid" id="Grid">
+
+    <div class="Option A">
+        <h2>A. Current</h2>
+        <p class="Desc">For reference: 150px logo above two 2-line tiles.</p>
+        <div class="Frame">
+            <img class="Logo" src="../img/DurfSheetsLogo.png" alt="">
+            <div class="Row">
+                <button><img class="Arrow" src="../SVG/plain-arrow.svg" alt="">Party overview</button>
+                <button class="GMOnly"><img src="../SVG/ringmaster.svg" alt="">Gamemaster tools</button>
+            </div>
+            <div class="LightStub">Light dice</div>
+            <div class="CardStub"><span></span>Character</div>
+        </div>
+    </div>
+
+    <div class="Option B">
+        <h2>B. Logo beside stacked buttons</h2>
+        <p class="Desc">Logo on the left, buttons stacked on the right as icon + label rows. Without GM the single button sits centred.</p>
+        <div class="Frame">
+            <div class="Wrap">
+                <img class="Logo" src="../img/DurfSheetsLogo.png" alt="">
+                <div class="Stack">
+                    <button><img class="Arrow" src="../SVG/plain-arrow.svg" alt="">Party overview</button>
+                    <button class="GMOnly"><img src="../SVG/ringmaster.svg" alt="">Gamemaster tools</button>
+                </div>
+            </div>
+            <div class="LightStub">Light dice</div>
+            <div class="CardStub"><span></span>Character</div>
+        </div>
+    </div>
+
+    <div class="Option C">
+        <h2>C. Small logo, one button row</h2>
+        <p class="Desc">Keeps the centred look, but the logo shrinks and the buttons go horizontal: icon beside the label.</p>
+        <div class="Frame">
+            <img class="Logo" src="../img/DurfSheetsLogo.png" alt="">
+            <div class="Row">
+                <button><img class="Arrow" src="../SVG/plain-arrow.svg" alt="">Party overview</button>
+                <button class="GMOnly"><img src="../SVG/ringmaster.svg" alt="">GM tools</button>
+            </div>
+            <div class="LightStub">Light dice</div>
+            <div class="CardStub"><span></span>Character</div>
+        </div>
+    </div>
+
+    <div class="Option D">
+        <h2>D. Header bar</h2>
+        <p class="Desc">Back button left, logo centred, GM tools right, like an app header. Round icon buttons with a tiny caption.</p>
+        <div class="Frame">
+            <div class="Bar">
+                <button><img class="Arrow" src="../SVG/plain-arrow.svg" alt="">PARTY</button>
+                <img class="Logo" src="../img/DurfSheetsLogo.png" alt="">
+                <button class="GMOnly"><img src="../SVG/ringmaster.svg" alt="">GM</button>
+                <span class="Spacer"></span>
+            </div>
+            <div class="LightStub">Light dice</div>
+            <div class="CardStub"><span></span>Character</div>
+        </div>
+    </div>
+
+    <div class="Option E">
+        <h2>E. Logo beside square tiles</h2>
+        <p class="Desc">Closest to the current tiles, just smaller: two 76px squares next to the logo, one-word captions.</p>
+        <div class="Frame">
+            <div class="Wrap">
+                <img class="Logo" src="../img/DurfSheetsLogo.png" alt="">
+                <button><img class="Arrow" src="../SVG/plain-arrow.svg" alt="">Party</button>
+                <button class="GMOnly"><img src="../SVG/ringmaster.svg" alt="">GM tools</button>
+            </div>
+            <div class="LightStub">Light dice</div>
+            <div class="CardStub"><span></span>Character</div>
+        </div>
+    </div>
+
+    <div class="Option F">
+        <h2>F. Pill links under the logo</h2>
+        <p class="Desc">Smallest option: logo cropped to a strip, then slim pill buttons. Matches the pill party cards below.</p>
+        <div class="Frame">
+            <img class="Logo" src="../img/DurfSheetsLogo.png" alt="">
+            <div class="Row">
+                <button><img class="Arrow" src="../SVG/plain-arrow.svg" alt="">Party overview</button>
+                <button class="GMOnly"><img src="../SVG/ringmaster.svg" alt="">GM</button>
+            </div>
+            <div class="LightStub">Light dice</div>
+            <div class="CardStub"><span></span>Character</div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const toggle = document.getElementById("GMToggle");
+toggle.addEventListener("change", () => { document.body.classList.toggle("isGM", toggle.checked); MeasureHeights(); });
+
+//Header height readout
+function MeasureHeights() {
+    document.querySelectorAll(".Option").forEach(option => {
+        const frame = option.querySelector(".Frame");
+        const stub = option.querySelector(".LightStub");
+        const height = Math.round(stub.getBoundingClientRect().top - frame.getBoundingClientRect().top);
+        let label = option.querySelector(".Height");
+        if (!label) {
+            label = document.createElement("div");
+            label.className = "Height";
+            option.appendChild(label);
+        }
+        label.textContent = "Top block: " + height + "px";
+    });
+}
+window.addEventListener("load", MeasureHeights);
+</script>
+</body>

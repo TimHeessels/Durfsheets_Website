@@ -6,7 +6,7 @@
 export const applicationVersion = 27;
 
 //Cache marker only - bump for any file change, independent of the release number
-export const cacheVersion = 62;
+export const cacheVersion = 69;
 
 export const firebaseConfig = {
     apiKey: "AIzaSyDGWUcWtaqo_lxqGol7vXXReHjxLhPrdqE",
@@ -22,4 +22,4 @@ export const firebaseConfig = {
 export const IMGUR_CLIENT_ID = 'bf5edc870b2235b';
 
 //Owlbear Rodeo extension manifest, copied by the GM tools Owlbear tab
-export const owlbearExtensionURL = "";
+export const owlbearExtensionURL = "https://timheessels.github.io/Durfsheets_Owlbear/owlbeartest/manifest.json";

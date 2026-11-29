@@ -325,21 +325,6 @@ a.BlockButton {
     box-shadow: 0 0 4px rgba(0, 0, 0, 0.3);
 }
 
-.user-icon {
-    width: 32px !important;
-    height: 32px !important;
-    border-radius: 50%;
-    position: absolute;
-    object-fit: cover;
-    border: 2px solid white;
-    box-shadow: 0 0 4px rgba(0, 0, 0, 0.3);
-    animation: pop-in 0.2s ease-out forwards;
-}
-
-.user-icon.removing {
-    animation: pop-out 0.2s ease-in forwards;
-}
-
 /* GM badge */
 .gm-badge {
     position: absolute;
@@ -773,6 +758,11 @@ body {
 
 #SideBarInner {
     width: 100vw;
+    transition: opacity .4s ease;
+}
+
+body.appLoading #SideBarInner {
+    opacity: 0;
 }
 
 body:not(.partyOverviewOpen) #SideBarInner {
@@ -787,80 +777,450 @@ body:not(.partyOverviewOpen) #SideBarInner {
     width: 120px;
 }
 
-.ExpandedCharacterButton {
-    min-height: 200px !important;
-}
-
-.ExpandedCharacterButtonSmall {
-    min-height: 160px !important;
-}
-
-.DisableBackgroundImage {
-    background-image: none !important;
-}
-
 .CharacterButton {
-    background-repeat: round;
-    margin: 0px 5px 5px 0px;
-    flex-grow: 1;
-    width: 200px;
+    flex: 0 0 auto;
+    width: 260px;
+    height: 68px;
+    margin: 0px 0px 8px 0px;
+    padding: 0px 18px 0px 6px !important;
+    border-radius: 34px;
     display: flex;
-    transition: .2s;
-    padding: 0px !important;
-    height: 58;
+    align-items: flex-start;
+    gap: 10px;
+    text-align: left;
+    transition: background-color .2s;
 }
 
-.CharacterButton .CharacterThumb {
-    flex: 0 0 46px;
-    width: 46px;
-    height: 46px;
-    margin: 0px 0px 0px 8px;
-    align-self: center;
-    object-fit: cover;
+.CharacterButton.isCompanion {
+    width: 216px;
+    height: 56px;
+    border-radius: 28px;
+    margin-left: 44px;
+}
+
+.CharacterButton.isCompanion::before {
+    content: "";
+    position: absolute;
+    left: -10px;
+    top: -8px;
+    width: 10px;
+    height: calc(50% + 8px);
+    border-left: 2px solid #F09FAA;
+    border-bottom: 2px solid #F09FAA;
+    border-bottom-left-radius: 10px;
+    box-sizing: border-box;
     pointer-events: none;
 }
 
-.ExpandedCharacterButton .CharacterThumb,
-.ExpandedCharacterButtonSmall .CharacterThumb {
+.CharacterButton.isCompanion:has(+ .CharacterButton.isCompanion)::after {
+    content: "";
+    position: absolute;
+    left: -10px;
+    top: 0px;
+    height: calc(100% + 8px);
+    border-left: 2px solid #F09FAA;
+    pointer-events: none;
+}
+
+.CharacterButton.PartyDragGhost.isCompanion::before,
+.CharacterButton.PartyDragGhost.isCompanion::after {
     display: none;
 }
 
+.CharacterButton.isResizing {
+    clip-path: polygon(-40px -40px, 100% -40px, 100% 100%, 0px 100%, 0px calc(100% + 20px), -40px calc(100% + 20px));
+}
+
+.CharacterButton .CharacterThumb {
+    position: relative;
+    flex: 0 0 56px;
+    width: 56px;
+    height: 56px;
+    margin: 6px 0px 0px 0px;
+    border-radius: 50%;
+    object-fit: cover;
+    transform-origin: 0 0;
+    pointer-events: none;
+}
+
+.CharacterButton.isCompanion .CharacterThumb {
+    flex-basis: 44px;
+    width: 44px;
+    height: 44px;
+}
+
+.CharacterBackdrop {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(to bottom, #000 25%, transparent 70%);
+    mask-image: linear-gradient(to bottom, #000 25%, transparent 70%);
+}
+
+.CharacterBackdrop::before {
+    content: "";
+    position: absolute;
+    inset: -30px;
+    background: var(--card-image) center / cover;
+    filter: blur(16px) saturate(1.2);
+    opacity: .6;
+}
+
 .NamePanel {
-    display: inline-block;
-    align-self: flex-end;
+    position: relative;
     flex: 1 1 auto;
     min-width: 0;
-    width: 100%;
-    padding: 10px 5px;
-    overflow-wrap: break-word;
+    align-self: center;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
 }
 
 .NamePanelP {
-    margin-bottom: 10px;
+    margin: 0px;
+    font-size: 18px;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-.ShortStatElement {
-    margin: 0px 2px;
+.CharacterButton.isCompanion .NamePanelP {
+    font-size: 16px;
+}
+
+.CharacterTypeIcon {
+    margin-right: 5px;
+    font-size: .85em;
+    opacity: .85;
 }
 
 .ShortStats {
     display: flex;
-    justify-content: space-around;
+    gap: 9px;
+    justify-content: flex-start;
     font-family: "Roboto";
-    width: 100%;
-    margin: 0%;
+    font-size: 15px;
+    white-space: nowrap;
+    margin: 0px;
 }
 
-.characterButtonArrow {
+.CharacterButton.isCompanion .ShortStats {
+    font-size: 14px;
+}
+
+.ShortStatElement {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/*Stat change flash*/
+.ShortStatElement.isHurt {
+    color: #ffb3bd;
+}
+
+.ShortStatElement.isHeal {
+    color: #b9f5c2;
+}
+
+.ShortStatChange .ShortStatElement {
+    animation: statChangePop .4s cubic-bezier(0.2, 0.8, 0.3, 1.4) both;
+}
+
+.ShortStatChange .ShortStatElement + .ShortStatElement {
+    animation-delay: .1s;
+}
+
+.CharacterButton:has(.ShortStatChange .isHurt) .CharacterThumb {
+    animation: thumbHurt .6s ease-out;
+}
+
+.CharacterButton:has(.ShortStatChange .isHeal):not(:has(.ShortStatChange .isHurt)) .CharacterThumb {
+    animation: thumbHeal .8s ease-out;
+}
+
+.ShortStatReturn {
+    animation: statReturn .3s ease-out;
+}
+
+@keyframes statChangePop {
+    0% {
+        transform: scale(.4);
+        opacity: 0;
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes statReturn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes thumbHurt {
+    0% {
+        box-shadow: 0 0 0 0 transparent;
+    }
+
+    20% {
+        box-shadow: 0 0 0 4px #ff5a6e, 0 0 14px #ff5a6e;
+        translate: -3px 0;
+    }
+
+    40% {
+        translate: 3px 0;
+    }
+
+    60% {
+        translate: -2px 0;
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 transparent;
+        translate: 0 0;
+    }
+}
+
+@keyframes thumbHeal {
+    0% {
+        box-shadow: 0 0 0 0 transparent;
+    }
+
+    30% {
+        box-shadow: 0 0 0 4px #7be38a, 0 0 14px #7be38a;
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 transparent;
+    }
+}
+
+/*Sidebar cards*/
+body:not(.partyOverviewOpen) #PartyList {
+    row-gap: 0px;
+}
+
+body:not(.partyOverviewOpen) #PlayersGroup {
+    width: 250px;
+    min-width: 0px;
+}
+
+body:not(.partyOverviewOpen) #PartyList > div,
+body:not(.partyOverviewOpen) #PartyListOther > div {
+    width: 250px;
+}
+
+body:not(.partyOverviewOpen) .CharacterButton {
+    width: 100%;
+    height: 64px;
+    margin: 0px 0px 6px 0px;
+    padding-right: 14px !important;
+    border-radius: 32px;
+}
+
+body:not(.partyOverviewOpen) .CharacterButton .CharacterThumb {
+    flex-basis: 52px;
+    width: 52px;
+    height: 52px;
+}
+
+body:not(.partyOverviewOpen) .CharacterButton .NamePanelP {
+    font-size: 17px;
+}
+
+body:not(.partyOverviewOpen) .CharacterButton.isCompanion .NamePanelP {
+    font-size: 15px;
+}
+
+body:not(.partyOverviewOpen) .CharacterButton .ShortStats {
+    font-size: 14px;
+    gap: 8px;
+}
+
+body:not(.partyOverviewOpen) .CharacterButton.isCompanion .ShortStats {
+    font-size: 13px;
+}
+
+body:not(.partyOverviewOpen) .CharacterButton.isCompanion {
+    width: calc(100% - 44px);
+    height: 54px;
+    margin-left: 44px;
+    border-radius: 27px;
+}
+
+body:not(.partyOverviewOpen) .CharacterButton.isCompanion::before {
+    left: -12px;
+    width: 12px;
+    top: -6px;
+    height: calc(50% + 6px);
+    border-bottom-left-radius: 12px;
+}
+
+body:not(.partyOverviewOpen) .CharacterButton.isCompanion:has(+ .CharacterButton.isCompanion)::after {
+    left: -12px;
+    height: calc(100% + 6px);
+}
+
+body:not(.partyOverviewOpen) .CharacterButton.isCompanion .CharacterThumb {
+    flex-basis: 42px;
+    width: 42px;
+    height: 42px;
+}
+
+/*Viewer badges*/
+.ViewerStack {
     position: absolute;
-    margin-left: -25px;
-    margin-top: 7px;
-    font-size: 27px;
+    left: 68px;
+    top: 66px;
+    transform: translate(-100%, -100%);
+    display: flex;
+    flex-direction: row-reverse;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.ViewerAvatar {
+    --size: 22px;
+    position: relative;
+    flex: none;
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: black;
+    box-shadow: 0px 0px 0px 2px #88313D;
+    font-family: "Roboto";
+    font-weight: 500;
+    font-size: calc(var(--size) * .38);
+    line-height: 1;
+    letter-spacing: 0px;
+    color: white;
+    pointer-events: auto;
+}
+
+.ViewerAvatar + .ViewerAvatar {
+    margin-right: calc(var(--size) * -.4);
+}
+
+.ModuleButton .ViewerAvatar img {
+    width: 100%;
+    height: 100%;
+    margin: 0px;
+    object-fit: cover;
+}
+
+.ViewerAvatar.isGM {
+    box-shadow: 0px 0px 0px 2px gold;
+}
+
+.ViewerAvatar.isMore {
+    background-color: white;
+    color: #222;
+}
+
+.ViewerAvatar.isNew {
+    animation: pop-in .2s ease-out;
+}
+
+.CharacterButton.isCompanion .ViewerStack {
+    left: 56px;
+    top: 54px;
+}
+
+.CharacterButton.isCompanion .ViewerAvatar {
+    --size: 18px;
+}
+
+body:not(.partyOverviewOpen) .CharacterButton .ViewerStack {
+    left: 64px;
+    top: 62px;
+}
+
+body:not(.partyOverviewOpen) .CharacterButton.isCompanion .ViewerStack {
+    left: 54px;
+    top: 52px;
+}
+
+body:not(.partyOverviewOpen) .CharacterButton.isSelectedCard .ViewerStack {
+    left: calc(50% + 56px);
+    top: 132px;
+}
+
+body:not(.partyOverviewOpen) .CharacterButton.isSelectedCard .ViewerAvatar {
+    --size: 30px;
+}
+
+/*Selected card*/
+body:not(.partyOverviewOpen) .CharacterButton.isSelectedCard {
+    height: auto;
+    flex-direction: column;
+    align-items: center;
+    gap: 0px;
+    padding: 0px 12px 14px 12px !important;
+    border-radius: 24px;
+    text-align: center;
+}
+
+body:not(.partyOverviewOpen) .CharacterButton.isSelectedCard .CharacterThumb {
+    flex: 0 0 120px;
+    width: 120px;
+    height: 120px;
+    margin-top: 16px;
+}
+
+body:not(.partyOverviewOpen) .CharacterButton.isSelectedCard .NamePanel {
+    align-self: stretch;
+    align-items: center;
+    margin-top: 10px;
+    gap: 8px;
+}
+
+body:not(.partyOverviewOpen) .CharacterButton.isSelectedCard .NamePanelP {
+    font-size: 20px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+}
+
+body:not(.partyOverviewOpen) .CharacterButton.isSelectedCard .NamePanelP.isLongName {
+    font-size: 17px;
+}
+
+body:not(.partyOverviewOpen) .CharacterButton.isSelectedCard .NamePanelP.isVeryLongName {
+    font-size: 15px;
+}
+
+body:not(.partyOverviewOpen) .CharacterButton.isSelectedCard .ShortStats {
+    justify-content: center;
+    font-size: 16px;
+    gap: 12px;
+}
+
+body:not(.partyOverviewOpen) .CharacterButton.isSelectedCard .CharacterBackdrop {
+    opacity: 1;
 }
 
 #PartyList {
     text-align: center;
     margin-bottom: 40px;
+    gap: 4px 14px;
 }
 
 #TypePlayerParent {
@@ -939,7 +1299,7 @@ body.partyDragging.partyDragInvalid * {
 
 #PlayersGroup {
     width: fit-content;
-    min-width: 200px;
+    min-width: 260px;
     margin-inline: auto;
 }
 
@@ -966,7 +1326,7 @@ body.partyDragging .CharacterButton:hover {
 }
 
 body.partyOverviewOpen #PartyListOther .CollapsibleGroupList {
-    min-width: 200px;
+    min-width: 260px;
 }
 
 body:not(.partyOverviewOpen) .isEmptyGroup {
@@ -1030,9 +1390,10 @@ body:not(.partyDragging) .CollapsibleGroupList:empty::after {
 .PartyDropPlaceholder {
     pointer-events: none;
     box-sizing: border-box;
-    width: 200px;
+    width: 260px;
     flex: 0 0 auto;
-    margin: 0px 5px 5px 0px;
+    margin: 0px 0px 8px 0px;
+    border-radius: 34px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1043,8 +1404,8 @@ body:not(.partyDragging) .CollapsibleGroupList:empty::after {
 }
 
 .PartyDropPlaceholder.isNested {
-    width: 160px;
-    margin-left: 40px;
+    width: 230px;
+    margin-left: 30px;
     flex-grow: 0;
 }
 
@@ -1060,13 +1421,43 @@ body:not(.partyDragging) .CollapsibleGroupList:empty::after {
 /*Sidebar party info*/
 #PartyOverviewBox {
     display: none;
-    gap: 10px;
-    justify-content: center;
-    width: 100%;
+    gap: 8px;
+}
+
+body.sideBarCompact #SideBarHeader {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 250px;
+    margin: 0px auto 10px;
+}
+
+body.sideBarCompact #DurfSheetLogo {
+    width: 92px;
+    margin-right: auto;
 }
 
 body.sideBarCompact #PartyOverviewBox {
     display: flex;
+}
+
+.ModuleButton.SideBarTile {
+    width: 76px;
+    height: 76px;
+    min-height: 0px;
+    padding: 0px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 11px;
+    line-height: 1;
+}
+
+.ModuleButton.SideBarTile img {
+    height: 30px;
+    margin: 0px;
 }
 
 .SideBarSwapBlock {
@@ -2112,20 +2503,6 @@ div.OverflowScroll {
 
 .DoubleBoxLeftSize {
     flex-grow: 1;
-}
-
-.user-overflow-label {
-    position: absolute;
-    right: -4px;
-    top: 2px;
-    background-color: #ccc;
-    padding: 2px 4px;
-    border-radius: 4px;
-    font-size: 10px;
-    color: #000;
-    font-weight: bold;
-    pointer-events: none;
-    z-index: 1;
 }
 
 .BlackBox {

@@ -11,8 +11,8 @@ import {
     EmailAuthProvider
 } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-auth.js";
 
-import { firebaseConfig } from './config.js?v=62';
-import { fb } from './state.js?v=62';
+import { firebaseConfig } from './config.js?v=69';
+import { fb } from './state.js?v=69';
 
 export function initFirebase() {
     fb.app = initializeApp(firebaseConfig);

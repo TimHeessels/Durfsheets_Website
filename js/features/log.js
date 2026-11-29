@@ -1,7 +1,7 @@
-import { formatTimestamp, FormatListToReadable, LogUpdateToast, NegativeAlert } from '../lib/helpers.js?v=62';
-import { PanelAlert, PanelForm } from '../lib/panel-popup.js?v=62';
-import { ref, push, set, remove, get, serverTimestamp } from '../core/firebase.js?v=62';
-import { fb, session, log, gm } from '../core/state.js?v=62';
+import { formatTimestamp, FormatListToReadable, LogUpdateToast, NegativeAlert } from '../lib/helpers.js?v=69';
+import { PanelAlert, PanelForm } from '../lib/panel-popup.js?v=69';
+import { ref, push, set, remove, get, serverTimestamp } from '../core/firebase.js?v=69';
+import { fb, session, log, gm } from '../core/state.js?v=69';
 
 const FullLogWindow = document.getElementById("FullLogWindow");
 export function BuildLog() {

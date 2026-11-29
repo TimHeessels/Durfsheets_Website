@@ -6,7 +6,7 @@ import {
     GoogleAuthProvider, signOut, deleteUser, fetchSignInMethodsForEmail,
     signInWithEmailAndPassword, createUserWithEmailAndPassword,
     linkWithPopup, linkWithCredential, EmailAuthProvider
-} from './core/firebase.js?v=62';
+} from './core/firebase.js?v=69';
 
 import {
     distributeAmount, GetUniqueID, SafeParseInt, SafeParseBool, LimitStringLength,
@@ -14,33 +14,33 @@ import {
     FormatDictionaryToReadable, FormatListToReadable, formatTimestamp,
     generateDistinctColors, isValidInt, isValidDice,
     convertToPredetermined, sleep, ItemSpellsEnabled, GetDamageRange
-} from './lib/helpers.js?v=62';
-import { updateSearchList } from './lib/dom-helpers.js?v=62';
-import { CreateStepper, CreateToggle, CreateSegmented } from './lib/value-controls.js?v=62';
-import { PanelPopup, PanelConfirm, PanelAlert, PanelForm, AddPopupRow, AddPopupText } from './lib/panel-popup.js?v=62';
-import d20 from './lib/d20.js?v=62';
-import { applicationVersion, IMGUR_CLIENT_ID, owlbearExtensionURL } from './core/config.js?v=62';
+} from './lib/helpers.js?v=69';
+import { updateSearchList } from './lib/dom-helpers.js?v=69';
+import { CreateStepper, CreateToggle, CreateSegmented } from './lib/value-controls.js?v=69';
+import { PanelPopup, PanelConfirm, PanelAlert, PanelForm, AddPopupRow, AddPopupText } from './lib/panel-popup.js?v=69';
+import d20 from './lib/d20.js?v=69';
+import { applicationVersion, IMGUR_CLIENT_ID, owlbearExtensionURL } from './core/config.js?v=69';
 import {
     intItemStatLimits, damageDieOptions, boolItemStatsDict, enemyStatblocks, enemyConditions,
     defaultValues, spellModeCapacity, traitModifiers, characterStats, researchEventsAmount,
     carousingEventsAmount, accountingEventsAmount, blunderTableAmount,
     hirelingPossibleBackgrounds, hirelingPossibleQuirks, character_possible_names
-} from './core/constants.js?v=62';
-import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=62';
-import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=62';
-import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox } from './features/dice.js?v=62';
+} from './core/constants.js?v=69';
+import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=69';
+import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=69';
+import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox } from './features/dice.js?v=69';
 import { BuildLog, BuildSessionRecap, BuildRumoursWindow, BuildQuestsWindow,
-         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=62';
-import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder } from './features/images.js?v=62';
+         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=69';
+import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder, GetCharacterImageURL } from './features/images.js?v=69';
 import {
     InitCharacterGeneratorUI, SetNewCharacterType, GenerateCharacter,
     GetGeneratedCharacterInfo, GetGeneratedCharacterBasicInfo,
     GenerateRandomSpellbook, GetTraitTriggerKey, GetRandomSpell,
     GetDefaultItemClass, GetPresetItemByKey,
     dropdownsCharTypes, dropdownsHirlingProfessions, dropdownsPlayerArchetypes
-} from './features/character-generator.js?v=62';
-import { LoadPresetData } from './core/presets-loader.js?v=62';
-import { InitPartyDrag, IsPartyDragActive, GetPlanNames, GetDetachedNames, SnapshotCardRects, AnimateCardsFrom } from './features/party-drag.js?v=62';
+} from './features/character-generator.js?v=69';
+import { LoadPresetData } from './core/presets-loader.js?v=69';
+import { InitPartyDrag, IsPartyDragActive, GetPlanNames, GetDetachedNames, SnapshotCardRects, AnimateCardsFrom } from './features/party-drag.js?v=69';
 
 //VARIABLES
 const itemTipInstances = [];
@@ -74,6 +74,7 @@ function SetupApp() {
 
     // Initialize Firebase
     initFirebase();
+    setTimeout(RevealApp, 4000);
 
     //Setup authentication
     fb.auth.onAuthStateChanged((changedUser) => {
@@ -383,7 +384,6 @@ function SetupActiveParty() {
     });
 
     document.getElementById('PartyIDString').textContent = session.currentPartyID;
-    document.getElementById('OwlbearPartyID').textContent = session.currentPartyID;
 
     //Check entire party list
     onValue(ref(fb.db, 'Parties/' + session.currentPartyID + '/CharactersBasic'), (snapshot) => {
@@ -404,6 +404,7 @@ function SetupActiveParty() {
 
             UpdateCharacterList(snapshot);
             SetActiveClasses();
+            RevealApp();
         }
         else {
             character.firebaseCharacterBasic = [];
@@ -492,7 +493,6 @@ function SetupActiveParty() {
         if (!snapshot.exists())
             return;
         session.activeGMIDID = snapshot.val();
-        UpdateSideBarGMButton();
         UpdateActiveUserList();
         RenderEncounterPanel();
     });
@@ -1191,7 +1191,19 @@ function UserUpdated() {
         //Release the setup guard so signing back in re-runs SetupActiveParty
         session.activePartySetupID = null;
         TogglePartyOverview(true);
+        RevealApp();
     }
+}
+
+//Load fade
+function RevealApp() {
+    if (!document.body.classList.contains("appLoading"))
+        return;
+    requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+            document.body.classList.remove("appLoading");
+        });
+    });
 }
 
 function DoesPartyIDExist(keyToCheck) {
@@ -1554,6 +1566,7 @@ function NoPartyFound() {
 
     session.validParty = false;
     TogglePartyOverview(true);
+    RevealApp();
 }
 
 document.getElementById("PartyOverviewButtonMobile").addEventListener("click", function (event) {
@@ -1598,7 +1611,6 @@ function SetActiveClasses() {
     document.getElementById('PartyButtons').style.display = (!session.validParty) ? "block" : "none";
     document.getElementById('OfflinePlayMenuLoggedIn').style.display = (!session.validParty) ? "block" : "none";
     document.getElementById('PartySelectMenu').style.display = (session.partyOverviewOpen && !session.validParty) ? "block" : "none";
-    UpdateSideBarGMButton();
     UpdateCollapsibleGroups();
 }
 
@@ -1630,14 +1642,6 @@ function UpdateSideBarCompact() {
     });
 }
 
-function UpdateSideBarGMButton() {
-    const isGM = session.user != null && session.activeGMIDID == session.user.uid;
-    document.getElementById('SideBarGMToolsButton').style.display = isGM ? "" : "none";
-}
-
-document.getElementById("SideBarGMToolsButton").addEventListener("click", function () {
-    TryOpenGMTools();
-});
 
 //Party list order
 const characterTypeOrder = ["Player", "Hireling", "Pet", "Storage", "Vehicle", "Other"];
@@ -1896,111 +1900,70 @@ async function UpdateCharacterList(characterList) {
 
 function UpdateCharacterButtons() {
     UpdateCollapsibleGroups();
-    for (var key in character.characterButtons) {
-        character.characterButtons[key].className = "CharacterButton ModuleButton DisableBackgroundImage";
-        character.characterButtons[key].getElementsByClassName("NamePanel")[0].className = "NamePanel";
-        if (character.characterButtons[key].id == character.selectedCharacter) {
-            if (character.characterButtons[key].offsetWidth === 200)
-                character.characterButtons[key].className = character.characterButtons[key].className = "CharacterButton ModuleButton ExpandedCharacterButton";
-            else
-                character.characterButtons[key].className = character.characterButtons[key].className = "CharacterButton ModuleButton ExpandedCharacterButtonSmall";
-            character.characterButtons[key].getElementsByClassName("NamePanel")[0].className = "NamePanel selectedButton";
-        }
-    }
+    for (var key in character.characterButtons)
+        character.characterButtons[key].classList.toggle("isSelectedCard", key == character.selectedCharacter);
 
-    //TODO: only animate if not at same location
-    //Clear all user icons
-    document.querySelectorAll(".user-icon").forEach(icon => {
-        icon.classList.add("removing");
-        setTimeout(() => icon.remove(), 200); // matches pop-out duration
-    });
-    document.querySelectorAll(".nameTagClass").forEach(icon => {
-        icon.classList.add("removing");
-        setTimeout(() => icon.remove(), 200); // matches pop-out duration
-    });
-    const iconOffsets = {}; // To offset multiple users on the same button
-    const iconCounts = {};  // Track how many icons per character
+    UpdateViewerBadges();
+}
 
+//Viewer badges
+const viewerBadgeMax = 2;
+var shownViewers = {};
+
+function UpdateViewerBadges() {
+    document.querySelectorAll(".ViewerStack").forEach(stack => stack.remove());
+
+    const viewersPerTarget = {};
     for (const [uid, userData] of Object.entries(session.activeUserList)) {
-        if (uid == session.user.uid) continue;
-
-        const viewingCharacter = userData.online ? userData.SelectedCharacter : null;
-        const imgUrl = userData.ImageURL || "";
-        const userName = userData.userName;
-
-        // Skip if no character assigned
-        if (!viewingCharacter) continue;
-
-        // Init tracking
-        if (!iconOffsets[viewingCharacter]) iconOffsets[viewingCharacter] = 0;
-        if (!iconCounts[viewingCharacter]) iconCounts[viewingCharacter] = 0;
-
-        var button = character.characterButtons[viewingCharacter];
-        var userInOverview = false;
-        if (!button) {
-            button = document.getElementById('PartyOverviewButton');
-            userInOverview = true;
-        }
-
-        if (iconCounts[viewingCharacter] < 3) {
-            // Create user icon
-            const icon = document.createElement("img");
-            icon.src = imgUrl;
-
-            icon.className = "user-icon";
-            icon.title = userName;
-            if (uid == session.activeGMIDID)
-                icon.style.border = "2px solid gold";
-
-            // Offset position
-            const offset = iconOffsets[viewingCharacter];
-            icon.style.position = "absolute";
-            icon.style.right = `${-17 + offset * 8}px`;
-            icon.style.top = "2px";
-            if (userInOverview) icon.style.marginTop = "5px";
-
-            iconOffsets[viewingCharacter]++;
-            iconCounts[viewingCharacter]++;
-
-            button.appendChild(icon);
-
-            const addPositionedNameTag = function () {
-                const nameText = CreateUserInitialsTag(userData.userName, "nameTagClass");
-                nameText.style.position = "absolute";
-                nameText.style.right = `${-7 + offset * 8}px`;
-                nameText.style.top = (userInOverview) ? '17px' : '21px';
-                button.appendChild(nameText);
-            };
-
-            icon.addEventListener('error', function () {
-                if (icon.dataset.avatarFailed) return;
-                icon.dataset.avatarFailed = "1";
-                icon.removeAttribute('src');
-                icon.style.backgroundColor = "black";
-                addPositionedNameTag();
-            });
-
-            if (userData.ImageURL == null) {
-                icon.dataset.avatarFailed = "1";
-                icon.style.backgroundColor = "black";
-                addPositionedNameTag();
-            }
-        } else {
-            // Check if +X label already exists
-            let label = button.querySelector(".user-overflow-label");
-            if (!label) {
-                label = document.createElement("span");
-                label.className = "user-overflow-label";
-                label.className = "user-overflow-label";
-                button.appendChild(label);
-            }
-
-            // Count overflow
-            const extra = (iconCounts[viewingCharacter] - 2) + 1;
-            label.textContent = `+${extra}`;
-            iconCounts[viewingCharacter]++;
-        }
+        if (uid == session.user.uid || !userData.online || !character.characterButtons[userData.SelectedCharacter])
+            continue;
+        (viewersPerTarget[userData.SelectedCharacter] ??= []).push([uid, userData]);
     }
+
+    const nowShown = {};
+    for (const [target, viewers] of Object.entries(viewersPerTarget)) {
+        const button = character.characterButtons[target];
+        const stack = document.createElement("span");
+        stack.className = "ViewerStack";
+        const shownCount = viewers.length > viewerBadgeMax ? viewerBadgeMax - 1 : viewers.length;
+        nowShown[target] = new Set();
+        viewers.slice(0, shownCount).forEach(([uid, userData]) => {
+            const avatar = CreateViewerAvatar(userData, uid == session.activeGMIDID);
+            if (!shownViewers[target]?.has(uid))
+                avatar.classList.add("isNew");
+            nowShown[target].add(uid);
+            stack.appendChild(avatar);
+        });
+        if (viewers.length > shownCount) {
+            const more = document.createElement("span");
+            more.className = "ViewerAvatar isMore";
+            more.textContent = "+" + (viewers.length - shownCount);
+            more.title = viewers.slice(shownCount).map(([uid, userData]) => userData.userName ?? "??").join(", ");
+            stack.appendChild(more);
+        }
+        button.appendChild(stack);
+    }
+    shownViewers = nowShown;
+}
+
+function CreateViewerAvatar(userData, isGM) {
+    const avatar = document.createElement("span");
+    avatar.className = "ViewerAvatar" + (isGM ? " isGM" : "");
+    avatar.title = userData.userName ?? "??";
+    const showInitials = function () {
+        avatar.replaceChildren(CreateUserInitialsTag(userData.userName, "ViewerInitials"));
+    };
+    if (userData.ImageURL == null) {
+        showInitials();
+        return avatar;
+    }
+    const image = document.createElement("img");
+    image.alt = "";
+    image.draggable = false;
+    image.addEventListener('error', showInitials, { once: true });
+    image.src = userData.ImageURL;
+    avatar.appendChild(image);
+    return avatar;
 }
 
 //Create new party
@@ -2506,7 +2469,7 @@ function OpenCharacterSelectScreen(titleText, selectionOption, playerOnlySelecti
             continue;
 
         const subText = characterType === "Hireling" ? i18next.t("profession_" + value['HirelingProffesion'].toLowerCase() + "_title") : "";
-        const row = CreatePlayerSelectRow(id, value['CharacterName'], subText, value['CharacterImageLink']?.square?.url ?? null);
+        const row = CreatePlayerSelectRow(id, value['CharacterName'], subText, GetCharacterImageURL(value));
         rows.set(id, row);
 
         if (characterState === "Away")
@@ -4191,6 +4154,16 @@ charTypeFontAwesome["Vehicle"] = "fa-trailer";
 //Create an character button dynamically.  
 function addCharacterButton(id, characterInfo) {
     var buttonElement = document.createElement("Button");
+    var imageURL = GetCharacterImageURL(characterInfo);
+    if (imageURL != null)
+        buttonElement.dataset.imageUrl = imageURL;
+    imageURL ??= "img/DefaultCharImg.png";
+
+    //Backdrop
+    var backdropElement = document.createElement("div");
+    backdropElement.className = "CharacterBackdrop";
+    backdropElement.style.setProperty("--card-image", "url('" + imageURL + "')");
+    buttonElement.appendChild(backdropElement);
 
     //Thumbnail
     var thumbElement = document.createElement("img");
@@ -4202,7 +4175,7 @@ function addCharacterButton(id, characterInfo) {
         thumbElement.dataset.avatarFailed = "1";
         thumbElement.src = "img/DefaultCharImg.png";
     });
-    thumbElement.src = characterInfo['CharacterImageLink']?.square?.url ?? "img/DefaultCharImg.png";
+    thumbElement.src = imageURL;
     buttonElement.appendChild(thumbElement);
 
     //Nameplate
@@ -4228,11 +4201,15 @@ function addCharacterButton(id, characterInfo) {
         charName = "Name";
 
     var charNameElement = document.createElement("P");
-    if (charType != "Player")
-        charNameElement.innerHTML = '<div><i aria-hidden="true" class="fa-solid ' + charTypeFontAwesome[charType] + '"></i>&nbsp;' + charName + '</div>';
-    else
-        charNameElement.innerHTML = charName;
-    charNameElement.className = "NamePanelP";
+    if (charType != "Player") {
+        var typeIconElement = document.createElement("i");
+        typeIconElement.className = "fa-solid " + charTypeFontAwesome[charType] + " CharacterTypeIcon";
+        typeIconElement.setAttribute("aria-hidden", "true");
+        charNameElement.appendChild(typeIconElement);
+    }
+    charNameElement.appendChild(document.createTextNode(charName));
+    charNameElement.className = "NamePanelP" + (charName.length > 26 ? " isVeryLongName" : charName.length > 16 ? " isLongName" : "");
+    buttonElement.title = charName;
     namePlateElement.appendChild(charNameElement);
 
     //Shortstats
@@ -4281,29 +4258,22 @@ function addCharacterButton(id, characterInfo) {
     var charShortStats = document.createElement("P");
     namePlateElement.appendChild(charShortStats);
 
-    charShortStats.innerHTML = "";
-    if (woundDifference != 0) {
-        console.log("woundDifference: " + woundDifference + ", armorDifference: " + armorDifference);
-        if (woundDifference < 0) {
-            charShortStats.innerHTML += '<i class="fa-solid fa-briefcase-medical" aria-hidden="true">&nbsp;+' + Math.abs(woundDifference) + '</i>&nbsp;';
-        }
-        else if (woundDifference > 0) {
-            charShortStats.innerHTML += '<i class="fa-solid fa-burst" aria-hidden="true">&nbsp;' + Math.abs(woundDifference) + '</i>&nbsp;';
-        }
-    }
-    if (armorDifference != 0) {
-        console.log("woundDifference: " + woundDifference + ", armorDifference: " + armorDifference);
-        if (armorDifference < 0) {
-            charShortStats.innerHTML += '<i class="fa-solid fa-shield" aria-hidden="true">&nbsp;-' + armorDifference + '</i>&nbsp;';
-        }
-        else if (armorDifference > 0) {
-            charShortStats.innerHTML += '<i class="fa-solid fa-shield" aria-hidden="true">&nbsp;+' + Math.abs(armorDifference) + '</i>&nbsp;';
-        }
-    }
+    //Stat change flash
+    var statChangeHTML = "";
+    if (woundDifference < 0)
+        statChangeHTML += '<div class="ShortStatElement isHeal"><i class="fa-solid fa-briefcase-medical" aria-hidden="true"></i> +' + Math.abs(woundDifference) + '</div>';
+    else if (woundDifference > 0)
+        statChangeHTML += '<div class="ShortStatElement isHurt"><i class="fa-solid fa-burst" aria-hidden="true"></i> ' + woundDifference + '</div>';
+    if (armorDifference < 0)
+        statChangeHTML += '<div class="ShortStatElement isHurt"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> -' + Math.abs(armorDifference) + '</div>';
+    else if (armorDifference > 0)
+        statChangeHTML += '<div class="ShortStatElement isHeal"><i class="fa-solid fa-shield" aria-hidden="true"></i> +' + armorDifference + '</div>';
+    charShortStats.innerHTML = statChangeHTML;
+    charShortStats.className = "ShortStats ShortStatChange";
 
     const showShortStats = () => {
         charShortStats.innerHTML = shortStatsHTML;
-        charShortStats.className = "ShortStats";
+        charShortStats.className = "ShortStats" + (statChangeHTML != "" ? " ShortStatReturn" : "");
     };
     if (woundDifference == 0 && armorDifference == 0)
         showShortStats();
@@ -4325,14 +4295,7 @@ function addCharacterButton(id, characterInfo) {
 
     character.characterButtons[id] = buttonElement;
     character.characterButtons[id].id = id;
-    character.characterButtons[id].className = "CharacterButton ModuleButton DisableBackgroundImage";
-
-    var imgURL = characterInfo['CharacterImageLink']?.square?.url;
-    if (imgURL != null && imgURL != undefined)
-        character.characterButtons[id].style.backgroundImage = "url('" + imgURL + "')"; //Add timestamp to forceload the latest image
-    else
-        character.characterButtons[id].style.backgroundImage = "url('img/DefaultCharImg.png')";
-    character.characterButtons[id].style.disabled = true;
+    character.characterButtons[id].className = "CharacterButton ModuleButton";
 
     buttonElement.onclick = function () {
         SelectCharacter(id);
@@ -4371,12 +4334,7 @@ function addCharacterButton(id, characterInfo) {
         }
 
         if (existingParent != null) {
-            var arrowDiv = document.createElement("Div");
-            arrowDiv.innerHTML = '<i class="fa-solid fa-l"></i>';
-            arrowDiv.className = "characterButtonArrow";
-            buttonElement.style.width = '160px';
-            buttonElement.style.marginLeft = '40px';
-            buttonElement.appendChild(arrowDiv);
+            buttonElement.classList.add("isCompanion");
             existingParent.appendChild(buttonElement);
             return;
         }
@@ -4428,6 +4386,7 @@ function SelectCharacter(idToSelect) {
     if (session.user != null && !session.kicked)
         set(ref(fb.db, 'Parties/' + session.currentPartyID + '/activeUsers/' + session.user.uid + "/SelectedCharacter"), idToSelect);
 
+    const previousSelected = character.selectedCharacter;
     character.selectedCharacter = idToSelect;
     lastKnownVariables['Stats'] = null;
 
@@ -4447,12 +4406,14 @@ function SelectCharacter(idToSelect) {
     const sideBarToggling = session.partyOverviewOpen != (character.selectedCharacter == -1);
     const cardRectsBefore = sideBarToggling ? SnapshotCardRects() : null;
     const logoRectBefore = sideBarToggling ? document.getElementById('DurfSheetLogo').getBoundingClientRect() : null;
+    const selectionBefore = sideBarToggling ? null : SnapshotSelection([previousSelected, character.selectedCharacter]);
     TogglePartyOverview(character.selectedCharacter == -1);
     UpdateCharacterButtons();
     if (sideBarToggling) {
         AnimateCardsFrom(cardRectsBefore);
         AnimateLogoFrom(logoRectBefore);
     }
+    const selectionAnimated = selectionBefore != null && AnimateSelectionFrom(selectionBefore);
 
     //The rest is only for valid characters
     if (character.selectedCharacter == -1) {
@@ -4475,7 +4436,60 @@ function SelectCharacter(idToSelect) {
     if (sideBarCollapsing)
         AfterSideBarTransition(loadCharacter);
     else
-        setTimeout(loadCharacter, 200);
+        setTimeout(loadCharacter, selectionAnimated ? selectionDuration : 200);
+}
+
+//Sidebar selection animation
+const selectionDuration = 350;
+
+function SnapshotSelection(ids) {
+    const snapshot = new Map();
+    ids.forEach(id => {
+        const card = character.characterButtons[id];
+        if (card == null)
+            return;
+        const cardRect = card.getBoundingClientRect();
+        const thumbRect = card.querySelector(".CharacterThumb").getBoundingClientRect();
+        if (cardRect.height == 0 || thumbRect.width == 0)
+            return;
+        snapshot.set(id, { height: cardRect.height, left: thumbRect.left - cardRect.left, top: thumbRect.top - cardRect.top, width: thumbRect.width });
+    });
+    return snapshot;
+}
+
+function AnimateSelectionFrom(snapshot) {
+    if (snapshot.size == 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+        return false;
+    const timing = { duration: selectionDuration, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)", id: "selectCard" };
+    let animated = false;
+    snapshot.forEach((before, id) => {
+        const card = character.characterButtons[id];
+        if (card == null || !card.isConnected)
+            return;
+        const thumb = card.querySelector(".CharacterThumb");
+        const cardRect = card.getBoundingClientRect();
+        const thumbRect = thumb.getBoundingClientRect();
+        if (cardRect.height == 0 || thumbRect.width == 0 || Math.abs(cardRect.height - before.height) < 1)
+            return;
+        card.getAnimations({ subtree: true }).filter(animation => animation.id == "selectCard").forEach(animation => animation.cancel());
+        const dx = before.left - (thumbRect.left - cardRect.left);
+        const dy = before.top - (thumbRect.top - cardRect.top);
+        const scale = before.width / thumbRect.width;
+        const expanding = card.classList.contains("isSelectedCard");
+        card.classList.add("isResizing");
+        const resize = card.animate([{ height: before.height + "px" }, { height: cardRect.height + "px" }], timing);
+        const endResize = () => {
+            if (card.getAnimations().every(animation => animation == resize || animation.id != "selectCard"))
+                card.classList.remove("isResizing");
+        };
+        resize.finished.then(endResize, endResize);
+        thumb.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${scale})` }, { transform: "none" }], timing);
+        card.querySelector(".NamePanel").animate([{ opacity: 0 }, { opacity: 0, offset: 0.4 }, { opacity: 1 }], timing);
+        card.querySelector(".ViewerStack")?.animate([{ opacity: 0 }, { opacity: 0, offset: 0.6 }, { opacity: 1 }], timing);
+        card.querySelector(".CharacterBackdrop").animate([{ opacity: expanding ? 0 : 1 }, { opacity: expanding ? 1 : 0 }], timing);
+        animated = true;
+    });
+    return animated;
 }
 
 function AnimateLogoFrom(rectBefore) {
@@ -4486,11 +4500,14 @@ function AnimateLogoFrom(rectBefore) {
     const rect = logo.getBoundingClientRect();
     const dx = rectBefore.left - rect.left;
     const dy = rectBefore.top - rect.top;
-    if (rect.width == 0 || (Math.abs(dx) < 1 && Math.abs(dy) < 1))
+    if (rect.width == 0)
+        return;
+    const scale = rectBefore.width / rect.width;
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(scale - 1) < 0.01)
         return;
     logo.animate([
-        { transform: `translate(${dx}px, ${dy}px)` },
-        { transform: "translate(0px, 0px)" }
+        { transformOrigin: "0 0", transform: `translate(${dx}px, ${dy}px) scale(${scale})` },
+        { transformOrigin: "0 0", transform: "translate(0px, 0px) scale(1)" }
     ], { duration: 400, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
 }
 
@@ -5216,9 +5233,7 @@ function UpdateCharacterSettingsPage() {
     document.getElementById('removeCharacterExplain').textContent = i18next.t('remove_character_explain', { characterName: characterName });
     document.getElementById('RemoveCharacterButton').textContent = i18next.t('remove_character_button', { characterName: characterName });
 
-    var background = character.characterButtons?.[character.selectedCharacter]?.style.backgroundImage ?? "";
-    var imageUrl = background.match(/url\(["']?(.*?)["']?\)/)?.[1];
-    SetPortraitPreview(imageUrl);
+    SetPortraitPreview(character.characterButtons?.[character.selectedCharacter]?.dataset.imageUrl);
 }
 
 function UpdateArmorInfo() {
@@ -6350,9 +6365,8 @@ document.getElementById('ChangeImageButton').addEventListener('click', function 
 document.getElementById('imageInput').addEventListener('change', function (event) {
     UploadImageToImgur(event.target.files[0], function (returnInfo) {
         if (returnInfo != null) {
-            console.log("returnInfo.url: " + returnInfo.url);
             UpdateCharacterElement("CharacterImageLink", returnInfo, true);
-            SetPortraitPreview(returnInfo?.square?.url);
+            SetPortraitPreview(returnInfo.token.url);
             InformationAlert(i18next.t('popups.upload_image_success'), "New image", false);
         }
         else
@@ -8386,7 +8400,9 @@ function RenderEncounterPanel() {
     var canOpen = character.selectedCharacter != -1;
     var openGroup = canOpen ? groups.find(group => group.enemies.some(enemy => enemy.key == gm.selectedEnemy)) : null;
 
-    document.getElementById('CurrentEncounterPanel').style.display = groups.length > 0 ? "block" : "none";
+    var isGM = session.user != null && session.user.uid == session.activeGMIDID;
+    document.getElementById('CurrentEncounterPanel').style.display = (groups.length > 0 || isGM) ? "block" : "none";
+    document.getElementById('EncounterTabRow').style.display = groups.length > 0 ? "" : "none";
 
     var tabRow = document.getElementById('EncounterTabRow');
     tabRow.innerHTML = "";
@@ -8394,7 +8410,9 @@ function RenderEncounterPanel() {
     groups.forEach(group => tabRow.appendChild(CreateEncounterTab(group, group == openGroup, canOpen)));
 
     document.getElementById('EncounterCollapsedActions').style.display = openGroup == null ? "flex" : "none";
-    document.getElementById('OpenEnemyMenu').style.display = session.user?.uid == session.activeGMIDID ? "" : "none";
+    document.querySelector('#EncounterCollapsedActions .rollCombatOrder').style.display = groups.length > 0 ? "" : "none";
+    document.getElementById('OpenEnemyMenu').style.display = isGM ? "" : "none";
+    document.getElementById('EncounterGMToolsButton').style.display = isGM ? "" : "none";
 
     document.getElementById('EncounterPage').style.display = openGroup != null ? "block" : "none";
     if (openGroup == null)
@@ -9029,6 +9047,10 @@ document.getElementById("GMToolsButton").addEventListener("click", function (eve
 
 document.getElementById("OpenEnemyMenu").addEventListener("click", function (event) {
     activeGMTab = "Enemies";
+    TryOpenGMTools();
+});
+
+document.getElementById("EncounterGMToolsButton").addEventListener("click", function () {
     TryOpenGMTools();
 });
 
