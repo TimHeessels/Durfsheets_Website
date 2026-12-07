@@ -343,7 +343,7 @@
       }
     },
     {
-      "crystal_ball": {},
+      "crystal_orb_pair": {},
       "silver_sword": {},
       "supply": {
         "amount": 2
@@ -530,7 +530,8 @@
       "type": "normal"
     },
     "36": {
-      "type": "boon"
+      "type": "boon",
+      "randomSpell": 1
     },
     "37": {
       "type": "boon"
@@ -620,7 +621,10 @@
       "type": "bane"
     },
     "53": {
-      "type": "bane"
+      "type": "bane",
+      "TraitTriggers": {
+        "scroll_check_trigger": true
+      }
     },
     "54": {
       "type": "bane"
@@ -902,7 +906,10 @@
     },
     {
       "chain_armor": {},
-      "oracle_bones": {}
+      "oracle_bones": {},
+      "gold": {
+        "goldValue": 10
+      }
     },
     {
       "spear": {},
@@ -1093,7 +1100,17 @@
       }
     },
     {
-      "pet_cat": {},
+      "pet_cat": {
+        "petStats": {
+          "HD": 1,
+          "Skill": 3,
+          "Items": {
+            "Scratch": {
+              "WeaponValue": 2
+            }
+          }
+        }
+      },
       "bottle_milk": {},
       "antivenom": {},
       "gold": {

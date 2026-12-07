@@ -1,0 +1,78 @@
+{
+    "joinedWords": ["retractile", "echolocation", "countenance"],
+    "keptHyphens": [],
+    "creatures": [
+        {
+            "name": "Bladewarden",
+            "page": 124,
+            "flavor": "Crystal constructs that wield two blades: one of steel and one of magic.",
+            "hd": 4, "armor": 5, "skill": 6, "ml": 12, "number": "1d3",
+            "paragraphs": [
+                "**Attacks:** Sword (4 dmg) and Chromatic Blade",
+                "• **Chromatic Blade:** Attacks inflict an effect on its target based on the color of the blade (roll on the table below).",
+                "• ***Blade Dust:*** A bladewarden's chromatic blade can be pulverized into a dust which is highly valued as an alchemical ingredient (see ***Alchemy***, p. 61).",
+                "• ***Immunity:*** Immune to poison and mind-altering effects.",
+                "**d6 · Blade Effects**",
+                "1 · **Violet:** Blinded for d6 Turns",
+                "2 · **Magenta:** Suffers reversed gravity for d6 Rounds",
+                "3 · **Green:** Suffers d6 DEX drain; a creature killed by this attack is turned to stone",
+                "4 · **Orange:** Bursts into flame as if doused in oil (see **Hazards**, p. 27)",
+                "5 · **Cyan:** Phases out of reality for d6 Turns",
+                "6 · **Yellow:** Paralyzed for d6 Turns"
+            ]
+        },
+        {
+            "name": "Blizzard Eel",
+            "page": 124,
+            "flavor": "Translucent, nocturnal, flying eels that swarm in snow storms.",
+            "hd": 6, "armor": 5, "skill": 8, "ml": 9, "number": "1d6",
+            "paragraphs": [
+                "**Attacks:** Bite (7 dmg + swallow)",
+                "• **Swallow:** If the eel wins the attack roll by 5 or more, their target is swallowed whole. Swallowed creatures take 6 damage each Round as they are slowly digested. Swallowed creatures automatically succeed on melee attacks against the eel.",
+                "• ***Immunity:*** Immune to cold."
+            ]
+        },
+        {
+            "name": "Boar",
+            "page": 125,
+            "flavor": "You know boars.",
+            "hd": 3, "armor": 0, "skill": 5, "ml": 10, "number": "1d3",
+            "paragraphs": [
+                "**Attacks:** Tusk (6 dmg)",
+                "• ***Death Throes:*** When a boar dies, it makes one final attack."
+            ]
+        },
+        {
+            "name": "Borgle",
+            "page": 125,
+            "flavor": "Slippery, swamp-dwelling, man-shaped salamanders who coat their weapons in paralytic toxins harvested from bog slugs.",
+            "hd": 1, "armor": 0, "skill": 3, "ml": 8, "number": "2d6",
+            "paragraphs": [
+                "**Attacks:** Spear (4 dmg) or Blowpipe (2 dmg + paralytic)",
+                "• **Paralytic:** Target must succeed on a STR save or become paralyzed for d6 Rounds.",
+                "• ***Slippery:*** Creatures attempting to grapple a borgle receive a Break on their roll."
+            ]
+        },
+        {
+            "name": "Bugbear",
+            "page": 125,
+            "flavor": "Burly beasts in the shape of men, strewn in pelts and hides and adorning themselves with grotesque masks of bone and wood to conceal their cursed countenance.",
+            "hd": 3, "armor": 5, "skill": 6, "ml": 9, "number": "1d6+1",
+            "paragraphs": [
+                "**Attacks:** Club (5 dmg)",
+                "• ***Stealthy:*** Surprises on a roll of 1-4 (see ***Encounters***, p. 26)."
+            ]
+        },
+        {
+            "name": "Burrowmaw",
+            "page": 125,
+            "flavor": "Giant fossorial insects with a taste for fresh meat. Their carapace can be fashioned into tough but light armor.",
+            "hd": 5, "armor": 8, "skill": 7, "ml": 9, "number": "1",
+            "paragraphs": [
+                "**Attacks:** Mandibles (8 dmg) or Acid Spray",
+                "• ***Burrower:*** Ambushes prey from below. Surprises on a roll of 1-4 (see ***Encounters***, p. 26).",
+                "• **Acid Spray:** 1/day. All creatures caught in the spray take 14 damage, DEX save for half."
+            ]
+        }
+    ]
+}

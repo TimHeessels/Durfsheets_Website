@@ -197,7 +197,7 @@
         "table": "shop"
     },
     "spiked_shield": {
-        "ItemValue": 20,
+        "ItemValue": 50,
         "DamageReduction": 1,
         "category": "armor",
         "table": "shop"

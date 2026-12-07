@@ -12,14 +12,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kalam&family=Roboto:wght@100;400;500&display=swap"
         rel="stylesheet">
-    <link type="text/css" rel="stylesheet" href="css/cssReset.css?v=69">
-    <link type="text/css" rel="stylesheet" href="css/style.css?v=69">
-    <link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=69">
-    <link type="text/css" rel="stylesheet" href="css/toastify.min.css?v=69">
+    <link type="text/css" rel="stylesheet" href="css/cssReset.css?v=76">
+    <link type="text/css" rel="stylesheet" href="css/style.css?v=76">
+    <link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=76">
+    <link type="text/css" rel="stylesheet" href="css/toastify.min.css?v=76">
     <link type="text/css" rel="stylesheet" href="https://www.gstatic.com/firebasejs/ui/6.0.1/firebase-ui-auth.css" />
-    <link type="text/css" rel="stylesheet" href="css/fireworkCSS.css?v=69" />
-    <link type="text/css" rel="stylesheet" href="css/quill.snow.css?v=69" />
-    <link type="text/css" rel="stylesheet" href="css/bubbler.min.css?v=69" />
+    <link type="text/css" rel="stylesheet" href="css/fireworkCSS.css?v=76" />
+    <link type="text/css" rel="stylesheet" href="css/quill.snow.css?v=76" />
+    <link type="text/css" rel="stylesheet" href="css/bubbler.min.css?v=76" />
     <link rel="apple-touch-icon" sizes="76x76" href="./apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png">
@@ -54,12 +54,25 @@
     </div>
 
     <!-- Page content -->
-    <div class="overlay" id="changelogOverlay">
-        <a href="#" class="close-button">Close</a>
-        <br><br>
-        <h1 static-i18n="changelog_title">Changelog</h1>
-        <br>
-        <div style="margin-bottom: 50px;" id="ScrollContent"></div>
+    <div id="ChangelogModal" class="modal">
+        <div class="modal-content ChangelogModalContent">
+            <div class="gmToolkit SettingsToolkit">
+                <div class="ChangelogHeader">
+                    <h2 static-i18n="changelog_title">Changelog</h2>
+                    <button class="BlockButton" id="CloseChangelogButton" type="button" static-i18n="changelog_close_button">Close</button>
+                </div>
+                <div class="ChangelogLayout">
+                    <div class="ItemStatGroup ChangelogVersions">
+                        <h4 static-i18n="changelog_versions_title">Versions</h4>
+                        <div class="ChangelogVersionList" id="ChangelogVersionList" role="tablist" aria-orientation="vertical"></div>
+                    </div>
+                    <div class="ItemStatGroup ChangelogDetails" role="tabpanel">
+                        <h4 id="ChangelogEntryTitle"></h4>
+                        <ul class="ChangelogEntries" id="ChangelogEntryList"></ul>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Dice rolling window -->
@@ -656,7 +669,7 @@
                 </div>
 
                 <div class="ItemStatGroup NewCharacterChoiceCard" id="NewHirelingProfession">
-                    <h4 static-i18n="profesion_title">Profession</h4>
+                    <h4 static-i18n="profession_title">Profession</h4>
                     <span id="DropdownNewHirelingTypeString" hidden></span>
                     <div class="ChoiceList">
                         <button type="button" id="DropdownNewHirelingTypeTorch_bearer" static-i18n="profession_torch_bearer_title">Torch-bearer</button>
@@ -739,6 +752,12 @@
                     <label for="lone_wolf_trigger"
                         static-i18n="trait_trigger.lone_wolf_trigger">benefitID</label>
                 </div>
+                <div class="character-item">
+                    <input type="checkbox" id="scroll_check_trigger" name="scroll_check_trigger"
+                        value="scroll_check_trigger">
+                    <label for="scroll_check_trigger"
+                        static-i18n="trait_trigger.scroll_check_trigger">benefitID</label>
+                </div>
             </div>
             <div class="character-section " style="flex:100%;margin-bottom: 20px;">
                 <h3 static-i18n="modifiers_title">Modifiers</h3>
@@ -816,6 +835,10 @@
             <h1 static-i18n="level_up_button">Level up!</h1>
             <p static-i18n="level_up_explain">Choose a stat to increase.</p>
             <div id="LevelUpStatSelect" class="LevelUpStatSelect"></div>
+            <div id="LevelUpSecondStatRow" style="display: none;">
+                <p static-i18n="level_up_second_stat_explain">Choose a second stat to increase.</p>
+                <div id="LevelUpStatSelect2" class="LevelUpStatSelect"></div>
+            </div>
             <div class="ItemStatRow">
                 <span static-i18n="level_up_gain_hd">Gain a hit die</span>
                 <div id="LevelUpGainHD" class="ItemStatControl"></div>
@@ -1132,7 +1155,7 @@
                 </div>
 
                 <div class="roundedPanel">
-                    <h2 static-i18n="account_title">Account</h2>
+                    <h2 static-i18n="tab_account">Account</h2>
 
                     <div style="display: flex; justify-content:center; gap:15px; margin: 10px; flex-wrap: wrap;">
                         <button style="width: 130px;" id="AnonLoginButton" class="ModuleButton"> <img
@@ -1272,7 +1295,7 @@
                                     <div id="EncounterDualWield"></div>
                                 </div>
                                 <div class="ItemStatRow">
-                                    <span static-i18n="encounter_ignore_armor_label">Ignore armor</span>
+                                    <span static-i18n="ignore_armor_label">Ignore armor</span>
                                     <div id="EncounterIgnoreArmor"></div>
                                 </div>
                             </div>
@@ -1318,7 +1341,7 @@
                     </div>
 
                     <div class="dropdown TopSheetTexts" id="dropDownOnlyOnHireling">
-                        <h3 class="CharacterNameText" static-i18n="profesion_title">Profession:</h3>
+                        <h3 class="CharacterNameText" static-i18n="profession_title">Profession:</h3>
                         <p class="CharacterNameText BlueFont" id="DropdownHirelingTypeString">Unknown</p>
                         <div class="dropdown-content">
                             <button class="ModuleButton" id="DropdownHirelingTypeTorch_bearer"
@@ -1336,6 +1359,8 @@
                         <div class="dropdown-content">
                             <button class="ModuleButton" id="DropdownStateActive"
                                 static-i18n="status_active">Active</button>
+                            <button class="ModuleButton" id="DropdownStateUnconscious"
+                                static-i18n="status_unconscious">Unconscious</button>
                             <button class="ModuleButton" id="DropdownStateAway" static-i18n="status_away">Away</button>
                             <button class="ModuleButton" id="DropdownStateDead" static-i18n="status_dead">Dead</button>
                             <button class="ModuleButton" id="DropdownStateRetired"
@@ -1346,11 +1371,11 @@
                 </div>
                 <div id="ExtraElementsBar">
                     <div class="DoubleBox" id="ArcaneBlockBox">
-                        <div class="BoxLeftTitle" static-i18n="arane_blocks_remaining">Arcane blocks remaining: </div>
+                        <div class="BoxLeftTitle" static-i18n="arcane_blocks_remaining">Arcane blocks remaining:</div>
                         <div class="BoxRightText WhiteBox leftAlignCheckBoxes" id="ArcaneBlockTicks"></div>
                     </div>
                     <div class="DoubleBox" id="ArcaneStrikesBox">
-                        <div class="BoxLeftTitle" static-i18n="arane_strikes_remaining">Arcane strikes remaining: </div>
+                        <div class="BoxLeftTitle" static-i18n="arcane_strikes_remaining">Arcane strikes remaining:</div>
                         <div class="BoxRightText WhiteBox leftAlignCheckBoxes" id="ArcaneStrikesTicks"></div>
                     </div>
                 </div>
@@ -1574,7 +1599,7 @@
                     </div>
                     <div class="ItemStatGroup">
                         <h4 static-i18n="relaxing_title">Relaxing</h4>
-                        <div class="ItemStatText" static-i18n="relaxing_explaing"></div>
+                        <div class="ItemStatText" static-i18n="relaxing_explain"></div>
                         <div class="ItemStatRow">
                             <span static-i18n="relaxed_title">Relaxed</span>
                             <div id="relaxToggle" class="ItemStatControl"></div>
@@ -1771,7 +1796,7 @@
             </div>
         </div>
     </div>
-    <script src="js/main.js?v=69" type="module"></script>
+    <script src="js/main.js?v=76" type="module"></script>
 </body>
 
 </html>

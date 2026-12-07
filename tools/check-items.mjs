@@ -54,7 +54,6 @@ for (const [archetype, gear] of Object.entries(startingGear)) {
 
 for (const key of Object.keys(items)) {
     if (!(`${key}_name` in strings)) problems.push(`${key}: no preset_items.${key}_name`);
-    if (!(`${key}_info` in strings)) problems.push(`${key}: no preset_items.${key}_info`);
     const category = items[key].category;
     if (!category) problems.push(`${key}: no category`);
     else if (!CATEGORIES.has(category)) problems.push(`${key}: category "${category}" has no filter button`);

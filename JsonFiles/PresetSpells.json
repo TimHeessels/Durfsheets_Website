@@ -140,7 +140,7 @@
         "SpellName": "Magic Missile"
     },
     {
-        "SpellEffect": "Repair a small crack or tear in an object; this can repair a broken weapon or restore 3 points of Armor.",
+        "SpellEffect": "Repair a small crack or tear in an object; this can repair a Broken weapon or restore 3 points of Armor.",
         "SpellLevel": 1,
         "SpellName": "Mend"
     },
@@ -170,7 +170,7 @@
         "SpellName": "Slow"
     },
     {
-        "SpellEffect": "Conjure a small cloud that rains snakes for $ Turns.",
+        "SpellEffect": "Conjure a small cloud that rains snakes for $ Turns. The snakes hinder movement in the area and other creatures there receive a Break on all rolls.",
         "SpellLevel": 1,
         "SpellName": "Snake Storm"
     },
@@ -335,12 +335,12 @@
         "SpellName": "Protection from Heat and Cold"
     },
     {
-        "SpellEffect": "$ skeletons (p. xx) arise to do the caster's bidding for d6 Rounds after which they will no longer obey and start attacking the nearest living creatures. The skeletons will turn to dust at the next sunrise.",
+        "SpellEffect": "$ skeletons (p. 166) arise to do the caster's bidding for d6 Rounds after which they will no longer obey and start attacking the nearest living creatures. The skeletons will turn to dust at the next sunrise.",
         "SpellLevel": 2,
         "SpellName": "Raise Bones"
     },
     {
-        "SpellEffect": "Summons $ swarms of rats (p. xx) under the caster's control for 1 Turn.",
+        "SpellEffect": "Summons $ swarms of rats (p. 162) under the caster's control for 1 Turn.",
         "SpellLevel": 2,
         "SpellName": "Rat Swarm"
     },
@@ -350,7 +350,7 @@
         "SpellName": "Rope Trick"
     },
     {
-        "SpellEffect": "Any non-magical metal hit by the ray rapidly rusts. Armor loses d3+$ Armor and weapons become broken.",
+        "SpellEffect": "Any non-magical metal hit by the ray rapidly rusts. Armor loses d3+$ Armor and weapons become Broken.",
         "SpellLevel": 2,
         "SpellName": "Rust Ray"
     },
@@ -375,7 +375,7 @@
         "SpellName": "Spider Legs"
     },
     {
-        "SpellEffect": "Hurl rocks which deal 4 damage, DEX save for half.",
+        "SpellEffect": "Pelt an area with rocks which deal 4 damage to all caught inside, DEX save for half.",
         "SpellLevel": 2,
         "SpellName": "Stone Barrage"
     },
@@ -525,7 +525,7 @@
         "SpellName": "Paralyzing Ray"
     },
     {
-        "SpellEffect": "Nearby ground turns to mud for 1 Turn. A creature that tries to move through the mud must make a DEX save or get stuck. Stuck creatures begin sinking and must make a DEX save each Round to not be fully submerged (see Drowning p. XX).",
+        "SpellEffect": "Nearby ground turns to mud for 1 Turn. A creature that tries to move through the mud must make a DEX save or get stuck. Stuck creatures begin sinking and must make a DEX save each Round to not be fully submerged (see Drowning, p. 27).",
         "SpellLevel": 3,
         "SpellName": "Quicksand"
     },
@@ -560,7 +560,7 @@
         "SpellName": "Spectral Steeds"
     },
     {
-        "SpellEffect": "Summons a single paraelemental (p. xx) of the caster's choice. It owes its loyalty to none.",
+        "SpellEffect": "Summons a single paraelemental (p. 137) of the caster's choice. It owes its loyalty to none.",
         "SpellLevel": 3,
         "SpellName": "Summon Paraelemental"
     },
@@ -595,7 +595,7 @@
         "SpellName": "Amnesia Flare"
     },
     {
-        "SpellEffect": "The tree (HD 4, Skill 6, ML 7, 2 × fists [5 dmg]) takes double damage from fire, moves slow (p. 18), and follows the caster's commands for 1 Watch before planting itself down and becoming a normal tree again.",
+        "SpellEffect": "The tree (HD 4, Skill 6, ML 7, 2 × fists [5 dmg]) takes double damage from fire, is Slow (p. 18), and follows the caster's commands for 1 Watch before planting itself down and becoming a normal tree again.",
         "SpellLevel": 4,
         "SpellName": "Animate Tree"
     },
@@ -620,7 +620,7 @@
         "SpellName": "Command"
     },
     {
-        "SpellEffect": "Caster's soul is prevented from passing to the underworld until the next dawn. If the caster dies, their soul will possess a nearby creature unless that creature succeeds on a WIL save. If the caster's soul has not found a body after $ Rounds of dying, it becomes a wraith (p. xx).",
+        "SpellEffect": "Caster's soul is prevented from passing to the underworld until the next dawn. If the caster dies, their soul will possess a nearby creature unless that creature succeeds on a WIL save. If the caster's soul has not found a body after $ Rounds of dying, it becomes a wraith (p. 174).",
         "SpellLevel": 4,
         "SpellName": "Death Ward"
     },
@@ -645,7 +645,7 @@
         "SpellName": "Gateway"
     },
     {
-        "SpellEffect": "Touched creature removes 8 Wounds and is cured of all diseases or poisons.",
+        "SpellEffect": "Touched creature heals 8 Wounds and is cured of all diseases or poisons.",
         "SpellLevel": 4,
         "SpellName": "Greater Restoration"
     },
@@ -665,7 +665,7 @@
         "SpellName": "Killing Frenzy"
     },
     {
-        "SpellEffect": "Up to WIL creatures become confused (p. 25) for 1 Turn unless they succeed on a WIL save.",
+        "SpellEffect": "Up to WIL creatures become confused (p. 27) for 1 Turn unless they succeed on a WIL save.",
         "SpellLevel": 4,
         "SpellName": "Mass Confusion"
     },
@@ -725,12 +725,12 @@
         "SpellName": "Skill Transference"
     },
     {
-        "SpellEffect": "Summons a single elemental (p. xx) of the caster's choice. It owes its loyalty to none.",
+        "SpellEffect": "Summons a single elemental (p. 136) of the caster's choice. It owes its loyalty to none.",
         "SpellLevel": 4,
         "SpellName": "Summon Elemental"
     },
     {
-        "SpellEffect": "Summons a creature by true name, or randomly from the Summoned Encounters (p. 137) table. It owes its loyalty to none.",
+        "SpellEffect": "Summons a creature by true name, or randomly from the Summoned Encounters (p. 189) table. It owes its loyalty to none.",
         "SpellLevel": 4,
         "SpellName": "Summon Monster"
     },

@@ -68,6 +68,7 @@ export const lightDice = {
     uniquePlayersWithLightItems: [],
     uniquePlayersThatNeedLight: 0,
     uniquePlayersExcemptFromLightDice: 0,
+    exemptCharacterNames: [],
 };
 
 export const totals = {
@@ -82,6 +83,7 @@ export const ui = {
     madeTraitModChanges: false,
     currentTraitModifiers: {},
     currentSkillCheckIsSpell: false,
+    currentSpellIsScroll: false,
     currentSpellName: null,
     currentSkillCheckIsOpposed: false,
     BuffBreakTotal: 0,

@@ -76,12 +76,17 @@ export const traitModifiers = [
 
 //Possible character stats
 export const characterStats = ['STR', 'DEX', 'WIL'];
+export const maxHitDice = 9;
+export const doubleStatLevels = [3, 6, 9];
+export const maxStatValue = 8;
 
 // Sizes of the randomised lookup tables held in the localisation files.
 export const researchEventsAmount = 6;
 export const carousingEventsAmount = 20;
 export const accountingEventsAmount = 6;
 export const blunderTableAmount = 36;
+export const spellbookQuirksAmount = 20;
+export const giantSpellbookQuirk = 10;
 export const hirelingPossibleBackgrounds = 20;
 export const hirelingPossibleQuirks = 20;
 export const character_possible_names = 100;

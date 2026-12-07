@@ -1,5 +1,5 @@
-import { session, character } from '../core/state.js?v=69';
-import { FormatListToReadable } from '../lib/helpers.js?v=69';
+import { session, character } from '../core/state.js?v=76';
+import { FormatListToReadable } from '../lib/helpers.js?v=76';
 
 const statusGroups = ["Away", "Retired", "Dead"];
 const mouseThreshold = 6;
@@ -29,6 +29,11 @@ function GetType(info) {
 function GetState(info) {
     const state = info?.['characterState'];
     return (state == null || state == "") ? "Active" : state;
+}
+
+//State for a drop on a type group
+function PresentState(id) {
+    return GetState(GetInfo(id)) == "Unconscious" ? "Unconscious" : "Active";
 }
 
 function GetLoyalty(info) {
@@ -349,7 +354,7 @@ function ResolveTarget(element, x, y) {
     if (group == null || (group.closest("#PlayersGroup") == null && group.closest("#PartyListOther") == null))
         return null;
     const key = group.dataset.groupKey;
-    const newState = statusGroups.includes(key) ? key : "Active";
+    const newState = statusGroups.includes(key) ? key : PresentState(drag.id);
     return ResolveGroupTarget(group, newState, x, y);
 }
 

@@ -1,13 +1,13 @@
 import {
     GetUniqueID, SafeParseInt, LimitStringLength, FormatListToReadable, NegativeAlert
-} from '../lib/helpers.js?v=69';
+} from '../lib/helpers.js?v=76';
 import {
     characterStats, character_possible_names,
-    hirelingPossibleBackgrounds, hirelingPossibleQuirks
-} from '../core/constants.js?v=69';
-import { presets, session, character } from '../core/state.js?v=69';
-import d20 from '../lib/d20.js?v=69';
-import { CreateToggle, CreateSegmented } from '../lib/value-controls.js?v=69';
+    hirelingPossibleBackgrounds, hirelingPossibleQuirks, spellbookQuirksAmount, giantSpellbookQuirk
+} from '../core/constants.js?v=76';
+import { presets, session, character } from '../core/state.js?v=76';
+import d20 from '../lib/d20.js?v=76';
+import { CreateToggle, CreateSegmented } from '../lib/value-controls.js?v=76';
 
 //Character type for new characters
 export const dropdownsCharTypes = ["Player", "Pet", "Hireling", "Vehicle", "Storage"];
@@ -131,6 +131,7 @@ var rolledStatsRange = null;
 var rolledName = null;
 var rolledNameType = null;
 var rolledTraitID = null;
+var rolledTraitSpell = null;
 var rolledHighestStat = null;
 var rolledArchetypeGearKey = null;
 var rolledGearChoiceArchetype = null;
@@ -279,6 +280,7 @@ export function GenerateCharacter(reroll = null) {
     }
     if (reroll.trait) {
         rolledTraitID = null;
+        rolledTraitSpell = null;
         rolledBackground = null;
         rolledQuirk = null;
     }
@@ -318,6 +320,7 @@ export function GenerateCharacter(reroll = null) {
             };
         rolledStatsRange = wantedRange;
         rolledTraitID = null;
+        rolledTraitSpell = null;
         rolledHighestStat = null;
     }
     characterStats.forEach(stat => generatedCharacterInfo['Stats'][stat] = rolledStats[stat]);
@@ -346,6 +349,7 @@ export function GenerateCharacter(reroll = null) {
                 rolledTraitID = traitPool[Math.floor(Math.random() * traitPool.length)];
             }
             var randomTrait = BuildGeneratorTrait(rolledTraitID);
+            AddRolledTraitSpell(randomTrait, rolledTraitID);
             generatedCharacterInfo['Traits'][GetUniqueID()] = randomTrait;
             traitPreview.push(TraitPreviewEntry(randomTrait, i18next.t('new_character.source_random')));
 
@@ -637,6 +641,21 @@ function BuildGeneratorTrait(traitKey) {
     return newTrait;
 }
 
+//Spell granted by a trait
+function AddRolledTraitSpell(trait, traitKey) {
+    var spellLevel = presets.databaseCharacterGenerator['TraitList'][traitKey]['randomSpell'];
+    if (spellLevel == null)
+        return;
+    rolledTraitSpell ??= GetSpellForBelongings(spellLevel);
+    if (!rolledTraitSpell)
+        return;
+    trait['TraitEffect'] += " " + i18next.t('new_character.trait_spell', {
+        spellName: rolledTraitSpell['SpellName'],
+        spellEffect: rolledTraitSpell['SpellEffect'].replaceAll('$', 'SP'),
+        interpolation: { escapeValue: false }
+    });
+}
+
 //Stats tied for highest, as names
 function GetHighestStats(statValues) {
     var max = Math.max(...statValues);
@@ -801,6 +820,15 @@ export function GenerateRandomSpellbook() {
     return spellBook;
 }
 
+export function AddSpellbookQuirk(spellBook) {
+    var quirkIndex = Math.floor(Math.random() * spellbookQuirksAmount);
+    var quirkText = i18next.t('spellbook_quirks.quirk_' + quirkIndex);
+    spellBook['ExtraInfo'] = (spellBook['ExtraInfo'] ? spellBook['ExtraInfo'] + " " : "") +
+        i18next.t('spellbook_quirk_line', { quirk: quirkText, interpolation: { escapeValue: false } });
+    if (quirkIndex == giantSpellbookQuirk)
+        spellBook['BoxSize'] = 2;
+}
+
 export function GetTraitTriggerKey(trigger, traitList = character.selecterCharTraitList) {
     for (const [key, value] of Object.entries(traitList)) {
         if (!value['TraitTriggers'])
@@ -876,7 +904,8 @@ function GetRandomShopItemKey(category = null) {
 }
 
 export function GetPresetItemByKey(itemReference) {
-    var returnItem = GetDefaultItemClass(i18next.t('preset_items.' + itemReference + "_name"), i18next.t('preset_items.' + itemReference + "_info"));
+    var infoKey = 'preset_items.' + itemReference + "_info";
+    var returnItem = GetDefaultItemClass(i18next.t('preset_items.' + itemReference + "_name"), i18next.exists(infoKey) ? i18next.t(infoKey) : "");
     var presetItem = presets.databasePresetItems[itemReference];
 
     if (presetItem != null) {

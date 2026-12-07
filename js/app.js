@@ -6,7 +6,7 @@ import {
     GoogleAuthProvider, signOut, deleteUser, fetchSignInMethodsForEmail,
     signInWithEmailAndPassword, createUserWithEmailAndPassword,
     linkWithPopup, linkWithCredential, EmailAuthProvider
-} from './core/firebase.js?v=69';
+} from './core/firebase.js?v=76';
 
 import {
     distributeAmount, GetUniqueID, SafeParseInt, SafeParseBool, LimitStringLength,
@@ -14,33 +14,33 @@ import {
     FormatDictionaryToReadable, FormatListToReadable, formatTimestamp,
     generateDistinctColors, isValidInt, isValidDice,
     convertToPredetermined, sleep, ItemSpellsEnabled, GetDamageRange
-} from './lib/helpers.js?v=69';
-import { updateSearchList } from './lib/dom-helpers.js?v=69';
-import { CreateStepper, CreateToggle, CreateSegmented } from './lib/value-controls.js?v=69';
-import { PanelPopup, PanelConfirm, PanelAlert, PanelForm, AddPopupRow, AddPopupText } from './lib/panel-popup.js?v=69';
-import d20 from './lib/d20.js?v=69';
-import { applicationVersion, IMGUR_CLIENT_ID, owlbearExtensionURL } from './core/config.js?v=69';
+} from './lib/helpers.js?v=76';
+import { updateSearchList } from './lib/dom-helpers.js?v=76';
+import { CreateStepper, CreateToggle, CreateSegmented } from './lib/value-controls.js?v=76';
+import { PanelPopup, PanelConfirm, PanelAlert, PanelForm, AddPopupRow, AddPopupText } from './lib/panel-popup.js?v=76';
+import d20 from './lib/d20.js?v=76';
+import { applicationVersion, IMGUR_CLIENT_ID, owlbearExtensionURL } from './core/config.js?v=76';
 import {
     intItemStatLimits, damageDieOptions, boolItemStatsDict, enemyStatblocks, enemyConditions,
     defaultValues, spellModeCapacity, traitModifiers, characterStats, researchEventsAmount,
     carousingEventsAmount, accountingEventsAmount, blunderTableAmount,
-    hirelingPossibleBackgrounds, hirelingPossibleQuirks, character_possible_names
-} from './core/constants.js?v=69';
-import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=69';
-import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=69';
-import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox } from './features/dice.js?v=69';
+    hirelingPossibleBackgrounds, hirelingPossibleQuirks, character_possible_names, maxHitDice, doubleStatLevels, maxStatValue
+} from './core/constants.js?v=76';
+import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=76';
+import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=76';
+import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox } from './features/dice.js?v=76';
 import { BuildLog, BuildSessionRecap, BuildRumoursWindow, BuildQuestsWindow,
-         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=69';
-import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder, GetCharacterImageURL } from './features/images.js?v=69';
+         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=76';
+import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder, GetCharacterImageURL } from './features/images.js?v=76';
 import {
     InitCharacterGeneratorUI, SetNewCharacterType, GenerateCharacter,
     GetGeneratedCharacterInfo, GetGeneratedCharacterBasicInfo,
-    GenerateRandomSpellbook, GetTraitTriggerKey, GetRandomSpell,
+    GenerateRandomSpellbook, AddSpellbookQuirk, GetTraitTriggerKey, GetRandomSpell,
     GetDefaultItemClass, GetPresetItemByKey,
     dropdownsCharTypes, dropdownsHirlingProfessions, dropdownsPlayerArchetypes
-} from './features/character-generator.js?v=69';
-import { LoadPresetData } from './core/presets-loader.js?v=69';
-import { InitPartyDrag, IsPartyDragActive, GetPlanNames, GetDetachedNames, SnapshotCardRects, AnimateCardsFrom } from './features/party-drag.js?v=69';
+} from './features/character-generator.js?v=76';
+import { LoadPresetData } from './core/presets-loader.js?v=76';
+import { InitPartyDrag, IsPartyDragActive, GetPlanNames, GetDetachedNames, SnapshotCardRects, AnimateCardsFrom } from './features/party-drag.js?v=76';
 
 //VARIABLES
 const itemTipInstances = [];
@@ -114,30 +114,20 @@ function SetupApp() {
             }
         ];
 
-    const overlay = document.getElementById('changelogOverlay');
-
     //Set credits and changelog
     document.getElementById("CreditsDurfVersion").innerHTML = i18next.t('durf_sheets_version', { applicationVersion: applicationVersion }) + '<a href="#" id="changeLogView">(' + i18next.t('see_changelog_link') + ')</a>';
-    for (let index = 0; index < applicationVersion + 1; index++) {
-        var isCurrent = (applicationVersion == index) ? "[Current version]" : "";
-        var changelogText = i18next.t("changelog_" + index);
-        document.getElementById("ScrollContent").innerHTML += "<h3>V" + index + isCurrent + "</h3><p>" + changelogText.replace(/\n/g, "<br>") + "</p><br><br>";
-    };
     document.getElementById("SettingsVersionText").textContent = i18next.t('durf_sheets_version', { applicationVersion: applicationVersion });
-    const openBtn = document.getElementById('changeLogView');
-    openBtn.addEventListener('click', (e) => {
+    BuildChangelogVersionList();
+    ShowChangelogView(applicationVersion);
+    document.getElementById('changeLogView').addEventListener('click', (e) => {
         e.preventDefault();
-        overlay.style.display = 'block';
+        OpenChangelog();
     });
     document.getElementById('OpenChangelogButton').addEventListener('click', () => {
         settingsModal.style.display = "none";
-        overlay.style.display = 'block';
+        OpenChangelog();
     });
-    const closeBtn = document.querySelector('.close-button');
-    closeBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        overlay.style.display = 'none';
-    });
+    document.getElementById('CloseChangelogButton').addEventListener('click', CloseChangelog);
 
     //Setup stat boxes
     function SetupItemStatTooltip(row, statName) {
@@ -331,6 +321,8 @@ function SetupApp() {
     tippy('#CurrentHDString', { content: i18next.t('tooltips.editHitDice') });
     tippy('#CurrentArmorString', { content: i18next.t('tooltips.maxArmorInfo') });
     tippy('#LightDieBox', { content: i18next.t('tooltips.lightDiceInfo') });
+    SetupNameListTooltip('#LightDiceExemptText', 'tooltips.lightDiceExemptList', () => lightDice.exemptCharacterNames.map(name => ({ name: name })));
+    SetupNameListTooltip('#currentLightAmount', 'tooltips.lightDiceBearerList', GetLightDiceBearerRows);
     tippy('#XPBox', { content: i18next.t('tooltips.editXP') });
     tippy('#traitsTitle', { content: i18next.t('tooltips.traitsInfo') });
     tippy('#spellsTitle', { content: i18next.t('tooltips.spellsInfo') });
@@ -352,7 +344,6 @@ function SetupApp() {
     tippy('#toolkitTabButtonXP', { content: i18next.t('tooltips.toolkitTabButtonXP') });
     tippy('#toolkitTabButtonGold', { content: i18next.t('tooltips.toolkitTabButtonGold') });
     tippy('#toolkitTabButtonItems', { content: i18next.t('tooltips.toolkitTabButtonItems') });
-    tippy('#toolkitTabButtonSkillCheck', { content: i18next.t('tooltips.toolkitTabButtonSkillCheck') });
     tippy('#toolkitTabButtonCharacterSettings', { content: i18next.t('tooltips.toolkitTabButtonCharacterSettings') });
     tippy('#toolkitTabButtonNotes', { content: i18next.t('tooltips.toolkitTabButtonNotes') });
 
@@ -1091,6 +1082,7 @@ function CloseDiceRollPanel() {
     document.getElementById('RollResultBuffs').innerHTML = "<p id= 'RollResultBuffs'></p>";
     document.getElementById('RollResultSmallText').innerHTML = "<p id= 'RollResultSmallText'></p>";
     ui.currentSkillCheckIsSpell = false;
+    ui.currentSpellIsScroll = false;
     ui.currentSpellName = null;
     ui.currentSkillCheckIsOpposed = false;
 }
@@ -1163,17 +1155,10 @@ function UserUpdated() {
         });
 
         get(ref(fb.db, 'Users/' + session.user.uid + "/LastSeenVersion")).then((snapshot) => {
-            var updates = "";
             if (snapshot.exists()) {
-
                 var userLastSeen = SafeParseInt(snapshot.val());
-                for (let index = 0; index < applicationVersion + 1; index++) {
-                    if (userLastSeen < index)
-                        updates += "<h5>" + i18next.t('new_in_version', { versionNumber: index }) + "</h5><br>" + i18next.t("changelog_" + index) + "<br><br>";
-                }
-            }
-            if (updates != "") {
-                InformationAlert(updates + i18next.t('view_entire_log_explain'), i18next.t('durfsheets_updated_title', { versionNumber: applicationVersion }), false);
+                if (userLastSeen < applicationVersion)
+                    OpenChangelogUpdate(userLastSeen);
             }
             set(ref(fb.db, 'Users/' + session.user.uid + "/LastSeenVersion"), applicationVersion);
         });
@@ -1838,6 +1823,7 @@ async function UpdateCharacterList(characterList) {
     lightDice.uniquePlayersWithLightItems = [];
     lightDice.uniquePlayersThatNeedLight = 0;
     lightDice.uniquePlayersExcemptFromLightDice = 0;
+    lightDice.exemptCharacterNames = [];
 
     document.getElementById('PartyList').innerHTML = "";
     document.getElementById('PartyListOther').innerHTML = "";
@@ -1857,16 +1843,6 @@ async function UpdateCharacterList(characterList) {
     });
     UpdateCharacterButtons();
     AnimateCardsFrom(cardRectsBefore);
-
-    var allTorchBearingPlayers = "";
-    if (Object.entries(lightDice.uniquePlayersWithLightItems).length > 0) {
-        var charNames = [];
-        for (const [key, value] of Object.entries(lightDice.uniquePlayersWithLightItems)) {
-            charNames.push(value['CharacterName']);
-        }
-        allTorchBearingPlayers = "<br>";
-        allTorchBearingPlayers += i18next.t('light_dice_held_explain', { lightDiceBearers: FormatListToReadable(charNames) });
-    }
 
     var lightState = "darkness";
     if (lightDice.lightDiceTotal >= lightDice.uniquePlayersThatNeedLight) {
@@ -2649,8 +2625,6 @@ function GetSpellCastBlock(item, spell) {
     var spellLevel = SafeParseInt(spell['SpellLevel']);
     if (spellLevel > 0 && GetSpellPower(lastKnownVariables['Stats']?.['WIL']) < spellLevel)
         return i18next.t('spell_cast_blocked_level');
-    if (spellMode == "spellbook" && inventory.InventorySystem['backpack'].OpenInventorySlots <= 0)
-        return i18next.t('spell_cast_blocked_backpack');
     return null;
 }
 
@@ -2728,28 +2702,37 @@ function CastSpellFromItem(spellID) {
     var spellName = spell['SpellName'];
     if (item['SpellMode'] == "spellbook") {
         SaveItem();
-        currentSkillCheck = "WIL";
-        ui.currentSkillCheckIsSpell = true;
-        ui.currentSkillCheckIsOpposed = false;
-        ui.currentSpellName = spellName;
-        SkillCheckStart(0, 0);
+        StartSpellCheck(spellName, false);
         return;
     }
 
     var itemName = item['ItemName'];
-    AddToLog(i18next.t('popups.spell_cast_scroll', { characterName: lastKnownVariables['CharacterName'], spellName, itemName }));
+    var scrollNeedsCheck = GetTraitTriggerKey('scroll_check_trigger') != null;
+    if (!scrollNeedsCheck)
+        AddToLog(i18next.t('popups.spell_cast_scroll', { characterName: lastKnownVariables['CharacterName'], spellName, itemName }));
     PanelConfirm(i18next.t('popups.spell_cast_scroll_destroy_explain', { itemName }), {
         title: i18next.t('popups.spell_cast_scroll_destroy_title'),
         confirmText: i18next.t('popups.spell_cast_scroll_destroy_button'),
         cancelText: i18next.t('popups.spell_cast_scroll_keep_button')
     }).then((isConfirmed) => {
-        if (!isConfirmed || inventory.itemList[itemID] == null)
-            return;
-        if (inventory.itemIDInspecting == itemID)
-            inspectItemModal.style.display = "none";
-        RemoveItem(itemID);
-        AddToLog(i18next.t('popups.destroy_item_success', { characterName: lastKnownVariables['CharacterName'], itemName }));
+        if (isConfirmed && inventory.itemList[itemID] != null) {
+            if (inventory.itemIDInspecting == itemID)
+                inspectItemModal.style.display = "none";
+            RemoveItem(itemID);
+            AddToLog(i18next.t('popups.destroy_item_success', { characterName: lastKnownVariables['CharacterName'], itemName }));
+        }
+        if (scrollNeedsCheck)
+            StartSpellCheck(spellName, true);
     });
+}
+
+function StartSpellCheck(spellName, fromScroll) {
+    currentSkillCheck = "WIL";
+    ui.currentSkillCheckIsSpell = true;
+    ui.currentSpellIsScroll = fromScroll;
+    ui.currentSkillCheckIsOpposed = false;
+    ui.currentSpellName = spellName;
+    SkillCheckStart(0, 0);
 }
 
 var spellInspecting = -1;
@@ -2802,15 +2785,18 @@ function EditTraitButton(traitKey) {
     document.getElementById('combine_buffs_trigger').checked = false;
     document.getElementById('no_lightdice_check_trigger').checked = false;
     document.getElementById('lone_wolf_trigger').checked = false;
+    document.getElementById('scroll_check_trigger').checked = false;
     if (character.selecterCharTraitList[traitKey]['TraitTriggers'] != null) {
         document.getElementById('death_save_xp_trigger').checked = SafeParseBool(character.selecterCharTraitList[traitKey]['TraitTriggers']['death_save_xp_trigger']);
         document.getElementById('combine_buffs_trigger').checked = SafeParseBool(character.selecterCharTraitList[traitKey]['TraitTriggers']['combine_buffs_trigger']);
         document.getElementById('no_lightdice_check_trigger').checked = SafeParseBool(character.selecterCharTraitList[traitKey]['TraitTriggers']['no_lightdice_check_trigger']);
         document.getElementById('lone_wolf_trigger').checked = SafeParseBool(character.selecterCharTraitList[traitKey]['TraitTriggers']['lone_wolf_trigger']);
+        document.getElementById('scroll_check_trigger').checked = SafeParseBool(character.selecterCharTraitList[traitKey]['TraitTriggers']['scroll_check_trigger']);
     }
 }
 document.getElementById('death_save_xp_trigger').addEventListener("change", function () { ui.madeTraitModChanges = true; });
 document.getElementById('lone_wolf_trigger').addEventListener("change", function () { ui.madeTraitModChanges = true; });
+document.getElementById('scroll_check_trigger').addEventListener("change", function () { ui.madeTraitModChanges = true; });
 document.getElementById('combine_buffs_trigger').addEventListener("change", function () { ui.madeTraitModChanges = true; });
 document.getElementById('no_lightdice_check_trigger').addEventListener("change", function () { ui.madeTraitModChanges = true; });
 
@@ -2932,6 +2918,7 @@ function SavePresetTrait(characterTraitReference) {
         document.getElementById('combine_buffs_trigger').checked = presets.databaseCharacterGenerator['TraitList'][characterTraitReference]['TraitTriggers']['combine_buffs_trigger'] != null;
         document.getElementById('no_lightdice_check_trigger').checked = presets.databaseCharacterGenerator['TraitList'][characterTraitReference]['TraitTriggers']['no_lightdice_check_trigger'] != null;
         document.getElementById('lone_wolf_trigger').checked = presets.databaseCharacterGenerator['TraitList'][characterTraitReference]['TraitTriggers']['lone_wolf_trigger'] != null;
+        document.getElementById('scroll_check_trigger').checked = presets.databaseCharacterGenerator['TraitList'][characterTraitReference]['TraitTriggers']['scroll_check_trigger'] != null;
     }
 
     ui.madeTraitModChanges = true;
@@ -3000,6 +2987,8 @@ function SaveEdittedTrait() {
         character.selecterCharTraitList[traitInspecting]['TraitTriggers']['no_lightdice_check_trigger'] = true;
     if (document.getElementById('lone_wolf_trigger').checked)
         character.selecterCharTraitList[traitInspecting]['TraitTriggers']['lone_wolf_trigger'] = true;
+    if (document.getElementById('scroll_check_trigger').checked)
+        character.selecterCharTraitList[traitInspecting]['TraitTriggers']['scroll_check_trigger'] = true;
     if (JSON.stringify(character.selecterCharTraitList[traitInspecting]['TraitTriggers']) != previousTriggers)
         hasChanges = true;
 
@@ -3191,13 +3180,8 @@ function UpdatePresetItemList() {
         addButton.className = "BlockButton isSmall";
         addButton.textContent = i18next.t('short_words.add');
         addButton.addEventListener("click", function (event) {
-            if (presetItemKey == "spellbook") {
-                ConfirmWindowPopup(i18next.t('popups.generate_spellbook_confirm'), function () {
-                    AddItemPopup(GenerateRandomSpellbook(), false);
-                }, function () {
-                    AddItemPopup(presetItem, false);
-                });
-            }
+            if (presetItemKey == "spellbook")
+                NewSpellbookPopup(presetItem);
             else
                 AddItemPopup(presetItem, false);
         });
@@ -3220,6 +3204,23 @@ function UpdatePresetItemList() {
     AddCategoryButton("magic");
     AddCategoryButton("oddity");
     SelectPresetItemCategory("all");
+}
+
+//New spellbook options
+async function NewSpellbookPopup(presetItem) {
+    const form = await PanelForm({
+        title: i18next.t('popups.generate_spellbook_title'),
+        fields: [
+            { key: 'randomSpells', label: i18next.t('popups.generate_spellbook_spells'), type: 'toggle', value: true },
+            { key: 'quirk', label: i18next.t('popups.generate_spellbook_quirk'), type: 'toggle', value: false }
+        ]
+    });
+    if (!form)
+        return;
+    var spellBook = form.randomSpells ? GenerateRandomSpellbook() : Object.assign({}, presetItem);
+    if (form.quirk)
+        AddSpellbookQuirk(spellBook);
+    AddItemPopup(spellBook, false);
 }
 
 document.getElementById('searchItemInput').addEventListener("input", function (event) {
@@ -3539,6 +3540,144 @@ window.addEventListener('mousedown', function (ev) {
     if (event.target == GMToolsModal) {
         GMToolsModal.style.display = "none";
     }
+    if (event.target == changelogModal)
+        CloseChangelog();
+});
+
+//Name list tooltips
+function SetupNameListTooltip(selector, titleKey, getRows) {
+    tippy(selector, {
+        onShow(instance) {
+            const rows = getRows();
+            if (rows.length == 0)
+                return false;
+            const content = document.createElement("div");
+            const title = document.createElement("b");
+            title.textContent = i18next.t(titleKey);
+            content.appendChild(title);
+            rows.forEach(rowInfo => {
+                const row = document.createElement("div");
+                row.className = "NameListTooltipRow";
+                const name = document.createElement("span");
+                name.textContent = rowInfo.name;
+                row.appendChild(name);
+                if (rowInfo.detail != null) {
+                    const detail = document.createElement("span");
+                    detail.innerHTML = rowInfo.detail;
+                    row.appendChild(detail);
+                }
+                content.appendChild(row);
+            });
+            instance.setContent(content);
+        }
+    });
+}
+
+function GetLightDiceBearerRows() {
+    return Object.values(lightDice.uniquePlayersWithLightItems).map(info => {
+        const permanent = SafeParseInt(info['PermanentLightDiceActive']);
+        const total = SafeParseInt(info['DepletableLightDiceActive']) + permanent;
+        var detail = '<i class="fa-solid fa-sun"></i> ' + total;
+        if (permanent > 0)
+            detail += " " + i18next.t('tooltips.lightDicePermanentPart', { count: permanent });
+        return { name: info['CharacterName'], detail: detail };
+    });
+}
+
+//Changelog
+var changelogModal = document.getElementById("ChangelogModal");
+var changelogNewSince = null;
+
+function BuildChangelogVersionList() {
+    const list = document.getElementById("ChangelogVersionList");
+    list.replaceChildren();
+    if (GetNewChangelogVersions().length > 1)
+        list.appendChild(CreateChangelogMenuButton("new", i18next.t('changelog_whats_new')));
+
+    for (let version = applicationVersion; version >= 0; version--)
+        list.appendChild(CreateChangelogMenuButton(version, i18next.t('changelog_version_label', { versionNumber: version })));
+}
+
+function CreateChangelogMenuButton(view, labelText) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "ChangelogVersionButton";
+    button.setAttribute("role", "tab");
+    button.dataset.view = view;
+
+    button.textContent = labelText;
+
+    button.addEventListener("click", () => ShowChangelogView(view));
+    return button;
+}
+
+function GetNewChangelogVersions() {
+    var versions = [];
+    if (changelogNewSince == null)
+        return versions;
+    for (let version = applicationVersion; version > changelogNewSince; version--)
+        versions.push(version);
+    return versions;
+}
+
+function GetChangelogEntries(version) {
+    return i18next.t("changelog_" + version).split(/(?:\s*<br\s*\/?>\s*|\n)+/).map(entry => entry.trim()).filter(entry => entry != "");
+}
+
+function AppendChangelogEntries(entryList, version) {
+    GetChangelogEntries(version).forEach(entry => {
+        const item = document.createElement("li");
+        item.innerHTML = entry;
+        entryList.appendChild(item);
+    });
+}
+
+function ShowChangelogView(view) {
+    document.querySelectorAll("#ChangelogVersionList .ChangelogVersionButton").forEach(button => {
+        const isSelected = button.dataset.view == String(view);
+        button.classList.toggle("isSelected", isSelected);
+        button.setAttribute("aria-selected", isSelected);
+    });
+
+    const title = document.getElementById("ChangelogEntryTitle");
+    const entryList = document.getElementById("ChangelogEntryList");
+    entryList.replaceChildren();
+
+    if (view == "new") {
+        title.textContent = i18next.t('changelog_whats_new');
+        GetNewChangelogVersions().forEach(version => {
+            const heading = document.createElement("li");
+            heading.className = "ChangelogEntryVersion";
+            heading.textContent = i18next.t('changelog_version_label', { versionNumber: version });
+            entryList.appendChild(heading);
+            AppendChangelogEntries(entryList, version);
+        });
+    } else {
+        title.textContent = i18next.t('changelog_version_label', { versionNumber: view });
+        AppendChangelogEntries(entryList, view);
+    }
+    entryList.scrollTop = 0;
+}
+
+function OpenChangelog() {
+    ShowChangelogView(GetNewChangelogVersions().length > 1 ? "new" : applicationVersion);
+    changelogModal.style.display = "block";
+    document.getElementById("ChangelogVersionList").scrollTop = 0;
+}
+
+function OpenChangelogUpdate(lastSeenVersion) {
+    changelogNewSince = lastSeenVersion;
+    BuildChangelogVersionList();
+    OpenChangelog();
+}
+
+function CloseChangelog() {
+    changelogModal.style.display = "none";
+}
+
+document.addEventListener("keydown", (e) => {
+    if (e.key == "Escape" && changelogModal.style.display == "block")
+        CloseChangelog();
 });
 
 //Ask users if they want to destroy/sell selected item
@@ -4054,22 +4193,23 @@ function RebuildItemSpellList() {
 //Level up modal
 var levelupModal = document.getElementById("levelUpModal");
 var levelUpStatSelect = null;
+var levelUpStatSelect2 = null;
 var levelUpGainHD = null;
 document.getElementById("LevelupButton").addEventListener("click", function (event) {
 
-    if (lastKnownVariables['HD'] >= 10) {
-        ConfirmWindowPopup(i18next.t('popups.level_up_max_reached'), function () {
+    if (lastKnownVariables['HD'] >= maxHitDice) {
+        ConfirmWindowPopup(i18next.t('popups.level_up_max_reached', { newHD: maxHitDice + 1 }), function () {
 
             var newXP = lastKnownVariables['XP'] - GetNextLevelXP(lastKnownVariables['HD']);
 
             SetStatistic("TimesLeveledUp", 1);
             UpdateCharacterElements([
                 { key: "XP", value: newXP, isBasic: false },
-                { key: "HD", value: 11, isBasic: true },
+                { key: "HD", value: maxHitDice + 1, isBasic: true },
                 { key: "characterState", value: "Retired", isBasic: true }
             ]);
 
-            AddToLog(i18next.t('popups.character_retired_title', { characterName: lastKnownVariables['CharacterName'] }));
+            AddToLog(i18next.t('popups.character_retired_title', { characterName: lastKnownVariables['CharacterName'], newHD: maxHitDice + 1 }));
         });
         return;
     }
@@ -4081,9 +4221,31 @@ document.getElementById("LevelupButton").addEventListener("click", function (eve
 
     levelupModal.style.display = "block";
 
-    var statOptions = ["STR", "DEX", "WIL"].map(stat => {
-        var current = lastKnownVariables['Stats'][stat];
-        var isMax = current >= 8;
+    var statOptions = GetLevelUpStatOptions(null);
+    var firstOpen = statOptions.find(option => !option.disabled);
+    levelUpStatSelect = CreateSegmented(document.getElementById("LevelUpStatSelect"), {
+        options: statOptions,
+        value: firstOpen ? firstOpen.value : null,
+        onChange: UpdateLevelUpSecondStat
+    });
+
+    levelUpGainHD = CreateToggle(document.getElementById("LevelUpGainHD"), {
+        value: true,
+        yesLabel: i18next.t('short_words.yes'),
+        noLabel: i18next.t('short_words.no'),
+        onChange: function (gainHD) {
+            UpdateLevelUpXPText(gainHD);
+            UpdateLevelUpSecondStat();
+        }
+    });
+    UpdateLevelUpXPText(true);
+    UpdateLevelUpSecondStat();
+});
+
+function GetLevelUpStatOptions(raisedStat) {
+    return characterStats.map(stat => {
+        var current = lastKnownVariables['Stats'][stat] + (stat === raisedStat ? 1 : 0);
+        var isMax = current >= maxStatValue;
         return {
             value: stat,
             label: i18next.t(stat.toLowerCase() + '_title'),
@@ -4091,20 +4253,30 @@ document.getElementById("LevelupButton").addEventListener("click", function (eve
             disabled: isMax
         };
     });
-    var firstOpen = statOptions.find(option => !option.disabled);
-    levelUpStatSelect = CreateSegmented(document.getElementById("LevelUpStatSelect"), {
-        options: statOptions,
-        value: firstOpen ? firstOpen.value : null
-    });
+}
 
-    levelUpGainHD = CreateToggle(document.getElementById("LevelUpGainHD"), {
-        value: true,
-        yesLabel: i18next.t('short_words.yes'),
-        noLabel: i18next.t('short_words.no'),
-        onChange: UpdateLevelUpXPText
+//Gaining the 3rd, 6th or 9th HD raises two stats
+function IsDoubleStatLevelUp() {
+    var gainHD = levelUpGainHD ? levelUpGainHD.getValue() : true;
+    return gainHD && doubleStatLevels.includes(lastKnownVariables['HD'] + 1);
+}
+
+function UpdateLevelUpSecondStat() {
+    var show = IsDoubleStatLevelUp();
+    document.getElementById("LevelUpSecondStatRow").style.display = show ? "" : "none";
+    if (!show) {
+        levelUpStatSelect2 = null;
+        return;
+    }
+    var options = GetLevelUpStatOptions(levelUpStatSelect ? levelUpStatSelect.getValue() : null);
+    var previous = levelUpStatSelect2 ? levelUpStatSelect2.getValue() : null;
+    var keep = options.find(option => option.value === previous && !option.disabled);
+    var firstOpen = options.find(option => !option.disabled);
+    levelUpStatSelect2 = CreateSegmented(document.getElementById("LevelUpStatSelect2"), {
+        options: options,
+        value: keep ? keep.value : (firstOpen ? firstOpen.value : null)
     });
-    UpdateLevelUpXPText(true);
-});
+}
 
 //Level up cost text
 function UpdateLevelUpXPText(gainHD) {
@@ -4121,12 +4293,30 @@ document.getElementById("ConfirmLevelupButton").addEventListener("click", functi
     var gainHD = levelUpGainHD ? levelUpGainHD.getValue() : true;
     var newHD = lastKnownVariables['HD'] + (gainHD ? 1 : 0);
     var leveledUpStat = levelUpStatSelect ? levelUpStatSelect.getValue() : null;
-    if (!leveledUpStat || lastKnownVariables['Stats'][leveledUpStat] >= 8) {
+    if (!leveledUpStat || lastKnownVariables['Stats'][leveledUpStat] >= maxStatValue) {
         NegativeAlert(i18next.t('popups.increase_' + (leveledUpStat || "str").toLowerCase() + '_failed'));
         return;
     }
     var leveledUpValue = lastKnownVariables['Stats'][leveledUpStat] + 1;
-    if (!gainHD)
+    var secondStat = IsDoubleStatLevelUp() && levelUpStatSelect2 ? levelUpStatSelect2.getValue() : null;
+    var secondValue = null;
+    if (secondStat) {
+        secondValue = (secondStat === leveledUpStat ? leveledUpValue : lastKnownVariables['Stats'][secondStat]) + 1;
+        if (secondValue > maxStatValue)
+            secondStat = secondValue = null;
+    }
+    if (secondStat === leveledUpStat) {
+        leveledUpValue = secondValue;
+        secondStat = secondValue = null;
+    }
+    if (secondStat)
+        AddToLog(i18next.t('popups.character_levelup_two_stats', {
+            characterName: lastKnownVariables['CharacterName'],
+            statA: i18next.t(leveledUpStat.toLowerCase() + '_title'), valueA: leveledUpValue,
+            statB: i18next.t(secondStat.toLowerCase() + '_title'), valueB: secondValue,
+            newHD: newHD
+        }));
+    else if (!gainHD)
         AddToLog(i18next.t('popups.character_levelup_no_hd', { characterName: lastKnownVariables['CharacterName'], stat: i18next.t(leveledUpStat.toLowerCase() + '_title'), newValue: leveledUpValue }));
     else if (leveledUpStat === "STR")
         AddToLog(i18next.t('popups.character_levelup_str', { characterName: lastKnownVariables['CharacterName'], newStr: leveledUpValue, newHD: newHD }));
@@ -4138,11 +4328,14 @@ document.getElementById("ConfirmLevelupButton").addEventListener("click", functi
     levelupModal.style.display = "none";
 
     SetStatistic("TimesLeveledUp", 1);
-    UpdateCharacterElements([
+    var levelUpUpdates = [
         { key: "XP", value: newXP, isBasic: false },
         { key: "HD", value: newHD, isBasic: true },
         { key: "Stats/" + leveledUpStat, value: leveledUpValue }
-    ]);
+    ];
+    if (secondStat)
+        levelUpUpdates.push({ key: "Stats/" + secondStat, value: secondValue });
+    UpdateCharacterElements(levelUpUpdates);
 });
 
 var charTypeFontAwesome = [];
@@ -4158,12 +4351,6 @@ function addCharacterButton(id, characterInfo) {
     if (imageURL != null)
         buttonElement.dataset.imageUrl = imageURL;
     imageURL ??= "img/DefaultCharImg.png";
-
-    //Backdrop
-    var backdropElement = document.createElement("div");
-    backdropElement.className = "CharacterBackdrop";
-    backdropElement.style.setProperty("--card-image", "url('" + imageURL + "')");
-    buttonElement.appendChild(backdropElement);
 
     //Thumbnail
     var thumbElement = document.createElement("img");
@@ -4216,7 +4403,8 @@ function addCharacterButton(id, characterInfo) {
     var shortStatsHTML = "";
     var woundDifference = 0;
     var armorDifference = 0;
-    if (charState == "Active") {
+    var isUnconscious = charState == "Unconscious";
+    if (charState == "Active" || isUnconscious) {
         if (charType != "Vehicle" && charType != "Storage") {
             var characterLightDice = SafeParseInt(characterInfo['DepletableLightDiceActive']) + SafeParseInt(characterInfo['PermanentLightDiceActive']);
             var lightDiceText = '<div class="ShortStatElement" style="opacity:' + (characterLightDice > 0 ? 1 : .2) + ';"><i class="fa-solid fa-sun"></i> ' + characterLightDice + "</div>";
@@ -4247,6 +4435,8 @@ function addCharacterButton(id, characterInfo) {
             }
             var woundsText = '<div class="ShortStatElement" style="opacity:' + (woundCurAmount > 0 ? 1 : .2) + '; color:' + woundColor + '"><i class="fa-solid fa-droplet"></i> ' + woundCurAmount + "</div>";
             shortStatsHTML = hdText + woundsText + armorText + lightDiceText;
+            if (isUnconscious)
+                shortStatsHTML = i18next.t('status_unconscious');
 
         }
         else
@@ -4281,13 +4471,15 @@ function addCharacterButton(id, characterInfo) {
         setTimeout(showShortStats, 3000);
 
     var exemptFromLightDice = false;
-    if ((charType != "Player" && charType != "Hireling" && charType != "Pet") || charState != "Active")
+    if ((charType != "Player" && charType != "Hireling" && charType != "Pet") || (charState != "Active" && !isUnconscious))
         exemptFromLightDice = true;
 
     if (!exemptFromLightDice) {
         exemptFromLightDice = SafeParseBool(characterInfo['exemptFromLightDice']);
-        if (exemptFromLightDice)
+        if (exemptFromLightDice) {
             lightDice.uniquePlayersExcemptFromLightDice++;
+            lightDice.exemptCharacterNames.push(charName);
+        }
     }
 
     if (!exemptFromLightDice)
@@ -4295,7 +4487,7 @@ function addCharacterButton(id, characterInfo) {
 
     character.characterButtons[id] = buttonElement;
     character.characterButtons[id].id = id;
-    character.characterButtons[id].className = "CharacterButton ModuleButton";
+    character.characterButtons[id].className = "CharacterButton ModuleButton" + (isUnconscious ? " isUnconscious" : "") + (charState == "Dead" || charState == "Retired" || charState == "Away" ? " isInactive" : "");
 
     buttonElement.onclick = function () {
         SelectCharacter(id);
@@ -4475,7 +4667,6 @@ function AnimateSelectionFrom(snapshot) {
         const dx = before.left - (thumbRect.left - cardRect.left);
         const dy = before.top - (thumbRect.top - cardRect.top);
         const scale = before.width / thumbRect.width;
-        const expanding = card.classList.contains("isSelectedCard");
         card.classList.add("isResizing");
         const resize = card.animate([{ height: before.height + "px" }, { height: cardRect.height + "px" }], timing);
         const endResize = () => {
@@ -4486,7 +4677,6 @@ function AnimateSelectionFrom(snapshot) {
         thumb.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${scale})` }, { transform: "none" }], timing);
         card.querySelector(".NamePanel").animate([{ opacity: 0 }, { opacity: 0, offset: 0.4 }, { opacity: 1 }], timing);
         card.querySelector(".ViewerStack")?.animate([{ opacity: 0 }, { opacity: 0, offset: 0.6 }, { opacity: 1 }], timing);
-        card.querySelector(".CharacterBackdrop").animate([{ opacity: expanding ? 0 : 1 }, { opacity: expanding ? 1 : 0 }], timing);
         animated = true;
     });
     return animated;
@@ -4969,7 +5159,7 @@ function FirebaseUpdateXP() {
             var NextLevelXPReq = GetNextLevelXP(lastKnownVariables['HD']);
             var XPLeft = NextLevelXPReq - lastKnownVariables['XP'];
             var canLevelUp = XPLeft <= 0;
-            var isRetired = lastKnownVariables['HD'] >= 11;
+            var isRetired = lastKnownVariables['HD'] > maxHitDice;
             var nextLevelPercent = Math.min(100, Math.max(0, (lastKnownVariables['XP'] / NextLevelXPReq) * 100));
 
             if (lastKnownVariables['HDDrain'] > 0)
@@ -6167,7 +6357,7 @@ function ChangeCharacterType(newCharacterType) {
 }
 
 //Character state
-const dropdownsStates = ["Active", "Away", "Retired", "Dead"];
+const dropdownsStates = ["Active", "Unconscious", "Away", "Retired", "Dead"];
 dropdownsStates.forEach(function (characterState) {
     document.getElementById(`DropdownState${characterState}`).addEventListener("click", function () {
         ChangeCharacterState(characterState);
@@ -6498,12 +6688,17 @@ function UpdateHarmLimits() {
     drainNotice.style.display = isFatal ? "" : "none";
     document.getElementById('applyDrainButton').disabled = !Object.values(pendingDrain).some(amount => amount > 0);
 
-    //Stress shares the free backpack slots
-    harmControls.stress.setLimits(0, openSlots - harmControls.hardStress.getValue());
-    harmControls.hardStress.setLimits(0, openSlots - harmControls.stress.getValue());
+    //Stress shares the free backpack slots, one past them knocks the character out
+    var stressCap = Math.max(0, openSlots) + 1;
+    harmControls.stress.setLimits(0, stressCap - harmControls.hardStress.getValue());
+    harmControls.hardStress.setLimits(0, stressCap - harmControls.stress.getValue());
+    var knocksOut = harmControls.stress.getValue() + harmControls.hardStress.getValue() > openSlots;
     var stressNotice = document.getElementById('stressNotice');
-    stressNotice.textContent = openSlots < 1 ? i18next.t('stress_slots_none') : i18next.t('stress_slots_free', { count: openSlots });
-    stressNotice.classList.toggle('isDanger', openSlots < 1);
+    if (knocksOut)
+        stressNotice.textContent = i18next.t('stress_unconscious_warning', { characterName: lastKnownVariables['CharacterName'] });
+    else
+        stressNotice.textContent = openSlots < 1 ? i18next.t('stress_slots_none') : i18next.t('stress_slots_free', { count: openSlots });
+    stressNotice.classList.toggle('isDanger', openSlots < 1 || knocksOut);
     document.getElementById('applyStressButton').disabled = harmControls.stress.getValue() + harmControls.hardStress.getValue() < 1;
 
     toolkitDamageAmountChanged();
@@ -6580,7 +6775,7 @@ function TakePlayerDamage() {
 }
 
 function MakeDeathRoll(rollingReason) {
-    RollDice(lastKnownVariables['HD'] + "d6", i18next.t('popups.' + rollingReason, { characterName: lastKnownVariables['CharacterName'], beatRoll: (lastKnownVariables['Wounds'] + currentWoundDamage) }), function (rollResult) {
+    RollDice(lastKnownVariables['HD'] + "d6", i18next.t('popups.' + rollingReason, { characterName: lastKnownVariables['CharacterName'], beatRoll: (lastKnownVariables['Wounds'] + currentWoundDamage - GetTraitModifier('death_die_mod')['Result'] + 1) }), function (rollResult) {
 
         var isdead = (rollResult.total + GetTraitModifier('death_die_mod')['Result'] <= (lastKnownVariables['Wounds'] + currentWoundDamage));
         var resultText = isdead ? i18next.t('deathroll_will_kill') : i18next.t('deathroll_will_save');
@@ -6613,7 +6808,7 @@ function RelaxDiceReroll() {
     UpdateCharacterElement("IsRelaxed", false);
     lastKnownVariables['IsRelaxed'] = false;
     SetStatistic("Resurected", 1);
-    MakeDeathRoll('popups.character_death_roll_relaxed_survived');
+    MakeDeathRoll('character_death_roll_relaxed_survived');
 }
 
 function DeathSaveTraitActivated(activeTrait) {
@@ -6808,7 +7003,7 @@ document.getElementById('applyXPButton').addEventListener('click', (event) => {
         UpdateCharacterElement("XP", newXP);
 
         if (newXP >= GetNextLevelXP(lastKnownVariables['HD'])) {
-            if ((lastKnownVariables['HD'] + 1) >= 11)
+            if ((lastKnownVariables['HD'] + 1) > maxHitDice)
                 InformationAlert(i18next.t('popups.xp_gained_retire', { characterName: lastKnownVariables['CharacterName'], xpAmount: xpAmount }));
             else
                 InformationAlert(i18next.t('popups.xp_gained_level_up', { characterName: lastKnownVariables['CharacterName'], xpAmount: xpAmount }));
@@ -6856,7 +7051,7 @@ function toolkitGoldAmountChanged() {
         if (lastKnownVariables['XP'] >= GetNextLevelXP(lastKnownVariables['HD']))
             info = i18next.t('gold_as_xp_gained_excess', { goldGainedAmount: goldAmount });
         else if (goldAmount + lastKnownVariables['XP'] >= GetNextLevelXP(lastKnownVariables['HD'])) {
-            if ((lastKnownVariables['HD'] + 1) >= 11)
+            if ((lastKnownVariables['HD'] + 1) > maxHitDice)
                 info = i18next.t('gold_as_xp_gained_retire', { goldGainedAmount: goldAmount });
             else
                 info = i18next.t('gold_as_xp_gained_level_up', { goldGainedAmount: goldAmount });
@@ -6900,7 +7095,7 @@ document.getElementById('applyGoldButton').addEventListener('click', (event) => 
                 isBasic: false
             });
             if (goldAmount + lastKnownVariables['XP'] >= GetNextLevelXP(lastKnownVariables['HD'])) {
-                if ((lastKnownVariables['HD'] + 1) >= 11)
+                if ((lastKnownVariables['HD'] + 1) > maxHitDice)
                     InformationAlert(i18next.t('popups.gained_gold_and_xp_retire', { characterName: lastKnownVariables['CharacterName'], goldGained: goldAmount }));
                 else
                     InformationAlert(i18next.t('popups.gained_gold_and_xp_level_up', { characterName: lastKnownVariables['CharacterName'], goldGained: goldAmount }));
@@ -7628,18 +7823,30 @@ function RepairArmor(amountToRepair) {
 //===================================================================================================
 
 function AddStress(amount = 1) {
-    var gotStressed = AddItem(GetDefaultItemClass(i18next.t('stress_title'), i18next.t('explain_stress_item_title'), "stress"), amount, 0, false, false);
-    if (gotStressed)
-        SetStatistic("StressTaken", amount);
-    return gotStressed;
+    return AddStressItems(GetDefaultItemClass(i18next.t('stress_title'), i18next.t('explain_stress_item_title'), "stress"), amount, "StressTaken");
 }
 
 function AddHardStress(amount = 1) {
-    var gotStressed = AddItem(GetDefaultItemClass(i18next.t('hard_stress_title'), i18next.t('explain_hard_stress_item_title'), "hard_stress"), amount, 0, false, false);
-    if (gotStressed) {
-        SetStatistic("HardStressTaken", amount);
-    }
-    return gotStressed;
+    return AddStressItems(GetDefaultItemClass(i18next.t('hard_stress_title'), i18next.t('explain_hard_stress_item_title'), "hard_stress"), amount, "HardStressTaken");
+}
+
+//Stress past a full backpack knocks the character out
+function AddStressItems(stressItem, amount, statisticKey) {
+    var openSlots = Math.max(0, SafeParseInt(inventory.InventorySystem['backpack']?.OpenInventorySlots));
+    var fits = Math.min(amount, openSlots);
+    if (fits > 0)
+        AddItem(stressItem, fits, 0, false, false);
+    SetStatistic(statisticKey, amount);
+    if (fits < amount)
+        KnockUnconscious();
+    return true;
+}
+
+function KnockUnconscious() {
+    if (lastKnownVariables['CharacterState'] == "Unconscious")
+        return;
+    ChangeCharacterState("Unconscious");
+    AddToLog(i18next.t('popups.character_fell_unconscious', { characterName: lastKnownVariables['CharacterName'] }));
 }
 
 function CountHardStress() {
@@ -7699,6 +7906,7 @@ function IsEnemyTargetable(value) {
 function StartSkillCheck(stat) {
     currentSkillCheck = stat;
     ui.currentSkillCheckIsSpell = false;
+    ui.currentSpellIsScroll = false;
     ui.currentSkillCheckIsOpposed = false;
     SkillCheckStart(0, 0);
 }
@@ -7716,6 +7924,7 @@ function StartOpposedRoll(stat) {
 
         currentSkillCheck = stat;
         ui.currentSkillCheckIsSpell = false;
+        ui.currentSpellIsScroll = false;
         ui.currentSkillCheckIsOpposed = true;
         currentOpposedEnemyName = target['EnemyName'];
         currentOpposedEnemyRollResult = d20.roll("1d20") + SafeParseInt(target['Skill']);
@@ -7796,10 +8005,7 @@ document.getElementById('pushForStressButton').addEventListener('click', (event)
         NegativeAlert(i18next.t('popups.push_limit_reached_error'), i18next.t('popups.push_limit_reached_title'));
         return;
     }
-    if (!AddStress()) {
-        NegativeAlert(i18next.t('popups.push_no_space_error'), i18next.t('popups.push_limit_reached_title'));
-        return;
-    }
+    AddStress();
     AddSkillCheckDie(1, 'popups.character_rolling_pushed_skillcheck');
 });
 
@@ -8017,13 +8223,6 @@ function SkillCheckActivate() {
         resultSmallString = "<p style = 'color:#71ff49' id= 'RollResultSmallText'>" + i18next.t('popups.skill_check_crit_explain', { critNumber: citThreshold }) + "</p>";
         skillcheckLogResult += " ";
         skillcheckLogResult += i18next.t('popups.skill_check_result_20') + (critModResult != 0 ? (" " + i18next.t('trait_modifier.modified_explain', { defaultValue: defaultValues['critNumber'], traitName: critModData['TraitName'] })) : "");
-
-        var critModStressHealData = GetTraitModifier('release_stress_crit_mod');
-        if (critModStressHealData['Result'] > 0) {
-            var stressAmountRemoved = RemoveStressFromInventory(critModStressHealData['Result']);
-            if (stressAmountRemoved > 0)
-                skillcheckLogResult += " " + i18next.t('trait_modifier.released_stress_crit_explained', { traitName: critModStressHealData['TraitName'], stressAmountRemoved });
-        }
     }
     else if (skillCheckD20result == 1) {
         document.getElementById('RollResults').className = "RollingCurrentResult crit-fail";
@@ -8038,8 +8237,18 @@ function SkillCheckActivate() {
 
         console.log("currentSkillCheckIsSpell: " + ui.currentSkillCheckIsSpell);
         console.log("skillCheckSucceed: " + skillCheckSucceed);
-        if (ui.currentSkillCheckIsSpell && skillCheckSucceed && skillCheckD20result != 20)
+        if (ui.currentSkillCheckIsSpell && !ui.currentSpellIsScroll && skillCheckSucceed && skillCheckD20result != 20)
             AddStress();
+
+        //Natural 20 stress heal
+        if (skillCheckD20result == 20) {
+            var critModStressHealData = GetTraitModifier('release_stress_crit_mod');
+            if (critModStressHealData['Result'] > 0) {
+                var stressAmountRemoved = RemoveStressFromInventory(critModStressHealData['Result']);
+                if (stressAmountRemoved > 0)
+                    skillcheckLogResult += " " + i18next.t('trait_modifier.released_stress_crit_explained', { traitName: critModStressHealData['TraitName'], stressAmountRemoved });
+            }
+        }
 
         AddToLog(skillcheckLogResult);
         ResetDiceRollInfo(false);
@@ -8372,7 +8581,7 @@ function CreateEncounterTab(group, isOpen, canOpen) {
     var hiddenCount = group.enemies.filter(enemy => !SafeParseBool(enemy.value['VisibleToPlayer'])).length;
     detail.textContent = isSingle ? status.text : i18next.t('encounter_enemy_count', { count: group.enemies.length });
     if (hiddenCount > 0)
-        detail.textContent += " · " + (isSingle ? i18next.t('encounter_hidden') : i18next.t('encounter_hidden_count', { count: hiddenCount }));
+        detail.textContent += " · " + (isSingle ? i18next.t('gm_hidden_label') : i18next.t('encounter_hidden_count', { count: hiddenCount }));
     detail.classList.toggle("EncounterHurtText", isSingle && status.isHurt);
     textDiv.appendChild(detail);
 
@@ -8756,13 +8965,23 @@ function GetCustomMonster(enemyName) {
     return newEnemy;
 }
 
+//Preset stats given as dice or as HD+N
+function ResolvePresetEnemyStat(value, hd = 0) {
+    if (typeof value !== "string")
+        return SafeParseInt(value);
+    if (value.startsWith("HD"))
+        return hd + (parseInt(value.slice(2)) || 0);
+    return isValidDice(value) ? d20.roll(value) : SafeParseInt(value);
+}
+
 function AddEnemyFromDatabase(presetEnemyKey) {
     if (presets.databasePresetEnemies[presetEnemyKey] != null) {
         var newEnemy = GetCustomMonster(i18next.t('preset_enemies.' + presetEnemyKey + "_name"));
-        newEnemy['HD'] = SafeParseInt(presets.databasePresetEnemies[presetEnemyKey]['HD']);
+        newEnemy['HD'] = ResolvePresetEnemyStat(presets.databasePresetEnemies[presetEnemyKey]['HD']);
         newEnemy['Armor'] = SafeParseInt(presets.databasePresetEnemies[presetEnemyKey]['Armor']);
         newEnemy['MaxArmor'] = newEnemy['Armor'];
-        newEnemy['Skill'] = SafeParseInt(presets.databasePresetEnemies[presetEnemyKey]['Skill']);
+        newEnemy['Skill'] = ResolvePresetEnemyStat(presets.databasePresetEnemies[presetEnemyKey]['Skill'], newEnemy['HD']);
+        newEnemy['DamageReduction'] = SafeParseInt(presets.databasePresetEnemies[presetEnemyKey]['DamageReduction']);
         newEnemy['Morale'] = SafeParseInt(presets.databasePresetEnemies[presetEnemyKey]['Morale']);
         newEnemy['Notes'] = i18next.t('preset_enemies.' + presetEnemyKey + "_md_description");
         UpdateEnemy(GetUniqueID(), newEnemy);
@@ -9130,7 +9349,7 @@ function OpenGMTools() {
         row.append(nameLabel, shareElement, toggleContainer);
 
         const toggle = CreateToggle(toggleContainer, {
-            value: characterState == "Active",
+            value: characterState == "Active" || characterState == "Unconscious",
             yesLabel: i18next.t('short_words.yes'),
             noLabel: i18next.t('short_words.no'),
             onChange: UpdateSessionSplit
@@ -9308,7 +9527,7 @@ function rollForSupplies(dice, locationKey) {
         let total = rollResult.total;
 
         const logMessage = i18next.t('popups.supplies.result_log', {
-            location: i18next.t(`popups.supplies.${locationKey}.label`),
+            location: i18next.t(`settlement_size.${locationKey}`),
             total
         });
 
@@ -9342,7 +9561,7 @@ function RollForHirelings(settlementKey, normalRoll, doubleRoll, amountOfDice = 
     const diceAmount = isDouble ? doubleRoll : normalRoll;
 
     const message = i18next.t(`popups.hirelings.${settlementKey}.message`);
-    const locationLabel = i18next.t(`popups.hirelings.${settlementKey}.label`);
+    const locationLabel = i18next.t(`settlement_size.${settlementKey}`);
 
     RollDice(diceAmount, message, function (rollResult) {
         let result = [];

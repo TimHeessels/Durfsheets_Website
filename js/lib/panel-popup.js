@@ -1,4 +1,4 @@
-import { CreateStepper, CreateToggle } from './value-controls.js?v=69';
+import { CreateStepper, CreateToggle } from './value-controls.js?v=76';
 
 //Panel styled popup
 export function PanelPopup({ title = '', message = null, isHtml = false, confirmText = null, cancelText = null, showCancel = true, allowOutsideClick = true, build = null, preConfirm = null } = {}) {

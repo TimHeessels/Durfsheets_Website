@@ -1,9 +1,1136 @@
 {
-    "ankheg": {
+    "angel": {
+        "Armor": 7,
+        "DamageReduction": 0,
+        "HD": 9,
+        "Morale": 9,
+        "Skill": 12
+    },
+    "anguileth": {
+        "Armor": 4,
+        "DamageReduction": 0,
+        "HD": 8,
+        "Morale": 10,
+        "Skill": 11
+    },
+    "anpu": {
+        "Armor": 3,
+        "DamageReduction": 0,
+        "HD": 4,
+        "Morale": 7,
+        "Skill": 7
+    },
+    "ape": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 4,
+        "Morale": 7,
+        "Skill": 6
+    },
+    "arachnataur": {
+        "Armor": 5,
+        "DamageReduction": 0,
+        "HD": 6,
+        "Morale": 8,
+        "Skill": 9
+    },
+    "assassin": {
+        "Armor": 3,
+        "DamageReduction": 0,
+        "HD": 3,
+        "Morale": 7,
+        "Skill": 7
+    },
+    "bandit": {
+        "Armor": 3,
+        "DamageReduction": 0,
+        "HD": 1,
+        "Morale": 8,
+        "Skill": 4
+    },
+    "banshee": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 7,
+        "Morale": 12,
+        "Skill": 9
+    },
+    "barbarian": {
+        "Armor": 5,
+        "DamageReduction": 0,
+        "HD": 2,
+        "Morale": 10,
+        "Skill": 3
+    },
+    "basilisk": {
+        "Armor": 7,
+        "DamageReduction": 0,
+        "HD": 6,
+        "Morale": 8,
+        "Skill": 8
+    },
+    "bat_swarm": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 1,
+        "Morale": 6,
+        "Skill": 3
+    },
+    "bear": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 6,
+        "Morale": 9,
+        "Skill": 8
+    },
+    "beetle_brute": {
+        "Armor": 7,
+        "DamageReduction": 0,
+        "HD": 8,
+        "Morale": 10,
+        "Skill": 7
+    },
+    "beithir": {
+        "Armor": 20,
+        "DamageReduction": 0,
+        "HD": 9,
+        "Morale": 10,
+        "Skill": 12
+    },
+    "bladewarden": {
+        "Armor": 5,
+        "DamageReduction": 0,
+        "HD": 4,
+        "Morale": 12,
+        "Skill": 6
+    },
+    "blizzard_eel": {
+        "Armor": 5,
+        "DamageReduction": 0,
+        "HD": 6,
+        "Morale": 9,
+        "Skill": 8
+    },
+    "boar": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 3,
+        "Morale": 10,
+        "Skill": 5
+    },
+    "borgle": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 1,
+        "Morale": 8,
+        "Skill": 3
+    },
+    "bugbear": {
+        "Armor": 5,
+        "DamageReduction": 0,
+        "HD": 3,
+        "Morale": 9,
+        "Skill": 6
+    },
+    "burrowmaw": {
         "Armor": 8,
         "DamageReduction": 0,
         "HD": 5,
         "Morale": 9,
+        "Skill": 7
+    },
+    "camazotz": {
+        "Armor": 4,
+        "DamageReduction": 0,
+        "HD": 3,
+        "Morale": 8,
         "Skill": 6
+    },
+    "catfish_giant": {
+        "Armor": 3,
+        "DamageReduction": 0,
+        "HD": 5,
+        "Morale": 8,
+        "Skill": 6
+    },
+    "catoblepas": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 6,
+        "Morale": 8,
+        "Skill": 7
+    },
+    "cave_angler": {
+        "Armor": 6,
+        "DamageReduction": 0,
+        "HD": 3,
+        "Morale": 9,
+        "Skill": 6
+    },
+    "centaur": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 4,
+        "Morale": 8,
+        "Skill": 7
+    },
+    "centipede_giant": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 0,
+        "Morale": 7,
+        "Skill": 3
+    },
+    "red_chaos_toad": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 1,
+        "Morale": 7,
+        "Skill": 4
+    },
+    "yellow_chaos_toad": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 2,
+        "Morale": 7,
+        "Skill": 5
+    },
+    "green_chaos_toad": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 4,
+        "Morale": 7,
+        "Skill": 7
+    },
+    "blue_chaos_toad": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 6,
+        "Morale": 7,
+        "Skill": 9
+    },
+    "violet_chaos_toad": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 8,
+        "Morale": 7,
+        "Skill": 11
+    },
+    "chimera": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 8,
+        "Morale": 9,
+        "Skill": 10
+    },
+    "cockatrice": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 5,
+        "Morale": 7,
+        "Skill": 7
+    },
+    "corpse_crawler": {
+        "Armor": 7,
+        "DamageReduction": 0,
+        "HD": 3,
+        "Morale": 9,
+        "Skill": 5
+    },
+    "crab_giant": {
+        "Armor": 10,
+        "DamageReduction": 0,
+        "HD": 3,
+        "Morale": 7,
+        "Skill": 5
+    },
+    "crawling_claw": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 1,
+        "Morale": 12,
+        "Skill": 3
+    },
+    "crocodile": {
+        "Armor": 5,
+        "DamageReduction": 0,
+        "HD": 3,
+        "Morale": 7,
+        "Skill": 6
+    },
+    "cultist": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 1,
+        "Morale": 7,
+        "Skill": 3
+    },
+    "darkcloak": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 2,
+        "Morale": 9,
+        "Skill": 5
+    },
+    "deathbird": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 3,
+        "Morale": 8,
+        "Skill": 6
+    },
+    "deep_one": {
+        "Armor": 3,
+        "DamageReduction": 0,
+        "HD": 3,
+        "Morale": 8,
+        "Skill": 5
+    },
+    "demon": {
+        "Armor": 6,
+        "DamageReduction": 0,
+        "HD": 8,
+        "Morale": 9,
+        "Skill": 11
+    },
+    "dire_penguin": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 3,
+        "Morale": 7,
+        "Skill": 5
+    },
+    "doppelganger": {
+        "Armor": 3,
+        "DamageReduction": 0,
+        "HD": 4,
+        "Morale": 9,
+        "Skill": 7
+    },
+    "dragon": {
+        "Armor": 16,
+        "DamageReduction": 0,
+        "HD": 8,
+        "Morale": 10,
+        "Skill": 12
+    },
+    "dragon_turtle": {
+        "Armor": 30,
+        "DamageReduction": 0,
+        "HD": 10,
+        "Morale": 10,
+        "Skill": 14
+    },
+    "echo_gecko": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 0,
+        "Morale": 6,
+        "Skill": 2
+    },
+    "eelfolk": {
+        "Armor": 3,
+        "DamageReduction": 0,
+        "HD": 1,
+        "Morale": 7,
+        "Skill": 4
+    },
+    "air_elemental": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 8,
+        "Morale": 10,
+        "Skill": 9
+    },
+    "earth_elemental": {
+        "Armor": 8,
+        "DamageReduction": 0,
+        "HD": 6,
+        "Morale": 10,
+        "Skill": 9
+    },
+    "fire_elemental": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 8,
+        "Morale": 10,
+        "Skill": 9
+    },
+    "water_elemental": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 8,
+        "Morale": 10,
+        "Skill": 9
+    },
+    "ice_paraelemental": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 4,
+        "Morale": 10,
+        "Skill": 6
+    },
+    "magma_paraelemental": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 4,
+        "Morale": 10,
+        "Skill": 6
+    },
+    "mud_paraelemental": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 4,
+        "Morale": 10,
+        "Skill": 6
+    },
+    "smoke_paraelemental": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 4,
+        "Morale": 10,
+        "Skill": 6
+    },
+    "etterling": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 5,
+        "Morale": 7,
+        "Skill": 7
+    },
+    "eye_bat": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 2,
+        "Morale": 7,
+        "Skill": 4
+    },
+    "fairy": {
+        "Armor": 3,
+        "DamageReduction": 0,
+        "HD": 3,
+        "Morale": 10,
+        "Skill": 6
+    },
+    "fire_beetle": {
+        "Armor": 5,
+        "DamageReduction": 0,
+        "HD": 1,
+        "Morale": 7,
+        "Skill": 3
+    },
+    "flesh_orb_of_zuld": {
+        "Armor": 3,
+        "DamageReduction": 0,
+        "HD": 5,
+        "Morale": 9,
+        "Skill": 7
+    },
+    "fomorian": {
+        "Armor": 5,
+        "DamageReduction": 0,
+        "HD": 6,
+        "Morale": 9,
+        "Skill": 8
+    },
+    "gargoyle": {
+        "Armor": 5,
+        "DamageReduction": 0,
+        "HD": 4,
+        "Morale": 10,
+        "Skill": 6
+    },
+    "gelatinous_cube": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 4,
+        "Morale": 12,
+        "Skill": 5
+    },
+    "ghoul": {
+        "Armor": 3,
+        "DamageReduction": 0,
+        "HD": 2,
+        "Morale": 9,
+        "Skill": 4
+    },
+    "giant": {
+        "Armor": 5,
+        "DamageReduction": 0,
+        "HD": 10,
+        "Morale": 9,
+        "Skill": 12
+    },
+    "gnoll": {
+        "Armor": 5,
+        "DamageReduction": 0,
+        "HD": 2,
+        "Morale": 8,
+        "Skill": 4
+    },
+    "goblin": {
+        "Armor": 3,
+        "DamageReduction": 0,
+        "HD": 1,
+        "Morale": 7,
+        "Skill": 4
+    },
+    "flesh_golem": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 6,
+        "Morale": 12,
+        "Skill": 7
+    },
+    "iron_golem": {
+        "Armor": 10,
+        "DamageReduction": 0,
+        "HD": 10,
+        "Morale": 12,
+        "Skill": 10
+    },
+    "stone_golem": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 8,
+        "Morale": 12,
+        "Skill": 8
+    },
+    "treasure_golem": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 6,
+        "Morale": 12,
+        "Skill": 8
+    },
+    "wood_golem": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 3,
+        "Morale": 12,
+        "Skill": 6
+    },
+    "griffon": {
+        "Armor": 5,
+        "DamageReduction": 0,
+        "HD": 5,
+        "Morale": 8,
+        "Skill": 9
+    },
+    "growlyhoot": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 5,
+        "Morale": 11,
+        "Skill": 8
+    },
+    "ice_hag": {
+        "Armor": 6,
+        "DamageReduction": 0,
+        "HD": 6,
+        "Morale": 9,
+        "Skill": 9
+    },
+    "night_hag": {
+        "Armor": 6,
+        "DamageReduction": 0,
+        "HD": 8,
+        "Morale": 10,
+        "Skill": 11
+    },
+    "sea_hag": {
+        "Armor": 3,
+        "DamageReduction": 0,
+        "HD": 4,
+        "Morale": 9,
+        "Skill": 7
+    },
+    "wild_hag": {
+        "Armor": 5,
+        "DamageReduction": 0,
+        "HD": 5,
+        "Morale": 9,
+        "Skill": 8
+    },
+    "harpy": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 3,
+        "Morale": 7,
+        "Skill": 5
+    },
+    "hell_hound": {
+        "Armor": 3,
+        "DamageReduction": 0,
+        "HD": 4,
+        "Morale": 9,
+        "Skill": 7
+    },
+    "hell_knight": {
+        "Armor": 8,
+        "DamageReduction": 0,
+        "HD": 9,
+        "Morale": 12,
+        "Skill": 10
+    },
+    "hook_raptor": {
+        "Armor": 7,
+        "DamageReduction": 0,
+        "HD": 5,
+        "Morale": 8,
+        "Skill": 7
+    },
+    "hydra": {
+        "Armor": 6,
+        "DamageReduction": 0,
+        "HD": "d6+4",
+        "Morale": 9,
+        "Skill": 8
+    },
+    "imp": {
+        "Armor": 3,
+        "DamageReduction": 0,
+        "HD": 2,
+        "Morale": 8,
+        "Skill": 5
+    },
+    "impaler": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 0,
+        "Morale": 6,
+        "Skill": 0
+    },
+    "jabberwock": {
+        "Armor": 7,
+        "DamageReduction": 0,
+        "HD": 9,
+        "Morale": 9,
+        "Skill": 11
+    },
+    "kappa": {
+        "Armor": 5,
+        "DamageReduction": 0,
+        "HD": 3,
+        "Morale": 7,
+        "Skill": 6
+    },
+    "knight": {
+        "Armor": 7,
+        "DamageReduction": 1,
+        "HD": 3,
+        "Morale": 8,
+        "Skill": 7
+    },
+    "kobold": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 0,
+        "Morale": 7,
+        "Skill": 4
+    },
+    "krell": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": "d6+1",
+        "Morale": 9,
+        "Skill": "HD+2"
+    },
+    "lamia": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 9,
+        "Morale": 8,
+        "Skill": 11
+    },
+    "landshark": {
+        "Armor": 7,
+        "DamageReduction": 0,
+        "HD": 9,
+        "Morale": 9,
+        "Skill": 11
+    },
+    "leech_giant": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 3,
+        "Morale": 10,
+        "Skill": 5
+    },
+    "lich": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 10,
+        "Morale": 10,
+        "Skill": 12
+    },
+    "lurker": {
+        "Armor": 5,
+        "DamageReduction": 0,
+        "HD": 1,
+        "Morale": 7,
+        "Skill": 4
+    },
+    "mage": {
+        "Armor": 3,
+        "DamageReduction": 0,
+        "HD": 4,
+        "Morale": 7,
+        "Skill": 7
+    },
+    "mammoth": {
+        "Armor": 5,
+        "DamageReduction": 0,
+        "HD": 8,
+        "Morale": 8,
+        "Skill": 10
+    },
+    "manticore": {
+        "Armor": 3,
+        "DamageReduction": 0,
+        "HD": 6,
+        "Morale": 9,
+        "Skill": 8
+    },
+    "mara": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 4,
+        "Morale": 8,
+        "Skill": 7
+    },
+    "medusa": {
+        "Armor": 3,
+        "DamageReduction": 0,
+        "HD": 4,
+        "Morale": 8,
+        "Skill": 7
+    },
+    "merfolk": {
+        "Armor": 3,
+        "DamageReduction": 0,
+        "HD": 3,
+        "Morale": 8,
+        "Skill": 5
+    },
+    "mimic": {
+        "Armor": 5,
+        "DamageReduction": 0,
+        "HD": 5,
+        "Morale": 8,
+        "Skill": 6
+    },
+    "mind_lasher": {
+        "Armor": 3,
+        "DamageReduction": 0,
+        "HD": 8,
+        "Morale": 7,
+        "Skill": 10
+    },
+    "minotaur": {
+        "Armor": 3,
+        "DamageReduction": 0,
+        "HD": 6,
+        "Morale": 9,
+        "Skill": 7
+    },
+    "mummy": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 5,
+        "Morale": 12,
+        "Skill": 7
+    },
+    "myconid": {
+        "Armor": 3,
+        "DamageReduction": 0,
+        "HD": 1,
+        "Morale": 7,
+        "Skill": 3
+    },
+    "naga": {
+        "Armor": 5,
+        "DamageReduction": 0,
+        "HD": 9,
+        "Morale": 9,
+        "Skill": 12
+    },
+    "nautilord": {
+        "Armor": 7,
+        "DamageReduction": 0,
+        "HD": 6,
+        "Morale": 9,
+        "Skill": 9
+    },
+    "nightmare": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 2,
+        "Morale": 12,
+        "Skill": 5
+    },
+    "oculus": {
+        "Armor": 7,
+        "DamageReduction": 0,
+        "HD": 10,
+        "Morale": 10,
+        "Skill": 12
+    },
+    "ogre": {
+        "Armor": 5,
+        "DamageReduction": 0,
+        "HD": 4,
+        "Morale": 10,
+        "Skill": 5
+    },
+    "black_slime": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 8,
+        "Morale": 12,
+        "Skill": 6
+    },
+    "green_slime": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 2,
+        "Morale": 12,
+        "Skill": 3
+    },
+    "ochre_slime": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 4,
+        "Morale": 12,
+        "Skill": 4
+    },
+    "soul_jelly": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 4,
+        "Morale": 12,
+        "Skill": 4
+    },
+    "peasant": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 1,
+        "Morale": 7,
+        "Skill": 2
+    },
+    "phase_tiger": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 4,
+        "Morale": 9,
+        "Skill": 6
+    },
+    "phoenix": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 4,
+        "Morale": 10,
+        "Skill": 6
+    },
+    "piranha_swarm": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 1,
+        "Morale": 7,
+        "Skill": 4
+    },
+    "priest": {
+        "Armor": 5,
+        "DamageReduction": 0,
+        "HD": 4,
+        "Morale": 8,
+        "Skill": 7
+    },
+    "ramadillo": {
+        "Armor": 4,
+        "DamageReduction": 0,
+        "HD": 2,
+        "Morale": 6,
+        "Skill": 5
+    },
+    "rat_swarm": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 1,
+        "Morale": 7,
+        "Skill": 3
+    },
+    "rat_giant": {
+        "Armor": 3,
+        "DamageReduction": 0,
+        "HD": 1,
+        "Morale": 7,
+        "Skill": 4
+    },
+    "remorhaz": {
+        "Armor": 8,
+        "DamageReduction": 0,
+        "HD": 7,
+        "Morale": 10,
+        "Skill": 10
+    },
+    "rimeling": {
+        "Armor": 3,
+        "DamageReduction": 0,
+        "HD": 2,
+        "Morale": 8,
+        "Skill": 6
+    },
+    "rot_grub": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 0,
+        "Morale": 12,
+        "Skill": 2
+    },
+    "rust_monster": {
+        "Armor": 5,
+        "DamageReduction": 0,
+        "HD": 4,
+        "Morale": 8,
+        "Skill": 4
+    },
+    "satyr": {
+        "Armor": 3,
+        "DamageReduction": 0,
+        "HD": 5,
+        "Morale": 7,
+        "Skill": 8
+    },
+    "scarecrow": {
+        "Armor": 3,
+        "DamageReduction": 0,
+        "HD": 4,
+        "Morale": 10,
+        "Skill": 6
+    },
+    "scorpion_giant": {
+        "Armor": 3,
+        "DamageReduction": 0,
+        "HD": 4,
+        "Morale": 8,
+        "Skill": 6
+    },
+    "sea_serpent": {
+        "Armor": 7,
+        "DamageReduction": 0,
+        "HD": 7,
+        "Morale": 9,
+        "Skill": 9
+    },
+    "shadow": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 2,
+        "Morale": 12,
+        "Skill": 4
+    },
+    "shambler": {
+        "Armor": 7,
+        "DamageReduction": 0,
+        "HD": 5,
+        "Morale": 10,
+        "Skill": 7
+    },
+    "shark": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 4,
+        "Morale": 7,
+        "Skill": 6
+    },
+    "shoggoth": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 4,
+        "Morale": 10,
+        "Skill": 6
+    },
+    "skeleton": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 1,
+        "Morale": 12,
+        "Skill": 4
+    },
+    "soldier": {
+        "Armor": 5,
+        "DamageReduction": 0,
+        "HD": 1,
+        "Morale": 8,
+        "Skill": 5
+    },
+    "spellclaw": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 2,
+        "Morale": 7,
+        "Skill": 5
+    },
+    "sphinx": {
+        "Armor": 5,
+        "DamageReduction": 0,
+        "HD": 9,
+        "Morale": 10,
+        "Skill": 12
+    },
+    "spider_giant": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 4,
+        "Morale": 7,
+        "Skill": 6
+    },
+    "stirge": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 1,
+        "Morale": 9,
+        "Skill": 2
+    },
+    "strangler": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 8,
+        "Morale": 8,
+        "Skill": 9
+    },
+    "toad_giant": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 3,
+        "Morale": 6,
+        "Skill": 5
+    },
+    "treefolk": {
+        "Armor": 6,
+        "DamageReduction": 0,
+        "HD": 9,
+        "Morale": 10,
+        "Skill": 10
+    },
+    "troglodyte": {
+        "Armor": 3,
+        "DamageReduction": 0,
+        "HD": 2,
+        "Morale": 9,
+        "Skill": 4
+    },
+    "troll": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 7,
+        "Morale": 11,
+        "Skill": 10
+    },
+    "undine": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 4,
+        "Morale": 10,
+        "Skill": 6
+    },
+    "unicorn": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 4,
+        "Morale": 11,
+        "Skill": 7
+    },
+    "vampire": {
+        "Armor": 5,
+        "DamageReduction": 0,
+        "HD": 8,
+        "Morale": 11,
+        "Skill": 10
+    },
+    "vampiric_mist": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 3,
+        "Morale": 9,
+        "Skill": 5
+    },
+    "violet_wurm": {
+        "Armor": 15,
+        "DamageReduction": 0,
+        "HD": 10,
+        "Morale": 9,
+        "Skill": 12
+    },
+    "werewolf": {
+        "Armor": 3,
+        "DamageReduction": 0,
+        "HD": 4,
+        "Morale": 8,
+        "Skill": 7
+    },
+    "white_walker": {
+        "Armor": 4,
+        "DamageReduction": 0,
+        "HD": 5,
+        "Morale": 9,
+        "Skill": 7
+    },
+    "wight": {
+        "Armor": 3,
+        "DamageReduction": 0,
+        "HD": 3,
+        "Morale": 12,
+        "Skill": 5
+    },
+    "woglin": {
+        "Armor": 5,
+        "DamageReduction": 0,
+        "HD": 2,
+        "Morale": 8,
+        "Skill": 4
+    },
+    "wolf": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 2,
+        "Morale": 8,
+        "Skill": 3
+    },
+    "wraith": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 4,
+        "Morale": 12,
+        "Skill": 7
+    },
+    "wyvern": {
+        "Armor": 5,
+        "DamageReduction": 0,
+        "HD": 7,
+        "Morale": 9,
+        "Skill": 9
+    },
+    "xorg": {
+        "Armor": 8,
+        "DamageReduction": 0,
+        "HD": 7,
+        "Morale": 8,
+        "Skill": 9
+    },
+    "yeti": {
+        "Armor": 4,
+        "DamageReduction": 0,
+        "HD": 4,
+        "Morale": 8,
+        "Skill": 7
+    },
+    "zombie": {
+        "Armor": 0,
+        "DamageReduction": 0,
+        "HD": 2,
+        "Morale": 12,
+        "Skill": 3
     }
 }
