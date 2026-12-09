@@ -6,7 +6,7 @@ import {
     GoogleAuthProvider, signOut, deleteUser, fetchSignInMethodsForEmail,
     signInWithEmailAndPassword, createUserWithEmailAndPassword,
     linkWithPopup, linkWithCredential, EmailAuthProvider
-} from './core/firebase.js?v=76';
+} from './core/firebase.js?v=77';
 
 import {
     distributeAmount, GetUniqueID, SafeParseInt, SafeParseBool, LimitStringLength,
@@ -14,33 +14,34 @@ import {
     FormatDictionaryToReadable, FormatListToReadable, formatTimestamp,
     generateDistinctColors, isValidInt, isValidDice,
     convertToPredetermined, sleep, ItemSpellsEnabled, GetDamageRange
-} from './lib/helpers.js?v=76';
-import { updateSearchList } from './lib/dom-helpers.js?v=76';
-import { CreateStepper, CreateToggle, CreateSegmented } from './lib/value-controls.js?v=76';
-import { PanelPopup, PanelConfirm, PanelAlert, PanelForm, AddPopupRow, AddPopupText } from './lib/panel-popup.js?v=76';
-import d20 from './lib/d20.js?v=76';
-import { applicationVersion, IMGUR_CLIENT_ID, owlbearExtensionURL } from './core/config.js?v=76';
+} from './lib/helpers.js?v=77';
+import { updateSearchList, CreateElement, CreateIcon, CreateIconText } from './lib/dom-helpers.js?v=77';
+import { SetMultilineText, AppendMultilineText, SetTranslatedText, AppendRichText } from './lib/rich-text.js?v=77';
+import { CreateStepper, CreateToggle, CreateSegmented } from './lib/value-controls.js?v=77';
+import { PanelPopup, PanelConfirm, PanelAlert, PanelForm, AddPopupRow, AddPopupText } from './lib/panel-popup.js?v=77';
+import d20 from './lib/d20.js?v=77';
+import { applicationVersion, IMGUR_CLIENT_ID, owlbearExtensionURL } from './core/config.js?v=77';
 import {
     intItemStatLimits, damageDieOptions, boolItemStatsDict, enemyStatblocks, enemyConditions,
     defaultValues, spellModeCapacity, traitModifiers, characterStats, researchEventsAmount,
     carousingEventsAmount, accountingEventsAmount, blunderTableAmount,
     hirelingPossibleBackgrounds, hirelingPossibleQuirks, character_possible_names, maxHitDice, doubleStatLevels, maxStatValue
-} from './core/constants.js?v=76';
-import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=76';
-import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=76';
-import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox } from './features/dice.js?v=76';
+} from './core/constants.js?v=77';
+import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=77';
+import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=77';
+import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox } from './features/dice.js?v=77';
 import { BuildLog, BuildSessionRecap, BuildRumoursWindow, BuildQuestsWindow,
-         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=76';
-import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder, GetCharacterImageURL } from './features/images.js?v=76';
+         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=77';
+import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder, GetCharacterImageURL } from './features/images.js?v=77';
 import {
     InitCharacterGeneratorUI, SetNewCharacterType, GenerateCharacter,
     GetGeneratedCharacterInfo, GetGeneratedCharacterBasicInfo,
     GenerateRandomSpellbook, AddSpellbookQuirk, GetTraitTriggerKey, GetRandomSpell,
     GetDefaultItemClass, GetPresetItemByKey,
     dropdownsCharTypes, dropdownsHirlingProfessions, dropdownsPlayerArchetypes
-} from './features/character-generator.js?v=76';
-import { LoadPresetData } from './core/presets-loader.js?v=76';
-import { InitPartyDrag, IsPartyDragActive, GetPlanNames, GetDetachedNames, SnapshotCardRects, AnimateCardsFrom } from './features/party-drag.js?v=76';
+} from './features/character-generator.js?v=77';
+import { LoadPresetData } from './core/presets-loader.js?v=77';
+import { InitPartyDrag, IsPartyDragActive, GetPlanNames, GetDetachedNames, SnapshotCardRects, AnimateCardsFrom } from './features/party-drag.js?v=77';
 
 //VARIABLES
 const itemTipInstances = [];
@@ -115,7 +116,12 @@ function SetupApp() {
         ];
 
     //Set credits and changelog
-    document.getElementById("CreditsDurfVersion").innerHTML = i18next.t('durf_sheets_version', { applicationVersion: applicationVersion }) + '<a href="#" id="changeLogView">(' + i18next.t('see_changelog_link') + ')</a>';
+    const creditsVersion = document.getElementById("CreditsDurfVersion");
+    const changelogLink = document.createElement("a");
+    changelogLink.href = "#";
+    changelogLink.id = "changeLogView";
+    changelogLink.textContent = "(" + i18next.t('see_changelog_link') + ")";
+    creditsVersion.replaceChildren(i18next.t('durf_sheets_version', { applicationVersion: applicationVersion }), changelogLink);
     document.getElementById("SettingsVersionText").textContent = i18next.t('durf_sheets_version', { applicationVersion: applicationVersion });
     BuildChangelogVersionList();
     ShowChangelogView(applicationVersion);
@@ -321,8 +327,11 @@ function SetupApp() {
     tippy('#CurrentHDString', { content: i18next.t('tooltips.editHitDice') });
     tippy('#CurrentArmorString', { content: i18next.t('tooltips.maxArmorInfo') });
     tippy('#LightDieBox', { content: i18next.t('tooltips.lightDiceInfo') });
-    SetupNameListTooltip('#LightDiceExemptText', 'tooltips.lightDiceExemptList', () => lightDice.exemptCharacterNames.map(name => ({ name: name })));
-    SetupNameListTooltip('#currentLightAmount', 'tooltips.lightDiceBearerList', GetLightDiceBearerRows);
+    SetupNameListTooltip('#currentLightAmount', () => [
+        { titleKey: 'tooltips.lightDiceBearerList', rows: GetLightDiceBearerRows() },
+        { titleKey: 'tooltips.lightDiceExemptList', rows: lightDice.exemptCharacterNames.map(name => ({ name: name })) }
+    ]);
+    SetupNameListTooltip('#LightLevelInfo', () => [{ rows: GetLightLevelRows() }]);
     tippy('#XPBox', { content: i18next.t('tooltips.editXP') });
     tippy('#traitsTitle', { content: i18next.t('tooltips.traitsInfo') });
     tippy('#spellsTitle', { content: i18next.t('tooltips.spellsInfo') });
@@ -543,6 +552,19 @@ function SetupActiveParty() {
         }
     });
 
+    //Update the party notes
+    partyNoteQuill.setSelection(null);
+    partyNoteQuill.root.dataset.placeholder = i18next.t('enter_notes_here_explain');
+    partyNoteQuill.setText('');
+
+    if (session.partyNotesChangesRef)
+        off(session.partyNotesChangesRef);
+    session.partyNotesChangesRef = ref(fb.db, 'Parties/' + session.currentPartyID + '/PartyNotes');
+    onValue(session.partyNotesChangesRef, (snapshot) => {
+        if (snapshot.exists() && !IsQuillCursorActive(partyNoteQuill))
+            partyNoteQuill.setContents(snapshot.val());
+    });
+
     //Setup session info
     console.log("Session");
     if (session.sessionChangesRef)
@@ -619,13 +641,19 @@ function SetupActiveParty() {
     };
 
     traitModifiers.forEach(id => {
-        const signToggle = `
-    <select name="${id}_sign" id="${id}_sign">
-      <option value="-">${i18next.t('short_words.less')}</option>
-      <option value="+">${i18next.t('short_words.more')}</option>
-    </select>`;
+        const signEl = document.createElement("select");
+        signEl.name = signEl.id = `${id}_sign`;
+        [["-", 'short_words.less'], ["+", 'short_words.more']].forEach(([value, key]) => {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = i18next.t(key);
+            signEl.appendChild(option);
+        });
 
-        const valueInput = `<input style="width:70px;" name="${id}_value" id="${id}_value" value="0"  />`;
+        const valueEl = document.createElement("input");
+        valueEl.style.width = "70px";
+        valueEl.name = valueEl.id = `${id}_value`;
+        valueEl.value = "0";
 
         //Set default values
         var defaultValue = 0;
@@ -636,21 +664,10 @@ function SetupActiveParty() {
         if (id == "healing_night_rest_mod") defaultValue = defaultValues['healingNightRest'];
         if (id == "stress_night_rest_mod") defaultValue = defaultValues['stressReleaseNightRest'];
 
-        const html = i18next.t(`trait_modifier.${id}`, {
-            signToggle,
-            valueInput,
-            defaultValue,
-            interpolation: { escapeValue: false }
-        });
-
         const wrapper = document.createElement("div");
         wrapper.id = id + "_div";
-        wrapper.innerHTML = html;
+        SetTranslatedText(wrapper, `trait_modifier.${id}`, { signToggle: signEl, valueInput: valueEl, defaultValue });
         container.appendChild(wrapper);
-
-        // Add event listeners AFTER inserting into DOM
-        const signEl = document.getElementById(`${id}_sign`);
-        const valueEl = document.getElementById(`${id}_value`);
 
         const triggerChange = () => {
             const sign = signEl.value;
@@ -1041,7 +1058,7 @@ document.querySelectorAll('.LightDiceCheckAll').forEach(button => {
                 }
                 sleep(100);
                 updates['Parties/' + session.currentPartyID + '/LDRollActive'] = false;
-                SetupRollAcceptData("<p style = 'color:white' id= 'RollResultSmallText'>" + totalResultText + "</p>", function () {
+                SetupRollAcceptData(CreateRollText(totalResultText, "white"), function () {
                     //When pressing the accept button
                     onDisconnect(lockRef).cancel();
                     update(ref(fb.db), updates);
@@ -1062,8 +1079,25 @@ function ReleaseLightDiceLock(lockRef) {
 }
 
 var acceptButtonRef = document.getElementById("acceptAndCloseDiceRollButton");
+function CreateRollText(text, color) {
+    const element = CreateElement("span");
+    AppendMultilineText(element, text);
+    element.style.color = color;
+    return element;
+}
+
+function CreateRollHeading(iconClass, text) {
+    const heading = CreateElement("h1");
+    heading.append(" ", CreateIcon(iconClass), String(text));
+    return heading;
+}
+
 function SetupRollAcceptData(rollResultPreviewText, buttonCallback) {
-    document.getElementById('RollResultSmallText').innerHTML = rollResultPreviewText;
+    const resultElement = document.getElementById('RollResultSmallText');
+    if (rollResultPreviewText instanceof Node)
+        resultElement.replaceChildren(rollResultPreviewText);
+    else
+        SetMultilineText(resultElement, rollResultPreviewText);
 
     //Replace accept button effect with new callback
     acceptButtonRef.onclick = function () {
@@ -1077,10 +1111,10 @@ function CloseDiceRollPanel() {
     document.getElementById('DiceBoxBackground').style.opacity = "0";
     document.getElementById('DiceBoxBackground').style.pointerEvents = "none";
     document.getElementById('RollResults').className = "RollingCurrentResult";
-    document.getElementById('RollResultLargeText').innerHTML = "<h1 id= 'RollResultLargeText'></h1>";
+    document.getElementById('RollResultLargeText').replaceChildren();
     document.getElementById('OpposedRollResultText').textContent = "";
-    document.getElementById('RollResultBuffs').innerHTML = "<p id= 'RollResultBuffs'></p>";
-    document.getElementById('RollResultSmallText').innerHTML = "<p id= 'RollResultSmallText'></p>";
+    document.getElementById('RollResultBuffs').replaceChildren();
+    document.getElementById('RollResultSmallText').replaceChildren();
     ui.currentSkillCheckIsSpell = false;
     ui.currentSpellIsScroll = false;
     ui.currentSpellName = null;
@@ -1112,8 +1146,8 @@ function UserUpdated() {
             NoPartyFound();
         }
 
-        document.getElementById('UserNameString').innerHTML = session.user.displayName;
-        document.getElementById('LoggedInAsText').innerHTML = i18next.t('loggedin_as_text', { userName: session.user.displayName });
+        document.getElementById('UserNameString').textContent = session.user.displayName;
+        document.getElementById('LoggedInAsText').textContent = i18next.t('loggedin_as_text', { userName: session.user.displayName });
         document.getElementById('LoggedOut').style.display = "none";
         document.getElementById('LoggedIn').style.display = "flex";
 
@@ -1279,6 +1313,25 @@ gmNoteQuill.on('text-change', function (delta, oldDelta, source) {
         }, 1000); // Save 1 second after user stops typing
     }
 });
+//Party notes, editable by everyone in the party
+const partyNoteQuill = CreateNotesQuill('#PartyNote-editor-container', '#partyNoteToolbar', 'partyNotesTextModeButton', 'partyNotesHeadingModeButton');
+
+let partyNoteSaveTimeout;
+partyNoteQuill.on('text-change', function (delta, oldDelta, source) {
+    if (source === 'user') {
+        clearTimeout(partyNoteSaveTimeout);
+        partyNoteSaveTimeout = setTimeout(() => {
+            if (session.partyNotesChangesRef != null)
+                set(session.partyNotesChangesRef, partyNoteQuill.getContents());
+        }, 1000);
+    }
+});
+
+function IsQuillCursorActive(quill) {
+    const selection = quill.getSelection();
+    return selection && selection.index !== -1;
+}
+
 function isGMNoteCursorActive() {
     const selection = gmNoteQuill.getSelection();
     return selection && selection.index !== -1;  // If index is not -1, there's a selection or cursor
@@ -1424,7 +1477,6 @@ async function KickedFromParty() {
     //Awaited, not InformationAlert - the reload would tear the popup down unseen
     await PanelAlert(i18next.t('popups.kicked_from_party'), {
         title: i18next.t('popups.kicked_from_party_title'),
-        isHtml: true,
         allowOutsideClick: false
     });
     SetRoomNameAndReload('');
@@ -1457,9 +1509,9 @@ function CreateUserInitialsTag(userName, className) {
     const nameText = document.createElement("div");
     nameText.className = className;
     if (userName == null)
-        nameText.innerHTML = "??";
+        nameText.textContent = "??";
     else
-        nameText.innerHTML = userName.substr(0, 2).toUpperCase();
+        nameText.textContent = userName.substr(0, 2).toUpperCase();
     return nameText;
 }
 
@@ -1537,7 +1589,7 @@ function UpdateActiveUserList() {
         if (!existing)
             container.appendChild(existingIcons[uid]['wrapper']);
 
-        existingIcons[uid]['wrapper'].style.opacity = userData.online ? "1" : ".1";
+        existingIcons[uid]['wrapper'].style.display = userData.online ? "" : "none";
     }
 
     UpdateCharacterButtons();
@@ -1553,6 +1605,31 @@ function NoPartyFound() {
     TogglePartyOverview(true);
     RevealApp();
 }
+
+//Party menu
+const partyMenu = document.getElementById("PartyMenu");
+const partyMenuButton = document.getElementById("PartyMenuButton");
+function SetPartyMenuOpen(open) {
+    partyMenu.classList.toggle("isOpen", open);
+    partyMenuButton.setAttribute("aria-expanded", open);
+}
+partyMenuButton.addEventListener("click", function (event) {
+    event.stopPropagation();
+    SetPartyMenuOpen(!partyMenu.classList.contains("isOpen"));
+});
+document.getElementById("PartyMenuList").addEventListener("click", function () {
+    SetPartyMenuOpen(false);
+});
+document.addEventListener("click", function (event) {
+    if (!partyMenu.contains(event.target))
+        SetPartyMenuOpen(false);
+});
+document.addEventListener("keydown", function (event) {
+    if (event.key == "Escape" && partyMenu.classList.contains("isOpen")) {
+        SetPartyMenuOpen(false);
+        partyMenuButton.focus();
+    }
+});
 
 document.getElementById("PartyOverviewButtonMobile").addEventListener("click", function (event) {
     SelectCharacter(-1);
@@ -1590,7 +1667,7 @@ function SetActiveClasses() {
     else if (listPanels.style.display == "none")
         AfterSideBarTransition(function () {
             if (session.partyOverviewOpen && session.validParty)
-                listPanels.style.display = "inline";
+                listPanels.style.display = "grid";
         });
     document.getElementById('playersListTitle').style.display = (session.partyOverviewOpen && session.validParty) ? "block" : "none";
     document.getElementById('PartyButtons').style.display = (!session.validParty) ? "block" : "none";
@@ -1844,34 +1921,53 @@ async function UpdateCharacterList(characterList) {
     UpdateCharacterButtons();
     AnimateCardsFrom(cardRectsBefore);
 
-    var lightState = "darkness";
-    if (lightDice.lightDiceTotal >= lightDice.uniquePlayersThatNeedLight) {
-        //Bright
-        lightState = "bright";
-    }
-    else if (lightDice.lightDiceTotal > 0) {
-        //Dim
-        lightState = "dim";
-    }
+    UpdateLightDicePanel();
+}
 
-    const buttons = document.querySelectorAll('.LightDiceCheckAll');
-    buttons.forEach(btn => btn.style.display = lightDice.uniquePlayersThatNeedLight > 0 ? "" : "none");
+//Party bar light dice
+const lightLevelKeys = { dark: 'light_level_dark', dim: 'light_level_dim', bright: 'light_level_bright' };
 
-    document.getElementById('LightDiceVisuals').style.display = lightDice.uniquePlayersThatNeedLight > 0 ? "flex" : "none";
+function GetLightLevel() {
+    if (lightDice.lightDiceTotal <= 0)
+        return "dark";
+    return lightDice.lightDiceTotal >= lightDice.uniquePlayersThatNeedLight ? "bright" : "dim";
+}
 
-    document.getElementById('currentLightAmount').innerHTML = i18next.t('light_dice_total') + ' <i class="fa-solid fa-sun"></i> ' + lightDice.lightDiceTotal;
+function GetLightLevelHint(level) {
+    const total = lightDice.lightDiceTotal;
+    const needed = lightDice.uniquePlayersThatNeedLight;
+    if (level == "bright")
+        return total > needed ? i18next.t('light_hint_spare', { count: total - needed }) : i18next.t('light_hint_exact');
+    return i18next.t('light_hint_needed', { count: needed - total });
+}
 
-    document.getElementById('totalDarknessLightDice').style = "opacity:" + (lightState == "darkness" ? "1" : ".3");
-    document.getElementById('totalDarknessLightAmount').innerHTML = '<i class="fa-solid fa-sun"></i> 0';
+function UpdateLightDicePanel() {
+    const needsLight = lightDice.uniquePlayersThatNeedLight > 0;
+    const panel = document.getElementById('LightDicePanel');
+    panel.style.display = needsLight ? "" : "none";
+    document.getElementById('BasicPartyInfo').classList.toggle("hasLight", needsLight);
+    if (!needsLight)
+        return;
 
-    document.getElementById('dimLightLightDice').style = "opacity:" + (lightState == "dim" ? "1" : ".3");
-    document.getElementById('dimLightAmount').innerHTML = '<i class="fa-solid fa-sun"></i> ' + (((lightDice.uniquePlayersThatNeedLight - 1) == 1) ? (lightDice.uniquePlayersThatNeedLight - 1) : "1–" + (lightDice.uniquePlayersThatNeedLight - 1));
+    const level = GetLightLevel();
+    panel.dataset.lightLevel = level;
+    document.getElementById('currentLightAmount').replaceChildren(CreateIconText("fa-solid fa-sun", lightDice.lightDiceTotal));
+    document.getElementById('LightLevelName').textContent = i18next.t(lightLevelKeys[level]);
+    document.getElementById('LightLevelHint').textContent = GetLightLevelHint(level);
+}
 
-    document.getElementById('BrightLightLightDice').style = "opacity:" + (lightState == "bright" ? "1" : ".3");
-    document.getElementById('brightLightAmount').innerHTML = '<i class="fa-solid fa-sun"></i> ' + lightDice.uniquePlayersThatNeedLight + "+";
-
-    document.getElementById("LightDiceExemptText").style.display = (lightDice.uniquePlayersExcemptFromLightDice > 0) ? "block" : "none";
-    document.getElementById("LightDiceExemptText").innerHTML = i18next.t('players_exempt_from_light_dice', { count: lightDice.uniquePlayersExcemptFromLightDice })
+function GetLightLevelRows() {
+    const needed = lightDice.uniquePlayersThatNeedLight;
+    const current = GetLightLevel();
+    const rows = [{ level: "dark", range: "0" }];
+    if (needed > 1)
+        rows.push({ level: "dim", range: needed == 2 ? "1" : "1–" + (needed - 1) });
+    rows.push({ level: "bright", range: needed + "+" });
+    return rows.map(row => ({
+        name: i18next.t(lightLevelKeys[row.level]),
+        detail: CreateIconText("fa-solid fa-sun", row.range),
+        isCurrent: row.level == current
+    }));
 }
 
 function UpdateCharacterButtons() {
@@ -1969,9 +2065,9 @@ document.getElementById("CreateNewParty").addEventListener("click", function (ev
 });
 
 //Join existing party
-document.getElementById("ClosePartyButton").addEventListener("click", function (event) {
+["ClosePartyButton", "SwitchPartyButton"].forEach(id => document.getElementById(id).addEventListener("click", function () {
     SetRoomNameAndReload("");
-});
+}));
 
 //Delete party
 document.getElementById("DeletePartyButton").addEventListener("click", function (event) {
@@ -2023,12 +2119,6 @@ document.getElementById("ImportButton").addEventListener("click", function (even
     document.body.appendChild(input);
     input.click();
     document.body.removeChild(input);
-});
-
-document.querySelectorAll('.OpenManualButton').forEach(button => {
-    button.addEventListener('click', async function () {
-        window.open('./manual/ENManual_26_09_25.pdf');
-    });
 });
 
 function handleFileUpload(event) {
@@ -2658,7 +2748,7 @@ function AddSpellToInspectItem(item, spell, spellID, slotNumber) {
 
     var spellEffect = document.createElement("p");
     spellEffect.className = "BlueFont SpellSlotEffect";
-    spellEffect.innerHTML = GetSpellEffectWithX(spell['SpellEffect'] ?? "", lastKnownVariables['Stats']?.['WIL']);
+    AppendSpellEffect(spellEffect, spell['SpellEffect'] ?? "", lastKnownVariables['Stats']?.['WIL']);
     slot.appendChild(spellEffect);
 
     var buttons = document.createElement("div");
@@ -3022,24 +3112,14 @@ function UpdatePresetTraitList() {
     for (const [key, value] of Object.entries(presets.databaseCharacterGenerator['TraitList'])) {
         var li = document.createElement("li");
         li.appendChild(document.createTextNode(''));
-        var completeTraitName = "";
         var traitEffect = i18next.t('character_generation.character_traits.trait_' + key + '_description');
         var traitName = i18next.t('character_generation.character_traits.trait_' + key + '_title');
         var traitType = i18next.t('trait_type.' + presets.databaseCharacterGenerator['TraitList'][key]['type']);
-        //Trait name
-        completeTraitName = '<a nohref><div class = "SearchRowWide"> <b class="BoldTitle">' + traitName + '</b></div>';
-
-        //Trait effect
-        if (traitEffect == null)
-            traitEffect = "-";
-        completeTraitName += '<div class= "SearchRowWide">' + traitEffect + '</div>';
-
-        //Trait type
-        if (traitType == null)
-            traitType = "-";
-        completeTraitName += '<div class= "SearchRowNarrow">' + traitType + '</div>';
-
-        li.innerHTML = completeTraitName;
+        //Trait name, effect and type
+        const traitRow = li.appendChild(document.createElement("a"));
+        traitRow.appendChild(CreateElement("div", "SearchRowWide")).appendChild(CreateElement("b", "BoldTitle", traitName));
+        traitRow.appendChild(CreateElement("div", "SearchRowWide", traitEffect ?? "-"));
+        traitRow.appendChild(CreateElement("div", "SearchRowNarrow", traitType ?? "-"));
 
         li.addEventListener("click", function (event) {
             SavePresetTrait(key);
@@ -3058,9 +3138,20 @@ function GetSpellPower(currentWil) {
     return spellPower;
 }
 
-function GetSpellEffectWithX(stringToConvert, currentWil) {
+function AppendSpellEffect(parent, stringToConvert, currentWil) {
     var convertedWil = GetSpellPower(currentWil);
-    return stringToConvert.split('$').join("<i>X(" + convertedWil + ")</i>");
+    String(stringToConvert ?? "").split('$').forEach((part, index) => {
+        if (index > 0)
+            parent.appendChild(CreateElement("i", "", "X(" + convertedWil + ")"));
+        AppendMultilineText(parent, part);
+    });
+}
+
+function AppendItemEffect(parent, iconClass, value, trailingSpace = true) {
+    const effect = parent.appendChild(CreateElement("i", iconClass, " " + value));
+    effect.setAttribute("aria-hidden", "true");
+    if (trailingSpace)
+        parent.append(" ");
 }
 
 document.getElementById("createNewItemButton").addEventListener("click", function (event) {
@@ -3163,7 +3254,7 @@ function UpdatePresetItemList() {
 
         var effectCell = document.createElement("span");
         effectCell.className = "ItemTableEffect";
-        effectCell.innerHTML = presetItem['ExtraInfo'] ? presetItem['ExtraInfo'] : "—";
+        SetMultilineText(effectCell, presetItem['ExtraInfo'] ? presetItem['ExtraInfo'] : "—");
 
         var itemSize = SafeParseInt(presetItem.BoxSize);
         if (itemSize <= 0) itemSize = 1;
@@ -3253,7 +3344,7 @@ async function AddItemPopup(presetItem, isCustomItem) {
                 setTimeout(() => nameInput.focus());
             }
             else if (presetItem.ExtraInfo)
-                AddPopupText(body, 'isEffect').innerHTML = presetItem.ExtraInfo;
+                SetMultilineText(AddPopupText(body, 'isEffect'), presetItem.ExtraInfo);
 
             //Amount and slots
             CreateStepper(AddPopupRow(body, i18next.t('short_words.amount')), {
@@ -3480,19 +3571,13 @@ function UpdatePresetSpellList(addAsScroll) {
     for (let i = 0; i < searchSpellList.length; i++) {
         var li = document.createElement("li");
         li.appendChild(document.createTextNode(''));
-        var completeSpellName = "";
         var spellName = presets.databasePresetSpells[i]['SpellName'];
         var spellEffect = presets.databasePresetSpells[i]['SpellEffect'];
         var spellLevel = SafeParseInt(presets.databasePresetSpells[i]['SpellLevel']);
-        //Spell name
-        completeSpellName = '<a nohref><div class = "SearchRowWide"> <b class="BoldTitle">' + spellName + ' (lvl ' + spellLevel + ')</b></div>';
-
-        //Spell effect
-        if (spellEffect == null)
-            spellEffect = "-";
-        completeSpellName += '<div class= "SearchRowWide">' + spellEffect + '</div>';
-
-        li.innerHTML = completeSpellName;
+        //Spell name and effect
+        const spellRow = li.appendChild(document.createElement("a"));
+        spellRow.appendChild(CreateElement("div", "SearchRowWide")).appendChild(CreateElement("b", "BoldTitle", spellName + ' (lvl ' + spellLevel + ')'));
+        spellRow.appendChild(CreateElement("div", "SearchRowWide", spellEffect ?? "-"));
 
         li.addEventListener("click", function () {
             EditAndSavePresetSpell(i);
@@ -3545,28 +3630,33 @@ window.addEventListener('mousedown', function (ev) {
 });
 
 //Name list tooltips
-function SetupNameListTooltip(selector, titleKey, getRows) {
+function SetupNameListTooltip(selector, getSections) {
     tippy(selector, {
         onShow(instance) {
-            const rows = getRows();
-            if (rows.length == 0)
+            const sections = getSections().filter(section => section.rows.length > 0);
+            if (sections.length == 0)
                 return false;
             const content = document.createElement("div");
-            const title = document.createElement("b");
-            title.textContent = i18next.t(titleKey);
-            content.appendChild(title);
-            rows.forEach(rowInfo => {
-                const row = document.createElement("div");
-                row.className = "NameListTooltipRow";
-                const name = document.createElement("span");
-                name.textContent = rowInfo.name;
-                row.appendChild(name);
-                if (rowInfo.detail != null) {
-                    const detail = document.createElement("span");
-                    detail.innerHTML = rowInfo.detail;
-                    row.appendChild(detail);
+            sections.forEach(section => {
+                if (section.titleKey) {
+                    const title = document.createElement("b");
+                    title.className = "NameListTooltipTitle";
+                    title.textContent = i18next.t(section.titleKey);
+                    content.appendChild(title);
                 }
-                content.appendChild(row);
+                section.rows.forEach(rowInfo => {
+                    const row = document.createElement("div");
+                    row.className = "NameListTooltipRow" + (rowInfo.isCurrent ? " isCurrent" : "");
+                    const name = document.createElement("span");
+                    name.textContent = rowInfo.name;
+                    row.appendChild(name);
+                    if (rowInfo.detail != null) {
+                        const detail = document.createElement("span");
+                        detail.append(rowInfo.detail);
+                        row.appendChild(detail);
+                    }
+                    content.appendChild(row);
+                });
             });
             instance.setContent(content);
         }
@@ -3577,9 +3667,9 @@ function GetLightDiceBearerRows() {
     return Object.values(lightDice.uniquePlayersWithLightItems).map(info => {
         const permanent = SafeParseInt(info['PermanentLightDiceActive']);
         const total = SafeParseInt(info['DepletableLightDiceActive']) + permanent;
-        var detail = '<i class="fa-solid fa-sun"></i> ' + total;
+        var detail = CreateIconText("fa-solid fa-sun", total);
         if (permanent > 0)
-            detail += " " + i18next.t('tooltips.lightDicePermanentPart', { count: permanent });
+            detail.append(" " + i18next.t('tooltips.lightDicePermanentPart', { count: permanent }));
         return { name: info['CharacterName'], detail: detail };
     });
 }
@@ -3621,13 +3711,13 @@ function GetNewChangelogVersions() {
 }
 
 function GetChangelogEntries(version) {
-    return i18next.t("changelog_" + version).split(/(?:\s*<br\s*\/?>\s*|\n)+/).map(entry => entry.trim()).filter(entry => entry != "");
+    return i18next.t("changelog_" + version).split(/\n+/).map(entry => entry.trim()).filter(entry => entry != "");
 }
 
 function AppendChangelogEntries(entryList, version) {
     GetChangelogEntries(version).forEach(entry => {
         const item = document.createElement("li");
-        item.innerHTML = entry;
+        AppendRichText(item, entry);
         entryList.appendChild(item);
     });
 }
@@ -4003,7 +4093,7 @@ async function InspectItem(itemToInspect) {
 
         if (inventory.itemList[inventory.itemIDInspecting].SpecialItemTag == "supply") {
             document.getElementById("specialItemName").textContent = inventory.itemList[inventory.itemIDInspecting]['ItemName'] != null ? inventory.itemList[inventory.itemIDInspecting]['ItemName'] : "Item name";
-            document.getElementById("specialItemExplain").innerHTML = i18next.t('explain_supply_item_title');
+            SetTranslatedText(document.getElementById("specialItemExplain"), 'explain_supply_item_title');
             return;
         }
 
@@ -4181,7 +4271,7 @@ function RebuildItemSpellList() {
     document.getElementById("SpellModeSpellbook").setAttribute('aria-pressed', spellMode == "spellbook");
 
     var banner = document.getElementById("SpellModeBanner");
-    banner.innerHTML = i18next.t('spell_mode_banner_' + ((spellMode == "scroll" || spellMode == "spellbook") ? spellMode : "none"));
+    SetTranslatedText(banner, 'spell_mode_banner_' + ((spellMode == "scroll" || spellMode == "spellbook") ? spellMode : "none"));
 
     document.querySelectorAll('#SpellsOnItemList .SpellItemSlot').forEach(slot => slot.remove());
     var slotNumber = 0;
@@ -4400,14 +4490,14 @@ function addCharacterButton(id, characterInfo) {
     namePlateElement.appendChild(charNameElement);
 
     //Shortstats
-    var shortStatsHTML = "";
+    var shortStats = [];
     var woundDifference = 0;
     var armorDifference = 0;
     var isUnconscious = charState == "Unconscious";
     if (charState == "Active" || isUnconscious) {
         if (charType != "Vehicle" && charType != "Storage") {
             var characterLightDice = SafeParseInt(characterInfo['DepletableLightDiceActive']) + SafeParseInt(characterInfo['PermanentLightDiceActive']);
-            var lightDiceText = '<div class="ShortStatElement" style="opacity:' + (characterLightDice > 0 ? 1 : .2) + ';"><i class="fa-solid fa-sun"></i> ' + characterLightDice + "</div>";
+            var lightDiceText = CreateShortStat("fa-solid fa-sun", characterLightDice, characterLightDice > 0 ? 1 : .2);
             lightDice.lightDiceTotal += characterLightDice;
             if (characterLightDice > 0)
                 lightDice.uniquePlayersWithLightItems[id] = characterInfo;
@@ -4415,14 +4505,14 @@ function addCharacterButton(id, characterInfo) {
             var hdAmount = SafeParseInt(characterInfo['HD'], 1, 11);
             var hdDrainedAmount = SafeParseInt(characterInfo['HDDrain']);
             var heartIcon = hdDrainedAmount > 0 ? "fa-solid fa-heart-crack" : "fa-solid fa-heart";
-            var hdText = '<div class="ShortStatElement"><i class="' + heartIcon + '"></i> ' + hdAmount + (hdDrainedAmount > 0 ? "/" + (hdAmount + hdDrainedAmount) : "") + "</div>";
+            var hdText = CreateShortStat(heartIcon, hdAmount + (hdDrainedAmount > 0 ? "/" + (hdAmount + hdDrainedAmount) : ""));
             var armorCurAmount = SafeParseInt(characterInfo['CurrentArmor']);
             var armorMaxAmount = SafeParseInt(characterInfo['MaxArmor']);
             if (character.firebaseCharacterBasicLastData[id] != null) {
                 armorDifference = armorCurAmount - SafeParseInt(character.firebaseCharacterBasicLastData[id]['CurrentArmor']);
             }
 
-            var armorText = '<div class="ShortStatElement" style="opacity:' + (armorCurAmount > 0 ? 1 : .2) + '"><i class="fa-solid fa-shield' + (armorMaxAmount > 0 && armorCurAmount < armorMaxAmount ? "-halved" : "") + '"></i> ' + (armorMaxAmount > 0 ? (armorCurAmount + (armorCurAmount != 0 && armorCurAmount != armorMaxAmount ? "/" + armorMaxAmount : "")) : "X") + "</div>";
+            var armorText = CreateShortStat("fa-solid fa-shield" + (armorMaxAmount > 0 && armorCurAmount < armorMaxAmount ? "-halved" : ""), armorMaxAmount > 0 ? (armorCurAmount + (armorCurAmount != 0 && armorCurAmount != armorMaxAmount ? "/" + armorMaxAmount : "")) : "X", armorCurAmount > 0 ? 1 : .2);
 
             var woundCurAmount = SafeParseInt(characterInfo['Wounds'], 0, 999);
             if (character.firebaseCharacterBasicLastData[id] != null) {
@@ -4433,37 +4523,38 @@ function addCharacterButton(id, characterInfo) {
             if (woundCurAmount > 0) {
                 woundColor = GetWellnessColor(0, hdAmount, woundCurAmount)
             }
-            var woundsText = '<div class="ShortStatElement" style="opacity:' + (woundCurAmount > 0 ? 1 : .2) + '; color:' + woundColor + '"><i class="fa-solid fa-droplet"></i> ' + woundCurAmount + "</div>";
-            shortStatsHTML = hdText + woundsText + armorText + lightDiceText;
+            var woundsText = CreateShortStat("fa-solid fa-droplet", woundCurAmount, woundCurAmount > 0 ? 1 : .2);
+            woundsText.style.color = woundColor;
+            shortStats = [hdText, woundsText, armorText, lightDiceText];
             if (isUnconscious)
-                shortStatsHTML = i18next.t('status_unconscious');
+                shortStats = [i18next.t('status_unconscious')];
 
         }
         else
-            shortStatsHTML = i18next.t('type_' + charType.toLowerCase() + '_title_one');
+            shortStats = [i18next.t('type_' + charType.toLowerCase() + '_title_one')];
     }
     else
-        shortStatsHTML = i18next.t('status_' + charState.toLowerCase());
+        shortStats = [i18next.t('status_' + charState.toLowerCase())];
 
     var charShortStats = document.createElement("P");
     namePlateElement.appendChild(charShortStats);
 
     //Stat change flash
-    var statChangeHTML = "";
+    var statChanges = [];
     if (woundDifference < 0)
-        statChangeHTML += '<div class="ShortStatElement isHeal"><i class="fa-solid fa-briefcase-medical" aria-hidden="true"></i> +' + Math.abs(woundDifference) + '</div>';
+        statChanges.push(CreateShortStat("fa-solid fa-briefcase-medical", "+" + Math.abs(woundDifference), null, "isHeal"));
     else if (woundDifference > 0)
-        statChangeHTML += '<div class="ShortStatElement isHurt"><i class="fa-solid fa-burst" aria-hidden="true"></i> ' + woundDifference + '</div>';
+        statChanges.push(CreateShortStat("fa-solid fa-burst", woundDifference, null, "isHurt"));
     if (armorDifference < 0)
-        statChangeHTML += '<div class="ShortStatElement isHurt"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> -' + Math.abs(armorDifference) + '</div>';
+        statChanges.push(CreateShortStat("fa-solid fa-shield-halved", "-" + Math.abs(armorDifference), null, "isHurt"));
     else if (armorDifference > 0)
-        statChangeHTML += '<div class="ShortStatElement isHeal"><i class="fa-solid fa-shield" aria-hidden="true"></i> +' + armorDifference + '</div>';
-    charShortStats.innerHTML = statChangeHTML;
+        statChanges.push(CreateShortStat("fa-solid fa-shield", "+" + armorDifference, null, "isHeal"));
+    charShortStats.replaceChildren(...statChanges);
     charShortStats.className = "ShortStats ShortStatChange";
 
     const showShortStats = () => {
-        charShortStats.innerHTML = shortStatsHTML;
-        charShortStats.className = "ShortStats" + (statChangeHTML != "" ? " ShortStatReturn" : "");
+        charShortStats.replaceChildren(...shortStats);
+        charShortStats.className = "ShortStats" + (statChanges.length > 0 ? " ShortStatReturn" : "");
     };
     if (woundDifference == 0 && armorDifference == 0)
         showShortStats();
@@ -4828,7 +4919,8 @@ function FirebaseUpdatePlayerNotes() {
     return new Promise((resolve, reject) => {
 
         characterNoteQuill.setSelection(null);
-        characterNoteQuill.setText("Enter your notes here!");
+        characterNoteQuill.root.dataset.placeholder = i18next.t('enter_notes_here_explain');
+        characterNoteQuill.setText('');
 
         if (notesChangesRef)
             off(notesChangesRef);
@@ -5009,22 +5101,19 @@ function FirebaseUpdateStats() {
 
                 lastKnownVariables['Stats']['STR'] = newSTR;
                 lastKnownVariables['Stats']['STRDrain'] = SafeParseInt(snapshot?.val()['STRDrain'] || 0, 0, 8);
-                var strDrained = lastKnownVariables['Stats']['STRDrain'] > 0;
-                document.getElementById('STRString').innerHTML = "<div " + (strDrained ? 'class="cantCastSpell"' : '') + ">" + lastKnownVariables['Stats']['STR'] + (strDrained ? "/" + (lastKnownVariables['Stats']['STR'] + lastKnownVariables['Stats']['STRDrain']) : "") + "</div>";
+                SetDrainedValue('STRString', lastKnownVariables['Stats']['STR'], lastKnownVariables['Stats']['STRDrain']);
 
                 lastKnownVariables['Stats']['DEX'] = newDEX;
                 lastKnownVariables['Stats']['DEXDrain'] = SafeParseInt(snapshot?.val()['DEXDrain'] || 0, 0, 8);
-                var dexDrained = lastKnownVariables['Stats']['DEXDrain'] > 0;
-                document.getElementById('DEXString').innerHTML = "<div " + (dexDrained ? 'class="cantCastSpell"' : '') + ">" + lastKnownVariables['Stats']['DEX'] + (dexDrained ? "/" + (lastKnownVariables['Stats']['DEX'] + lastKnownVariables['Stats']['DEXDrain']) : "") + "</div>";
+                SetDrainedValue('DEXString', lastKnownVariables['Stats']['DEX'], lastKnownVariables['Stats']['DEXDrain']);
 
                 lastKnownVariables['Stats']['WIL'] = newWIL;
                 lastKnownVariables['Stats']['WILDrain'] = SafeParseInt(snapshot?.val()['WILDrain'] || 0, 0, 8);
-                var wilDrained = lastKnownVariables['Stats']['WILDrain'] > 0;
-                document.getElementById('WILString').innerHTML = "<div " + (wilDrained ? 'class="cantCastSpell"' : '') + ">" + lastKnownVariables['Stats']['WIL'] + (wilDrained ? "/" + (lastKnownVariables['Stats']['WIL'] + lastKnownVariables['Stats']['WILDrain']) : "") + "</div>";
+                SetDrainedValue('WILString', lastKnownVariables['Stats']['WIL'], lastKnownVariables['Stats']['WILDrain']);
 
                 //Since stats for characters other than players are synced, just take the STR val
                 lastKnownVariables['Stats']['SKILL'] = lastKnownVariables['Stats']['STR'];
-                document.getElementById('SKILLString').innerHTML = "<div " + (strDrained ? 'class="cantCastSpell"' : '') + ">" + lastKnownVariables['Stats']['STR'] + (strDrained ? "/" + (lastKnownVariables['Stats']['STR'] + lastKnownVariables['Stats']['STRDrain']) : "") + "</div>";
+                SetDrainedValue('SKILLString', lastKnownVariables['Stats']['STR'], lastKnownVariables['Stats']['STRDrain']);
 
                 UpdateBackpackCarryingCapacity();
                 UpdateHarmLimits();
@@ -5088,16 +5177,16 @@ function UpdateTaxCost() {
     var taxPay = SafeParseInt(baseCost + taxChange);
     var finalCost = session.hasBookKeeper ? Math.round(taxPay * .5) : taxPay;
 
-    var taxText = "<p>" + i18next.t('tax_pay_explain') + "</p><div class=\"InfoList\">";
-    taxText += "<div class=\"InfoRow isBase\"><span>" + i18next.t('tax_row_base', { hd: SafeParseInt(lastKnownVariables['HD']) }) + "</span><b>" + baseCost + "</b></div>";
+    var taxList = CreateElement("div", "InfoList");
+    taxList.appendChild(CreateInfoRow(i18next.t('tax_row_base', { hd: SafeParseInt(lastKnownVariables['HD']) }), baseCost, "isBase"));
     var traitLabel = taxTrait['TraitName'] != "" ? taxTrait['TraitName'] : i18next.t('tax_row_trait');
-    taxText += "<div class=\"InfoRow" + (taxChange != 0 ? " isApplied" : "") + "\"><span>" + traitLabel + "</span><b>" + FormatSignedValue(taxChange) + "</b></div>";
-    taxText += "<div class=\"InfoRow" + (session.hasBookKeeper ? " isApplied" : "") + "\"><span>" + i18next.t('tax_row_bookkeeper') + "</span><b>" + FormatSignedValue(finalCost - taxPay) + "</b></div>";
-    taxText += "<div class=\"InfoRow isTotal\"><span>" + i18next.t('tax_row_total') + "</span><b>" + i18next.t('tax_row_total_value', { cost: finalCost }) + "</b></div>";
+    taxList.appendChild(CreateInfoRow(traitLabel, FormatSignedValue(taxChange), taxChange != 0 ? "isApplied" : ""));
+    taxList.appendChild(CreateInfoRow(i18next.t('tax_row_bookkeeper'), FormatSignedValue(finalCost - taxPay), session.hasBookKeeper ? "isApplied" : ""));
+    taxList.appendChild(CreateInfoRow(i18next.t('tax_row_total'), i18next.t('tax_row_total_value', { cost: finalCost }), "isTotal"));
     //Whatever can't be paid with gold is taken from XP (debt counts as 0 gold)
     var xpDeducted = Math.max(0, finalCost - SafeParseInt(lastKnownVariables['Gold']));
-    taxText += "<div class=\"InfoRow" + (xpDeducted > 0 ? " isWarning" : "") + "\"><span>" + i18next.t('tax_row_xp') + "</span><b>" + (xpDeducted > 0 ? i18next.t('tax_row_xp_value', { xp: xpDeducted }) : 0) + "</b></div>";
-    document.getElementById("TaxCostText").innerHTML = taxText + "</div>";
+    taxList.appendChild(CreateInfoRow(i18next.t('tax_row_xp'), xpDeducted > 0 ? i18next.t('tax_row_xp_value', { xp: xpDeducted }) : 0, xpDeducted > 0 ? "isWarning" : ""));
+    document.getElementById("TaxCostText").replaceChildren(CreateElement("p", "", i18next.t('tax_pay_explain')), taxList);
     UpdateCarousingInfo();
 }
 
@@ -5108,15 +5197,29 @@ function UpdateCarousingInfo() {
     var maxCost = (6 + hd) * 100;
     var maxDebt = maxCost - lastKnownVariables['Gold'];
 
-    var infoText = "<div class=\"InfoRow isBase\"><span>" + i18next.t('carousing_row_cost', { hd: hd }) + "</span><b>" + minCost + " - " + maxCost + "</b></div>";
-    infoText += "<div class=\"InfoRow isApplied\"><span>" + i18next.t('carousing_row_xp') + "</span><b>" + Math.floor(Math.min(minCost, gold) * .5) + " - " + Math.floor(Math.min(maxCost, gold) * .5) + "</b></div>";
-    infoText += "<div class=\"InfoRow" + (maxDebt > 0 ? " isWarning" : "") + "\"><span>" + i18next.t('carousing_row_debt') + "</span><b>" + (maxDebt > 0 ? i18next.t('carousing_row_debt_value', { debt: maxDebt }) : 0) + "</b></div>";
-    infoText += "<div class=\"InfoRow isBase\"><span>" + i18next.t('carousing_row_event') + "</span><b>" + i18next.t('carousing_row_event_value') + "</b></div>";
-    document.getElementById("carousingInfo").innerHTML = infoText;
+    document.getElementById("carousingInfo").replaceChildren(
+        CreateInfoRow(i18next.t('carousing_row_cost', { hd: hd }), minCost + " - " + maxCost, "isBase"),
+        CreateInfoRow(i18next.t('carousing_row_xp'), Math.floor(Math.min(minCost, gold) * .5) + " - " + Math.floor(Math.min(maxCost, gold) * .5), "isApplied"),
+        CreateInfoRow(i18next.t('carousing_row_debt'), maxDebt > 0 ? i18next.t('carousing_row_debt_value', { debt: maxDebt }) : 0, maxDebt > 0 ? "isWarning" : ""),
+        CreateInfoRow(i18next.t('carousing_row_event'), i18next.t('carousing_row_event_value'), "isBase"));
 }
 
 function FormatSignedValue(value) {
     return (value > 0 ? "+" : "") + value;
+}
+
+function CreateShortStat(iconClass, value, opacity = null, state = "") {
+    const stat = CreateElement("div", "ShortStatElement" + (state ? " " + state : ""));
+    stat.append(CreateIcon(iconClass), " " + value);
+    if (opacity != null)
+        stat.style.opacity = opacity;
+    return stat;
+}
+
+function SetDrainedValue(elementId, value, drain) {
+    var isDrained = drain > 0;
+    var valueElement = CreateElement("div", isDrained ? "cantCastSpell" : "", value + (isDrained ? "/" + (value + drain) : ""));
+    document.getElementById(elementId).replaceChildren(valueElement);
 }
 
 function UpdateHDText() {
@@ -5124,7 +5227,7 @@ function UpdateHDText() {
         var hdDrained = false;
         if (lastKnownVariables['HDDrain'] != null)
             hdDrained = lastKnownVariables['HDDrain'] > 0;
-        document.getElementById('CurrentHDString').innerHTML = "<div " + (hdDrained ? 'class="cantCastSpell"' : '') + ">" + lastKnownVariables['HD'] + (hdDrained ? "/" + (lastKnownVariables['HD'] + lastKnownVariables['HDDrain']) : "") + "</div>";
+        SetDrainedValue('CurrentHDString', lastKnownVariables['HD'], hdDrained ? lastKnownVariables['HDDrain'] : 0);
         FirebaseUpdateXP(); //Update xp counters to new value for HD
         resolve();
     });
@@ -5194,9 +5297,9 @@ function FirebaseUpdateTraits() {
         onValue(TraitChangesRef, (snapshot) => {
             character.selecterCharTraitList = [];
             if (snapshot.val() == null)
-                document.getElementById('TraitListID').innerHTML = "<p class = 'BlueFont smallMargin'>" + i18next.t('no_traits_error') + "</p>";
+                document.getElementById('TraitListID').replaceChildren(CreateElement("p", "BlueFont smallMargin", i18next.t('no_traits_error')));
             else {
-                document.getElementById("TraitListID").innerHTML = "";
+                document.getElementById("TraitListID").replaceChildren();
 
                 for (const [key, value] of Object.entries(snapshot.val())) {
                     if (value == null) return;
@@ -5220,7 +5323,8 @@ function FirebaseUpdateTraits() {
                         div.className = "HoverEffect SpellSlot smallMargin";
                         div.id = "SpellSlot" + key;
 
-                        div.innerHTML = "<p><b class='BoldTitle'>" + traitName + "</b>: " + traitEffect + (traitModsActive > 0 ? (" " + i18next.t('trait_modifier.modifiers_active_amount', { traitModsActive: traitModsActive })) : "") + "</p>";
+                        const traitText = div.appendChild(document.createElement("p"));
+                        traitText.append(CreateElement("b", "BoldTitle", traitName), ": " + (traitEffect ?? "") + (traitModsActive > 0 ? (" " + i18next.t('trait_modifier.modifiers_active_amount', { traitModsActive: traitModsActive })) : ""));
                         document.getElementById('TraitListID').appendChild(div);
                         div.addEventListener("click", function (event) {
                             EditTraitButton(key);
@@ -5472,10 +5576,10 @@ function UpdateLightDiceInfo() {
     ]);
 
     if (combinedLightItemString == "") {
-        document.getElementById('LightDiesString').innerHTML = '<i class="fa-solid fa-eye-low-vision"></i> ' + i18next.t('short_words.none');
+        document.getElementById('LightDiesString').replaceChildren(CreateIconText("fa-solid fa-eye-low-vision", i18next.t('short_words.none')));
     }
     else {
-        document.getElementById('LightDiesString').innerHTML = ('<i class="fa-solid fa-sun"></i> ' + (depletableLightDiceActive + permanentLightDiceActive));
+        document.getElementById('LightDiesString').replaceChildren(CreateIconText("fa-solid fa-sun", depletableLightDiceActive + permanentLightDiceActive));
     }
 }
 
@@ -5889,21 +5993,21 @@ function UpdateItemSlots(itemToFill) {
         if (thisArcBlocks > 0) {
             if (thisItemEquipped)
                 newTotalBlocks += thisArcBlocks;
-            itemEffectText.innerHTML += '<i class="fa-solid fa-hand-sparkles" aria-hidden="true">&nbsp;' + thisArcBlocks + '</i>&nbsp;';
+            AppendItemEffect(itemEffectText, "fa-solid fa-hand-sparkles", thisArcBlocks);
         }
 
         //Arc strikes
         if (thisArcStrikes > 0) {
             if (thisItemEquipped)
                 newTotalStrikes += thisArcStrikes;
-            itemEffectText.innerHTML += '<i class="fa-solid fa-hand-sparkles" aria-hidden="true">&nbsp;' + thisArcStrikes + '</i>&nbsp;';
+            AppendItemEffect(itemEffectText, "fa-solid fa-hand-sparkles", thisArcStrikes);
         }
 
         //Armor
         if (thisItemArmorValue > 0) {
             if (thisItemEquipped)
                 lastKnownVariables['Armor']['Max'] += thisItemArmorValue;
-            itemEffectText.innerHTML += '<i class="fa-solid fa-shield" aria-hidden="true">&nbsp;' + itemData['ArmorValue'] + '</i>&nbsp;';
+            AppendItemEffect(itemEffectText, "fa-solid fa-shield", itemData['ArmorValue']);
         }
 
         //Damage reflection
@@ -5911,7 +6015,7 @@ function UpdateItemSlots(itemToFill) {
         if (thisItemDamageReduction > 0) {
             if (thisItemEquipped)
                 lastKnownVariables['DamageReduction'] += thisItemDamageReduction;
-            itemEffectText.innerHTML += '<i class="fa-solid fa-circle-minus" aria-hidden="true">&nbsp;' + itemData['DamageReduction'] + '</i>&nbsp;';
+            AppendItemEffect(itemEffectText, "fa-solid fa-circle-minus", itemData['DamageReduction']);
         }
 
         //Weapon value
@@ -5923,7 +6027,7 @@ function UpdateItemSlots(itemToFill) {
             //Check if this item can deal damage
             if (thisItemEquipped)
                 encounterWeapons.push({ id: itemID, name: thisItemName, damage: weaponDamage });
-            itemEffectText.innerHTML += '<i class="fa-solid fa-burst" aria-hidden="true">&nbsp;' + weaponDamage + '</i>&nbsp;';
+            AppendItemEffect(itemEffectText, "fa-solid fa-burst", weaponDamage);
         }
 
         //Light dice
@@ -5931,18 +6035,19 @@ function UpdateItemSlots(itemToFill) {
             if (thisItemEquipped) {
                 inventory.EquippedLightItems.push(itemID);
             }
-            itemEffectText.innerHTML += '<i class="fa-solid fa-sun" aria-hidden="true">&nbsp;' + (thisItemDepletableLightDice + thisItemPermanentLightDice) + '</i>&nbsp;';
+            AppendItemEffect(itemEffectText, "fa-solid fa-sun", (thisItemDepletableLightDice + thisItemPermanentLightDice));
         }
 
         //Spells
         var spellsToCheck = itemData['Spells'];
         if (spellsToCheck != null && ItemSpellsEnabled(itemData)) {
             var spellAmount = Object.keys(itemData['Spells']).length;
-            itemEffectText.innerHTML += '<i class="fa-solid fa-wand-magic">&nbsp;' + spellAmount + '</i>';
+            AppendItemEffect(itemEffectText, "fa-solid fa-wand-magic", spellAmount, false);
 
             //Create div with reference to item
             var clickDiv = document.createElement('div');
-            clickDiv.innerHTML = "<p style='text-align: center;'>in " + thisItemName + "</p>";
+            const spellSourceText = clickDiv.appendChild(CreateElement("p", "", "in " + thisItemName));
+            spellSourceText.style.textAlign = "center";
             clickDiv.className = "HoverEffect";
             document.getElementById('SpellListID').appendChild(clickDiv);
             clickDiv.addEventListener("click", function (event) {
@@ -5954,7 +6059,6 @@ function UpdateItemSlots(itemToFill) {
                 var traitEffect = value['SpellEffect'];
 
                 var spellLevel = SafeParseInt(value['SpellLevel']);
-                var spellLevelText = spellLevel > 0 ? "<span class='SpellLevelBadge'>" + i18next.t('short_words.level_condensed') + " " + spellLevel + "</span>" : "";
                 var canCastSpell = false;
                 if (spellLevel > 0)
                     if (GetSpellPower(lastKnownVariables['Stats']['WIL']) < spellLevel)
@@ -5964,7 +6068,11 @@ function UpdateItemSlots(itemToFill) {
                 div.className = "SpellSlot smallMargin" + (canCastSpell ? " cantCastSpell" : "") + (spellsAreNotes ? " NotesSpell" : "");
                 div.id = "SpellSlot" + key;
 
-                div.innerHTML = "<b class='BoldTitle'>" + spellName + "</b>" + spellLevelText + "<br>" + GetSpellEffectWithX(traitEffect, lastKnownVariables['Stats']['WIL']);
+                div.appendChild(CreateElement("b", "BoldTitle", spellName));
+                if (spellLevel > 0)
+                    div.appendChild(CreateElement("span", "SpellLevelBadge", i18next.t('short_words.level_condensed') + " " + spellLevel));
+                div.appendChild(document.createElement("br"));
+                AppendSpellEffect(div, traitEffect, lastKnownVariables['Stats']['WIL']);
                 clickDiv.appendChild(div);
             }
         }
@@ -5977,7 +6085,7 @@ function UpdateItemSlots(itemToFill) {
             itemSizeText.style.top = "5px";
             itemSizeText.style.left = "5px";
             itemSizeText.style.position = "absolute";
-            itemSizeText.innerHTML = thisIndividualItemSize + " slots";
+            itemSizeText.textContent = thisIndividualItemSize + " slots";
         }
 
         //Actually place the grid tile
@@ -6029,7 +6137,10 @@ function UpdateItemSlots(itemToFill) {
         newButton.id = key + "OpenButton";
         if (key == 'backpack') inventory.InventorySystem[key].InventoryTypeName = i18next.t('short_words.backpack');
         if (inventory.InventorySystem[key].InventoryTypeName == null) inventory.InventorySystem[key].InventoryTypeName = "??";
-        newButton.innerHTML = "<div>" + inventory.InventorySystem[key].InventoryTypeName + "</div><div " + (inventory.InventorySystem[key].OpenInventorySlots <= 0 ? 'style="color:#742424;"' : '') + ">(" + (inventory.InventorySystem[key].InventoryCarryingCapacity - inventory.InventorySystem[key].OpenInventorySlots) + "/" + inventory.InventorySystem[key].InventoryCarryingCapacity + ")</div>";
+        const slotCount = CreateElement("div", "", "(" + (inventory.InventorySystem[key].InventoryCarryingCapacity - inventory.InventorySystem[key].OpenInventorySlots) + "/" + inventory.InventorySystem[key].InventoryCarryingCapacity + ")");
+        if (inventory.InventorySystem[key].OpenInventorySlots <= 0)
+            slotCount.style.color = "#742424";
+        newButton.replaceChildren(CreateElement("div", "", inventory.InventorySystem[key].InventoryTypeName), slotCount);
         newButton.addEventListener("click", function (event) {
             OpenInventoryType(key, true);
         });
@@ -6047,7 +6158,7 @@ function UpdateItemSlots(itemToFill) {
     const addTypeButton = document.createElement("button");
     addTypeButton.classList.add('ModuleButton');
     addTypeButton.id = "addInventoryTypeButton";
-    addTypeButton.innerHTML = i18next.t('addNewInventoryType');
+    SetTranslatedText(addTypeButton, 'addNewInventoryType');
     addTypeButton.addEventListener("click", function (event) {
         AddNewInventoryType(GetUniqueID(), 10);
     });
@@ -6108,8 +6219,8 @@ function UpdateItemSlots(itemToFill) {
     }
 
     //Setup spells
-    if (document.getElementById("SpellListID").innerHTML == "") {
-        document.getElementById("SpellListID").innerHTML = '<p class="BlueFont smallMargin">' + i18next.t('no_spells_error') + '</p>';
+    if (!document.getElementById("SpellListID").hasChildNodes()) {
+        document.getElementById("SpellListID").replaceChildren(CreateElement("p", "BlueFont smallMargin", i18next.t('no_spells_error')));
     }
 
     //Enter new total arcane stuff
@@ -6635,11 +6746,16 @@ function toolkitDamageAmountChanged() {
     else if (percentChanceOfDying < 100)
         infoLines.push(i18next.t('take_damage_percent_danger_title', { percentChanceOfDying: percentChanceOfDying }));
     else
-        infoLines.push("<strong>" + i18next.t('take_damage_dead_title') + "</strong>");
+        infoLines.push(CreateElement("strong", "", i18next.t('take_damage_dead_title')));
 
     //Output info to html
     var infoElement = document.getElementById('ToolkitTakeDamageInfo');
-    infoElement.innerHTML = infoLines.join("<br>");
+    infoElement.replaceChildren();
+    infoLines.forEach((line, index) => {
+        if (index > 0)
+            infoElement.appendChild(document.createElement("br"));
+        infoElement.append(line);
+    });
     infoElement.classList.toggle('isDanger', percentChanceOfDying > 0);
 }
 
@@ -6786,19 +6902,19 @@ function MakeDeathRoll(rollingReason) {
         console.log("isdead: " + isdead);
 
         if (SafeParseBool(lastKnownVariables['IsRelaxed'])) {
-            resultText += "<br>" + i18next.t('deathroll_relaxed');
+            resultText += "\n" + i18next.t('deathroll_relaxed');
             document.getElementById("relaxDiceRerollButton").style.display = "flex";
             document.getElementById("relaxDiceRerollButton").onclick = function () { RelaxDiceReroll(); };
         }
 
         var activeTrait = GetTraitTriggerKey('death_save_xp_trigger');
         if (activeTrait) {
-            resultText += "<br>" + i18next.t('deathroll_xp_save');
+            resultText += "\n" + i18next.t('deathroll_xp_save');
             document.getElementById("deathSaveXPTriggerButton").style.display = "flex";
             document.getElementById("deathSaveXPTriggerButton").onclick = function () { DeathSaveTraitActivated(activeTrait); };
         }
 
-        SetupRollAcceptData("<p style = 'color:white' id= 'RollResultSmallText'>" + resultText + "</p>", function () {
+        SetupRollAcceptData(CreateRollText(resultText, "white"), function () {
             PlayerDamageResult(true, rollResult.total);
         });
     });
@@ -6852,9 +6968,9 @@ function PlayerDamageResult(checkIfDead, deathRoll) {
             i18next.t('popups.character_death_check_result_success', { deathRoll: deathRoll, rollNeeded: rollNeeded });
     }
 
-    document.getElementById('RollResultSmallText').innerHTML = "<p style = 'color:white' id= 'RollResultSmallText'>" + (characterDied ?
+    document.getElementById('RollResultSmallText').replaceChildren(CreateRollText(characterDied ?
         i18next.t('popups.character_death_check_result_failed_explain', { deathRoll: deathRoll, rollNeeded: rollNeeded }) :
-        i18next.t('popups.character_death_check_result_success_explain', { deathRoll: deathRoll, rollNeeded: rollNeeded })) + "</p>";
+        i18next.t('popups.character_death_check_result_success_explain', { deathRoll: deathRoll, rollNeeded: rollNeeded }), "white"));
 
     document.getElementById("acceptAndCloseDiceRollButton").style.display = "flex";
 
@@ -6908,7 +7024,7 @@ function toolkitSpellResearchLevelChanged() {
 
     var spellLevelToResearch = toolkitControls.researchLevel.getValue();
     document.getElementById('researchSpellButton').textContent = i18next.t('research_spell_button', { spellLevelToResearch: spellLevelToResearch, researchCost: (spellLevelToResearch * 600) });
-    document.getElementById('spellResearchSpellPowerNote').innerHTML = "<div class=\"InfoRow isBase\"><span>" + i18next.t('research_spell_max_level') + "</span><b>" + maxLevel + "</b></div>";
+    document.getElementById('spellResearchSpellPowerNote').replaceChildren(CreateInfoRow(i18next.t('research_spell_max_level'), maxLevel, "isBase"));
 }
 
 document.getElementById('researchSpellButton').addEventListener('click', (event) => {
@@ -6946,9 +7062,9 @@ document.getElementById('researchSpellButton').addEventListener('click', (event)
             SetStatistic("SpendOnSpellResearch", spellResearchCost);
 
             var resultString = i18next.t('popups.character_researched_spell', { characterName: lastKnownVariables['CharacterName'], spellName: spellResult['SpellName'], spellEffect: spellResult['SpellEffect'] });
-            var combinedText = resultString + "<br>" + (eventHappened ? i18next.t('popups.research_event_happened', { researchEventTitle: randomResearchEventName, researchEventEffect: randomResearchEventEffect }) : "");
+            var combinedText = resultString + "\n" + (eventHappened ? i18next.t('popups.research_event_happened', { researchEventTitle: randomResearchEventName, researchEventEffect: randomResearchEventEffect }) : "");
 
-            SetupRollAcceptData("<p style = 'color:#white' id= 'RollResultSmallText'>" + combinedText + "</p>", function () {
+            SetupRollAcceptData(combinedText, function () {
                 AddToLog(combinedText);
             });
         })
@@ -7062,7 +7178,7 @@ function toolkitGoldAmountChanged() {
     if (notEnoughGold)
         info = i18next.t('spend_gold_failed');
     var infoElement = document.getElementById('ToolkitGoldInfo');
-    infoElement.innerHTML = info;
+    infoElement.textContent = info;
     infoElement.classList.toggle('isDanger', notEnoughGold);
 
     var applyButton = document.getElementById('applyGoldButton');
@@ -7159,7 +7275,7 @@ function BookKeeperToggled(wantsBookKeeper) {
             else
                 resultText += i18next.t('popups.accounting_no_event_happened');
 
-            SetupRollAcceptData("<p id= 'RollResultSmallText'>" + resultText + "</p>", function () {
+            SetupRollAcceptData(resultText, function () {
                 AddToLog(resultText);
             });
         });
@@ -7273,7 +7389,7 @@ function ResolveCarousing(costDieResult, eventDieResult) {
         eventDie: eventDieResult
     });
 
-    SetupRollAcceptData("<p id= 'RollResultSmallText'>" + diceExplain + "<br>" + carousingResult + "</p>", function () {
+    SetupRollAcceptData(diceExplain + "\n" + carousingResult, function () {
         AddToLog(carousingResult);
     });
 }
@@ -7353,7 +7469,7 @@ function UpdateNightRestModes() {
     var loneWolfText = document.getElementById('nightRestLoneWolfText');
     loneWolfText.style.display = loneWolfKey != null ? "" : "none";
     if (loneWolfKey != null)
-        loneWolfText.innerHTML = i18next.t('night_rest_lone_wolf_explain', { traitName: character.selecterCharTraitList[loneWolfKey]['TraitName'] });
+        SetTranslatedText(loneWolfText, 'night_rest_lone_wolf_explain', { traitName: character.selecterCharTraitList[loneWolfKey]['TraitName'] });
 }
 
 document.getElementById('shortRestButton').addEventListener('click', (event) => {
@@ -7386,16 +7502,16 @@ function UpdateRestoreText() {
     //FULL
     //Rest buttons are only enabled when at least one effect would change something
     var fullRestText = GetRestoreText('full', 1, 1, 999, 999, 999, 999);
-    document.getElementById("fullRestExplainText").innerHTML = fullRestText;
-    document.getElementById("restButton").disabled = !fullRestText.includes("isApplied");
+    document.getElementById("restButton").disabled = fullRestText.querySelector(".isApplied") == null;
+    document.getElementById("fullRestExplainText").replaceChildren(fullRestText);
 
     //NIGHT
     UpdateNightRestModes();
     var nightAmounts = GetNightRestAmounts(false);
     var nightRestText = GetRestoreText('nights', 0, 0, nightAmounts.wounds, 0, nightAmounts.stress, 0, false,
         { wounds: defaultValues['healingNightRestVigil'], stress: defaultValues['stressReleaseNightRestVigil'] });
-    document.getElementById("nightsRestExplain").innerHTML = nightRestText;
-    document.getElementById("nightRestButton").disabled = !nightRestText.includes("isApplied");
+    document.getElementById("nightRestButton").disabled = nightRestText.querySelector(".isApplied") == null;
+    document.getElementById("nightsRestExplain").replaceChildren(nightRestText);
 
     //SHORT
     var woundsHealMod = GetTraitModifier('healing_short_rest_mod');
@@ -7404,13 +7520,16 @@ function UpdateRestoreText() {
     var stressRelease = stressHealMod['Result'];
     var noSupply = GetSupplyItemKey() == null;
     //Item repair is already part of the short rest explanation
-    document.getElementById("shortRestExplainText").innerHTML = GetRestoreText('short', 0, 0, woundsToHeal, 0, stressRelease, 0);
+    document.getElementById("shortRestExplainText").replaceChildren(GetRestoreText('short', 0, 0, woundsToHeal, 0, stressRelease, 0));
     document.getElementById("shortRestSupplyNotice").textContent = noSupply ? i18next.t('popups.short_rest_no_supply') : "";
     document.getElementById("shortRestButton").disabled = noSupply;
 }
 
 function GetRestoreText(type, restoreStats, restoreHD, restoreWounds, restoreArmor, restoreStress, restoreBrokenItems, showIntro = true, alwaysShow = null) {
-    var restedResult = (showIntro ? "<p>" + i18next.t('restore_explain_' + type + '_rest') + "</p>" : "") + "<div class=\"InfoList\">";
+    var result = document.createDocumentFragment();
+    if (showIntro)
+        result.appendChild(CreateElement("p", "", i18next.t('restore_explain_' + type + '_rest')));
+    var restedResult = result.appendChild(CreateElement("div", "InfoList"));
 
     //Stat drain
     var restoreText = "";
@@ -7418,27 +7537,27 @@ function GetRestoreText(type, restoreStats, restoreHD, restoreWounds, restoreArm
         characterStats.forEach(stat => {
             const drainKey = stat + 'Drain';
             restoreText = GetRestoreResultText(lastKnownVariables['Stats'][drainKey], SafeParseInt(lastKnownVariables['Stats'][drainKey] - restoreStats));
-            restedResult += GetRestoreEffectRow(i18next.t('popups.rested_regain_stat_explain', { statName: i18next.t(`${stat.toLowerCase()}_title`), count: restoreStats, resultValue: "" }), restoreText);
+            restedResult.appendChild(GetRestoreEffectRow(i18next.t('popups.rested_regain_stat_explain', { statName: i18next.t(`${stat.toLowerCase()}_title`), count: restoreStats, resultValue: "" }), restoreText));
         });
     }
 
     //HD drain        
     if (restoreHD > 0) {
         restoreText = GetRestoreResultText(lastKnownVariables['HDDrain'], SafeParseInt(lastKnownVariables['HDDrain'] - restoreStats));
-        restedResult += GetRestoreEffectRow(i18next.t('popups.rested_regain_stat_explain', { statName: i18next.t(`hd_title`), count: restoreStats, resultValue: "" }), restoreText);
+        restedResult.appendChild(GetRestoreEffectRow(i18next.t('popups.rested_regain_stat_explain', { statName: i18next.t(`hd_title`), count: restoreStats, resultValue: "" }), restoreText));
     }
 
     //Healing (alwaysShow keeps the row visible with a fallback amount for the label)
     if (restoreWounds == 0 && alwaysShow != null) {
         restoreText = GetRestoreResultText(lastKnownVariables['Wounds'], lastKnownVariables['Wounds']);
-        restedResult += GetRestoreEffectRow(i18next.t('popups.rested_healing_explain', { count: alwaysShow.wounds, resultValue: "" }), restoreText);
+        restedResult.appendChild(GetRestoreEffectRow(i18next.t('popups.rested_healing_explain', { count: alwaysShow.wounds, resultValue: "" }), restoreText));
     }
     if (restoreWounds > 0) {
         restoreText = GetRestoreResultText(lastKnownVariables['Wounds'], SafeParseInt(lastKnownVariables['Wounds'] - restoreWounds));
         if (restoreWounds >= 999)
-            restedResult += GetRestoreEffectRow(i18next.t('popups.rested_healing_explain_all', { resultValue: "" }), restoreText);
+            restedResult.appendChild(GetRestoreEffectRow(i18next.t('popups.rested_healing_explain_all', { resultValue: "" }), restoreText));
         else
-            restedResult += GetRestoreEffectRow(i18next.t('popups.rested_healing_explain', { count: restoreWounds, resultValue: "" }), restoreText);
+            restedResult.appendChild(GetRestoreEffectRow(i18next.t('popups.rested_healing_explain', { count: restoreWounds, resultValue: "" }), restoreText));
 
     }
 
@@ -7453,9 +7572,9 @@ function GetRestoreText(type, restoreStats, restoreHD, restoreWounds, restoreArm
         if (newMaxAmor > lastKnownVariables['Armor']['Max']) newMaxAmor = lastKnownVariables['Armor']['Max'];
         restoreText = GetRestoreResultText(lastKnownVariables['Armor']['Current'], newMaxAmor);
         if (restoreArmor >= 999)
-            restedResult += GetRestoreEffectRow(i18next.t('popups.rested_restore_armor_explain_all', { resultValue: "" }), restoreText);
+            restedResult.appendChild(GetRestoreEffectRow(i18next.t('popups.rested_restore_armor_explain_all', { resultValue: "" }), restoreText));
         else
-            restedResult += GetRestoreEffectRow(i18next.t('popups.rested_restore_armor_explain', { armorRestored: restoreArmor, resultValue: "" }), restoreText);
+            restedResult.appendChild(GetRestoreEffectRow(i18next.t('popups.rested_restore_armor_explain', { armorRestored: restoreArmor, resultValue: "" }), restoreText));
     }
 
     //Item restore (stress and broken items)
@@ -7473,37 +7592,43 @@ function GetRestoreText(type, restoreStats, restoreHD, restoreWounds, restoreArm
 
         if (restoreStress == 0 && alwaysShow != null) {
             restoreText = GetRestoreResultText(stressInInventory, stressInInventory);
-            restedResult += GetRestoreEffectRow(i18next.t('popups.rested_released_explain', { stressAmount: alwaysShow.stress, resultValue: "" }), restoreText);
+            restedResult.appendChild(GetRestoreEffectRow(i18next.t('popups.rested_released_explain', { stressAmount: alwaysShow.stress, resultValue: "" }), restoreText));
         }
 
         if (restoreStress > 0) {
             restoreText = GetRestoreResultText(stressInInventory, SafeParseInt(stressInInventory - restoreStress));
             if (restoreStress >= 999)
-                restedResult += GetRestoreEffectRow(i18next.t('popups.rested_released_explain_all', { resultValue: "" }), restoreText);
+                restedResult.appendChild(GetRestoreEffectRow(i18next.t('popups.rested_released_explain_all', { resultValue: "" }), restoreText));
             else
-                restedResult += GetRestoreEffectRow(i18next.t('popups.rested_released_explain', { stressAmount: restoreStress, resultValue: "" }), restoreText);
+                restedResult.appendChild(GetRestoreEffectRow(i18next.t('popups.rested_released_explain', { stressAmount: restoreStress, resultValue: "" }), restoreText));
         }
 
         if (typeof restoreStress === 'string') {
             restoreText = GetRestoreResultText(stressInInventory, stressInInventory > 0 ? "?" : stressInInventory);
-            restedResult += GetRestoreEffectRow(i18next.t('popups.rested_released_explain', { stressAmount: restoreStress, resultValue: "" }), restoreText);
+            restedResult.appendChild(GetRestoreEffectRow(i18next.t('popups.rested_released_explain', { stressAmount: restoreStress, resultValue: "" }), restoreText));
         }
 
         if (restoreBrokenItems > 0) {
             restoreText = GetRestoreResultText(brokenItemsInInventory, SafeParseInt(brokenItemsInInventory - restoreBrokenItems));
             if (restoreBrokenItems >= 999)
-                restedResult += GetRestoreEffectRow(i18next.t('popups.rested_fixing_item_explain_all', { resultValue: "" }), restoreText);
+                restedResult.appendChild(GetRestoreEffectRow(i18next.t('popups.rested_fixing_item_explain_all', { resultValue: "" }), restoreText));
             else
-                restedResult += GetRestoreEffectRow(i18next.t('popups.rested_fixing_item_explain', { count: restoreBrokenItems, resultValue: "" }), restoreText);
+                restedResult.appendChild(GetRestoreEffectRow(i18next.t('popups.rested_fixing_item_explain', { count: restoreBrokenItems, resultValue: "" }), restoreText));
         }
     }
-    return restedResult + "</div>";
+    return result;
 }
 
 function GetRestoreEffectRow(text, restoreResult) {
     var label = text.trim().replace(/\.$/, "");
     label = label.charAt(0).toUpperCase() + label.slice(1);
-    return "<div class=\"InfoRow" + (restoreResult.isApplied ? " isApplied" : "") + "\"><span>" + label + "</span><b>" + restoreResult.text + "</b></div>";
+    return CreateInfoRow(label, restoreResult.text, restoreResult.isApplied ? "isApplied" : "");
+}
+
+function CreateInfoRow(label, value, state = "") {
+    const row = CreateElement("div", "InfoRow" + (state ? " " + state : ""));
+    row.append(CreateElement("span", "", label), CreateElement("b", "", value));
+    return row;
 }
 
 //Unchanged values still show their current value, just not highlighted
@@ -7755,7 +7880,7 @@ function UpdateRepairArmorInfo() {
     document.getElementById('repairArmorButton').disabled = blockReason != "";
 
     var restoreText = GetRestoreResultText(current, Math.min(max, current + toolkitControls.repairAmount.getValue()));
-    document.getElementById('repairArmorInfo').innerHTML = GetRestoreEffectRow(i18next.t('repair_armor_after'), restoreText);
+    document.getElementById('repairArmorInfo').replaceChildren(GetRestoreEffectRow(i18next.t('repair_armor_after'), restoreText));
 }
 
 document.getElementById('repairArmorButton').addEventListener('click', (event) => {
@@ -7985,7 +8110,9 @@ function CustomRollComplete(rollResult) {
     });
     total = rollResult.total;
 
-    SetupRollAcceptData("<h1 id= 'RollResultLargeText'>" + i18next.t('popups.custom_diceroll_results_display', { highest: highest, total: total }) + "</h1>", function () {
+    const customRollHeading = CreateElement("h1");
+    AppendMultilineText(customRollHeading, i18next.t('popups.custom_diceroll_results_display', { highest: highest, total: total }));
+    SetupRollAcceptData(customRollHeading, function () {
         AddToLog(i18next.t('popups.custom_diceroll_results', { characterName: lastKnownVariables['CharacterName'], allDice: allDice, highest: highest, total: total }));
         ResetDiceRollInfo(false);
     });
@@ -8078,7 +8205,7 @@ function SetSkillCheckDieButtonText(buttonId, translationKey, addIcon, isRemovin
     var icon = button.querySelector("img");
 
     label.setAttribute("static-i18n", translationKey);
-    label.innerHTML = i18next.t(translationKey);
+    SetTranslatedText(label, translationKey);
 
     icon.src = isRemoving ? "SVG/trash-can.svg" : addIcon;
     button.classList.toggle("RemoveDieButton", isRemoving);
@@ -8103,13 +8230,16 @@ async function RemoveSkillCheckDie(direction) {
 }
 
 function SetStatDiceResultText(d20Result, highestBuff, totalValue) {
-    var statIcon = '<i class="fa-solid fa-chart-simple"></i>';
-    if (currentSkillCheck.includes("STR")) statIcon = '<i class="fa-solid fa-hand-fist"></i>';
-    if (currentSkillCheck.includes("DEX")) statIcon = '<i class="fa-solid fa-person-running"></i>';
-    if (currentSkillCheck.includes("WIL")) statIcon = '<i class="fa-solid fa-hat-wizard"></i>';
+    var statIcon = "fa-solid fa-chart-simple";
+    if (currentSkillCheck.includes("STR")) statIcon = "fa-solid fa-hand-fist";
+    if (currentSkillCheck.includes("DEX")) statIcon = "fa-solid fa-person-running";
+    if (currentSkillCheck.includes("WIL")) statIcon = "fa-solid fa-hat-wizard";
 
-    var combineBuffBreakText = ((highestBuff != 0) ? ((ui.BuffBreakTotal > 0 ? " + " : " - ") + highestBuff + '<i class="fa-solid fa-dice-d6"></i>') : "");
-    document.getElementById('RollResultLargeText').innerHTML = "<h1 id= 'RollResultLargeText'>" + d20Result + ('<i class="fa-solid fa-dice-d20"></i>') + " + " + lastKnownVariables['Stats'][currentSkillCheck] + statIcon + combineBuffBreakText + " = " + totalValue + "</h1>";
+    var parts = [String(d20Result), CreateIcon("fa-solid fa-dice-d20"), " + " + lastKnownVariables['Stats'][currentSkillCheck], CreateIcon(statIcon)];
+    if (highestBuff != 0)
+        parts.push((ui.BuffBreakTotal > 0 ? " + " : " - ") + highestBuff, CreateIcon("fa-solid fa-dice-d6"));
+    parts.push(" = " + totalValue);
+    document.getElementById('RollResultLargeText').replaceChildren(...parts);
 
 }
 
@@ -8127,12 +8257,12 @@ function SkillCheckActivate() {
             if (skillCheckBuffs[i] > D6Highest)
                 D6Highest = skillCheckBuffs[i];
 
-        BuffsExplain += ((ui.BuffBreakTotal > 0) ? i18next.t('buff_roll') : i18next.t('break_roll')) + " " + (i + 1) + ": " + skillCheckBuffs[i] + "<br>";
+        BuffsExplain += ((ui.BuffBreakTotal > 0) ? i18next.t('buff_roll') : i18next.t('break_roll')) + " " + (i + 1) + ": " + skillCheckBuffs[i] + "\n";
     }
 
     var hardStressBreaks = CountHardStress();
     if (hardStressBreaks > 0)
-        BuffsExplain += i18next.t('breaks_skillcheck_hard_stress_roll', { breaksAdded: hardStressBreaks }) + "<br>";
+        BuffsExplain += i18next.t('breaks_skillcheck_hard_stress_roll', { breaksAdded: hardStressBreaks }) + "\n";
 
     lastSkillCheckTotalValue = skillCheckD20result + SafeParseInt(lastKnownVariables['Stats'][currentSkillCheck]) + (ui.BuffBreakTotal > 0 ? D6Highest : -D6Highest);
 
@@ -8161,7 +8291,7 @@ function SkillCheckActivate() {
 
     SetStatDiceResultText(skillCheckD20result, D6Highest, lastSkillCheckTotalValue);
 
-    document.getElementById('RollResultBuffs').innerHTML = "<p id= 'RollResultBuffs'><p>" + BuffsExplain + "</p>";
+    SetMultilineText(document.getElementById('RollResultBuffs'), BuffsExplain);
 
     var skillcheckLogResult = "";
     var skillCheckSucceed = lastSkillCheckTotalValue >= 16;
@@ -8220,18 +8350,16 @@ function SkillCheckActivate() {
     if (skillCheckD20result >= citThreshold) {
 
         document.getElementById('RollResults').className = "RollingCurrentResult crit-hit";
-        resultSmallString = "<p style = 'color:#71ff49' id= 'RollResultSmallText'>" + i18next.t('popups.skill_check_crit_explain', { critNumber: citThreshold }) + "</p>";
+        resultSmallString = CreateRollText(i18next.t('popups.skill_check_crit_explain', { critNumber: citThreshold }), "#71ff49");
         skillcheckLogResult += " ";
         skillcheckLogResult += i18next.t('popups.skill_check_result_20') + (critModResult != 0 ? (" " + i18next.t('trait_modifier.modified_explain', { defaultValue: defaultValues['critNumber'], traitName: critModData['TraitName'] })) : "");
     }
     else if (skillCheckD20result == 1) {
         document.getElementById('RollResults').className = "RollingCurrentResult crit-fail";
-        resultSmallString = "<p style = 'color:#9a1c1c' id= 'RollResultSmallText'>" + i18next.t('popups.skill_check_fumble_explain') + "</p>";
+        resultSmallString = CreateRollText(i18next.t('popups.skill_check_fumble_explain'), "#9a1c1c");
         skillcheckLogResult += " ";
         skillcheckLogResult += i18next.t('popups.skill_check_result_1');
     }
-    else
-        resultSmallString = "<p id= 'RollResultSmallText'></p>";
 
     SetupRollAcceptData(resultSmallString, function () {
 
@@ -8291,7 +8419,7 @@ function DealEncounterDamage() {
         if (rollResult == null)
             return;
         var amount = GetHitDamage(rollResult.total, attack.hitType, attack.dualWield);
-        SetupRollAcceptData("<h1 id= 'RollResultLargeText'> <i class='fa-solid fa-burst'></i>" + amount + "</h1>", function () {
+        SetupRollAcceptData(CreateRollHeading("fa-solid fa-burst", amount), function () {
             ConfirmEncounterDamage(amount, attack);
         });
     });
@@ -8507,7 +8635,7 @@ function RenderEnemyConditions(container, enemyKey, canEdit) {
             var removeButton = document.createElement("button");
             removeButton.type = "button";
             removeButton.className = "EnemyConditionRemove";
-            removeButton.innerHTML = "<i class='fa-solid fa-xmark'></i>";
+            removeButton.replaceChildren(CreateIcon("fa-solid fa-xmark"));
             removeButton.onclick = () => SetEnemyCondition(enemyKey, condition.key, false);
             chip.appendChild(removeButton);
         }
@@ -8524,7 +8652,7 @@ function RenderEnemyConditions(container, enemyKey, canEdit) {
     var addButton = document.createElement("button");
     addButton.type = "button";
     addButton.className = "EnemyConditionAdd";
-    addButton.innerHTML = "<i class='fa-solid fa-plus'></i>";
+    addButton.replaceChildren(CreateIcon("fa-solid fa-plus"));
     if (active.length == 0)
         addButton.append(" " + i18next.t('encounter_conditions_add'));
     container.appendChild(addButton);
@@ -8926,7 +9054,7 @@ document.querySelectorAll('.rollCombatOrder').forEach(button => {
             else
                 result += i18next.t('popups.combat_order_result_players', { pcRoll: pcRoll, enemyRoll: enemyRoll });
 
-            SetupRollAcceptData("<p id= 'RollResultSmallText'>" + result + "</p>", function () {
+            SetupRollAcceptData(result, function () {
                 AddToLog(result);
             });
         });
@@ -9036,7 +9164,7 @@ document.getElementById("moraleRollButton").addEventListener("click", function (
                 else
                     resultText = i18next.t('popups.gm_roll_morale_result_success', { enemyName: gm.activeEnemies[gm.selectedEnemy]['EnemyName'], morale: morale, total: total });
 
-                SetupRollAcceptData("<p id= 'RollResultSmallText'>" + resultText + "</p>", function () {
+                SetupRollAcceptData(resultText, function () {
                     AddToLog(resultText);
                 });
             });
@@ -9389,7 +9517,7 @@ document.getElementById("gmGiveRewardButton").addEventListener("click", function
     var rewards = GetSessionRewards();
     var goldRewardAmount = rewards.gold;
     var xpRewardAmount = rewards.xp;
-    var recapText = document.getElementById('sessionRecap').value.trim().replace(/\n/g, '<br>');
+    var recapText = document.getElementById('sessionRecap').value.trim();
 
     if (recapText == "") {
         NegativeAlert(i18next.t('popups.enter_session_recap_error'));
@@ -9531,7 +9659,7 @@ function rollForSupplies(dice, locationKey) {
             total
         });
 
-        SetupRollAcceptData("<p id= 'RollResultSmallText'>" + logMessage + "</p>", function () {
+        SetupRollAcceptData(logMessage, function () {
             AddToLog(logMessage);
         });
     });
@@ -9601,7 +9729,7 @@ function RollForHirelings(settlementKey, normalRoll, doubleRoll, amountOfDice = 
             result: FormatDictionaryToReadable(hirelingsForHire)
         });
 
-        SetupRollAcceptData("<p id= 'RollResultSmallText'>" + resultString + "</p>", function () {
+        SetupRollAcceptData(resultString, function () {
             AddToLog(resultString);
         });
     });
@@ -9652,12 +9780,7 @@ function ShowPrivacyNotification() {
     const paras = i18next.t("privacy_statement.paragraphs", { returnObjects: true });
     if (paras == null)
         return;
-    var totalString = "";
-    paras.forEach(text => {
-        totalString += text + "<br>";
-    });
-
-    InformationAlert(totalString, null, false);
+    InformationAlert(paras.join("\n"), null, false);
 }
 
 window.onresize = reportWindowSize;

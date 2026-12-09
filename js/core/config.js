@@ -6,7 +6,7 @@
 export const applicationVersion = 28;
 
 //Cache marker only - bump for any file change, independent of the release number
-export const cacheVersion = 76;
+export const cacheVersion = 77;
 
 export const firebaseConfig = {
     apiKey: "AIzaSyDGWUcWtaqo_lxqGol7vXXReHjxLhPrdqE",

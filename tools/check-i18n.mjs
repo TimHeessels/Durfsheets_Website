@@ -1,4 +1,4 @@
-import { readFileSync } from 'fs';
+import { readFileSync, readdirSync } from 'fs';
 
 const root = new URL('..', import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), 'utf8');
@@ -19,7 +19,7 @@ const SOURCES = [
     'js/features/log.js', 'js/features/dice.js', 'js/features/images.js',
     'js/features/character-generator.js', 'js/features/character-sheet.js', 'js/features/character-sheet-pdf.js',
     'js/features/party-drag.js',
-    'js/lib/helpers.js', 'js/lib/dom-helpers.js', 'js/lib/panel-popup.js', 'js/lib/value-controls.js',
+    'js/lib/helpers.js', 'js/lib/dom-helpers.js', 'js/lib/panel-popup.js', 'js/lib/value-controls.js', 'js/lib/rich-text.js',
     'js/core/i18n.js', 'js/offline.js',
 ];
 
@@ -38,6 +38,16 @@ for (const m of html.matchAll(/static-i18n\s*=\s*"([^"]+)"/g)) {
     if (!resolves(m[1])) problems.push({ file: 'index.html', key: m[1], line: lineOf(html, m.index) });
 }
 
+const MARKUP = /<\/?[A-Za-z][^>]*>|&[A-Za-z]+;|&#\d+;/;
+const htmlProblems = [];
+for (const file of readdirSync(new URL('localisation/', root)).filter((f) => f.endsWith('.json'))) {
+    const strings = flatten(JSON.parse(read(`localisation/${file}`)));
+    for (const [key, value] of Object.entries(strings)) {
+        const found = typeof value === 'string' && value.match(MARKUP);
+        if (found) htmlProblems.push({ file: `localisation/${file}`, key, found: found[0] });
+    }
+}
+
 for (const lang of ['nl']) {
     const other = flatten(JSON.parse(read(`localisation/${lang}.json`)));
     const stale = Object.keys(other).filter((k) => !(k in keys));
@@ -47,12 +57,18 @@ for (const lang of ['nl']) {
     for (const k of stale) console.log(`   stale (not in en.json): ${k}`);
 }
 
-if (problems.length === 0) {
-    console.log('OK - every complete localisation key resolves.');
+if (problems.length === 0 && htmlProblems.length === 0) {
+    console.log('OK - every complete localisation key resolves, and no translation contains HTML.');
     process.exit(0);
 }
 
 for (const { file, key, line } of problems)
     console.error(`missing: ${key.padEnd(40)} ${file}:${line}`);
-console.error(`\n${problems.length} unresolved key(s).`);
+if (problems.length > 0)
+    console.error(`\n${problems.length} unresolved key(s).`);
+
+for (const { file, key, found } of htmlProblems)
+    console.error(`html:    ${key.padEnd(40)} ${file} contains ${found}`);
+if (htmlProblems.length > 0)
+    console.error(`\n${htmlProblems.length} translation(s) with HTML. Use \\n for line breaks, **bold** and [label](https://...) instead.`);
 process.exit(1);

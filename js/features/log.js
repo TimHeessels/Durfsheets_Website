@@ -1,164 +1,125 @@
-import { formatTimestamp, FormatListToReadable, LogUpdateToast, NegativeAlert } from '../lib/helpers.js?v=76';
-import { PanelAlert, PanelForm } from '../lib/panel-popup.js?v=76';
-import { ref, push, set, remove, get, serverTimestamp } from '../core/firebase.js?v=76';
-import { fb, session, log, gm } from '../core/state.js?v=76';
+import { formatTimestamp, FormatListToReadable, LogUpdateToast, NegativeAlert } from '../lib/helpers.js?v=77';
+import { PanelAlert, PanelForm } from '../lib/panel-popup.js?v=77';
+import { ref, push, set, remove, get, serverTimestamp } from '../core/firebase.js?v=77';
+import { fb, session, log, gm } from '../core/state.js?v=77';
+import { SetMultilineText } from '../lib/rich-text.js?v=77';
 
-const FullLogWindow = document.getElementById("FullLogWindow");
-export function BuildLog() {
+//Entries from before PlainText were stored as HTML
+function SetEntryText(element, entry) {
+    if (entry['PlainText']) {
+        SetMultilineText(element, entry['Change']);
+        return;
+    }
+    const html = String(entry['Change'] ?? '').replace(/<br\s*\/?>/gi, '\n');
+    SetMultilineText(element, new DOMParser().parseFromString(html, 'text/html').body.textContent);
+}
 
-    FullLogWindow.innerHTML = null;
-    var firstEntry = true;
-    var current = 0;
+function AppendEmptyText(container, text, withSpacing) {
+    if (withSpacing)
+        container.append(document.createElement("br"), document.createElement("br"));
+    container.append(text);
+}
 
-    if (log.logList.length < 1) {
-        FullLogWindow.innerHTML += i18next.t('log_empty_title');
+//Log and recap rows
+function BuildEntryList(container, entries, emptyKey, withUser) {
+    container.replaceChildren();
+    if (entries.length < 1) {
+        AppendEmptyText(container, i18next.t(emptyKey), false);
         return;
     }
 
-    log.logList.forEach(element => {
-        var logEntreeDiv = document.createElement('div');
-        logEntreeDiv.className = 'logEntry' + (firstEntry ? " firstLogEntry" : "");
+    entries.forEach(element => {
+        const entry = document.createElement('div');
+        entry.className = 'ChronicleEntry ChronicleLogEntry';
 
-        var logP = document.createElement('p');
-        logP.innerHTML = element['Change'];
-        logEntreeDiv.appendChild(logP);
+        const text = document.createElement('p');
+        SetEntryText(text, element);
+        entry.appendChild(text);
 
-        var changeP = document.createElement('p');
-        changeP.className = "logEntryDate";
-        changeP.innerHTML = element['Timestamp'] + " - " + element['user'];
-        logEntreeDiv.appendChild(changeP);
+        const meta = document.createElement('span');
+        meta.className = 'ChronicleEntrySource';
+        meta.textContent = withUser && element['user'] ? element['Timestamp'] + " · " + element['user'] : element['Timestamp'];
+        entry.appendChild(meta);
 
-        FullLogWindow.appendChild(logEntreeDiv);
-
-        firstEntry = false;
-        current++;
+        container.appendChild(entry);
     });
+}
+
+const FullLogWindow = document.getElementById("FullLogWindow");
+export function BuildLog() {
+    BuildEntryList(FullLogWindow, log.logList, 'log_empty_title', true);
 }
 
 const FullSessionRecapWindow = document.getElementById("FullSessionRecapWindow");
 export function BuildSessionRecap() {
-    FullSessionRecapWindow.innerHTML = null;
-    var firstEntry = true;
-    var current = 0;
-
-    if (log.sessionRecapList.length < 1) {
-        FullSessionRecapWindow.innerHTML += "<br><br>" + i18next.t('session_empty_title');
-        return;
-    }
-
-    log.sessionRecapList.forEach(element => {
-
-        var logEntreeDiv = document.createElement('div');
-        logEntreeDiv.className = 'logEntry' + (firstEntry ? " firstLogEntry" : "");
-
-        var logP = document.createElement('p');
-        logP.innerHTML = element['Change'];
-        logEntreeDiv.appendChild(logP);
-
-        var changeP = document.createElement('p');
-        changeP.className = "logEntryDate";
-        changeP.innerHTML = element['Timestamp'] + " - " + element['user'];
-        logEntreeDiv.appendChild(changeP);
-
-        FullSessionRecapWindow.appendChild(logEntreeDiv);
-
-
-        firstEntry = false;
-        current++;
-    });
-
-    //Only show 'show more' button when there is actually more to show
-    if (log.sessionRecapList.length < 2)
-        return;
+    BuildEntryList(FullSessionRecapWindow, log.sessionRecapList, 'session_empty_title', false);
 }
 
-const FullRumourWindow = document.getElementById("RumoursLogWindow");
-export function BuildRumoursWindow() {
-    FullRumourWindow.innerHTML = null;
-    var firstEntry = true;
-    var current = 0;
-    var visible = false;
+//World events
+function BuildWorldEventPage(windowId, countId, eventType, emptyKey) {
+    const page = document.getElementById(windowId);
+    page.replaceChildren();
+    var count = 0;
 
     if (gm.worldEvents != null)
-        for (const [key, value] of Object.entries(gm.worldEvents)) {
-            if (value['VisibleToPlayer'] && value['EventType'] == "Rumour") {
-                visible = true;
-                var logEntreeDiv = document.createElement('div');
-                logEntreeDiv.className = 'logEntry' + (firstEntry ? " firstLogEntry" : "");
+        for (const value of Object.values(gm.worldEvents)) {
+            if (!value['VisibleToPlayer'] || value['EventType'] != eventType)
+                continue;
+            count++;
 
-                // newEnemy['EventName'] = eventName;
-                // newEnemy['EventSource'] = "Unknown";
-                // newEnemy['EventType'] = "Unknown";
+            const entry = document.createElement('div');
+            entry.className = 'ChronicleEntry';
 
-                var logP = document.createElement('p');
-                logP.innerHTML = value['EventSource'] + " - " + value['EventName'];
-                logP.style = "font-weight: bold;  margin-bottom: 5px;";
-                logEntreeDiv.appendChild(logP);
+            const name = document.createElement('b');
+            name.textContent = value['EventName'];
+            entry.appendChild(name);
 
-                var changeP = document.createElement('p');
-                changeP.className = "logEntryDate";
-                changeP.innerHTML = value['EventContent'].replace(/\n/g, '<br>');
-                changeP.style = "font-style: italic;  font-size: .8em;";
-                logEntreeDiv.appendChild(changeP);
-                FullRumourWindow.appendChild(logEntreeDiv);
-
-                firstEntry = false;
-                current++;
+            if (value['EventSource']) {
+                const source = document.createElement('span');
+                source.className = 'ChronicleEntrySource';
+                source.textContent = value['EventSource'];
+                entry.appendChild(source);
             }
+
+            if (value['EventContent']) {
+                const content = document.createElement('p');
+                SetMultilineText(content, value['EventContent']);
+                entry.appendChild(content);
+            }
+            page.appendChild(entry);
         }
 
-    if (!visible) {
-        FullRumourWindow.innerHTML += "<br><br>" + i18next.t('rumours_empty_title');
-        return;
-    }
+    if (count == 0)
+        AppendEmptyText(page, i18next.t(emptyKey), false);
+
+    const countBadge = document.getElementById(countId);
+    countBadge.textContent = count;
+    countBadge.style.display = count > 0 ? "" : "none";
+}
+
+export function BuildRumoursWindow() {
+    BuildWorldEventPage("RumoursLogWindow", "RumoursCount", "Rumour", 'rumours_empty_title');
 }
 
 export function BuildQuestsWindow() {
-    document.getElementById('ActiveQuests').innerHTML = null;
-    var visible = false;
-
-    if (gm.worldEvents != null)
-        for (const [key, value] of Object.entries(gm.worldEvents)) {
-            if (value['VisibleToPlayer'] && value['EventType'] == "Quest") {
-                visible = true;
-                var logEntreeDiv = document.createElement('div');
-                logEntreeDiv.style = "margin-top:15px";
-
-                // newEnemy['EventName'] = eventName;
-                // newEnemy['EventSource'] = "Unknown";
-                // newEnemy['EventType'] = "Unknown";
-
-                var logP = document.createElement('p');
-                logP.innerHTML = value['EventSource'] + " - " + value['EventName'];
-                logP.style = "font-weight: bold;  margin-bottom: 5px;";
-                logEntreeDiv.appendChild(logP);
-
-                var changeP = document.createElement('p');
-                changeP.innerHTML = value['EventContent'].replace(/\n/g, '<br>');
-                changeP.style = "font-style: italic;  font-size: .8em;";
-                logEntreeDiv.appendChild(changeP);
-                document.getElementById('ActiveQuests').appendChild(logEntreeDiv);
-
-            }
-        }
-
-    document.getElementById('questPanel').style.display = visible ? "" : "none";
+    BuildWorldEventPage("QuestsWindow", "QuestsCount", "Quest", 'quests_empty_title');
 }
 
-
-
-var listPanelItems = ["FullLogWindow", "FullSessionRecapWindow", "RumoursLogWindow"];
+//Chronicle tabs
+var listPanelItems = ["FullLogWindow", "QuestsWindow", "RumoursLogWindow", "FullSessionRecapWindow", "PartyNotesWindow"];
 listPanelItems.forEach(element => {
-    var toOpen = "open" + element;
-    document.getElementById(toOpen).addEventListener("click", function (event) { SetListPanelButtonActive(element) });
+    document.getElementById("open" + element).addEventListener("click", function () { SetListPanelButtonActive(element) });
 });
 
 //Open log by default
 SetListPanelButtonActive(listPanelItems[0]);
 export function SetListPanelButtonActive(panelToActivate) {
     listPanelItems.forEach(element => {
-        document.getElementById("open" + element).className = "ModuleButton" + (element == panelToActivate ? " selectedButton" : "");
-        document.getElementById(element).style.display = (element == panelToActivate ? "Block" : "None");
+        const isActive = element == panelToActivate;
+        const tab = document.getElementById("open" + element);
+        tab.classList.toggle("isSelected", isActive);
+        tab.setAttribute("aria-selected", isActive);
+        document.getElementById(element).style.display = isActive ? "block" : "none";
     });
 }
 
@@ -168,6 +129,7 @@ export function AddToLog(change) {
         return;
     var newLogEntree = {};
     newLogEntree['Change'] = change;
+    newLogEntree['PlainText'] = true;
     var today = new Date();
     newLogEntree['Timestamp'] = i18next.t('timestamp_log', { date: today.toLocaleDateString(), hour: today.getHours().toString().padStart(2, '0'), minute: today.getMinutes().toString().padStart(2, '0') });
     newLogEntree['user'] = session.user != null ? session.user.displayName : i18next.t('unknown_user');
@@ -188,6 +150,7 @@ export function AddToLog(change) {
 export function AddRecap(change) {
     var newRecapEntree = {};
     newRecapEntree['Change'] = change;
+    newRecapEntree['PlainText'] = true;
     var today = new Date();
     newRecapEntree['Timestamp'] = i18next.t('timestamp_log', { date: today.toLocaleDateString(), hour: today.getHours().toString().padStart(2, '0'), minute: today.getMinutes().toString().padStart(2, '0') });
     const REF = ref(fb.db, "Parties/" + session.currentPartyID + "/SessionRecaps/");
@@ -204,7 +167,7 @@ export function AddRecap(change) {
 }
 
 export function InformationAlert(alertText, title, addToLog = true) {
-    PanelAlert(alertText, { title: title || i18next.t('popups.info_title'), isHtml: true });
+    PanelAlert(alertText, { title: title || i18next.t('popups.info_title') });
     if (addToLog)
         AddToLog(alertText);
 }

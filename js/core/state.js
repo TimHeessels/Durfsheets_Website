@@ -17,6 +17,7 @@ export const session = {
     hasBookKeeper: false,
     hasBookKeeperRef: null,
     gmNotesChangesRef: null,
+    partyNotesChangesRef: null,
     sessionChangesRef: null,
     activeDiceRollChangesRef: null,
     originalTitle: "Durf Sheets",

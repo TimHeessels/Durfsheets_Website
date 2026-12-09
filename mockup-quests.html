@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quests & notes – layout options</title>
+<link href="https://fonts.googleapis.com/css2?family=Kalam&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+@font-face { font-family: DURFont; src: url('fonts/DURFont.otf'); }
+@font-face { font-family: ButtonFont; src: url('fonts/Unageo-Black.ttf'); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #e35262; color: #fff; font-family: Roboto, sans-serif; padding: 30px 40px 120px; }
+h1, h2, h3 { font-family: DURFont; font-weight: normal; }
+h1 { font-size: 2.2em; text-align: center; margin-bottom: 6px; color: #1a1a1a; }
+.intro { text-align: center; max-width: 760px; margin: 0 auto 40px; line-height: 1.4; }
+.option { margin-bottom: 70px; }
+.optionHead { display: flex; gap: 14px; align-items: baseline; margin-bottom: 6px; }
+.optionHead h2 { font-size: 1.6em; color: #1a1a1a; }
+.optionHead span { font-family: ButtonFont; background: #1a1a1a; padding: 4px 10px; border-radius: 4px; }
+.pitch { max-width: 900px; margin-bottom: 18px; line-height: 1.45; opacity: .95; }
+.pitch b { font-weight: 500; }
+.row { display: flex; gap: 30px; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
+.panel { background: #1f1f1f4d; border-radius: 15px; padding: 15px; width: 300px; min-height: 260px; text-align: center; }
+.panel h3 { font-size: 1.5em; margin-bottom: 10px; }
+.btn { font-family: ButtonFont; color: #fff; background: rgba(1,1,1,.4); border: none; padding: 10px 14px; cursor: pointer; font-size: .95em; }
+.btn:hover { background: rgba(1,1,1,.55); }
+.ghost { opacity: .45; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tiles .btn { min-height: 80px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; position: relative; }
+.tiles img { height: 34px; }
+.muted { opacity: .7; font-size: .85em; }
+
+/*Option A*/
+.ledger { text-align: left; position: relative; }
+.ledger ul { list-style: none; max-height: 196px; overflow: hidden; }
+.ledger li { border-top: 1px solid rgba(255,255,255,.2); }
+.ledger li:first-child { border-top: none; }
+.ledger summary { list-style: none; cursor: pointer; padding: 8px 4px; display: flex; gap: 8px; align-items: center; }
+.ledger summary::-webkit-details-marker { display: none; }
+.ledger summary::before { content: '▸'; opacity: .6; transition: transform .15s; }
+.ledger details[open] summary::before { transform: rotate(90deg); }
+.ledger .t { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+.ledger .src { font-size: .75em; opacity: .7; white-space: nowrap; }
+.ledger details p { font-style: italic; font-size: .85em; padding: 0 4px 10px 22px; }
+.ledger.expanded ul { max-height: none; }
+.ledgerFade { height: 30px; margin-top: -30px; position: relative; background: linear-gradient(transparent, #a8424e); pointer-events: none; }
+.ledger.expanded .ledgerFade { display: none; }
+.more { display: block; margin: 8px auto 0; font-size: .8em; }
+
+/*Option B*/
+.board { width: 100%; max-width: 1300px; background: #5b2a30; border-radius: 15px; padding: 18px 20px 24px;
+  background-image: radial-gradient(rgba(0,0,0,.18) 1px, transparent 1px); background-size: 8px 8px; }
+.boardTop { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.boardTop h3 { font-size: 1.5em; }
+.legend { display: flex; gap: 14px; font-size: .8em; align-items: center; }
+.legend i { display: inline-block; width: 12px; height: 12px; margin-right: 5px; vertical-align: -1px; }
+.pins { display: flex; gap: 18px; overflow-x: auto; padding: 10px 4px 14px; scroll-snap-type: x mandatory; }
+.note { scroll-snap-align: start; flex: 0 0 200px; min-height: 170px; color: #2b2015; padding: 22px 14px 14px; font-family: Kalam, cursive;
+  box-shadow: 0 4px 8px rgba(0,0,0,.35); position: relative; transform: rotate(var(--r, -1deg)); }
+.note::before { content: ''; position: absolute; top: 6px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff8a8a, #8c1a1a); box-shadow: 0 2px 2px rgba(0,0,0,.4); }
+.note h4 { font-family: Kalam, cursive; font-size: 1.1em; line-height: 1.15; margin-bottom: 4px; }
+.note .from { font-size: .8em; opacity: .7; margin-bottom: 6px; }
+.note p { font-size: .95em; line-height: 1.2; }
+.note.quest { background: #f1e3c3; }
+.note.rumour { background: #d9d2c2; }
+.note.rumour h4::before { content: '“'; }
+.note.rumour h4::after { content: '”'; }
+.note.player { background: #fff59a; }
+.note.add { background: transparent; border: 2px dashed rgba(255,255,255,.5); box-shadow: none; color: #fff; transform: none;
+  display: flex; align-items: center; justify-content: center; cursor: pointer; font-family: ButtonFont; }
+.note.add::before { display: none; }
+.note textarea { width: 100%; height: 110px; background: transparent; border: none; resize: none; font: inherit; color: inherit; outline: none; }
+.note .x { position: absolute; top: 4px; right: 8px; cursor: pointer; opacity: .5; font-family: Roboto; }
+
+/*Option C*/
+.badge { position: absolute; top: 6px; right: 8px; background: #fff; color: #5b2a30; border-radius: 10px; font-size: .75em; padding: 2px 7px; font-family: Roboto; font-weight: 500; }
+.shell { position: relative; width: 100%; max-width: 1300px; height: 470px; overflow: hidden; border-radius: 15px; background: rgba(0,0,0,.08); }
+.shell .row { padding: 24px; }
+.drawer { position: absolute; top: 0; right: 0; bottom: 0; width: 460px; background: #2a1316; box-shadow: -8px 0 20px rgba(0,0,0,.4);
+  transform: translateX(105%); transition: transform .3s ease; display: flex; flex-direction: column; }
+.shell.open .drawer { transform: none; }
+.drawerTitle { background: #000; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+.drawerTitle h3 { font-size: 1.3em; }
+.tabs { display: flex; }
+.tabs button { flex: 1; font-family: ButtonFont; background: none; color: #fff; border: none; border-bottom: 3px solid transparent; padding: 10px; cursor: pointer; opacity: .6; }
+.tabs button.on { border-color: #e35262; opacity: 1; }
+.tabBody { flex: 1; overflow: auto; padding: 14px 18px; display: none; }
+.tabBody.on { display: block; }
+.entry { padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.12); }
+.entry b { font-weight: 500; }
+.entry .src { font-size: .8em; opacity: .65; display: block; margin: 2px 0 4px; }
+.entry p { font-style: italic; font-size: .9em; opacity: .9; }
+.editor { background: #fff; color: #222; min-height: 280px; padding: 12px; border-radius: 4px; outline: none; line-height: 1.4; font-size: .92em; }
+.editorBar { font-size: .75em; opacity: .7; margin: 6px 0 10px; }
+
+/*Option D*/
+.tracker { width: 100%; max-width: 1300px; display: grid; grid-template-columns: 340px 1fr; background: #1f1f1f4d; border-radius: 15px; overflow: hidden; min-height: 380px; }
+.trackList { background: rgba(0,0,0,.2); padding: 12px 0; }
+.trackList h3 { font-size: 1.3em; padding: 0 16px 8px; }
+.filter { display: flex; gap: 6px; padding: 0 16px 10px; }
+.filter button { font-size: .75em; padding: 5px 9px; }
+.filter .on { background: #000; }
+.qRow { display: flex; gap: 10px; align-items: center; padding: 10px 16px; cursor: pointer; border-left: 4px solid transparent; }
+.qRow:hover { background: rgba(255,255,255,.06); }
+.qRow.sel { background: rgba(255,255,255,.12); border-left-color: #fff; }
+.qRow .dot { width: 10px; height: 10px; border-radius: 50%; background: #ffd36b; flex: none; }
+.qRow.done .dot { background: #7fd18b; }
+.qRow.done .t { text-decoration: line-through; opacity: .6; }
+.qRow .t { flex: 1; font-weight: 500; font-size: .92em; }
+.qRow .n { font-size: .75em; opacity: .7; }
+.detail { padding: 20px 26px; display: flex; flex-direction: column; }
+.detail h3 { font-size: 1.6em; }
+.detail .src { opacity: .75; margin: 2px 0 12px; }
+.gmText { background: rgba(0,0,0,.25); border-left: 3px solid #f1e3c3; padding: 10px 14px; font-style: italic; margin-bottom: 14px; }
+.gmText small { display: block; font-style: normal; opacity: .6; font-size: .75em; margin-bottom: 4px; }
+.thread { flex: 1; display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.msg { display: flex; gap: 10px; align-items: flex-start; }
+.av { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .75em; font-weight: 500; flex: none; }
+.msg div { background: rgba(255,255,255,.12); padding: 7px 11px; border-radius: 0 10px 10px 10px; font-size: .9em; line-height: 1.35; }
+.msg div small { display: block; opacity: .6; font-size: .75em; }
+.composer { display: flex; gap: 8px; }
+.composer input { flex: 1; padding: 10px; border: none; font: inherit; }
+.detailFoot { display: flex; justify-content: space-between; margin-top: 12px; align-items: center; }
+</style>
+</head>
+<body>
+
+<h1>Quests, rumours &amp; party notes</h1>
+<p class="intro">Four directions. Each one is a different idea, not a variation on the others.
+Everything is clickable where it matters. The panels next to them are stand-ins.</p>
+
+<!--Option A-->
+<section class="option">
+  <div class="optionHead"><span>A</span><h2>Compact ledger</h2></div>
+  <p class="pitch">The smallest change. Same panel, same place. <b>Titles only</b>, one line each with the giver beside it;
+    click a quest to read its text. A fade and a <b>"+3 more"</b> button show there is more. No player notes:
+    those would go somewhere else (B, C or D).</p>
+  <div class="row">
+    <div class="panel ghost"><h3>Party's light dice</h3><p class="muted">…</p></div>
+    <div class="panel ghost"><h3>Bobcats</h3><p class="muted">…</p></div>
+    <div class="panel ledger" id="ledger">
+      <h3>Active quests</h3>
+      <ul id="ledgerList"></ul>
+      <div class="ledgerFade"></div>
+      <button class="btn more" id="ledgerMore"></button>
+    </div>
+  </div>
+</section>
+
+<!--Option B-->
+<section class="option">
+  <div class="optionHead"><span>B</span><h2>Quest board</h2></div>
+  <p class="pitch">Change the design completely: a <b>full-width tavern board</b> under the overview panels, replacing the quest panel.
+    GM quests are parchment, rumours are grey slips, and <b>anyone can pin a yellow note</b>. The board scrolls sideways,
+    so it never runs out of room. Players get notes without touching the GM's text. In the sidebar it would shrink
+    to a single "Board (9)" tile.</p>
+  <div class="row">
+    <div class="board">
+      <div class="boardTop">
+        <h3>Notice board</h3>
+        <div class="legend"><span><i style="background:#f1e3c3"></i>Quest</span><span><i style="background:#d9d2c2"></i>Rumour</span><span><i style="background:#fff59a"></i>Player note</span></div>
+      </div>
+      <div class="pins" id="pins"></div>
+    </div>
+  </div>
+</section>
+
+<!--Option C-->
+<section class="option">
+  <div class="optionHead"><span>C</span><h2>Journal tile + drawer</h2></div>
+  <p class="pitch">The quest panel goes away. The party panel gets a <b>Journal</b> tile with a count badge, and it opens a
+    <b>side drawer</b> with three tabs: Quests, Rumours and <b>Party notes</b> (a shared editor everyone can write in).
+    The overview gets tidier, rumours move out of the log, and the drawer works the same from the sidebar
+    while a character is open.</p>
+  <div class="shell" id="shell">
+    <div class="row">
+      <div class="panel ghost"><h3>Party's light dice</h3><p class="muted">…</p></div>
+      <div class="panel">
+        <h3>Bobcats</h3>
+        <div class="tiles">
+          <button class="btn"><img src="SVG/meeple.svg" alt="">Add character</button>
+          <button class="btn"><img src="SVG/envelope.svg" alt="">Invite players</button>
+          <button class="btn"><img src="SVG/three-friends.svg" alt="">Settings</button>
+          <button class="btn"><img src="SVG/ringmaster.svg" alt="">GM tools</button>
+          <button class="btn" id="journalBtn" style="grid-column: span 2"><img src="SVG/scroll-quill.svg" alt="">Journal<span class="badge">7</span></button>
+        </div>
+      </div>
+      <div class="panel ghost"><h3>Users active</h3><p class="muted">…</p></div>
+    </div>
+    <aside class="drawer">
+      <div class="drawerTitle"><h3>Journal</h3><button class="btn" id="closeDrawer">✕</button></div>
+      <div class="tabs">
+        <button data-tab="q" class="on">Quests</button><button data-tab="r">Rumours</button><button data-tab="n">Party notes</button>
+      </div>
+      <div class="tabBody on" data-body="q" id="drawerQuests"></div>
+      <div class="tabBody" data-body="r" id="drawerRumours"></div>
+      <div class="tabBody" data-body="n">
+        <div class="editorBar">Shared with the whole party · last edit by Sanne, 2 min ago</div>
+        <div class="editor" contenteditable="true">
+          <b>People</b><br>• Knife Man – shady, but pays. Don't ask what's in the sausages.<br>• Throcite owes us a favour after the forge fire.<br><br>
+          <b>Places</b><br>• Soot House: entrance behind the tannery.<br>• Mine shaft 3 is flooded below level 2.<br><br>
+          <b>To do</b><br>• Buy rope before going back down.
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!--Option D-->
+<section class="option">
+  <div class="optionHead"><span>D</span><h2>Quest tracker with player notes</h2></div>
+  <p class="pitch">Treat quests as things the party <b>works on</b>. A full-width tracker: a list with an Active/Done filter,
+    and a detail pane with the GM's text at the top and a <b>short thread of player notes</b> below it. Players can
+    mark a quest done, and the GM can reopen it. The notes stay attached to the quest they belong to.</p>
+  <div class="row">
+    <div class="tracker">
+      <div class="trackList">
+        <h3>Quests</h3>
+        <div class="filter"><button class="btn on" data-f="active">Active</button><button class="btn" data-f="done">Done</button><button class="btn" data-f="all">All</button></div>
+        <div id="trackRows"></div>
+      </div>
+      <div class="detail" id="detail"></div>
+    </div>
+  </div>
+</section>
+
+<script>
+//Mock data
+const quests = [
+  { t: "Adamantite Hunt", s: "Throcite, Smith of the Soot House", d: "Pays double for raw adamantite and tools.", done: false,
+    notes: [["Sanne", "#ffd36b", "There's a vein in shaft 3, but it's flooded."], ["Tim", "#8fd3ff", "Ask Throcite if a pick counts as a tool."]] },
+  { t: "Knife Man's Meats", s: "Knife Man", d: "Find him some delicacies.", done: false, notes: [["Joris", "#b5f5a8", "Owlbear steak?"]] },
+  { t: "Masked One's Rash", s: "Fungi", d: "Get it checked out.", done: false, notes: [] },
+  { t: "The Drowned Bell", s: "Harbour Master Elke", d: "Something rings beneath the harbour at low tide. Find it and silence it.", done: false, notes: [] },
+  { t: "Missing Apprentice", s: "Guild of Lamplighters", d: "Wick went into the sewers three nights ago with a full lantern.", done: false,
+    notes: [["Sanne", "#ffd36b", "Found his lantern near the grate at Fishgate."]] },
+  { t: "Debt to the Ferryman", s: "Old Grete", d: "Return the silver coin before the next new moon.", done: false, notes: [] },
+  { t: "Rats in the Cellar", s: "The Gilded Goose", d: "Clear the cellar. Free ale for a week.", done: true, notes: [["Joris", "#b5f5a8", "They were not rats."]] },
+];
+const rumours = [
+  { t: "The old mill burns blue at night", s: "Overheard at the Goose" },
+  { t: "The Duke's son never came back from the hunt", s: "Street urchin" },
+];
+
+//Option A
+const ledgerList = document.getElementById('ledgerList');
+const active = quests.filter(q => !q.done);
+active.forEach(q => {
+  const li = document.createElement('li');
+  li.innerHTML = `<details><summary><span class="t"></span><span class="src"></span></summary><p></p></details>`;
+  li.querySelector('.t').textContent = q.t;
+  li.querySelector('.src').textContent = q.s.split(',')[0];
+  li.querySelector('p').textContent = q.d;
+  li.title = q.s + ' – ' + q.t;
+  ledgerList.appendChild(li);
+});
+const ledger = document.getElementById('ledger');
+const ledgerMore = document.getElementById('ledgerMore');
+const hidden = active.length - 4;
+ledgerMore.textContent = `+${hidden} more`;
+ledgerMore.onclick = () => {
+  const open = ledger.classList.toggle('expanded');
+  ledgerMore.textContent = open ? 'Show less' : `+${hidden} more`;
+};
+
+//Option B
+const pins = document.getElementById('pins');
+const rot = () => (Math.random() * 4 - 2).toFixed(1) + 'deg';
+function MakeNote(cls, title, from, text) {
+  const n = document.createElement('div');
+  n.className = 'note ' + cls;
+  n.style.setProperty('--r', rot());
+  n.innerHTML = `<h4></h4><div class="from"></div><p></p>`;
+  n.querySelector('h4').textContent = title;
+  n.querySelector('.from').textContent = from;
+  n.querySelector('p').textContent = text;
+  return n;
+}
+active.forEach(q => pins.appendChild(MakeNote('quest', q.t, q.s, q.d)));
+rumours.forEach(r => pins.appendChild(MakeNote('rumour', r.t, r.s, '')));
+pins.appendChild(MakeNote('player', 'Remember!', 'Sanne', 'Buy rope before we go back down the mine.'));
+const addNote = document.createElement('div');
+addNote.className = 'note add';
+addNote.textContent = '+ Pin a note';
+addNote.onclick = () => {
+  const n = document.createElement('div');
+  n.className = 'note player';
+  n.style.setProperty('--r', rot());
+  n.innerHTML = `<span class="x">✕</span><div class="from">You</div><textarea placeholder="Write something…"></textarea>`;
+  n.querySelector('.x').onclick = () => n.remove();
+  pins.insertBefore(n, addNote);
+  n.querySelector('textarea').focus();
+};
+pins.appendChild(addNote);
+
+//Option C
+const shell = document.getElementById('shell');
+document.getElementById('journalBtn').onclick = () => shell.classList.add('open');
+document.getElementById('closeDrawer').onclick = () => shell.classList.remove('open');
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x == b));
+  document.querySelectorAll('.tabBody').forEach(x => x.classList.toggle('on', x.dataset.body == b.dataset.tab));
+});
+function FillEntries(el, list) {
+  list.forEach(q => {
+    const e = document.createElement('div');
+    e.className = 'entry';
+    e.innerHTML = `<b></b><span class="src"></span><p></p>`;
+    e.querySelector('b').textContent = q.t;
+    e.querySelector('.src').textContent = q.s;
+    e.querySelector('p').textContent = q.d || '';
+    el.appendChild(e);
+  });
+}
+FillEntries(document.getElementById('drawerQuests'), active);
+FillEntries(document.getElementById('drawerRumours'), rumours);
+
+//Option D
+let filter = 'active', selected = 0;
+const trackRows = document.getElementById('trackRows');
+const detail = document.getElementById('detail');
+function RenderTracker() {
+  trackRows.innerHTML = '';
+  quests.forEach((q, i) => {
+    if (filter == 'active' && q.done || filter == 'done' && !q.done) return;
+    const r = document.createElement('div');
+    r.className = 'qRow' + (q.done ? ' done' : '') + (i == selected ? ' sel' : '');
+    r.innerHTML = `<span class="dot"></span><span class="t"></span><span class="n"></span>`;
+    r.querySelector('.t').textContent = q.t;
+    r.querySelector('.n').textContent = q.notes.length ? '💬 ' + q.notes.length : '';
+    r.onclick = () => { selected = i; RenderTracker(); };
+    trackRows.appendChild(r);
+  });
+  const q = quests[selected];
+  detail.innerHTML = `<h3></h3><div class="src"></div>
+    <div class="gmText"><small>From the GM</small><span></span></div>
+    <div class="thread"></div>
+    <div class="composer"><input placeholder="Add a note for the party…"><button class="btn">Add</button></div>
+    <div class="detailFoot"><span class="muted">Visible to everyone in the party</span><button class="btn" id="doneBtn"></button></div>`;
+  detail.querySelector('h3').textContent = q.t;
+  detail.querySelector('.src').textContent = q.s;
+  detail.querySelector('.gmText span').textContent = q.d;
+  const thread = detail.querySelector('.thread');
+  if (!q.notes.length) thread.innerHTML = '<p class="muted">No notes yet.</p>';
+  q.notes.forEach(([who, col, text]) => {
+    const m = document.createElement('div');
+    m.className = 'msg';
+    m.innerHTML = `<span class="av" style="background:${col};color:#222"></span><div><small></small><span></span></div>`;
+    m.querySelector('.av').textContent = who[0];
+    m.querySelector('small').textContent = who;
+    m.querySelector('div span').textContent = text;
+    thread.appendChild(m);
+  });
+  const input = detail.querySelector('input');
+  const add = () => { if (input.value.trim()) { q.notes.push(['You', '#ffffff', input.value.trim()]); RenderTracker(); } };
+  detail.querySelector('.composer button').onclick = add;
+  input.onkeydown = e => { if (e.key == 'Enter') add(); };
+  const doneBtn = document.getElementById('doneBtn');
+  doneBtn.textContent = q.done ? 'Reopen' : 'Mark done ✓';
+  doneBtn.onclick = () => { q.done = !q.done; RenderTracker(); };
+}
+document.querySelectorAll('.filter button').forEach(b => b.onclick = () => {
+  filter = b.dataset.f;
+  document.querySelectorAll('.filter button').forEach(x => x.classList.toggle('on', x == b));
+  RenderTracker();
+});
+RenderTracker();
+</script>
+</body>
+</html>

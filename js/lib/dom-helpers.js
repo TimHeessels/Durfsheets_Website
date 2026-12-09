@@ -1,4 +1,4 @@
-import { SafeParseInt } from './helpers.js?v=76';
+import { SafeParseInt } from './helpers.js?v=77';
 
 
 //Search update
@@ -46,4 +46,26 @@ export function inc(element, event) {
 
 export function dec(element, event) {
     stepAmount(element, -1, event);
+}
+
+//Element builders
+export function CreateElement(tag, className = '', text = null) {
+    const element = document.createElement(tag);
+    if (className)
+        element.className = className;
+    if (text != null)
+        element.textContent = text;
+    return element;
+}
+
+export function CreateIcon(iconClass) {
+    const icon = CreateElement('i', iconClass);
+    icon.setAttribute('aria-hidden', 'true');
+    return icon;
+}
+
+export function CreateIconText(iconClass, text, className = '') {
+    const element = CreateElement('span', className);
+    element.append(CreateIcon(iconClass), ' ' + text);
+    return element;
 }

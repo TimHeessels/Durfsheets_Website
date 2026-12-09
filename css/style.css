@@ -211,58 +211,344 @@ h3 {
     width: 300px;
 }
 
-.lightAmountOverview {
-    margin: 9px;
-    font-size: 1.2em;
-}
-
-#LightDiceVisuals {
-    display: flex;
-    justify-content: center;
-    gap: 15px;
-    margin: 10px;
-}
-
-.lightDiceState {
-    flex: 1 1 0;
-    min-width: 0;
-}
-
-.lightDiceState .lightAmountOverview {
-    margin: 9px 0;
-    white-space: nowrap;
-}
-
-.LightDiceSummary {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: baseline;
-    gap: 0px 14px;
-}
-
-#LightDiceExemptText {
-    margin: 9px 0;
-    opacity: .75;
-    cursor: help;
-}
-
-#currentLightAmount {
-    cursor: help;
-}
-
 .NameListTooltipRow {
     display: flex;
     justify-content: space-between;
     gap: 16px;
 }
 
-/*Party menu*/
-.PartyMenuButtons {
+.NameListTooltipRow.isCurrent {
+    font-weight: bold;
+}
+
+.NameListTooltipTitle {
+    display: block;
+}
+
+.NameListTooltipRow + .NameListTooltipTitle {
+    margin-top: 6px;
+}
+
+/*Party bar*/
+.PartyBar {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1100px;
+    margin: 0px auto;
+    padding: 12px 18px;
+    align-items: center;
+    gap: 16px;
+    background: #1f1f1f4d;
+    border-radius: 15px;
+    flex-wrap: wrap;
+}
+
+.PartyMenu {
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.PartyMenuButton {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0px;
+    border: none;
+    background: none;
+    color: white;
+    cursor: pointer;
+}
+
+.PartyMenuButton h2 {
+    margin: 0px;
+    font-size: 1.8em;
+    text-align: left;
+}
+
+.PartyMenuButton i {
+    font-size: .8em;
+    transition: transform .2s;
+}
+
+.PartyMenu.isOpen .PartyMenuButton i {
+    transform: rotate(180deg);
+}
+
+.PartyMenuList {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0px;
+    z-index: 50;
+    min-width: 230px;
+    padding: 6px;
+    background: #1a1a1a;
+    border-radius: 8px;
+    box-shadow: 0px 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+.PartyMenu.isOpen .PartyMenuList {
+    display: block;
+}
+
+.PartyMenuList button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 6px;
+    background: none;
+    color: white;
+    font-family: ButtonFont;
+    font-size: 1em;
+    text-align: left;
+    cursor: pointer;
+}
+
+.PartyMenuList button:hover,
+.PartyMenuList button:focus-visible {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.PartyMenuList img {
+    height: 22px;
+}
+
+.PartyMenuDivider {
+    margin: 6px 4px;
+    border: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.PartyBarUsers {
+    flex: 1 1 auto;
+    min-width: 0px;
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
+    padding-left: 8px;
+}
+
+.PartyBarUsers .active-user-wrapper {
+    margin: 0px 0px 0px -8px;
+}
+
+.PartyBarLight {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.LightDiceCount {
+    font-family: DURFont;
+    font-size: 2.6em;
+    white-space: nowrap;
+    cursor: help;
+}
+
+.LightDiceCount i {
+    font-size: .55em;
+    vertical-align: middle;
+}
+
+.PartyBarLight[data-light-level="dark"] .LightDiceCount {
+    opacity: .5;
+}
+
+.PartyBarLight[data-light-level="bright"] .LightDiceCount i {
+    color: #ffe39a;
+}
+
+.PartyBarDivider {
+    align-self: stretch;
+    width: 2px;
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.LightLevelInfo {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    text-align: left;
+    cursor: help;
+}
+
+.LightLevelName {
+    font-family: ButtonFont;
+    font-size: 18px;
+    white-space: nowrap;
+}
+
+.LightLevelHint {
+    font-size: 14px;
+    opacity: .75;
+    white-space: nowrap;
+}
+
+.ModuleButton.PartyBarRoll {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/*Chronicle*/
+.Chronicle {
+    box-sizing: border-box;
+    grid-template-columns: 220px minmax(0px, 1fr);
+    width: 100%;
+    max-width: 1100px;
+    margin: 50px auto 0px;
+    overflow: hidden;
+    text-align: left;
+    background: #1f1f1f4d;
+    border-radius: 15px;
+}
+
+.ChronicleRail {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 0px;
+    background: rgba(0, 0, 0, 0.25);
+}
+
+.ChronicleTab {
+    display: flex;
+    align-items: center;
     gap: 10px;
-    justify-content: center;
+    padding: 12px 18px;
+    border: none;
+    background: none;
+    color: white;
+    font-family: ButtonFont;
+    font-size: 1em;
+    text-align: left;
+    opacity: .65;
+    cursor: pointer;
+}
+
+.ChronicleTab:hover {
+    opacity: .9;
+}
+
+.ChronicleTab.isSelected {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.08);
+    cursor: default;
+}
+
+.ChronicleTab img {
+    height: 22px;
+}
+
+.ChronicleCount {
+    margin-left: auto;
+    padding: 1px 7px;
+    border-radius: 8px;
+    background: white;
+    color: #8a2b3a;
+    font-family: "Roboto";
+    font-size: .75em;
+}
+
+.ChronicleCount:empty {
+    display: none;
+}
+
+.ChronicleContent {
+    height: 460px;
+    padding: 18px 24px;
+    overflow: auto;
+}
+
+.ChronicleEntry {
+    padding: 10px 0px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.ChronicleEntry:first-child {
+    padding-top: 0px;
+}
+
+.ChronicleEntry:last-child {
+    border-bottom: none;
+}
+
+.ChronicleEntry b {
+    display: block;
+}
+
+.ChronicleEntrySource {
+    font-size: .8em;
+    opacity: .7;
+}
+
+.ChronicleEntry p {
+    margin-top: 4px;
+    font-style: italic;
+    font-size: .9em;
+}
+
+.ChronicleLogEntry {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+}
+
+.ChronicleLogEntry p {
+    flex: 1 1 auto;
+    min-width: 0px;
+    margin: 0px;
+    font-style: normal;
+    font-size: 1em;
+    line-height: 1.35;
+    overflow-wrap: break-word;
+}
+
+.ChronicleLogEntry .ChronicleEntrySource {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+@media only screen and (max-width: 700px) {
+    .ChronicleLogEntry {
+        flex-direction: column;
+        gap: 2px;
+    }
+}
+
+.PartyNotesGroup {
+    background: white;
+    color: black;
+}
+
+.PartyNotesGroup .NotesEditorWrap .ql-container.ql-snow {
+    min-height: 260px;
+}
+
+@media only screen and (max-width: 700px) {
+    .Chronicle {
+        grid-template-columns: minmax(0px, 1fr);
+    }
+
+    .ChronicleRail {
+        flex-direction: row;
+        overflow-x: auto;
+        padding: 0px;
+    }
+
+    .ChronicleTab {
+        flex: 0 0 auto;
+    }
+}
+
+.PartyNotesHint {
+    margin: 0px;
+    padding: 0px 20px 14px;
+    font-size: .85em;
+    color: #6b6b6b;
 }
 
 /*Settings panel*/
@@ -304,10 +590,6 @@ a.BlockButton {
 
 .ItemStatGroup h4 + .GuideSteps {
     border-top: none;
-}
-
-.lightDiceImage {
-    width: 60px;
 }
 
 .active-user-wrapper {
@@ -743,22 +1025,6 @@ input[type="radio"]:checked+.skill-button {
     margin-bottom: 20px;
 }
 
-.logEntry {
-    cursor: help;
-    max-width: 500px;
-    text-align: left;
-    background: #6d6d6d75;
-    border-radius: 15px;
-    padding: 5px;
-    margin: 5px auto;
-    overflow-wrap: break-word;
-}
-
-.firstLogEntry {
-    font-size: 1.3em;
-    max-width: 750px;
-}
-
 .tooltip {
     position: relative;
 }
@@ -797,19 +1063,6 @@ input[type="radio"]:checked+.skill-button {
 
 .tooltip:hover .tooltiptext {
     visibility: visible;
-}
-
-.logEntryDate {
-    opacity: 0;
-    transition: opacity 0.3s ease, max-height 0.3s ease;
-    max-height: 0;
-    overflow: hidden;
-}
-
-.logEntry:hover .logEntryDate {
-    display: block;
-    opacity: 1;
-    max-height: 100px;
 }
 
 .editable {
@@ -1570,47 +1823,50 @@ body.sideBarCompact #SideBarPartyInfo {
     margin-bottom: 20px;
 }
 
-body.sideBarCompact #BasicPartyInfo {
-    width: 100%;
+body.sideBarCompact .PartyBar {
+    width: 250px;
+    padding: 10px 12px;
+    gap: 10px;
 }
 
-body.sideBarCompact #BasicPartyInfo > .roundedPanel:not(#LightDicePanel) {
+body.sideBarCompact .PartyBar:not(.hasLight) {
+    display: none !important;
+}
+
+body.sideBarCompact #PartyMenu,
+body.sideBarCompact #ActiveUsers {
     display: none;
 }
 
-body.sideBarCompact #LightDicePanel {
-    width: 250px;
-    padding: 10px;
-    box-sizing: border-box;
+body.sideBarCompact .PartyBarLight {
+    flex: 1 1 auto;
+    gap: 10px;
 }
 
-body.sideBarCompact #LightDicePanel h2 {
-    font-size: 1.1em;
-    margin: 0px 0px 4px;
+body.sideBarCompact .LightDiceCount {
+    font-size: 1.8em;
 }
 
-body.sideBarCompact #LightDicePanel .lightAmountOverview {
-    margin: 4px 0px;
-    font-size: 1em;
+body.sideBarCompact .LightLevelInfo {
+    flex: 1 1 auto;
+    min-width: 0px;
 }
 
-body.sideBarCompact #LightDiceVisuals {
-    gap: 6px;
-    margin: 6px 0px;
+body.sideBarCompact .LightLevelName {
+    font-size: 14px;
 }
 
-body.sideBarCompact #LightDicePanel .lightDiceImage {
-    width: 32px;
+body.sideBarCompact .LightLevelHint {
+    font-size: 12px;
 }
 
-body.sideBarCompact #LightDicePanel .lightDiceState p {
-    font-size: .8em;
-    margin: 2px 0px;
+body.sideBarCompact .ModuleButton.PartyBarRoll {
+    min-height: 44px;
+    padding: 0px 12px;
 }
 
-body.sideBarCompact #LightDiceExemptText {
-    font-size: .8em;
-    margin: 6px 0px;
+body.sideBarCompact .PartyBarRoll span {
+    display: none;
 }
 
 .PetButton {
@@ -4214,14 +4470,14 @@ div.OverflowScroll {
     border-bottom: 1px solid #d5d5d5;
 }
 
-:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar).ql-toolbar.ql-snow {
+:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar, #partyNoteToolbar).ql-toolbar.ql-snow {
     border: none;
     border-bottom: 1px solid #d5d5d5;
     padding: 12px;
     font-family: ButtonFont;
 }
 
-:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar).ql-toolbar.ql-snow .ql-formats {
+:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar, #partyNoteToolbar).ql-toolbar.ql-snow .ql-formats {
     margin: 0px;
 }
 
@@ -4230,7 +4486,7 @@ div.OverflowScroll {
     border: 2px solid black;
 }
 
-:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar) button {
+:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar, #partyNoteToolbar) button {
     float: none;
     width: 40px;
     height: 36px;
@@ -4241,17 +4497,17 @@ div.OverflowScroll {
     cursor: pointer;
 }
 
-:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar) button + button {
+:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar, #partyNoteToolbar) button + button {
     border-left: 1px solid #d5d5d5;
 }
 
-:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar) button svg {
+:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar, #partyNoteToolbar) button svg {
     float: none;
     height: 18px;
 }
 
-:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar) .ValueSegmented button,
-:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar) .ql-clearformat {
+:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar, #partyNoteToolbar) .ValueSegmented button,
+:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar, #partyNoteToolbar) .ql-clearformat {
     width: auto;
     padding: 0px 14px;
     font-family: ButtonFont;
@@ -4259,26 +4515,26 @@ div.OverflowScroll {
     text-transform: uppercase;
 }
 
-:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar) .ValueSegmented button + button {
+:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar, #partyNoteToolbar) .ValueSegmented button + button {
     border-left: 2px solid black;
 }
 
-:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar) button:hover {
+:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar, #partyNoteToolbar) button:hover {
     background-color: #f3f3f0;
     color: black;
 }
 
-:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar) button.ql-active,
-:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar) .ValueSegmented button[aria-pressed="true"] {
+:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar, #partyNoteToolbar) button.ql-active,
+:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar, #partyNoteToolbar) .ValueSegmented button[aria-pressed="true"] {
     background-color: #6b6b6b;
     color: white;
 }
 
-:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar) button.ql-active .ql-stroke {
+:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar, #partyNoteToolbar) button.ql-active .ql-stroke {
     stroke: white;
 }
 
-:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar) button.ql-active .ql-fill {
+:is(#characterNoteToolbar, #enemyNoteToolbar, #gmNoteToolbar, #partyNoteToolbar) button.ql-active .ql-fill {
     fill: white;
 }
 
@@ -4291,6 +4547,17 @@ div.OverflowScroll {
     border: 2px solid black;
     resize: vertical;
     overflow: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.NotesEditorWrap .ql-editor {
+    flex: 1 1 auto;
+    cursor: text;
+}
+
+.NotesEditorWrap .ql-editor.ql-blank:focus::before {
+    display: none;
 }
 
 #GMnote-editor-container.ql-container.ql-snow {

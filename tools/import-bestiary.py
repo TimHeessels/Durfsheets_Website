@@ -317,7 +317,7 @@ def EntryFromPdf(entry):
             lines.extend(paragraph['table'])
             continue
         text = ToMarkdown(paragraph['segments'])
-        prefix = {0: '', 1: '• ', 2: '&emsp;◦ '}[paragraph['level']]
+        prefix = {0: '', 1: '• ', 2: ' ◦ '}[paragraph['level']]
         lines.append(prefix + text)
     flavor = JoinLines(entry['flavor']) or entry['groupFlavor']
     return {'name': entry['name'], 'page': entry['page'], 'flavor': flavor,
@@ -337,13 +337,13 @@ def Description(entry):
     attacks = [p for p in entry['paragraphs'] if p.startswith('**Attacks:**')]
     rest = [p for p in entry['paragraphs'] if p not in attacks]
     if attacks:
-        parts.append('<br>'.join(attacks))
+        parts.append('\n'.join(attacks))
     if rest:
         text = rest[0]
         for paragraph in rest[1:]:
-            text += ('<br><br>' if TABLE_HEADER_RE.match(paragraph) else '<br>') + paragraph
+            text += ('\n\n' if TABLE_HEADER_RE.match(paragraph) else '\n') + paragraph
         parts.append(text)
-    return '<br><br>'.join(parts)
+    return '\n\n'.join(parts)
 
 
 #Overrides
@@ -430,7 +430,7 @@ def main():
     if dump:
         for entry in entries:
             print(f"== {entry['name']} (p. {entry['page']}) {entry['stats']}")
-            print(Description(entry).replace('<br>', '\n'))
+            print(Description(entry))
             print()
 
     pages = sorted({e['page'] for e in entries})

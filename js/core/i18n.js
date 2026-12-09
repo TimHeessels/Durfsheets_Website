@@ -1,4 +1,5 @@
-import { cacheVersion } from './config.js?v=76';
+import { cacheVersion } from './config.js?v=77';
+import { SetTranslatedText } from '../lib/rich-text.js?v=77';
 
 let appStarter = null;
 
@@ -12,7 +13,7 @@ export function initLocalisation() {
         .init({
             lng: 'en',
             interpolation: {
-                escapeValue: false // ← Allow raw HTML interpolation
+                escapeValue: false
             },
             fallbackLng: 'en',
             backend: {
@@ -63,6 +64,6 @@ export function updateStaticText() {
             }
         }
 
-        el.innerHTML = i18next.t(key, vars);
+        SetTranslatedText(el, key, vars);
     });
 }

@@ -1,7 +1,8 @@
-import { CreateStepper, CreateToggle } from './value-controls.js?v=76';
+import { CreateStepper, CreateToggle } from './value-controls.js?v=77';
+import { SetMultilineText } from './rich-text.js?v=77';
 
 //Panel styled popup
-export function PanelPopup({ title = '', message = null, isHtml = false, confirmText = null, cancelText = null, showCancel = true, allowOutsideClick = true, build = null, preConfirm = null } = {}) {
+export function PanelPopup({ title = '', message = null, confirmText = null, cancelText = null, showCancel = true, allowOutsideClick = true, build = null, preConfirm = null } = {}) {
     var body = null;
     var isBlocked = false;
     var popup = {
@@ -28,11 +29,9 @@ export function PanelPopup({ title = '', message = null, isHtml = false, confirm
     };
 
     return Swal.fire({
-        title: title || '',
+        titleText: title || '',
         html: '<div class="PanelPopupRows"></div>',
         showCancelButton: showCancel,
-        confirmButtonText: confirmText ?? i18next.t('short_words.ok'),
-        cancelButtonText: cancelText ?? i18next.t('short_words.cancel'),
         reverseButtons: true,
         buttonsStyling: false,
         focusConfirm: false,
@@ -47,13 +46,10 @@ export function PanelPopup({ title = '', message = null, isHtml = false, confirm
         },
         didOpen: () => {
             body = Swal.getHtmlContainer().querySelector('.PanelPopupRows');
-            if (message != null && message !== '') {
-                const messageElement = AddPopupText(body, 'isMessage');
-                if (isHtml)
-                    messageElement.innerHTML = message;
-                else
-                    messageElement.textContent = message;
-            }
+            Swal.getConfirmButton().textContent = confirmText ?? i18next.t('short_words.ok');
+            Swal.getCancelButton().textContent = cancelText ?? i18next.t('short_words.cancel');
+            if (message != null && message !== '')
+                SetMultilineText(AddPopupText(body, 'isMessage'), message);
             if (build)
                 build(body, popup);
         },
@@ -66,11 +62,10 @@ export function PanelPopup({ title = '', message = null, isHtml = false, confirm
 }
 
 //Yes / cancel question, resolves true when confirmed
-export async function PanelConfirm(message, { title = null, confirmText = null, cancelText = null, isHtml = false, confirmDisabled = false } = {}) {
+export async function PanelConfirm(message, { title = null, confirmText = null, cancelText = null, confirmDisabled = false } = {}) {
     const { isConfirmed } = await PanelPopup({
         title: title ?? i18next.t('popups.confirm_title'),
         message: message,
-        isHtml: isHtml,
         confirmText: confirmText ?? i18next.t('short_words.yes'),
         cancelText: cancelText,
         build: (body, popup) => popup.setConfirm({ disabled: confirmDisabled })
@@ -79,11 +74,10 @@ export async function PanelConfirm(message, { title = null, confirmText = null, 
 }
 
 //Message with a single button
-export async function PanelAlert(message, { title = null, confirmText = null, isHtml = false, allowOutsideClick = true } = {}) {
+export async function PanelAlert(message, { title = null, confirmText = null, allowOutsideClick = true } = {}) {
     await PanelPopup({
         title: title,
         message: message,
-        isHtml: isHtml,
         confirmText: confirmText ?? i18next.t('popups.accept_info'),
         showCancel: false,
         allowOutsideClick: allowOutsideClick
@@ -92,14 +86,13 @@ export async function PanelAlert(message, { title = null, confirmText = null, is
 
 //Rows of fields, resolves to { key: value } or null when cancelled
 //field: { key, label, hint, type: 'text' | 'number' | 'toggle', value, placeholder, required, min, max, bigSteps, wide }
-export async function PanelForm({ title = '', message = null, isHtml = false, confirmText = null, cancelText = null, fields = [], validate = null } = {}) {
+export async function PanelForm({ title = '', message = null, confirmText = null, cancelText = null, fields = [], validate = null } = {}) {
     var values = {};
     fields.forEach(field => values[field.key] = field.value ?? (field.type === 'number' ? (field.min ?? 0) : field.type === 'toggle' ? false : ''));
 
     const { isConfirmed } = await PanelPopup({
         title: title,
         message: message,
-        isHtml: isHtml,
         confirmText: confirmText,
         cancelText: cancelText,
         build: (body, popup) => {

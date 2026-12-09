@@ -12,14 +12,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kalam&family=Roboto:wght@100;400;500&display=swap"
         rel="stylesheet">
-    <link type="text/css" rel="stylesheet" href="css/cssReset.css?v=76">
-    <link type="text/css" rel="stylesheet" href="css/style.css?v=76">
-    <link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=76">
-    <link type="text/css" rel="stylesheet" href="css/toastify.min.css?v=76">
+    <link type="text/css" rel="stylesheet" href="css/cssReset.css?v=77">
+    <link type="text/css" rel="stylesheet" href="css/style.css?v=77">
+    <link type="text/css" rel="stylesheet" href="css/searchSystem.css?v=77">
+    <link type="text/css" rel="stylesheet" href="css/toastify.min.css?v=77">
     <link type="text/css" rel="stylesheet" href="https://www.gstatic.com/firebasejs/ui/6.0.1/firebase-ui-auth.css" />
-    <link type="text/css" rel="stylesheet" href="css/fireworkCSS.css?v=76" />
-    <link type="text/css" rel="stylesheet" href="css/quill.snow.css?v=76" />
-    <link type="text/css" rel="stylesheet" href="css/bubbler.min.css?v=76" />
+    <link type="text/css" rel="stylesheet" href="css/fireworkCSS.css?v=77" />
+    <link type="text/css" rel="stylesheet" href="css/quill.snow.css?v=77" />
+    <link type="text/css" rel="stylesheet" href="css/bubbler.min.css?v=77" />
     <link rel="apple-touch-icon" sizes="76x76" href="./apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png">
@@ -236,13 +236,6 @@
 
                 <div style="display:none;" class="ToolkitPage" id="settingsTabHelp">
                     <div class="ItemStatGroups isThreeColumn">
-                        <div class="ItemStatGroup">
-                            <h4 static-i18n="manual_group_title">Manual</h4>
-                            <div class="ItemStatText" static-i18n="manual_group_text">The DURF Expanded rulebook these sheets follow.</div>
-                            <div class="ItemStatAction">
-                                <button class="BlockButton OpenManualButton" type="button" static-i18n="open_manual_button">Open manual</button>
-                            </div>
-                        </div>
                         <div class="ItemStatGroup">
                             <h4 static-i18n="whats_new_group_title">What's new</h4>
                             <div class="ItemStatText" id="SettingsVersionText">-</div>
@@ -1045,63 +1038,36 @@
                 </div>
             </div>
             <div id="LoggedIn" class="FlexAlign" style="display: none;">
-                <div id="BasicPartyInfo" class="FlexAlign SideBarSwapBlock" style="Display:none;">
-                    <div class="roundedPanel" id="LightDicePanel">
-                        <h2 static-i18n="party_light_dice_title">Light dice</h2>
-                        <div class="LightDiceSummary">
-                            <p class="lightAmountOverview" id="currentLightAmount"></p>
-                            <p id="LightDiceExemptText">-</p>
-                        </div>
-                        <div id="LightDiceVisuals">
-                            <div id="totalDarknessLightDice" class="lightDiceState">
-                                <img class="lightDiceImage" src="SVG/sight-disabled.svg" alt="">
-                                <p static-i18n="light_dice_total_darkness">Total darkness</p>
-                                <p class="lightAmountOverview" id="totalDarknessLightAmount"></p>
-                            </div>
-                            <div id="dimLightLightDice" class="lightDiceState">
-                                <img class="lightDiceImage" src="SVG/candlebright.svg" alt="">
-                                <p static-i18n="light_dice_dim_light">Dim light</p>
-                                <p class="lightAmountOverview" id="dimLightAmount"></p>
-                            </div>
-                            <div id="BrightLightLightDice" class="lightDiceState">
-                                <img class="lightDiceImage" src="SVG/barbed-sun.svg" alt="">
-                                <p static-i18n="light_dice_bright_light">Bright light</p>
-                                <p class="lightAmountOverview" id="brightLightAmount"></p>
-                            </div>
-                        </div>
-                        <button class="LightDiceCheckAll ModuleButton" static-i18n="party_light_dice_check_button">
-                            Roll</button>
-                    </div>
-                    <div class="roundedPanel">
-                        <h2 id="partyNameTitle">-</h2>
-                        <div class="PartyMenuButtons">
-                            <button class="ModuleButton activePartyButtons" id="AddNewCharacterButton"> <img
-                                    src="SVG/meeple.svg" alt="">
-                                <p static-i18n="add_character_button">Add character</p>
-                            </button>
-                            <button class="ModuleButton activePartyButtons" id="InvitePlayersButton"> <img
-                                    src="SVG/envelope.svg" alt="">
-                                <p static-i18n="invite_players_button">Invite players</p>
-                            </button>
-                            <button class="ModuleButton activePartyButtons" id="OpenSettingsButton"> <img
-                                    src="SVG/three-friends.svg" alt="">
-                                <p static-i18n="settings_title">Settings</p>
-                            </button>
-                            <button class="ModuleButton activePartyButtons" id="GMToolsButton"> <img
-                                    src="SVG/ringmaster.svg" alt="">
-                                <p static-i18n="gamemaster_tools_button">Gamemaster tools</p>
-                            </button>
+                <div id="BasicPartyInfo" class="PartyBar SideBarSwapBlock" style="Display:none;">
+                    <div id="PartyMenu" class="PartyMenu">
+                        <button type="button" id="PartyMenuButton" class="PartyMenuButton" aria-haspopup="menu" aria-expanded="false">
+                            <h2 id="partyNameTitle">-</h2>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                        <div id="PartyMenuList" class="PartyMenuList" role="menu">
+                            <button type="button" role="menuitem" id="AddNewCharacterButton"><img src="SVG/meeple.svg" alt="">
+                                <span static-i18n="add_character_button">Add character</span></button>
+                            <button type="button" role="menuitem" id="InvitePlayersButton"><img src="SVG/envelope.svg" alt="">
+                                <span static-i18n="invite_players_button">Invite players</span></button>
+                            <button type="button" role="menuitem" id="OpenSettingsButton"><img src="SVG/three-friends.svg" alt="">
+                                <span static-i18n="settings_title">Settings</span></button>
+                            <button type="button" role="menuitem" id="GMToolsButton"><img src="SVG/ringmaster.svg" alt="">
+                                <span static-i18n="gamemaster_tools_button">Gamemaster tools</span></button>
+                            <hr class="PartyMenuDivider">
+                            <button type="button" role="menuitem" id="SwitchPartyButton"><img src="SVG/exit-door.svg" alt="">
+                                <span static-i18n="switch_party_button">Switch party</span></button>
                         </div>
                     </div>
-                    <div class="roundedPanel" id="questPanel">
-                        <h2 static-i18n="active_quests_title">Active quests</h2>
-                        <div id="ActiveQuests" style="height: 230px; overflow: auto;">
-
+                    <div id="ActiveUsers" class="PartyBarUsers"></div>
+                    <div id="LightDicePanel" class="PartyBarLight">
+                        <span id="currentLightAmount" class="LightDiceCount"></span>
+                        <span class="PartyBarDivider"></span>
+                        <div id="LightLevelInfo" class="LightLevelInfo">
+                            <span id="LightLevelName" class="LightLevelName"></span>
+                            <span id="LightLevelHint" class="LightLevelHint"></span>
                         </div>
-                    </div>
-                    <div class="roundedPanel">
-                        <h2 static-i18n="users_active_title">Users active</h2>
-                        <div id="ActiveUsers" style="display: flex; flex-wrap: wrap; justify-content: center;"></div>
+                        <button type="button" class="LightDiceCheckAll ModuleButton PartyBarRoll"><i class="fa-solid fa-dice"></i>
+                            <span static-i18n="light_dice_roll_button">Roll</span></button>
                     </div>
                 </div>
                 <div id="PartyButtons" style="Display:none;">
@@ -1147,11 +1113,6 @@
                 <div class="roundedPanel">
                     <h2 static-i18n="welcome_title">Welcome</h2>
                     <p style="text-align: left;" static-i18n="welcome_explain">Yeet</p>
-                    <br><br>
-                    <button class="ModuleButton activePartyButtons OpenManualButton"> <img src="SVG/bookmarklet.svg"
-                            alt="">
-                        <p static-i18n="open_manual_title">Open<br>manual</p>
-                    </button>
                 </div>
 
                 <div class="roundedPanel">
@@ -1200,24 +1161,52 @@
         </div>
         <div id="PartyListOther" class="FlexAlign">
         </div>
-        <div id="ListPanels" style="display: none;">
-            <div class="ToolkitButtonRow" style="justify-content: center; margin-top: 50px;">
-                <button class="ModuleButton" id="openFullLogWindow" style="display: block;"> <img
-                        src="SVG/archive-research.svg" alt="">
-                    <p static-i18n="log_title">Activity<br>log</p>
-                </button>
-                <button class="ModuleButton" id="openRumoursLogWindow" style="display: block;"> <img
-                        src="SVG/human-ear.svg" alt="">
-                    <p static-i18n="rumours_log_title">Rumours<br>log</p>
-                </button>
-                <button class="ModuleButton" id="openFullSessionRecapWindow" style="display: block;"> <img
-                        src="SVG/treasure-map.svg" alt="">
-                    <p static-i18n="session_recap_title">Session<br>recaps</p>
-                </button>
+        <div id="ListPanels" class="Chronicle" style="display: none;">
+            <div class="ChronicleRail" role="tablist">
+                <button type="button" role="tab" class="ChronicleTab" id="openFullLogWindow"><img src="SVG/archive-research.svg" alt="">
+                    <span static-i18n="chronicle_activity">Activity</span></button>
+                <button type="button" role="tab" class="ChronicleTab" id="openQuestsWindow"><img src="SVG/scroll-quill.svg" alt="">
+                    <span static-i18n="chronicle_quests">Quests</span><span class="ChronicleCount" id="QuestsCount"></span></button>
+                <button type="button" role="tab" class="ChronicleTab" id="openRumoursLogWindow"><img src="SVG/human-ear.svg" alt="">
+                    <span static-i18n="chronicle_rumours">Rumours</span><span class="ChronicleCount" id="RumoursCount"></span></button>
+                <button type="button" role="tab" class="ChronicleTab" id="openFullSessionRecapWindow"><img src="SVG/treasure-map.svg" alt="">
+                    <span static-i18n="chronicle_recaps">Session recaps</span></button>
+                <button type="button" role="tab" class="ChronicleTab" id="openPartyNotesWindow"><img src="SVG/notebook.svg" alt="">
+                    <span static-i18n="chronicle_notes">Party notes</span></button>
             </div>
-            <div id="FullLogWindow"></div>
-            <div id="RumoursLogWindow"></div>
-            <div id="FullSessionRecapWindow"></div>
+            <div class="ChronicleContent">
+                <div id="FullLogWindow" class="ChroniclePage" role="tabpanel"></div>
+                <div id="QuestsWindow" class="ChroniclePage" role="tabpanel"></div>
+                <div id="RumoursLogWindow" class="ChroniclePage" role="tabpanel"></div>
+                <div id="FullSessionRecapWindow" class="ChroniclePage" role="tabpanel"></div>
+                <div id="PartyNotesWindow" class="ChroniclePage" role="tabpanel">
+                    <div class="ItemStatGroup PartyNotesGroup">
+                        <div id="partyNoteToolbar" class="NotesToolbar">
+                            <span class="ValueSegmented">
+                                <button type="button" class="ql-textmode" id="partyNotesTextModeButton" static-i18n="notes_text_button">Text</button>
+                                <button type="button" class="ql-headingmode" id="partyNotesHeadingModeButton" static-i18n="notes_heading_button">Heading</button>
+                            </span>
+                            <span class="NotesToolGroup">
+                                <button type="button" class="ql-bold"></button>
+                                <button type="button" class="ql-italic"></button>
+                                <button type="button" class="ql-underline"></button>
+                                <button type="button" class="ql-link"></button>
+                            </span>
+                            <span class="NotesToolGroup">
+                                <button type="button" class="ql-list" value="ordered"></button>
+                                <button type="button" class="ql-list" value="bullet"></button>
+                            </span>
+                            <span class="NotesToolGroup">
+                                <button type="button" class="ql-clearformat" static-i18n="notes_clear_button">Clear</button>
+                            </span>
+                        </div>
+                        <div class="NotesEditorWrap">
+                            <div id="PartyNote-editor-container"></div>
+                        </div>
+                        <p class="PartyNotesHint" static-i18n="party_notes_hint">Everyone in the party can read and edit these notes.</p>
+                    </div>
+                </div>
+            </div>
         </div>
         <div id="CreditsPanel">
             <p static-i18n="durf_made_by" data-url="https://emielboven.itch.io/">Durf is made by <a
@@ -1796,7 +1785,7 @@
             </div>
         </div>
     </div>
-    <script src="js/main.js?v=76" type="module"></script>
+    <script src="js/main.js?v=77" type="module"></script>
 </body>
 
 </html>

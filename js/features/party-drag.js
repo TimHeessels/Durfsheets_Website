@@ -1,5 +1,5 @@
-import { session, character } from '../core/state.js?v=76';
-import { FormatListToReadable } from '../lib/helpers.js?v=76';
+import { session, character } from '../core/state.js?v=77';
+import { FormatListToReadable } from '../lib/helpers.js?v=77';
 
 const statusGroups = ["Away", "Retired", "Dead"];
 const mouseThreshold = 6;

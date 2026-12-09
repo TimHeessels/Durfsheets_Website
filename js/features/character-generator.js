@@ -1,13 +1,14 @@
 import {
     GetUniqueID, SafeParseInt, LimitStringLength, FormatListToReadable, NegativeAlert
-} from '../lib/helpers.js?v=76';
+} from '../lib/helpers.js?v=77';
 import {
     characterStats, character_possible_names,
     hirelingPossibleBackgrounds, hirelingPossibleQuirks, spellbookQuirksAmount, giantSpellbookQuirk
-} from '../core/constants.js?v=76';
-import { presets, session, character } from '../core/state.js?v=76';
-import d20 from '../lib/d20.js?v=76';
-import { CreateToggle, CreateSegmented } from '../lib/value-controls.js?v=76';
+} from '../core/constants.js?v=77';
+import { presets, session, character } from '../core/state.js?v=77';
+import d20 from '../lib/d20.js?v=77';
+import { CreateToggle, CreateSegmented } from '../lib/value-controls.js?v=77';
+import { AppendRichText } from '../lib/rich-text.js?v=77';
 
 //Character type for new characters
 export const dropdownsCharTypes = ["Player", "Pet", "Hireling", "Vehicle", "Storage"];
@@ -572,7 +573,7 @@ function RenderEquipmentPreview(entries, notes = []) {
 
     notes.forEach(note => {
         var noteText = MakeElement('div', 'ItemStatText NewCharacterNote');
-        noteText.innerHTML = note;
+        AppendRichText(noteText, note);
         host.append(noteText);
     });
 }

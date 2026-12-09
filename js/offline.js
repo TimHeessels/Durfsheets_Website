@@ -1,12 +1,12 @@
-import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=76';
-import { LoadPresetData } from './core/presets-loader.js?v=76';
+import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=77';
+import { LoadPresetData } from './core/presets-loader.js?v=77';
 import {
     InitCharacterGeneratorUI, SetNewCharacterType, SetOnCharacterGenerated, GenerateCharacter
-} from './features/character-generator.js?v=76';
-import { RenderCharacterSheet } from './features/character-sheet.js?v=76';
-import { DownloadCharacterSheetPdf } from './features/character-sheet-pdf.js?v=76';
-import { PanelAlert } from './lib/panel-popup.js?v=76';
-import { CreateToggle } from './lib/value-controls.js?v=76';
+} from './features/character-generator.js?v=77';
+import { RenderCharacterSheet } from './features/character-sheet.js?v=77';
+import { DownloadCharacterSheetPdf } from './features/character-sheet-pdf.js?v=77';
+import { PanelAlert } from './lib/panel-popup.js?v=77';
+import { CreateToggle } from './lib/value-controls.js?v=77';
 
 onLocalisationReady(async () => {
     await LoadPresetData();
