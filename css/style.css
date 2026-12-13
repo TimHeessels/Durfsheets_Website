@@ -483,6 +483,7 @@ h3 {
 .ChronicleEntrySource {
     font-size: .8em;
     opacity: .7;
+    white-space: pre-line;
 }
 
 .ChronicleEntry p {
@@ -509,7 +510,7 @@ h3 {
 
 .ChronicleLogEntry .ChronicleEntrySource {
     flex: 0 0 auto;
-    white-space: nowrap;
+    white-space: pre;
 }
 
 @media only screen and (max-width: 700px) {

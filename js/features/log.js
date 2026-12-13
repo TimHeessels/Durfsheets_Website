@@ -38,7 +38,7 @@ function BuildEntryList(container, entries, emptyKey, withUser) {
 
         const meta = document.createElement('span');
         meta.className = 'ChronicleEntrySource';
-        meta.textContent = withUser && element['user'] ? element['Timestamp'] + " · " + element['user'] : element['Timestamp'];
+        meta.textContent = withUser && element['user'] ? element['Timestamp'] + "\n" + element['user'] : element['Timestamp'];
         entry.appendChild(meta);
 
         container.appendChild(entry);

@@ -101,6 +101,7 @@
   "changelog_26": "Segments can now be collapsed. Updated character generator, all popups and the item selection to have the updated style.\n\nFixed hireling reroll bug for character generation.\n\nFixed issue with paying with supplies.",
   "changelog_27": "Characters can now be ordered and moved on the main party screen by dragging and dropping.\n\nRedesigned character panels in both overview and sidebar\n\nLight dice can now be rolled when a character is selected instead of just from the main screen.\n\nHand over item screen updated to new style.\n\nCondensed settings into one button on main menu and added quick buttons for 'add character' and 'invite players'.",
   "changelog_28": "Implemented text changes and small rule updates from the latest 0.20 durf expanded rulebook.\n\nAdded enemies from the bestiary.",
+  "changelog_29": "New top and bottom bar for the main page. Compacted lightdice menu in both main page and sidebar.",
   "item_category_all": "All",
   "item_category_tool": "Tools",
   "item_category_weapon": "Weapons",
