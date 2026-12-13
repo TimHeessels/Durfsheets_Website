@@ -1,5 +1,4 @@
-import { cacheVersion } from './config.js?v=77';
-import { presets } from './state.js?v=77';
+import { presets } from './state.js';
 
 const PRESET_FILES = [
     { file: 'PresetItems.json', target: 'databasePresetItems' },
@@ -15,7 +14,7 @@ export function LoadPresetData() {
         return loadPromise;
 
     loadPromise = Promise.all(PRESET_FILES.map(({ file, target }) =>
-        fetch('JsonFiles/' + file + '?v=' + cacheVersion)
+        fetch('JsonFiles/' + file)
             .then(response => response.json())
             .then(data => { presets[target] = data; })
             .catch(error => { console.error('Error loading ' + file + ':', error); })

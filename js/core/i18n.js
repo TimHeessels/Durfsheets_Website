@@ -1,5 +1,4 @@
-import { cacheVersion } from './config.js?v=77';
-import { SetTranslatedText } from '../lib/rich-text.js?v=77';
+import { SetTranslatedText } from '../lib/rich-text.js';
 
 let appStarter = null;
 
@@ -17,7 +16,7 @@ export function initLocalisation() {
             },
             fallbackLng: 'en',
             backend: {
-                loadPath: './localisation/{{lng}}.json?v=' + cacheVersion
+                loadPath: './localisation/{{lng}}.json'
             },
             returnNull: false,
             parseMissingKeyHandler: function (key) {

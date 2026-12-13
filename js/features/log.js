@@ -1,8 +1,8 @@
-import { formatTimestamp, FormatListToReadable, LogUpdateToast, NegativeAlert } from '../lib/helpers.js?v=77';
-import { PanelAlert, PanelForm } from '../lib/panel-popup.js?v=77';
-import { ref, push, set, remove, get, serverTimestamp } from '../core/firebase.js?v=77';
-import { fb, session, log, gm } from '../core/state.js?v=77';
-import { SetMultilineText } from '../lib/rich-text.js?v=77';
+import { formatTimestamp, FormatListToReadable, LogUpdateToast, NegativeAlert } from '../lib/helpers.js';
+import { PanelAlert, PanelForm } from '../lib/panel-popup.js';
+import { ref, push, set, remove, get, serverTimestamp } from '../core/firebase.js';
+import { fb, session, log, gm } from '../core/state.js';
+import { SetMultilineText } from '../lib/rich-text.js';
 
 //Entries from before PlainText were stored as HTML
 function SetEntryText(element, entry) {

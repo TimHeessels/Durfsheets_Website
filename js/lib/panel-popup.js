@@ -1,5 +1,5 @@
-import { CreateStepper, CreateToggle } from './value-controls.js?v=77';
-import { SetMultilineText } from './rich-text.js?v=77';
+import { CreateStepper, CreateToggle } from './value-controls.js';
+import { SetMultilineText } from './rich-text.js';
 
 //Panel styled popup
 export function PanelPopup({ title = '', message = null, confirmText = null, cancelText = null, showCancel = true, allowOutsideClick = true, build = null, preConfirm = null } = {}) {

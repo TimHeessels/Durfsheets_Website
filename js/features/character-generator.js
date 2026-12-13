@@ -1,14 +1,14 @@
 import {
     GetUniqueID, SafeParseInt, LimitStringLength, FormatListToReadable, NegativeAlert
-} from '../lib/helpers.js?v=77';
+} from '../lib/helpers.js';
 import {
     characterStats, character_possible_names,
     hirelingPossibleBackgrounds, hirelingPossibleQuirks, spellbookQuirksAmount, giantSpellbookQuirk
-} from '../core/constants.js?v=77';
-import { presets, session, character } from '../core/state.js?v=77';
-import d20 from '../lib/d20.js?v=77';
-import { CreateToggle, CreateSegmented } from '../lib/value-controls.js?v=77';
-import { AppendRichText } from '../lib/rich-text.js?v=77';
+} from '../core/constants.js';
+import { presets, session, character } from '../core/state.js';
+import d20 from '../lib/d20.js';
+import { CreateToggle, CreateSegmented } from '../lib/value-controls.js';
+import { AppendRichText } from '../lib/rich-text.js';
 
 //Character type for new characters
 export const dropdownsCharTypes = ["Player", "Pet", "Hireling", "Vehicle", "Storage"];

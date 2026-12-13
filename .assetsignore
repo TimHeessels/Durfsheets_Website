@@ -1,0 +1,15 @@
+.git
+.gitignore
+.vscode
+.wrangler
+.assetsignore
+wrangler.jsonc
+node_modules
+CLAUDE.md
+README.md
+*.md
+manuals
+sheets_manual
+mockups
+tools
+assets/dice-box/ammo

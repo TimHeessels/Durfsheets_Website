@@ -6,7 +6,7 @@ import {
     GoogleAuthProvider, signOut, deleteUser, fetchSignInMethodsForEmail,
     signInWithEmailAndPassword, createUserWithEmailAndPassword,
     linkWithPopup, linkWithCredential, EmailAuthProvider
-} from './core/firebase.js?v=77';
+} from './core/firebase.js';
 
 import {
     distributeAmount, GetUniqueID, SafeParseInt, SafeParseBool, LimitStringLength,
@@ -14,34 +14,34 @@ import {
     FormatDictionaryToReadable, FormatListToReadable, formatTimestamp,
     generateDistinctColors, isValidInt, isValidDice,
     convertToPredetermined, sleep, ItemSpellsEnabled, GetDamageRange
-} from './lib/helpers.js?v=77';
-import { updateSearchList, CreateElement, CreateIcon, CreateIconText } from './lib/dom-helpers.js?v=77';
-import { SetMultilineText, AppendMultilineText, SetTranslatedText, AppendRichText } from './lib/rich-text.js?v=77';
-import { CreateStepper, CreateToggle, CreateSegmented } from './lib/value-controls.js?v=77';
-import { PanelPopup, PanelConfirm, PanelAlert, PanelForm, AddPopupRow, AddPopupText } from './lib/panel-popup.js?v=77';
-import d20 from './lib/d20.js?v=77';
-import { applicationVersion, IMGUR_CLIENT_ID, owlbearExtensionURL } from './core/config.js?v=77';
+} from './lib/helpers.js';
+import { updateSearchList, CreateElement, CreateIcon, CreateIconText } from './lib/dom-helpers.js';
+import { SetMultilineText, AppendMultilineText, SetTranslatedText, AppendRichText } from './lib/rich-text.js';
+import { CreateStepper, CreateToggle, CreateSegmented } from './lib/value-controls.js';
+import { PanelPopup, PanelConfirm, PanelAlert, PanelForm, AddPopupRow, AddPopupText } from './lib/panel-popup.js';
+import d20 from './lib/d20.js';
+import { applicationVersion, IMGUR_CLIENT_ID, owlbearExtensionURL } from './core/config.js';
 import {
     intItemStatLimits, damageDieOptions, boolItemStatsDict, enemyStatblocks, enemyConditions,
     defaultValues, spellModeCapacity, traitModifiers, characterStats, researchEventsAmount,
     carousingEventsAmount, accountingEventsAmount, blunderTableAmount,
     hirelingPossibleBackgrounds, hirelingPossibleQuirks, character_possible_names, maxHitDice, doubleStatLevels, maxStatValue
-} from './core/constants.js?v=77';
-import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js?v=77';
-import { initLocalisation, onLocalisationReady } from './core/i18n.js?v=77';
-import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox } from './features/dice.js?v=77';
+} from './core/constants.js';
+import { fb, session, character, inventory, gm, log, presets, lightDice, totals, ui } from './core/state.js';
+import { initLocalisation, onLocalisationReady } from './core/i18n.js';
+import { RollDice, RollMiniDice, AddDice, RemoveDiceFromBox } from './features/dice.js';
 import { BuildLog, BuildSessionRecap, BuildRumoursWindow, BuildQuestsWindow,
-         AddToLog, AddRecap, InformationAlert } from './features/log.js?v=77';
-import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder, GetCharacterImageURL } from './features/images.js?v=77';
+         AddToLog, AddRecap, InformationAlert } from './features/log.js';
+import { UploadImageToImgur, DeleteCurrentCharacterImage, DeleteAllCharacterImages, DeletePartyFolder, GetCharacterImageURL } from './features/images.js';
 import {
     InitCharacterGeneratorUI, SetNewCharacterType, GenerateCharacter,
     GetGeneratedCharacterInfo, GetGeneratedCharacterBasicInfo,
     GenerateRandomSpellbook, AddSpellbookQuirk, GetTraitTriggerKey, GetRandomSpell,
     GetDefaultItemClass, GetPresetItemByKey,
     dropdownsCharTypes, dropdownsHirlingProfessions, dropdownsPlayerArchetypes
-} from './features/character-generator.js?v=77';
-import { LoadPresetData } from './core/presets-loader.js?v=77';
-import { InitPartyDrag, IsPartyDragActive, GetPlanNames, GetDetachedNames, SnapshotCardRects, AnimateCardsFrom } from './features/party-drag.js?v=77';
+} from './features/character-generator.js';
+import { LoadPresetData } from './core/presets-loader.js';
+import { InitPartyDrag, IsPartyDragActive, GetPlanNames, GetDetachedNames, SnapshotCardRects, AnimateCardsFrom } from './features/party-drag.js';
 
 //VARIABLES
 const itemTipInstances = [];
