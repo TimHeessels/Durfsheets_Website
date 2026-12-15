@@ -3750,6 +3750,10 @@ div.OverflowScroll {
 }
 
 /* GM session page */
+.ItemStatRow + .SessionList {
+    border-top: 1px solid #d5d5d5;
+}
+
 .SessionList > .ItemStatText {
     border-top: none;
 }

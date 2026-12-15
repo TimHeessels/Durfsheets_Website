@@ -260,6 +260,8 @@
   "session_no_treasure": "Nog geen schatten.",
   "session_no_enemies": "Nog geen vijanden.",
   "enter_manually_label": "Handmatig invoeren",
+  "bonus_xp_label": "Bonus-XP",
+  "enemy_xp_per_hd_label": "XP per hit die",
   "session_recap_group": "Sessie samenvatting",
   "session_recap_placeholder": "Samenvatting van de sessie",
   "split_rewards_title": "Beloningen verdelen",

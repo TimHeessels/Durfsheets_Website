@@ -267,6 +267,15 @@ function SetupApp() {
     });
     gmControls.xpReward = CreateStepper(document.getElementById("gmToolXPRewardAmount"), { min: 0, max: 9999999, bigSteps: [100], wide: true, onChange: UpdateSessionSplit });
     gmControls.goldReward = CreateStepper(document.getElementById("gmToolGoldRewardAmount"), { min: 0, max: 9999999, bigSteps: [100], wide: true, onChange: UpdateSessionSplit });
+    gmControls.bonusXP = CreateStepper(document.getElementById("sessionBonusXP"), { min: 0, max: 9999999, bigSteps: [100], wide: true, onChange: BonusXPChanged });
+    gmControls.enemyXPPerHD = CreateStepper(document.getElementById("enemyXPPerHD"), {
+        min: 0,
+        max: 9999,
+        value: GetEnemyXPPerHD(),
+        wide: true,
+        isActive: (value) => value != defaultValues['enemyXPPerHD'],
+        onChange: EnemyXPPerHDChanged
+    });
     document.getElementById('sessionRecap').placeholder = i18next.t('session_recap_placeholder');
 
     document.getElementById('searchItemInput').placeholder = i18next.t('search_items_placeholder');
@@ -340,6 +349,8 @@ function SetupApp() {
     tippy('#ArcaneStrikesBox', { content: i18next.t('tooltips.arcaneStrikes') });
     tippy('#SessionTreasureCollectedTitle', { content: i18next.t('tooltips.sessionTreasure') });
     tippy('#SessionEnemiesDefeatedTitle', { content: i18next.t('tooltips.sessionEnemies') });
+    tippy('#EnemyXPPerHDRow', { content: i18next.t('tooltips.enemyXPPerHD', { defaultXP: defaultValues['enemyXPPerHD'] }) });
+    tippy('#BonusXPRow', { content: i18next.t('tooltips.sessionBonusXP') });
     tippy('#SessionTotalTitle', { content: i18next.t('tooltips.sessionTotal') });
     tippy('#DowntimeFullRestTitle', { content: i18next.t('tooltips.downtimeFullRest') });
     tippy('#DowntimeSuppliesTitle', { content: i18next.t('tooltips.downtimeSupplies') });
@@ -565,46 +576,21 @@ function SetupActiveParty() {
             partyNoteQuill.setContents(snapshot.val());
     });
 
+    //Update the enemy XP rate
+    onValue(ref(fb.db, 'Parties/' + session.currentPartyID + '/GameMaster/EnemyXPPerHD'), (snapshot) => {
+        gm.enemyXPPerHD = snapshot.val();
+        gmControls.enemyXPPerHD.setValue(GetEnemyXPPerHD());
+        UpdateSessionLists();
+    });
+
     //Setup session info
     console.log("Session");
     if (session.sessionChangesRef)
         off(session.sessionChangesRef);
     session.sessionChangesRef = ref(fb.db, 'Parties/' + session.currentPartyID + '/GameMaster/Session');
     onValue(session.sessionChangesRef, (snapshot) => {
-        const sessionData = snapshot.val() ?? {};
-        const enemyList = document.getElementById("SessionEnemiesDefeatedList");
-        const treasureList = document.getElementById("TreasureCollectedList");
-        enemyList.innerHTML = "";
-        treasureList.innerHTML = "";
-
-        //Enemies
-        var enemyXP = 0;
-        for (const [key, value] of Object.entries(sessionData['DefeatedEnemies'] ?? {})) {
-            var xp = SafeParseInt(value['HD']) * 25;
-            enemyXP += xp;
-            enemyList.append(CreateSessionRow(value['EnemyName'], i18next.t('session_xp_amount', { xp: xp }), () => RemoveDeadEnemyFromSession(value['EnemyName'], key)));
-        }
-        if (enemyList.childElementCount == 0)
-            enemyList.append(CreateSessionEmptyText(i18next.t('session_no_enemies')));
-
-        //Treasure
-        var treasureGold = 0;
-        for (const [key, value] of Object.entries(sessionData['Treasure'] ?? {})) {
-            treasureGold += SafeParseInt(value['ItemValue']);
-            treasureList.append(CreateSessionRow(value['ItemName'], i18next.t('price_gp', { price: value['ItemValue'] }), () => RemoveTreasureFromPile(value['ItemName'], key), () => ChangeTreasureValue(value['ItemName'], key, value['ItemValue'])));
-        }
-        if (treasureList.childElementCount == 0)
-            treasureList.append(CreateSessionEmptyText(i18next.t('session_no_treasure')));
-
-        //Total
-        totals.totalGold = treasureGold;
-        totals.totalXP = enemyXP + treasureGold;
-        totals.sessionTotalXP = totals.totalXP;
-        totals.sessionTotalGold = totals.totalGold;
-
-        document.getElementById("SessionEnemiesTotal").textContent = i18next.t('session_xp_amount', { xp: enemyXP });
-        document.getElementById("SessionTreasureTotal").textContent = i18next.t('price_gp', { price: treasureGold });
-        UpdateSessionSplit();
+        gm.sessionData = snapshot.val() ?? {};
+        UpdateSessionLists();
     });
 
     //Setup mirror dice for when other users roll
@@ -1373,6 +1359,68 @@ function CreateSessionEmptyText(text) {
     return emptyText;
 }
 
+function GetEnemyXPPerHD() {
+    return gm.enemyXPPerHD ?? defaultValues['enemyXPPerHD'];
+}
+
+function EnemyXPPerHDChanged(value) {
+    const xpRef = ref(fb.db, 'Parties/' + session.currentPartyID + '/GameMaster/EnemyXPPerHD');
+    if (value == defaultValues['enemyXPPerHD'])
+        remove(xpRef);
+    else
+        set(xpRef, value);
+}
+
+function BonusXPChanged(value) {
+    const bonusRef = ref(fb.db, 'Parties/' + session.currentPartyID + '/GameMaster/Session/BonusXP');
+    if (value == 0)
+        remove(bonusRef);
+    else
+        set(bonusRef, value);
+}
+
+function UpdateSessionLists() {
+    const enemyList = document.getElementById("SessionEnemiesDefeatedList");
+    const treasureList = document.getElementById("TreasureCollectedList");
+    enemyList.innerHTML = "";
+    treasureList.innerHTML = "";
+
+    //Enemies
+    var enemyXP = 0;
+    const xpPerHD = GetEnemyXPPerHD();
+    for (const [key, value] of Object.entries(gm.sessionData['DefeatedEnemies'] ?? {})) {
+        var xp = SafeParseInt(value['HD']) * xpPerHD;
+        enemyXP += xp;
+        enemyList.append(CreateSessionRow(value['EnemyName'], i18next.t('session_xp_amount', { xp: xp }), () => RemoveDeadEnemyFromSession(value['EnemyName'], key)));
+    }
+    if (enemyList.childElementCount == 0)
+        enemyList.append(CreateSessionEmptyText(i18next.t('session_no_enemies')));
+
+    //Treasure
+    var treasureGold = 0;
+    for (const [key, value] of Object.entries(gm.sessionData['Treasure'] ?? {})) {
+        treasureGold += SafeParseInt(value['ItemValue']);
+        treasureList.append(CreateSessionRow(value['ItemName'], i18next.t('price_gp', { price: value['ItemValue'] }), () => RemoveTreasureFromPile(value['ItemName'], key), () => ChangeTreasureValue(value['ItemName'], key, value['ItemValue'])));
+    }
+    if (treasureList.childElementCount == 0)
+        treasureList.append(CreateSessionEmptyText(i18next.t('session_no_treasure')));
+
+    //Bonus
+    const bonusXP = SafeParseInt(gm.sessionData['BonusXP']);
+    if (gmControls.bonusXP.getValue() != bonusXP)
+        gmControls.bonusXP.setValue(bonusXP);
+
+    //Total
+    totals.totalGold = treasureGold;
+    totals.totalXP = enemyXP + treasureGold + bonusXP;
+    totals.sessionTotalXP = totals.totalXP;
+    totals.sessionTotalGold = totals.totalGold;
+
+    document.getElementById("SessionEnemiesTotal").textContent = i18next.t('session_xp_amount', { xp: enemyXP });
+    document.getElementById("SessionTreasureTotal").textContent = i18next.t('price_gp', { price: treasureGold });
+    UpdateSessionSplit();
+}
+
 function GetSessionRewards() {
     if (gmControls.manualRewards.getValue())
         return { gold: gmControls.goldReward.getValue(), xp: gmControls.xpReward.getValue() };
@@ -1393,6 +1441,7 @@ function ManualRewardsToggled(isManual) {
     }
     document.getElementById("gmToolXPRewardAmount").style.display = isManual ? "" : "none";
     document.getElementById("gmToolGoldRewardAmount").style.display = isManual ? "" : "none";
+    document.getElementById("BonusXPRow").style.display = isManual ? "none" : "";
     document.getElementById("SessionRewardXP").style.display = isManual ? "none" : "";
     document.getElementById("SessionRewardGold").style.display = isManual ? "none" : "";
     UpdateSessionSplit();
@@ -8387,7 +8436,7 @@ function SkillCheckActivate() {
 
 //List panels
 function GetHitDamage(amount, hitType, dualWield) {
-    return amount * hitMultipliers[hitType] + (dualWield ? 1 : 0);
+    return (amount + (dualWield ? 1 : 0)) * hitMultipliers[hitType];
 }
 
 function GetEncounterDamageText() {

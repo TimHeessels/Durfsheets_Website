@@ -49,7 +49,8 @@ export const defaultValues = { //Can use dice connotation, but check if code sup
     "healingNightRestVigil": 1,
     "stressReleaseNightRestVigil": "1d3",
     "armorRestoredPerSupply": 3,
-    "bookKeeperCost": 50
+    "bookKeeperCost": 50,
+    "enemyXPPerHD": 25
 }
 
 export const spellModeCapacity = {

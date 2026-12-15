@@ -48,6 +48,8 @@ export const gm = {
     activeEnemies: [],
     selectedEnemy: -1,
     savedEnemies: null,
+    sessionData: {},
+    enemyXPPerHD: null,
     worldEvents: [],
     selectedEvent: -1,
 };
